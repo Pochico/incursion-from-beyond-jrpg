@@ -565,6 +565,9 @@ func _interact() -> void:
 		"item":
 			var th := map.thing(t.cell)
 			var n: int = th.get("count", 1)
+			if not GameState.has_room(th.item):   # máximo ItemDB.MAX_STACK de cada cosa
+				message.emit("No te cabe más: %s (máximo %d)." % [t.name, ItemDB.MAX_STACK])
+				return
 			state.taken[_ck(t.cell)] = true
 			if ItemDB.is_box(th.item):
 				# Caja: va al inventario; la pantalla pregunta si se abre ya o se guarda.

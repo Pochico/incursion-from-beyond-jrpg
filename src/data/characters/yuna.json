@@ -189,6 +189,7 @@
 
 	"combat": {
 		"level": 1, "attack": "Patada de hacha",
+		"skills": ["BIO-03", "bas_doble_patada", "bas_pausa"],
 		"items": {"pochicola": 1},
 		"stats": {"FUE": 13, "TEC": 8, "INT": 9, "VOL": 9, "RES": 9, "AGI": 14},
 		"growth": {"FUE": 1.6, "TEC": 0.6, "INT": 0.8, "VOL": 0.7, "RES": 0.7, "AGI": 1.6}

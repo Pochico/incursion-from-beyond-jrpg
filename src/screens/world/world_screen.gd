@@ -178,6 +178,8 @@ func _refresh_hints() -> void:
 	var activity := Training.available_at(GameState.location_id)
 	if activity != "":
 		items.append({"id": "train", "key": "F", "label": TrainingDB.activity(activity).name})
+	if _shop_here() != "":
+		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if _shop_here() == Merchants.SHOP else "Comprar"})
 	_hint_bar.set_items(items)
 
 
@@ -218,6 +220,40 @@ func _enter_rift(forced: bool = false) -> bool:
 	GameState.save_game()
 	SceneRouter.go_to(DUNGEON_SCREEN)
 	return true
+
+
+# --- Tiendas (ShopDB) -------------------------------------------------------------------
+
+## Tienda del sitio ("" si no hay o hay un paso de la historia en curso): la de
+## la ubicación (el Pidl) o Wez y Delta si están ahora (Merchants).
+func _shop_here() -> String:
+	if GameState.story_step != "":
+		return ""
+	if Merchants.here_now():
+		return Merchants.SHOP
+	return LocationDB.get_location(GameState.location_id).get("shop", "")
+
+
+func _open_shop() -> void:
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	var shop := _shop_here()
+	if shop == Merchants.SHOP:
+		# Wez y Delta: la primera vez se presentan; venden armas para el grupo.
+		_show_hud(false)
+		var first: bool = not GameState.get_flag(Merchants.MET)
+		await _conversation.play(Story.cue("wez_delta_presentacion" if first else "wez_delta_vuelven"), "")
+		GameState.set_flag(Merchants.MET)
+		await ShopPanel.open(self, shop, Merchants.carriers())
+		await _conversation.play(Story.cue("wez_delta_despedida"), "")
+		_show_hud(true)
+		_refresh_hints()
+	else:
+		await ShopPanel.open(self, shop)
+	GameState.save_game()
+	queue_redraw()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
 
 
 # --- Entrenamiento (Training) ----------------------------------------------------------
@@ -269,6 +305,8 @@ func _on_hint_pressed(id: String) -> void:
 			_look_at_rift()
 		"train":
 			_run_training(Training.available_at(GameState.location_id))
+		"shop":
+			_open_shop()
 		"map":
 			_open_map()
 		"phone":
@@ -297,6 +335,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_F and Training.available_at(GameState.location_id) != "":
 				_run_training(Training.available_at(GameState.location_id))
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_C and _shop_here() != "":
+				_open_shop()
 			elif (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")) \
 					and get_viewport().gui_get_focus_owner() == null:
 				_focus_character(_first_character())
@@ -623,6 +664,8 @@ func _ambush() -> void:
 func _update_empty_hint() -> void:
 	var id := GameState.location_id
 	_empty_hint.text = "No queda nadie por aquí." if LocationDB.is_hostile(id) else "No hay nadie a estas horas."
+	if Merchants.here_now():
+		_empty_hint.text = "Al fondo hay dos tíos con una lona llena de trastos."
 	_empty_hint.visible = id != LocationDB.HOME and not LocationDB.is_dungeon(id) and _cast(id).is_empty() and GameState.story_step == ""
 
 
@@ -1073,7 +1116,6 @@ func _run_combat(enemies: Variant, ally_hint: String = "", rules: Dictionary = {
 	elif CharacterDB.is_enemy(enemy_id) and (ally_hint != "" or not GameState.first_creature_fight_done):
 		GameState.first_creature_fight_done = true
 		ally = ally_hint if ally_hint != "" else CharacterDB.COMPANIONS.pick_random()
-		ally_skills = SkillDB.random_skills(2, CharacterDB.combat_tags(ally), CharacterDB.get_character(ally).get("nature", ""))
 	await SceneRouter.fade_out(0.25)
 	# Criaturas en la calle: al nivel de Ren (ver ProgressionDB). Las personas, al suyo.
 	var level := ProgressionDB.street_creature_level(GameState.level_of(CharacterDB.PROTAGONIST)) \

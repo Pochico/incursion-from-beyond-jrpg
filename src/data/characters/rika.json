@@ -103,9 +103,10 @@
 		"akane": {"afecto": 5, "confianza": 0, "respeto": 15}
 	},
 
-	"gear": {"arma": "Bolso de cadena", "accesorio": "Pulsera de abalorios", "modulo": ""},
+	"gear": {"arma": "", "accesorio": "Pulsera de abalorios", "modulo": ""},
 	"combat": {
-		"level": 1, "attack": "Bolsazo",
+		"level": 1, "attack": "Tortazo",
+		"skills": ["bas_apoyo_moral", "bas_respiro", "bas_recobrar"],
 		"items": {"pochicola": 1},
 		"stats": {"FUE": 8, "TEC": 10, "INT": 10, "VOL": 13, "RES": 8, "AGI": 12},
 		"growth": {"FUE": 0.6, "TEC": 1.0, "INT": 1.0, "VOL": 1.5, "RES": 0.6, "AGI": 1.3}

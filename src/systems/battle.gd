@@ -43,6 +43,7 @@ extends RefCounted
 ##   {type: "defend", target}
 ##   {type: "analyze"}
 ##   {type: "surrender", target}
+##   {type: "cooldown", target, skill, count}         — Pausa: menos espera en `count` habilidades
 ##   {type: "retreat", target}                        — el grupo se retira (ver should_retreat)
 ## `source` y `target` son "player", uno de ALLIES o uno de FOES. `skill` vacío = ataque básico.
 
@@ -136,6 +137,10 @@ func _make_fighter(id: String, level: int = 0, boss: bool = false) -> Dictionary
 	var pv := roundi(SkillDB.pv_max(level, stats.get("RES", 10)) * pv_mult)
 	var pm := SkillDB.pm_max(level, stats.get("INT", 10), stats.get("VOL", 10))
 	var nature: String = data.get("nature", "")
+	var skills: Array = (c.get("skills", []) as Array).duplicate()
+	var weapon_skill := ItemDB.weapon_skill(GameState.weapon_of(id)) if not data.get("enemy", false) else ""
+	if weapon_skill != "" and not weapon_skill in skills:
+		skills.append(weapon_skill)   # la del arma que lleva (sin espera)
 	return {
 		"id": id,
 		"name": CharacterDB.display_name(id),
@@ -146,7 +151,7 @@ func _make_fighter(id: String, level: int = 0, boss: bool = false) -> Dictionary
 		"pm": pm, "pm_max": pm,
 		"attack": c.get("attack", "Ataque"),
 		"stats": stats,
-		"skills": (c.get("skills", []) as Array).duplicate(),
+		"skills": skills,
 		"cooldowns": {},     ## skill_id -> turnos propios que faltan para poder usarla
 		"statuses": {},      ## status_id -> {turns, fresh, source, ...valores}
 		"items": (c.get("items", {}) as Dictionary).duplicate(),
@@ -357,6 +362,8 @@ func skill_summary(who: String, skill_id: String) -> String:
 				return "%s · %d t." % [SkillDB.STATUS_NAMES.get(op.status, op.status), _turns_for(op, f.level)]
 			"cleanse":
 				return "Limpia %d" % SkillDB.by_level(op.count, op.get("count_from", {}), f.level)
+			"reduce_cd":
+				return "Espera −%d" % int(op.amount)
 	return "—"
 
 
@@ -760,6 +767,13 @@ func _use_skill(who: String, skill_id: String, target: String = "") -> Array:
 				if not is_enemy(who):
 					analyzed = true
 					events.append({"type": "analyze"})
+			"reduce_cd":
+				var count := 0
+				for k: String in f.cooldowns:
+					if k != skill_id and int(f.cooldowns[k]) > 0:
+						f.cooldowns[k] = maxi(int(f.cooldowns[k]) - int(op.amount), 0)
+						count += 1
+				events.append({"type": "cooldown", "target": who, "skill": skill_id, "count": count})
 	return events
 
 

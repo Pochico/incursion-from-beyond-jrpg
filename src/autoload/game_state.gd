@@ -43,6 +43,11 @@ var stat_bonus: Dictionary = {}
 ## Quiénes entran con Ren en la grieta (elegidos antes de entrar; ChapterDB.EXPEDITION).
 ## Vacío = mazmorra con un compañero al azar (La Torre).
 var expedition: Array = []
+## Arma que lleva cada uno: id de personaje -> id de objeto (ItemDB `weapon`).
+## El arma deja de contar en el inventario mientras la lleva alguien.
+var weapons: Dictionary = {}
+## Existencias que quedan en las tiendas con `stock` (ShopDB): tienda -> {objeto: n}.
+var shop_stock: Dictionary = {}
 ## Planes que propone Ren (Invites): "ren:N" -> {activity, day, slot, guests: {id: "si"}}.
 var ren_plans: Dictionary = {}
 
@@ -127,6 +132,8 @@ func new_game() -> void:
 	levels = {}
 	stat_bonus = {}
 	expedition = []
+	weapons = {}
+	shop_stock = {}
 	ren_plans = {}
 	phase = PHASES[0]
 	flags = {}
@@ -159,8 +166,53 @@ func item_count(item_id: String) -> int:
 	return inventory.get(item_id, 0)
 
 
-func add_item(item_id: String, count: int = 1) -> void:
-	inventory[item_id] = item_count(item_id) + count
+## Añade hasta `count` sin pasar de ItemDB.MAX_STACK. Devuelve cuántos caben.
+func add_item(item_id: String, count: int = 1) -> int:
+	var added := clampi(ItemDB.MAX_STACK - item_count(item_id), 0, count)
+	inventory[item_id] = item_count(item_id) + added
+	changed.emit()
+	return added
+
+
+## ¿Cabe uno más de `item_id`?
+func has_room(item_id: String) -> bool:
+	return item_count(item_id) < ItemDB.MAX_STACK
+
+
+# --- Tiendas y armas (ShopDB) ----------------------------------------------------------
+
+## Compra uno de `item_id` en `shop_id`: "" si va bien, o el motivo si no se puede.
+func buy(shop_id: String, item_id: String) -> String:
+	var price := ShopDB.price(shop_id, item_id)
+	var left := ShopDB.stock(shop_id, item_id)
+	if left == 0:
+		return "No les quedan."
+	if money < price:
+		return "No te llega el dinero."
+	if not has_room(item_id):
+		return "No puedes llevar más (máximo %d)." % ItemDB.MAX_STACK
+	money -= price
+	add_item(item_id)
+	if left > 0:
+		shop_stock.get_or_add(shop_id, {})[item_id] = left - 1
+	changed.emit()
+	return ""
+
+
+## Arma que lleva `who` ("" si ninguna).
+func weapon_of(who: String) -> String:
+	return weapons.get(who, "")
+
+
+## `who` coge `item_id` del inventario (el arma que llevaba vuelve al inventario).
+## Con `item_id` vacío, la suelta.
+func equip(who: String, item_id: String) -> void:
+	var old := weapon_of(who)
+	if old != "":
+		inventory[old] = item_count(old) + 1
+		weapons.erase(who)
+	if item_id != "" and use_item(item_id):
+		weapons[who] = item_id
 	changed.emit()
 
 
@@ -267,7 +319,7 @@ func use_item(item_id: String) -> bool:
 
 
 ## Abre una caja del inventario (ItemDB `loot`): se gasta y da lo que trae.
-## Devuelve lo conseguido como texto («Batería del escáner, Pochicola ×2»),
+## Devuelve lo conseguido como texto («Pilas, Pochicola ×2»),
 ## o "" si no había caja.
 func open_box(item_id: String) -> String:
 	if not ItemDB.is_box(item_id) or not use_item(item_id):
@@ -380,7 +432,7 @@ func save_game() -> void:
 		"version": SAVE_VERSION,
 		"region": region_name, "date": date, "time_slot": time_slot, "money": money,
 		"location": location_id, "inventory": inventory, "messages": messages, "dungeons": dungeons,
-		"levels": levels, "stat_bonus": stat_bonus, "expedition": expedition, "ren_plans": ren_plans,
+		"levels": levels, "stat_bonus": stat_bonus, "expedition": expedition, "weapons": weapons, "shop_stock": shop_stock, "ren_plans": ren_plans,
 		"relations": relations, "moods": moods,
 		"phase": phase, "flags": flags, "partners": partners, "secrets": secrets, "events": events.to_dict(), "intro_done": intro_done,
 		"story_step": story_step,
@@ -425,6 +477,10 @@ func load_game() -> bool:
 	for id: String in data.get("stat_bonus", {}):
 		stat_bonus[id] = _ints(data.stat_bonus[id])
 	expedition = data.get("expedition", [])
+	weapons = data.get("weapons", {})
+	shop_stock = {}
+	for shop_id: String in data.get("shop_stock", {}):
+		shop_stock[shop_id] = _ints(data.shop_stock[shop_id])
 	ren_plans = {}
 	var rp: Dictionary = data.get("ren_plans", {})
 	for id: String in rp:

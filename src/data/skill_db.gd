@@ -32,6 +32,7 @@ extends RefCounted
 ##     {op: "recover_pm", base, per_level, per_attr, attr}
 ##     {op: "cleanse", count, [count_from], [origin]} → quita estados negativos
 ##     {op: "reveal"}                                 → como Analizar
+##     {op: "reduce_cd", amount}                      → resta espera a tus otras habilidades
 ##
 ## Atributos: FUE, TEC, INT, VOL, RES (+ AGI, sin uso en fórmulas). "ARQ" en
 ## `attr` significa max(INT, VOL). Un valor escalable puede ser un número o
@@ -282,6 +283,70 @@ const ALL := {
 		"cost": [32, 0.40], "cd": 5, "target": "self",
 		"ops": [{"op": "status", "status": "camuflaje", "turns": 2, "eva": [50, 10, 3]}],
 	},
+	# === Básicas de inicio (capítulo 1): flojitas, BIO tier 1, una mezcla por personaje ===
+	# Repartidas en las fichas (combat.skills). Ver habilidades_1.md, «Básicas de inicio».
+	# Las de arma (`arma_*`) las da el arma que se lleve (ItemDB `weapon`), sin espera;
+	# nadie empieza con armas: se compran a Wez y Delta.
+	"arma_tablazo": {
+		"name": "Tablazo", "nature": "biological", "tier": 1, "role": "attack", "icon": "slash",
+		"desc": "Golpe con la tabla de madera. Daño ×1,00 (FUE). Sin espera.",
+		"cost": [4, 0.08], "cd": 0, "target": "enemy", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 1.00, "attr": "FUE", "defense": "RES", "kind": "fisico"}],
+	},
+	"arma_batazo": {
+		"name": "Batazo", "nature": "biological", "tier": 1, "role": "attack", "icon": "slash",
+		"desc": "Golpe con el bate. Daño ×1,15 (FUE). Sin espera.",
+		"cost": [5, 0.09], "cd": 0, "target": "enemy", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 1.15, "attr": "FUE", "defense": "RES", "kind": "fisico"}],
+	},
+	"arma_tuberia": {
+		"name": "Tuberiazo", "nature": "biological", "tier": 1, "role": "attack", "icon": "slash",
+		"desc": "Golpe con la tubería. Daño ×1,25 (FUE) y 10 % base de aturdir. Sin espera.",
+		"cost": [6, 0.10], "cd": 0, "target": "enemy", "requires": ["materia"],
+		"ops": [
+			{"op": "damage", "mult": 1.25, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+			{"op": "status", "status": "aturdido", "turns": 1, "chance": 10.0, "attr": "FUE", "resist": "RES"},
+		],
+	},
+	"arma_disparo": {
+		"name": "Disparo", "nature": "biological", "tier": 1, "role": "attack", "icon": "antenna",
+		"desc": "Disparo con la pistola de airsoft, desde lejos. Daño ×1,40 (TEC). Sin espera.",
+		"cost": [6, 0.10], "cd": 0, "target": "enemy", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 1.40, "attr": "TEC", "defense": "RES", "kind": "fisico"}],
+	},
+	"bas_doble_patada": {
+		"name": "Doble patada", "nature": "biological", "tier": 1, "role": "attack", "icon": "swords",
+		"desc": "Dos patadas seguidas, ×0,55 (FUE) cada una.",
+		"cost": [6, 0.10], "cd": 2, "target": "enemy", "requires": ["materia"],
+		"ops": [
+			{"op": "damage", "mult": 0.55, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+			{"op": "damage", "mult": 0.55, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+		],
+	},
+	"bas_respiro": {
+		"name": "Respiro", "nature": "biological", "tier": 1, "role": "heal", "icon": "heart",
+		"desc": "Te paras a coger aire: recuperas algo de PV (×0,90, RES).",
+		"cost": [0, 0.0], "cd": 3, "target": "self",
+		"ops": [{"op": "heal", "mult": 0.90, "attr": "RES"}],
+	},
+	"bas_recobrar": {
+		"name": "Recobrar el aliento", "nature": "biological", "tier": 1, "role": "utility", "icon": "heart",
+		"desc": "Un momento para centrarte: recuperas algo de PM (VOL).",
+		"cost": [0, 0.0], "cd": 3, "target": "self",
+		"ops": [{"op": "recover_pm", "base": 6.0, "per_level": 0.30, "per_attr": 0.30, "attr": "VOL"}],
+	},
+	"bas_pausa": {
+		"name": "Pausa", "nature": "biological", "tier": 1, "role": "utility", "icon": "heart",
+		"desc": "Un segundo para recolocarte: las habilidades que tengas en espera esperan un turno menos.",
+		"cost": [0, 0.0], "cd": 2, "target": "self",
+		"ops": [{"op": "reduce_cd", "amount": 1}],
+	},
+	"bas_apoyo_moral": {
+		"name": "Apoyo moral", "nature": "biological", "tier": 1, "role": "buff", "icon": "sparkle",
+		"desc": "Le das ánimos a alguien del grupo: FUE +10 % durante 2 turnos.",
+		"cost": [5, 0.10], "cd": 3, "target": "ally",
+		"ops": [{"op": "status", "status": "animado", "turns": 2, "stat_mult": {"FUE": 1.10}}],
+	},
 	# === Intrínsecas iniciales (habilidades_1.md) =========================================
 	"bio_impulso_organico": {
 		"name": "Impulso orgánico", "nature": "biological", "role": "attack", "icon": "slash",
@@ -438,6 +503,8 @@ const STATUSES := {
 		"desc": "Haces un 15 % más de daño y recibes un 10 % menos."},
 	"regeneracion": {"name": "Regeneración", "origin": "bio",
 		"desc": "Recuperas PV al final de cada turno."},
+	"animado": {"name": "Animado", "origin": "bio",
+		"desc": "Te han dado ánimos: tu FUE sube un poco mientras dure."},
 	"resiliencia": {"name": "Resiliencia", "origin": "bio",
 		"desc": "Recibes un 20 % menos de daño y resistes mejor los estados."},
 	"sobrecarga": {"name": "Sobrecarga", "origin": "tech",

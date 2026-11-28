@@ -298,6 +298,23 @@ incursión ya existían para los cuatro.
 
 ### Fase 7 — El Pidl, entrenamiento y aprender habilidades
 
+- **Armas: Wez y Delta** [DEFINIDO por el usuario]: al empezar nadie lleva
+  armas. Se compran a **Wez y Delta**, que aparecen de vez en cuando, al azar,
+  en el túnel (el de Leganés Norte, «Túnel tren», `punto_2` del editor del mapa). Habrá armas **a distancia** y **cuerpo a cuerpo**; dan
+  habilidades de arma sin espera.
+  > **Hecho**: tras la primera exploración, en el túnel, cada franja de cada
+  > día están o no al azar (`Merchants.CHANCE`), nunca en un día ni a una hora
+  > fijos. Venden 2 tablas de madera, 1 bate viejo, 1 tubería oxidada y 1
+  > pistola de airsoft (la más cara; la tabla, la más barata), sin reponer
+  > (`ShopDB` `wez_delta`, `GameState.shop_stock`). Se presentan la primera vez
+  > (`capitulo1.dialogue`, `wez_delta_*`). Falta su imagen.
+- **El Pidl** > **Hecho**: chocopolvos, pochicolas, tiritas y pilas, con precios
+  para poder comprar pero no ir cargado; máximo 7 de cada cosa en el inventario
+  (`ItemDB.MAX_STACK`). `ShopPanel` es la pantalla de compra de las dos tiendas.
+- **Aprender habilidades** [DEFINIDO]: por la historia o con libros, películas
+  y cosas que se encuentran por el mapa; distintas para cada uno. Máximo 4–5
+  (ver `habilidades_1.md`, 3.b). Se añadirá más adelante.
+
 - **Ubicación nueva** `pidl` (supermercado), desbloqueada al conseguir el
   escáner.
 - **Tienda**: `ShopDB` (qué vende cada sitio, precios) + pantalla de compra con

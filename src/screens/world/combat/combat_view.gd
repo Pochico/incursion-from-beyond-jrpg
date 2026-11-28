@@ -71,6 +71,7 @@ var _minimap: MiniMap
 var _cards: Array[CombatantCard] = []
 var _commands: Array[SlantButton] = []
 var _options: HBoxContainer
+var _tip: OptionTooltip      ## descripción completa de la opción seleccionada (no cabe en la barra)
 var _info: Control
 var _status: StatusPanel
 var _tension_shown := 0.0
@@ -203,6 +204,8 @@ func _build() -> void:
 	_options.size = Vector2(900, 50)
 	_options.add_theme_constant_override("separation", 18)
 	add_child(_options)
+	_tip = OptionTooltip.new()
+	add_child(_tip)
 
 	# Pantalla de estado, por encima de todo.
 	_status = StatusPanel.new()
@@ -493,6 +496,7 @@ func _options_for(command_id: String) -> Array:
 
 ## Cambia las opciones del comando Objeto por los miembros del grupo.
 func _show_item_targets() -> void:
+	_tip.hide()
 	for c in _options.get_children():
 		c.queue_free()
 	for opt in _options_for("item_target"):
@@ -503,7 +507,7 @@ func _show_item_targets() -> void:
 		b.description = opt.desc
 		b.font_size = 24
 		b.custom_minimum_size = Vector2(250, 50)
-		b.focus_entered.connect(func() -> void: _set_info(b.description))
+		_hook_tip(b, opt.label)
 		b.pressed.connect(_execute.bind(opt.action))
 		_options.add_child(b)
 	_log("¿A quién?")
@@ -526,7 +530,21 @@ func _skill_option(id: String) -> Dictionary:
 		"action": "skill:" + id, "disabled": disabled, "desc": desc}
 
 
+## Al seleccionar una opción (teclado o ratón): su descripción en la barra y,
+## entera, en el cuadro flotante.
+func _hook_tip(b: PillButton, title: String) -> void:
+	var reveal := func() -> void:
+		_set_info(b.description)
+		_tip.show_for(b, title, b.description)
+	b.focus_entered.connect(reveal)
+	b.mouse_entered.connect(reveal)
+	b.mouse_exited.connect(func() -> void:
+		if not b.has_focus():
+			_tip.hide())
+
+
 func _build_options(index: int) -> void:
+	_tip.hide()
 	for c in _options.get_children():
 		c.queue_free()
 	for opt in _options_for(COMMANDS[index].id):
@@ -540,7 +558,7 @@ func _build_options(index: int) -> void:
 		b.custom_minimum_size = Vector2(250, 50)
 		if b.disabled:
 			b.modulate.a = 0.45
-		b.focus_entered.connect(func() -> void: _set_info(b.description))
+		_hook_tip(b, opt.label)
 		if opt.has("action"):
 			b.set_meta("action", opt.action)
 			b.pressed.connect(_execute.bind(opt.action))
@@ -682,6 +700,7 @@ func _choosing() -> bool:
 ## por la izquierda). La opción elegida queda marcada abajo; se confirma tocando
 ## al rival enmarcado, volviendo a pulsar la opción o con Enter.
 func _start_targeting(action: String, who: String = "") -> void:
+	_tip.hide()
 	_pending_action = action
 	_state = State.TARGET
 	for c in _options.get_children():
@@ -770,6 +789,7 @@ func _prompt() -> void:
 
 ## Ejecuta la acción de `_actor` y, si gasta el turno, pasa al siguiente.
 func _run_action(action: String) -> void:
+	_tip.hide()
 	_state = State.ANIMATING
 	get_viewport().gui_release_focus()
 	_set_commands_enabled(false)
@@ -883,6 +903,9 @@ func _play_events(events: Array) -> void:
 				_refresh_pv(ev.target)
 				_popup(ev.target, str(ev.amount), Color("ff6b7d"))
 				await get_tree().create_timer(0.7).timeout
+			"cooldown":
+				_log("%s: %s" % [SkillDB.display_name(ev.skill), ("%d habilidad%s espera%s un turno menos." % [ev.count, "" if ev.count == 1 else "es", "" if ev.count == 1 else "n"]) if ev.count > 0 else "no tenía nada en espera."])
+				await get_tree().create_timer(0.8).timeout
 			"pm_restore":
 				_log("%s: %s recupera %d PM." % [SkillDB.display_name(ev.skill), _fighter_name(ev.target), ev.amount])
 				if not Battle.is_enemy(ev.target):
@@ -1313,7 +1336,8 @@ func _draw_info() -> void:
 	])
 	_info.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(_info, shape, UIStyle.LINE, 1.5)
-	var div_x := 960.0
+	# Si las opciones ocupan más, la descripción se corre a la derecha (entera, en _tip).
+	var div_x := maxf(960.0, _options.get_combined_minimum_size().x + 48.0)
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
 	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), _info_text, HORIZONTAL_ALIGNMENT_LEFT,

@@ -125,8 +125,7 @@ func _ready() -> void:
 	if _rift:
 		_party = GameState.expedition.duplicate()
 	else:
-		_companion = CharacterDB.COMPANIONS.pick_random()
-		_companion_skills = SkillDB.random_skills(2, CharacterDB.combat_tags(_companion), CharacterDB.get_character(_companion).get("nature", ""))
+		_companion = CharacterDB.COMPANIONS.pick_random()   # con sus habilidades de la ficha
 		_party = [_companion]
 	_next_idle = randi_range(IDLE_STEPS.x, IDLE_STEPS.y)
 	_explorer.setup(_map, GameState.dungeon_state(_map_id))
@@ -566,12 +565,27 @@ func _show_items() -> void:
 				_use_battery(id)
 			elif ItemDB.restores(id):
 				_choose_item_target(id)
+			elif ItemDB.is_weapon(id):
+				_choose_weapon_carrier(id)
 			elif ItemDB.is_attack(id):
 				_log("%s: solo sirve en combate." % name_text)
 			else:
 				_log("%s: lo llevas encima; abrirá alguna puerta." % name_text))
 	if not any:
 		_log("No llevas nada.")
+
+
+## Arma del inventario: a quién del grupo se le da (la que llevaba vuelve al inventario).
+func _choose_weapon_carrier(item_id: String) -> void:
+	_clear_options()
+	for who: String in [CharacterDB.PROTAGONIST] + _party:
+		var current := GameState.weapon_of(who)
+		_add_option("%s%s" % [CharacterDB.display_name(who), (" (deja %s)" % ItemDB.display_name(current).to_lower()) if current != "" else ""],
+			func() -> void:
+				GameState.equip(who, item_id)
+				_clear_options()
+				_refresh_party()
+				_log("%s lleva %s." % [CharacterDB.display_name(who), ItemDB.display_name(item_id).to_lower()]))
 
 
 ## Nombre de la mazmorra: la grieta o el sitio (La Torre).
@@ -783,8 +797,9 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 		_explorer.defeat(cell)
 		var drop := _explorer.drop_at(cell)
 		if drop != "":
-			GameState.add_item(drop)
-			_log("¡%s derrotado%s! Al caer suelta algo: %s. Lo guardas." % [_group_name(ids), "s" if ids.size() > 1 else "", ItemDB.display_name(drop)])
+			var kept := GameState.add_item(drop) > 0
+			_log("¡%s derrotado%s! Al caer suelta algo: %s. %s" % [_group_name(ids), "s" if ids.size() > 1 else "", ItemDB.display_name(drop),
+					"Lo guardas." if kept else "No te cabe más."])
 		else:
 			_log("¡%s derrotado%s!" % [_group_name(ids), "s" if ids.size() > 1 else ""])
 	else:

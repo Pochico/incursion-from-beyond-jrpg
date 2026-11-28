@@ -1432,3 +1432,27 @@ Kenji: ¿Y? Sé sincero.
 	$> Story.change("kenji", "respeto", 2)
 Kenji: Se la voy a mandar a mi padre. Cuando esté terminada del todo.
 => END
+
+# --- Wez y Delta (fase 7): a veces, en el túnel de Leganés Norte (Merchants) --------
+
+~ wez_delta_presentacion
+# titulo: Wez y Delta (primera vez)
+Al fondo del túnel hay dos tíos sentados en unas cajas, con una lona llena de trastos.
+Wez: Eh, eh, tranqui. Que no mordemos.
+Delta: Nosotros no.
+Wez: Yo soy Wez. Este es Delta. Vendemos cosas para que no te coman.
+Delta: Barato no es. Pero sale más caro no llevar nada.
+=> END
+
+~ wez_delta_vuelven
+# titulo: Wez y Delta vuelven a estar
+Al fondo del túnel, Wez y Delta, con su lona.
+Wez: ¡Mira quién sigue vivo!
+Delta: Pasa, pasa.
+=> END
+
+~ wez_delta_despedida
+# titulo: Wez y Delta se despiden
+Delta: Cuidadito por ahí.
+Wez: Y si no estamos, no nos busques. Ya aparecemos nosotros.
+=> END

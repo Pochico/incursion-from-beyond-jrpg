@@ -16,6 +16,8 @@ extends RefCounted
 ## lugares seguros (`safe`), en casa y en las mazmorras (`dungeon`: al llegar se
 ## pregunta si entrar; `dungeon_map` = mapa de src/data/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
+## `shop` = tienda del sitio (ShopDB; acción «Comprar», tecla C). `unlock_phase` =
+## no sale en el mapa hasta esa fase de la historia (el Pidl, con el escáner).
 ## El fondo real, si existe, es assets/backgrounds/<id>.png.
 ##
 ## Poses: si existe `assets/escenas/<id>/<personaje>.png` y la escena `layout`
@@ -53,6 +55,11 @@ const ALL := {
 				"backdrop": "plaza_grieta", "rift": true, "dungeon_map": "grieta",
 				"battle_background": "res://assets/backgrounds/grieta_combate.png"}},
 		"sky_top": Color("15112a"), "sky_bottom": Color("7a64b4"), "trees": true, "tower": true,
+	},
+	"pidl": {
+		"name": "Pidl", "desc": "El supermercado del barrio. Chocopolvos, Pochicola, tiritas y pilas.",
+		"on_map": true, "pos": Vector2(0.56, 0.38), "safe": true, "shop": "pidl", "unlock_phase": "escaner",
+		"sky_top": Color("10131f"), "sky_bottom": Color("3f6a7a"),
 	},
 	"estacion": {
 		"name": "Estación de Zarzaquemada", "desc": "Cercanías y metro. Los paneles parpadean más de la cuenta.",
@@ -214,7 +221,8 @@ static func map_ids() -> Array[String]:
 	var ids: Array[String] = []
 	var cfg := MapConfig.current()
 	for id: String in ALL:
-		if ALL[id].get("on_map", false) and not (id in cfg.hidden):
+		if ALL[id].get("on_map", false) and not (id in cfg.hidden) \
+				and GameState.phase_at_least(ALL[id].get("unlock_phase", GameState.PHASES[0])):
 			ids.append(id)
 	for id: String in cfg.custom:
 		ids.append(id)

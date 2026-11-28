@@ -54,12 +54,12 @@ const ALL := {
 		"portrait": "res://assets/characters/ren.png",
 		"face": Rect2(470, 110, 400, 400),
 		"nature": "biological",
-		"gear": {"arma": "Cúter retráctil", "accesorio": "Auriculares rotos", "modulo": ""},
+		"gear": {"arma": "", "accesorio": "Auriculares rotos", "modulo": ""},
 		"bio": "Estudia en el instituto de Leganés, última fila junto a la ventana. Perdió a su padre hace tiempo y le costó levantar cabeza; ahora vuelve a ser el de antes: bromista, despistado y con los cascos al cuello. Kenji no le ha soltado en ningún momento.",
 		# Equilibrado: sube 2 atributos al azar por nivel y lo que entrene (ProgressionDB).
-		"combat": {"level": 1, "attack": "Corte rápido", "growth": "random",
+		"combat": {"level": 1, "attack": "Puñetazo", "growth": "random",
 			"stats": {"FUE": 11, "TEC": 11, "INT": 11, "VOL": 11, "RES": 11, "AGI": 11},
-			"skills": ["BIO-03", "bio_impulso_organico", "BIO-04", "BIO-05"]},
+			"skills": ["BIO-03", "bas_respiro", "bas_apoyo_moral"]},
 	},
 	"kenji": {
 		"name": "Kenji", "color": Color("27d8ff"),
@@ -114,6 +114,13 @@ const ALL := {
 	# Aún sin nombre ni diseño: habla sin retrato.
 	"profesora": {
 		"name": "Profesora", "color": Color("e9dcc0"),
+	},
+	# Wez y Delta: venden armas en el túnel (Merchants). Sin retrato hasta que haya imagen.
+	"wez": {
+		"name": "Wez", "color": Color("ffb347"),
+	},
+	"delta": {
+		"name": "Delta", "color": Color("7fd8c4"),
 	},
 	# --- Enemigos ---------------------------------------------------------------
 	"tiranosaurio": {
@@ -227,10 +234,13 @@ static func get_character(id: String) -> Dictionary:
 
 ## Ficha de personalidad de `id` ({} si todavía no tiene).
 ## Equipo de un personaje: {arma, accesorio, modulo} (texto vacío = hueco libre).
-## De momento solo se muestra en el móvil; aún no afecta al combate.
+## El arma es la que lleva en la partida (GameState.weapons; da su habilidad en
+## combate); accesorio y módulo aún no afectan al combate.
 static func gear(id: String) -> Dictionary:
 	var g: Dictionary = ALL.get(id, {}).get("gear", profile(id).get("gear", {}))
-	return {"arma": g.get("arma", ""), "accesorio": g.get("accesorio", ""), "modulo": g.get("modulo", "")}
+	var weapon := GameState.weapon_of(id)
+	return {"arma": ItemDB.display_name(weapon) if weapon != "" else g.get("arma", ""),
+		"accesorio": g.get("accesorio", ""), "modulo": g.get("modulo", "")}
 
 
 ## Línea corta para la agenda del móvil (p. ej. «Compañera de clase»).
