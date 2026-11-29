@@ -94,7 +94,7 @@ jobs:
           npm run setup:assets
           npm test
           npx vite build --base="/${{ github.event.repository.name }}/captura-movimiento/" --outDir "$GITHUB_WORKSPACE/_site/captura-movimiento"
-          test -s "$GITHUB_WORKSPACE/_site/captura-movimiento/models/holistic_landmarker.task"
+          test -s "$GITHUB_WORKSPACE/_site/captura-movimiento/models/pose_landmarker_heavy.task"
 
       - name: Montar la web
         run: |

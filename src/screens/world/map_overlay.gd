@@ -8,6 +8,7 @@ signal closed
 var _map: MapView
 var _info: InfoBar
 var _frame: Control
+var _close: Button
 
 
 func _ready() -> void:
@@ -44,6 +45,35 @@ func _ready() -> void:
 	_info.offset_top = -66
 	_info.offset_bottom = -8
 	_frame.add_child(_info)
+
+	# Cerrar (sobre todo para el táctil, donde no hay tecla M).
+	_close = Button.new()
+	_close.text = "✕"
+	_close.focus_mode = Control.FOCUS_NONE
+	_close.size = Vector2(72, 72)
+	_close.add_theme_font_size_override("font_size", 36)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(UIStyle.INK, 0.8)
+	sb.border_color = Color(UIStyle.WHITE, 0.7)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(10)
+	var sb_on := sb.duplicate() as StyleBoxFlat
+	sb_on.bg_color = UIStyle.LIME
+	var sb_hover := sb.duplicate() as StyleBoxFlat
+	sb_hover.border_color = UIStyle.LIME
+	for st in ["normal", "focus", "disabled"]:
+		_close.add_theme_stylebox_override(st, sb)
+	_close.add_theme_stylebox_override("hover", sb_hover)
+	_close.add_theme_stylebox_override("pressed", sb_on)
+	_close.add_theme_color_override("font_color", UIStyle.WHITE)
+	_close.add_theme_color_override("font_pressed_color", UIStyle.INK)
+	_close.pressed.connect(close)
+	_frame.add_child(_close)
+	_close.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_close.offset_left = -92
+	_close.offset_right = -20
+	_close.offset_top = 10
+	_close.offset_bottom = 82
 
 
 func is_open() -> bool:
@@ -93,9 +123,10 @@ func _draw_frame() -> void:
 	# Día y franja (la luz del mapa la sigue).
 	_frame.draw_string(UIStyle.FONT_MEDIUM, Vector2(176, 80), "%s %d  ·  %s" % [GameState.weekday_long(), int(GameState.date.day), GameState.slot_name()],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.6))
-	var hint := "[← →] Elegir   /   [Enter] Ir   /   [Rueda, + −] Zoom   /   [M] Cerrar"
+	var hint := "Toca un sitio para ir   /   Pellizca para acercar" if App.is_touch() \
+			else "[← →] Elegir   /   [Enter] Ir   /   [Rueda, + −] Zoom   /   [M] Cerrar"
 	var hw := UIStyle.FONT_REGULAR.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	_frame.draw_string(UIStyle.FONT_REGULAR, Vector2(s.x - 140 - hw, 76), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.75))
-	# Brújula (el mapa sale siempre con el norte arriba).
-	var n := Vector2(s.x - 70, 60)
+	_frame.draw_string(UIStyle.FONT_REGULAR, Vector2(s.x - 200 - hw, 76), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.75))
+	# Brújula (el mapa sale siempre con el norte arriba), a la izquierda del botón de cerrar.
+	var n := Vector2(s.x - 140, 60)
 	_frame.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -22), n + Vector2(12, 10), n + Vector2(0, 2), n + Vector2(-12, 10)]), UIStyle.WHITE)

@@ -98,7 +98,12 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   (`src/character3d/autorig.ts`: esqueleto estimado por la forma, pesos por
   distancia a los huesos, articulaciones editables en el modo «Esqueleto» de
   `src/ui3d/CharacterPreview3D.tsx`) → GLB animado para Godot. Solo el espacio
-  3D de MotionBridge (`src/app/Workspace.tsx`). En local: `npm ci
+  3D de MotionBridge (`src/app/Workspace.tsx`). Detección con MediaPipe Pose
+  *heavy* (`pose_landmarker_heavy.task`, GPU con vuelta a CPU; no Holistic) y
+  correcciones propias: frente/espaldas e izquierda/derecha antes de suavizar
+  (`src/motion3d/facing.ts`), rodillas y brazos que no atraviesan el cuerpo
+  (`constrainBody` en `solver.ts`) y giro del tronco suavizado al final sin
+  retraso (`smooth.ts`). En local: `npm ci
   --ignore-scripts`, `npm run setup:assets`, `npm test`, `npm run dev`
   (`node_modules`, `dist` y el modelo no se suben; `EXCLUIR` en `lista.sh`).
   Dependencias revisadas (`npm audit` limpio, todo del registro de npm con

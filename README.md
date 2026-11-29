@@ -163,6 +163,7 @@ El mapa del juego (tecla **M**) es un modelo 3D de Leganés generado por código
 
 - **Vista**: sale siempre recta (norte arriba) y con el mapa entero; la distancia se calcula sola.
 - **Zoom**: rueda, pellizco o las teclas **+ / −** acercan hacia el ratón, y arrastrando te mueves. Con el teclado, el mapa sigue a la ubicación elegida.
+- **Etiquetas** colocadas para no pisarse (a la derecha, a la izquierda, arriba o abajo del rombo); al tocar, gana la etiqueta y luego el rombo más cercano. Botón **✕** para cerrar (en táctil no hay tecla M).
 - **Cambios del editor**: al abrir el mapa se relee `src/data/mapa3d.json` si ha cambiado, así que lo que guardas en el editor se ve aunque el juego ya esté abierto.
 
 - **Luz según la franja del día**: cada franja usa una hora (mañana 8:00, día 13:00, tarde 19:30, noche 23:00). La luz se mezcla poco a poco entre cuatro momentos:
