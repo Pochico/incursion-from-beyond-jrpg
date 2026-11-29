@@ -191,6 +191,9 @@ func _build() -> void:
 	_explorer.elevator_entered.connect(_choose_floor)
 	_explorer.encounter.connect(_on_encounter)
 	_explorer.item_taken.connect(func(id: String, _n: int) -> void:
+		if id == Capture.ITEM:
+			Capture.on_found()
+			_log("Un capturador: una cápsula vacía con una aguja que tiembla. En combate, «Capturar».")
 		if not ItemDB.is_box(id):   # con la caja, la pregunta se queda a la vista
 			_comment("item", 1.3))
 	_explorer.box_found.connect(_offer_box)
@@ -558,6 +561,7 @@ func _show_items() -> void:
 		any = true
 		var name_text := ItemDB.display_name(id)
 		var label := ("%s  ·  %d carga%s" % [name_text, _charges, "" if _charges == 1 else "s"]) if id == ItemDB.SCANNER \
+				else ("%s  ·  %s" % [name_text, "cargado" if Capture.charged() else "descargado"]) if id == Capture.ITEM \
 				else "%s  ×%d" % [name_text, n]
 		_add_option(label, func() -> void:
 			_set_info(ItemDB.description(id))
@@ -571,7 +575,7 @@ func _show_items() -> void:
 				_choose_item_target(id)
 			elif ItemDB.is_weapon(id):
 				_choose_weapon_carrier(id)
-			elif ItemDB.is_attack(id):
+			elif ItemDB.is_attack(id) or id == Capture.ITEM:
 				_log("%s: solo sirve en combate." % name_text)
 			else:
 				_log("%s: lo llevas encima; abrirá alguna puerta." % name_text))
@@ -892,6 +896,8 @@ func _exit(extracted: bool) -> void:
 			GameState.set_phase("escaner")
 		elif not GameState.phase_at_least("exploracion_1"):
 			GameState.set_phase("exploracion_1")
+		if Capture.has_device() and GameState.phase_at_least("escaner") and not GameState.phase_at_least("captura"):
+			GameState.set_phase("captura")   # sale de la grieta con el capturador
 		GameState.expedition = []
 	if GameState.slot_id() != "noche":
 		GameState.advance_slot()

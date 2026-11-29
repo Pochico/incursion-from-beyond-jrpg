@@ -331,6 +331,20 @@ incursión ya existían para los cuatro.
 
 ### Fase 8 — Dispositivo de captura y primera captura
 
+> **Hecho** (valores provisionales): el **Capturador** (`ItemDB` `capturador`,
+> `src/systems/capture.gd`) está en la grieta, planta 2, al fondo del ala a la
+> que se llega bajando a la planta 1 y volviendo a subir. Viene cargado; salir
+> de la grieta con él pasa a la fase `captura`. En combate, comando
+> **Capturar** (por criatura, con su probabilidad: 15 % con los PV llenos y
+> hasta 90 % casi muerta, ×0,7 en tier 2 o más; los jefes no se pueden); gasta
+> la carga salga como salga (`Battle.capture`, evento `capture`). Reparar: en
+> casa (tecla R, ¥3.000 y una franja) o pidiéndoselo a alguien del grupo desde
+> su menú («Arreglar capturador», ¥6.000, listo a la mañana siguiente; aún no
+> por el móvil). Capturadas en `GameState.captured`. La **primera captura**
+> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`, texto
+> provisional para revisar con el usuario), que sale al volver a la calle con
+> la criatura hablando desde el aparato.
+
 - **Dispositivo**: objeto en la mazmorra (antes del jefe). Una captura por
   incursión; después queda descargado y hay que repararlo antes de volver a
   entrar [DEFINIDO]:

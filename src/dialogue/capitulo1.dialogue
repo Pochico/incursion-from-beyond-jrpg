@@ -1456,3 +1456,21 @@ Delta: Pasa, pasa.
 Delta: Cuidadito por ahí.
 Wez: Y si no estamos, no nos busques. Ya aparecemos nosotros.
 => END
+
+~ primera_captura
+# titulo: Primera captura (provisional)
+Al volver, el capturador empieza a pitar dentro de la mochila.
+Ren: ¿Y ahora qué le pasa a esto?
+La pantalla se enciende sola. Dentro se mueve algo.
+{{Story.speaker}}: ...¿Me oyes?
+Ren: No me jodas. ¿Hablas?
+{{Story.speaker}}: Hablo. Aquí dentro se está más tranquilo que fuera.
+Ren: ¿Fuera dónde? ¿En la grieta?
+{{Story.speaker}}: Al otro lado. Allí todo se rompe y se vuelve a montar solo. Nadie manda.
+{{Story.speaker}}: Algunos cruzan porque huyen. Otros porque tienen hambre.
+Ren: ¿Y tú?
+{{Story.speaker}}: Yo me perdí. Las luces rojas me empujaron hacia aquí.
+{{Story.speaker}}: Arriba hay cosas más grandes. Esas no vienen a esconderse.
+La pantalla se apaga y el capturador se queda frío.
+Ren: Vale. Esto se lo cuento mañana a los demás.
+=> END

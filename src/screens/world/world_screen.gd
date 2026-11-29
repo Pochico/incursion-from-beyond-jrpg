@@ -111,6 +111,7 @@ func _ready() -> void:
 		_banner.play(LocationDB.display_name(GameState.location_id), "Región · %s" % GameState.region_name)
 		_show_objective(false)
 		_announce_plans()
+		_first_capture_scene()
 	else:
 		_play_intro()
 
@@ -180,7 +181,71 @@ func _refresh_hints() -> void:
 		items.append({"id": "train", "key": "F", "label": TrainingDB.activity(activity).name})
 	if _shop_here() != "":
 		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if _shop_here() == Merchants.SHOP else "Comprar"})
+	if _can_repair_here():
+		items.append({"id": "repair", "key": "R", "label": "Reparar capturador"})
 	_hint_bar.set_items(items)
+
+
+## En casa, con el capturador descargado (Capture).
+func _can_repair_here() -> bool:
+	return GameState.location_id == LocationDB.HOME and Capture.needs_repair()
+
+
+## Reparar el capturador en casa: dinero y una franja del día.
+func _repair_capturer() -> void:
+	mode = Mode.MENU
+	_set_cast_interactive(false)
+	var ok := await ConfirmPopup.ask(self, "Reparar el capturador",
+			"Te pasas un buen rato con el soldador. Cuesta ¥ %s en piezas y una franja del día." % UIStyle.format_money(Capture.REPAIR_HOME),
+			"Reparar", "Ahora no", UIStyle.LIME)
+	if ok:
+		var problem := Capture.repair_home()
+		if problem != "":
+			Toast.show_in(self, problem, UIStyle.RED, 3.0, 250.0)
+		else:
+			Toast.show_in(self, "Capturador reparado: vuelve a tener carga", UIStyle.LIME, 4.0, 250.0)
+			if GameState.slot_id() != "noche":
+				_pass_time()
+			GameState.save_game()
+			_refresh_hints()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
+
+
+## Pedirle a `who` que lleve el capturador a reparar: el doble, listo mañana.
+func _ask_repair(who: String) -> void:
+	mode = Mode.MENU
+	var ok := await ConfirmPopup.ask(self, "Que %s lo lleve a arreglar" % CharacterDB.display_name(who),
+			"Cuesta ¥ %s (el doble que en casa), pero no pierdes tiempo. Te lo devuelve mañana por la mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND),
+			"Dárselo", "Ahora no", UIStyle.LIME)
+	if ok:
+		var problem := Capture.ask_repair(who)
+		Toast.show_in(self, problem if problem != "" else "%s se lleva el capturador" % CharacterDB.display_name(who),
+				UIStyle.RED if problem != "" else UIStyle.LIME, 3.5, 250.0)
+		if problem == "":
+			GameState.save_game()
+			_refresh_hints()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_focus_character(who)
+
+
+## Primera captura: al volver a la calle, la criatura habla desde el capturador.
+func _first_capture_scene() -> void:
+	var creature := Capture.pending_scene()
+	if creature == "" or not Story.has_cue("primera_captura"):
+		return
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	_show_hud(false)
+	Capture.scene_done()
+	await _conversation.play(Story.cue("primera_captura"), creature)
+	GameState.save_game()
+	_show_hud(true)
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
 
 
 ## Colinas desde la fase `grieta` (LocationDB `from_phase` → `rift`).
@@ -307,6 +372,8 @@ func _on_hint_pressed(id: String) -> void:
 			_run_training(Training.available_at(GameState.location_id))
 		"shop":
 			_open_shop()
+		"repair":
+			_repair_capturer()
 		"map":
 			_open_map()
 		"phone":
@@ -338,6 +405,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_C and _shop_here() != "":
 				_open_shop()
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_R and _can_repair_here():
+				_repair_capturer()
 			elif (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")) \
 					and get_viewport().gui_get_focus_owner() == null:
 				_focus_character(_first_character())
@@ -600,6 +670,7 @@ func _go_to_next_morning(narration: String = "") -> void:
 		await SceneRouter.fade_out(0.5)
 	GameState.wake_up_next_day()
 	Pressure.on_new_day()
+	var repaired_by := Capture.on_new_day()
 	_backdrop.set_location(GameState.location_id)
 	_spawn_cast()
 	var transition := DayTransition.new()
@@ -631,6 +702,8 @@ func _go_to_next_morning(narration: String = "") -> void:
 		return
 	GameState.save_game()
 	_enter_explore()
+	if repaired_by != "":
+		Toast.show_in(self, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
 	await _check_partner()
 	_show_objective(true)
 	_announce_plans()
@@ -856,6 +929,9 @@ func _on_character_activated(id: String) -> void:
 	if activity != "" and Training.can_partner(id) and not CharacterDB.get_character(id).get("talk_only", false):
 		actions = actions + [{"id": "entrenar", "label": "Entrenar juntos", "icon": "run",
 				"desc": "%s (%s)." % [TrainingDB.activity(activity).name, TrainingDB.STAT_NAMES[TrainingDB.activity(activity).stat]]}]
+	if Capture.can_repair(id):
+		actions = actions + [{"id": "reparar", "label": "Arreglar capturador", "icon": "sparkle",
+				"desc": "Que lo lleve a reparar: ¥ %s, listo mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND)}]
 	_interaction.open(id, Rect2(sprite.position + img.position, img.size), "", Color(0, 0, 0, 0), actions)
 
 
@@ -878,6 +954,9 @@ func _on_action_chosen(id: String, action: String) -> void:
 		return
 	if action == "entrenar":
 		await _run_training(Training.available_at(GameState.location_id), id)
+		return
+	if action == "reparar":
+		await _ask_repair(id)
 		return
 	if action.begins_with(InteractionMenu.PLAN_PREFIX):
 		_open_plan_slots(id, action.trim_prefix(InteractionMenu.PLAN_PREFIX))

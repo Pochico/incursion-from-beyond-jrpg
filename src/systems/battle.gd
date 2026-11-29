@@ -45,6 +45,7 @@ extends RefCounted
 ##   {type: "surrender", target}
 ##   {type: "cooldown", target, skill, count}         — Pausa: menos espera en `count` habilidades
 ##   {type: "retreat", target}                        — el grupo se retira (ver should_retreat)
+##   {type: "capture", source, target, enemy, ok, chance} — capturador (ver Capture); si sale bien, el rival queda fuera
 ## `source` y `target` son "player", uno de ALLIES o uno de FOES. `skill` vacío = ataque básico.
 
 const PLAYER := "player"
@@ -532,6 +533,18 @@ func analyze() -> Array:
 func surrender() -> Array:
 	surrendered = true
 	return [{"type": "surrender", "target": PLAYER}]
+
+
+## `who` usa el capturador contra `target`: sale bien con Capture.chance. Si
+## sale bien, el rival sale del combate (cuenta como vencido). La carga del
+## dispositivo la gasta quien lo usa (CombatView), salga como salga.
+func capture(who: String, target: String) -> Array:
+	var f := fighter(target)
+	var p := Capture.chance(f)
+	var ok := randf() < p
+	if ok:
+		f.pv = 0
+	return [{"type": "capture", "source": who, "target": target, "enemy": f.id, "ok": ok, "chance": p}]
 
 
 ## Primer rival en pie (objetivo por defecto del grupo).

@@ -63,6 +63,11 @@ const ALL := {
 		"tool": true,
 		"charges": 3,
 	},
+	"capturador": {
+		"name": "Capturador",
+		"desc": "Aparato de la grieta con una cápsula vacía y una aguja que tiembla cerca de las criaturas. En combate, «Capturar» encierra a una (mejor si está débil). Tiene una carga: salga bien o mal, se descarga y hay que repararlo en casa o pedir a alguien que lo lleve a arreglar.",
+		"icon": "sparkle",
+	},
 	"bateria": {
 		"name": "Pilas",
 		"desc": "Pilas que encajan en el escáner. En la mazmorra le dan %d carga más.",

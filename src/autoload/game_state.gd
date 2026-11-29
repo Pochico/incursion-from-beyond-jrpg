@@ -50,6 +50,10 @@ var weapons: Dictionary = {}
 var shop_stock: Dictionary = {}
 ## Planes que propone Ren (Invites): "ren:N" -> {activity, day, slot, guests: {id: "si"}}.
 var ren_plans: Dictionary = {}
+## Dispositivo de captura (Capture): {charged, ready_day (reparación en marcha), by}.
+var capturer: Dictionary = {"charged": false, "ready_day": 0, "by": ""}
+## Criaturas capturadas, en orden: [{id, day}].
+var captured: Array = []
 
 const START_INVENTORY := {"pochicola": 3}
 
@@ -135,6 +139,8 @@ func new_game() -> void:
 	weapons = {}
 	shop_stock = {}
 	ren_plans = {}
+	capturer = {"charged": false, "ready_day": 0, "by": ""}
+	captured = []
 	phase = PHASES[0]
 	flags = {}
 	partners = Romance.START_PARTNERS.duplicate()
@@ -433,6 +439,7 @@ func save_game() -> void:
 		"region": region_name, "date": date, "time_slot": time_slot, "money": money,
 		"location": location_id, "inventory": inventory, "messages": messages, "dungeons": dungeons,
 		"levels": levels, "stat_bonus": stat_bonus, "expedition": expedition, "weapons": weapons, "shop_stock": shop_stock, "ren_plans": ren_plans,
+		"capturer": capturer, "captured": captured,
 		"relations": relations, "moods": moods,
 		"phase": phase, "flags": flags, "partners": partners, "secrets": secrets, "events": events.to_dict(), "intro_done": intro_done,
 		"story_step": story_step,
@@ -486,6 +493,11 @@ func load_game() -> bool:
 	for id: String in rp:
 		var p: Dictionary = rp[id]
 		ren_plans[id] = {"activity": p.activity, "day": int(p.day), "slot": p.slot, "guests": p.get("guests", {})}
+	var cap: Dictionary = data.get("capturer", {})
+	capturer = {"charged": cap.get("charged", false), "ready_day": int(cap.get("ready_day", 0)), "by": cap.get("by", "")}
+	captured = []
+	for c: Dictionary in data.get("captured", []):
+		captured.append({"id": c.get("id", ""), "day": int(c.get("day", 0))})
 	phase = data.get("phase", PHASES[0])
 	flags = data.get("flags", {})
 	partners = data.get("partners", partners)
