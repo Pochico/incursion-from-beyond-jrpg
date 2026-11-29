@@ -481,8 +481,6 @@ func _travel(location_id: String) -> void:
 		GameState.save_game()
 		await _dungeon_entrance(1.4)
 		return
-	if LocationDB.is_hostile(location_id):
-		await _ambush()
 	GameState.save_game()
 	mode = Mode.EXPLORE
 	_update_empty_hint()
@@ -726,17 +724,9 @@ func _date_info() -> Dictionary:
 	return {"weekday": GameState.weekday_long(), "day": int(GameState.date.day), "month": GameState.month_short()}
 
 
-## Ubicación sin nadie: algo acecha y salta un combate contra un enemigo al azar.
-func _ambush() -> void:
-	mode = Mode.COMBAT
-	await get_tree().create_timer(1.2).timeout
-	await _quake()
-	await _run_combat(LocationDB.RANDOM_ENEMIES.pick_random())
-
-
 func _update_empty_hint() -> void:
 	var id := GameState.location_id
-	_empty_hint.text = "No queda nadie por aquí." if LocationDB.is_hostile(id) else "No hay nadie a estas horas."
+	_empty_hint.text = "No hay nadie a estas horas."
 	if Merchants.here_now():
 		_empty_hint.text = "Al fondo hay dos tíos con una lona llena de trastos."
 	_empty_hint.visible = id != LocationDB.HOME and not LocationDB.is_dungeon(id) and _cast(id).is_empty() and GameState.story_step == ""

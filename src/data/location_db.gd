@@ -9,11 +9,12 @@ extends RefCounted
 ## `cast` = personajes que pueden estar en la ubicación. `capacity` = cuántos
 ## puede haber a la vez como mucho (por defecto DEFAULT_CAPACITY; se cambia en el
 ## editor del mapa). Si el `cast` tiene más, cada franja del día se eligen
-## `capacity` (siempre los mismos durante esa franja). Sin nadie, al llegar salta un
-## combate contra un enemigo al azar (ver `RANDOM_ENEMIES`), salvo en los
-## (`cast_phase` = el `cast` solo aparece desde esa fase de la historia;
-## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance)
-## lugares seguros (`safe`), en casa y en las mazmorras (`dungeon`: al llegar se
+## `capacity` (siempre los mismos durante esa franja). Sin nadie no pasa nada:
+## en el capítulo 1 no hay combates al azar fuera de la mazmorra, solo los del
+## guion (`ChapterDB.BEATS`), que no saltan en los lugares seguros (`safe`) ni en casa.
+## `cast_phase` = el `cast` solo aparece desde esa fase de la historia;
+## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
+## Mazmorras (`dungeon`: al llegar se
 ## pregunta si entrar; `dungeon_map` = mapa de src/data/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
 ## `shop` = tienda del sitio (ShopDB; acción «Comprar», tecla C). `unlock_phase` =
@@ -29,9 +30,6 @@ const HOME := "casa"
 const DEFAULT_CAPACITY := 3
 ## Máximo que admite el editor (y que cabe en el escenario).
 const MAX_CAPACITY := 6
-
-const RANDOM_ENEMIES: Array[String] = ["tiranosaurio", "oni", "engendro", "turbina",
-		"crawler", "imp", "querubin", "troyano"]
 
 const ALL := {
 	"casa": {
@@ -204,12 +202,6 @@ static func cast(id: String) -> Array:
 		picked[j] = tmp
 	picked = picked.slice(0, limit)
 	return all.filter(func(c: String) -> bool: return c in picked)
-
-
-## Ubicación del mapa sin nadie: al llegar hay un combate.
-static func is_hostile(id: String) -> bool:
-	var loc := get_location(id)
-	return id != HOME and not loc.get("safe", false) and not loc.get("dungeon", false) and cast(id).is_empty()
 
 
 static func is_dungeon(id: String) -> bool:
