@@ -213,26 +213,15 @@ const ALL := {
 			"stats": {"FUE": 8, "TEC": 13, "INT": 8, "VOL": 6, "RES": 12, "AGI": 9},
 			"skills": ["mec_proyeccion_fragmentos", "MECH-04"]},
 	},
-	# Mecánico: mecha con orugas, cañón rotativo y un ojo rojo.
-	"ciclope": {
-		"name": "Cíclope", "color": Color("5b6f9e"), "enemy": true,
+	# Mecánico: jefe de la grieta. Mecha con orugas, cañón rotativo y un ojo rojo.
+	"centinela": {
+		"name": "Centinela", "color": Color("5b6f9e"), "enemy": true,
 		"nature": "mechanical",
-		"portrait": "res://assets/enemies/ciclope.png",
+		"portrait": "res://assets/enemies/centinela.png",
 		"battle_rect": Rect2(360, 150, 900, 600),
-		"combat": {"level": 1, "tier": 2, "attack": "Cañón rotativo",
+		"combat": {"level": 1, "tier": 2, "boss": true, "attack": "Cañón rotativo",
 			"stats": {"FUE": 13, "TEC": 12, "INT": 7, "VOL": 6, "RES": 14, "AGI": 6},
 			"skills": ["mec_proyeccion_fragmentos", "mec_impacto_cinetico", "MECH-02", "MECH-03"]},
-	},
-	# Mecánico: jefe de la grieta. La torreta grande del techo (provisional).
-	"centinela": {
-		"name": "Centinela", "color": Color("c6f432"), "enemy": true,
-		"nature": "mechanical",
-		"portrait": "res://assets/enemies/torreta.png",
-		"hover": 0.85,   # cuelga del techo
-		"battle_rect": Rect2(300, 90, 1020, 680),
-		"combat": {"level": 1, "tier": 2, "boss": true, "attack": "Cañonazo",
-			"stats": {"FUE": 11, "TEC": 14, "INT": 9, "VOL": 7, "RES": 13, "AGI": 8},
-			"skills": ["mec_proyeccion_fragmentos", "mec_impacto_cinetico", "MECH-02", "MECH-04"]},
 	},
 	# Biológico: bicho alto de carne con mandíbulas abiertas. No sale en el capítulo 1 (full mech).
 	"fauces": {

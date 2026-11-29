@@ -670,13 +670,45 @@ $> Story.set_flag("grieta_vista")
 # titulo: Mirar la grieta
 La grieta sigue entre los dos pinos. Dentro sigue sonando la maquinaria.
 Sale aire caliente. Huele a aceite quemado.
-- Todavía no. [#prudente]
-	Ren: Todavía no.
-- Escribir al grupo: hoy entramos. [#decidido]
-	Ren: Vale. Se acabó esperar.
-	Escribes en el grupo\: «Hoy entramos. Os espero en Colinas, junto a los pinos».
-	$> Story.text("kenji", "Vamos. Voy para allá.")
-	$> Story.set_flag("grieta_entrar")
+if Story.rift_called()
+	Llegan {{Story.rift_team()}}.
+	- Todavía no. [#prudente]
+		Ren: Todavía no.
+	- Entrar. [#decidido]
+		Ren: Vale. Se acabó esperar.
+		$> Story.set_flag("grieta_entrar")
+else
+	Para entrar, avisa antes por el móvil a quien quieras que venga.
+=> END
+
+~ grieta_aviso
+# titulo: Avisar para entrar en la grieta (por el móvil)
+Ren: Estoy en la grieta. ¿Te vienes?
+{{Story.speaker}}: Voy para allá.
+=> END
+
+~ grieta_aviso_kenji
+# titulo: Avisar a Kenji para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Kenji: Obvio. Voy para allá, socio.
+=> END
+
+~ grieta_aviso_rika
+# titulo: Avisar a Rika para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Rika: Voy. No entres sin mí.
+=> END
+
+~ grieta_aviso_yuna
+# titulo: Avisar a Yuna para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Yuna: Vale. Espérame fuera.
+=> END
+
+~ grieta_aviso_shiori
+# titulo: Avisar a Shiori para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Shiori: Voy. Diez minutos.
 => END
 
 ~ grieta_ultimatum

@@ -265,7 +265,11 @@ incursión ya existían para los cuatro.
 > ascensor tras una puerta con tarjeta que salta plantas (`elevator`). Primera
 > versión de 4 plantas; el usuario la rehace en el editor. Pendiente de decidir: las habilidades BIO de inicio.
 
-- **Elegir equipo** [DEFINIDO]: pantalla antes de entrar. El equipo es de hasta
+- **Elegir equipo** [DEFINIDO]: **por mensaje** [DEFINIDO por el usuario]: en
+  la ubicación de la grieta, Ren avisa por el móvil a quien quiere que venga
+  (`RiftCall`, chat «Avisar: vente a la grieta»); al entrar desde «La grieta»
+  van los avisados de esa franja. El día límite el grupo se planta en casa y se
+  elige allí con `TeamPicker`. El equipo es de hasta
   4 contando **siempre a Ren**: Ren y hasta 3 más (Ren no se puede quitar). En el
   capítulo 1 solo pueden ir los que Ren ya conoce [DEFINIDO]: **Rika, Yuna, Kenji
   y Shiori** (Akane no). La lista sale de datos del capítulo, no del código.
@@ -364,12 +368,11 @@ incursión ya existían para los cuatro.
 
 ### Fase 9 — Jefe y cierre del capítulo
 
-- **Jefe** [DEFINIDO por el usuario]: el **Centinela** (torreta del techo),
-  en la planta 3 de la grieta con dos Torretas. Hoy usa el modelo y la imagen
-  de la Torreta en grande; el usuario lo cambiará para que se note que es el
-  jefe. Criaturas de la grieta: casi todas mecánicas (Torretas, Turbinas,
-  Crawlers, Cíclopes, un Troyano) y un par de Imps al final. Irá añadiendo
-  más criaturas mecánicas.
+- **Jefe** [DEFINIDO por el usuario]: el **Centinela** (el mecha con orugas y
+  cañón rotativo), en la planta 3 de la grieta con dos Torretas. El usuario le
+  añadirá algo para que se note que es el jefe. Criaturas de la grieta: casi
+  todas mecánicas (Torretas, Turbinas, Crawlers, un Troyano) y un par de Imps
+  al final. Irá añadiendo más criaturas mecánicas.
 - **Nivel justo**: que gane si juegas mal. Ajustarlo exige simular combates:
   **solo si el usuario lo pide** (regla del proyecto).
 - **Cierre**: escena final, fase `jefe_1`, guardado y aviso de fin de capítulo.

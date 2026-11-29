@@ -4717,8 +4717,9 @@
 				},
 				"-4,-14": {
 					"type": "enemy",
-					"enemy": "ciclope",
+					"enemy": "turbina",
 					"group": [
+						"crawler",
 						"torreta"
 					],
 					"drop": "caja"
@@ -5563,7 +5564,10 @@
 				},
 				"20,-40": {
 					"type": "enemy",
-					"enemy": "ciclope"
+					"enemy": "torreta",
+					"group": [
+						"crawler"
+					]
 				},
 				"16,-43": {
 					"type": "enemy",
