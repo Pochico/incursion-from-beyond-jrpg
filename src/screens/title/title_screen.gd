@@ -4,6 +4,10 @@ extends Control
 const WORLD_SCREEN := "res://src/screens/world/world_screen.tscn"
 const TEXTURE_STUDIO := "res://src/tools/texture_studio/texture_studio.tscn"
 const DUNGEON_EDITOR := "res://src/tools/editor_mazmorras/editor_mazmorras.tscn"
+## Partidas de prueba (para probar un punto de la historia sin jugar hasta él):
+## un botón por cada .json, con su campo «titulo». Al pulsarlo pasa a ser la
+## partida guardada y se carga.
+const TEST_SAVES_DIR := "res://src/data/partidas_prueba/"
 
 @onready var _logo: Control = %Logo
 @onready var _menu: VBoxContainer = %Menu
@@ -28,6 +32,7 @@ func _ready() -> void:
 	_quit.pressed.connect(_on_quit)
 
 	_add_tools_button()
+	_add_test_saves()
 	_play_intro()
 
 
@@ -58,6 +63,44 @@ func _add_tools_button() -> void:
 		b.offset_top = 40.0
 		b.offset_bottom = 90.0
 		right += w + 16.0
+
+
+func _add_test_saves() -> void:
+	var bottom := 130.0
+	for file in DirAccess.get_files_at(TEST_SAVES_DIR):
+		if file.get_extension() != "json":
+			continue
+		var path := TEST_SAVES_DIR + file
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not data is Dictionary:
+			continue
+		var b := PillButton.new()
+		b.label = "Prueba: " + String(data.get("titulo", file.get_basename()))
+		b.icon_name = "play"
+		b.font_size = 20
+		b.pressed.connect(_load_test_save.bind(path))
+		add_child(b)
+		# Abajo a la derecha, una encima de otra.
+		var w := b.get_combined_minimum_size().x
+		b.anchor_left = 1.0
+		b.anchor_right = 1.0
+		b.anchor_top = 1.0
+		b.anchor_bottom = 1.0
+		b.offset_right = -48.0
+		b.offset_left = -48.0 - w
+		b.offset_bottom = -bottom
+		b.offset_top = -bottom - 48.0
+		bottom += 60.0
+
+
+func _load_test_save(path: String) -> void:
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(FileAccess.get_file_as_string(path))
+	f.close()
+	if GameState.load_game():
+		SceneRouter.go_to(WORLD_SCREEN)
 
 
 func _buttons() -> Array[SlantButton]:

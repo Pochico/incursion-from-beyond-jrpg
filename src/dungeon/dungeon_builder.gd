@@ -162,6 +162,11 @@ static func build(map: DungeonMap) -> Node3D:
 			saves.add_child(_save_point(c))
 		elif th.type == DungeonMap.ELEVATOR:
 			lifts.add_child(_elevator(map, c))
+		elif th.type == DungeonMap.CAPTIVE:
+			# Criatura capturada que el grupo ha dejado aquí: más pequeña, quieta.
+			var captive := _enemy(c, th.enemy)
+			captive.scale = Vector3.ONE * 0.6
+			enemies.add_child(captive)
 	# Zonas de extracción (y la entrada): un círculo cian en el suelo.
 	var exits := Node3D.new()
 	exits.name = "Extraccion"

@@ -60,6 +60,9 @@ const EXTRACTION := "extraction"
 ## Punto de guardado: terminal que guarda la partida y asegura lo conseguido.
 const SAVE := "save"
 const ELEVATOR := "elevator"
+## Criatura capturada que el grupo ha dejado en una sala (no viene del JSON: la pone
+## DungeonScreen desde el flag `criatura_cautiva`). {type, enemy}. Bloquea el paso y se le habla.
+const CAPTIVE := "captive"
 
 var id := "mazmorra"
 var theme := "pruebas"
