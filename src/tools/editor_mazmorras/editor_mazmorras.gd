@@ -15,6 +15,11 @@ extends Control
 ##  - Objetos: deja en el suelo el objeto elegido (se coge en el juego); derecho lo quita.
 ##  - Interruptores: pone una palanca (o la selecciona); con una seleccionada,
 ##    clic en una puerta la vincula o desvincula; derecho la quita.
+##  - Ascensor: cabina en la casilla. Las cabinas en la misma casilla de varias
+##    plantas forman un hueco (pueden saltarse plantas); derecho la quita.
+##
+## Una puerta seleccionada puede abrirse solo desde un lado («Se abre desde»):
+## sirve para atajos que se abren al volver por el otro camino.
 ##
 ## Plantas: «Planta» en el panel o Re Pág / Av Pág. La planta de debajo se ve
 ## en gris para alinear.
@@ -39,11 +44,11 @@ const SIDEBAR_W := 560.0
 const PREVIEW_H := 380.0
 const UNDO_MAX := 100
 
-const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "lights"]
+const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "elevator", "lights"]
 const TOOL_LABELS := {"cells": "Casillas  [1]", "walls": "Muros  [2]", "doors": "Puertas  [3]", "paint": "Texturas  [4]",
 		"start": "Inicio  [5]", "enemies": "Enemigos  [6]", "stairs": "Escaleras  [7]", "items": "Objetos  [8]",
 		"switches": "Interruptores  [9]", "extraction": "Extracción  [0]", "save": "Guardado",
-		"lights": "Luces"}
+		"elevator": "Ascensor", "lights": "Luces"}
 const TOOL_HELP := {
 	"cells": "Clic izquierdo: pintar casillas. Clic derecho: borrar. Se puede arrastrar. Las paredes del contorno salen solas.",
 	"walls": "Clic en el borde entre dos casillas pintadas: muro. Clic derecho: quitarlo. Se puede arrastrar.",
@@ -53,6 +58,7 @@ const TOOL_HELP := {
 	"enemies": "Elige el enemigo (y lo que suelta al morir, si algo) y haz clic en una casilla. Clic derecho: quitarlo. Al probar el mapa, chocar con él empieza el combate.",
 	"lights": "Clic en una casilla: punto de luz con los valores de abajo (o selecciona el que hay, para cambiarlo). Clic derecho: quitarlo. En el plano, el círculo es su alcance. En el juego se encienden las 6 más cercanas al grupo.",
 	"save": "Clic en una casilla: punto de guardado (terminal; se usa desde la casilla de al lado: guarda la partida y lo conseguido ya no se pierde). Ponle al lado una zona de extracción. Clic derecho: quitarlo.",
+	"elevator": "Clic en una casilla: cabina de ascensor. Pon otra en la misma casilla de otra planta (puede saltarse plantas): al entrar en una, el jugador elige a cuál ir. Para que pida tarjeta, ponle una puerta con «Objeto necesario». Clic derecho: quitarla.",
 	"stairs": "Clic en una casilla: escalera hacia donde apunta la flecha (se entra andando en esa dirección). Clic otra vez: girarla. Clic derecho: quitarla. Crea la planta y la escalera de vuelta.",
 	"items": "Elige el objeto y la cantidad, y haz clic en una casilla: queda en el suelo y en el juego se coge desde la casilla de al lado. Clic derecho: quitarlo.",
 	"extraction": "Clic en una casilla: zona de extracción segura (saliendo desde ella el jugador se lleva lo que ha conseguido; la casilla de inicio ya lo es). Clic derecho: quitarla.",
@@ -127,6 +133,7 @@ var _item_count: SpinBox
 var _door_switch_only: CheckBox
 var _door_secret: CheckBox
 var _door_hidden: CheckBox
+var _door_side: OptionButton
 var _sel_switch: Dictionary = {}     ## {cell}
 var _sel_light: Dictionary = {}      ## {cell}
 var _light_box: VBoxContainer
@@ -403,6 +410,18 @@ func _build_sidebar(col: VBoxContainer) -> void:
 		_map.set_door(_sel_edge.cell, _sel_edge.dir, "requires", t.strip_edges())
 		_mark_dirty())
 	_door_box.add_child(_field("Objeto necesario (id)", _door_req))
+	_door_side = OptionButton.new()
+	for t in ["Los dos lados", "Un lado", "El otro lado"]:
+		_door_side.add_item(t)
+	_door_side.item_selected.connect(func(i: int) -> void:
+		_push_undo()
+		var e := _map.edge(_sel_edge.cell, _sel_edge.dir)
+		if i == 0:
+			e.get("door", {}).erase("opens_from")
+		else:
+			_map.set_door(_sel_edge.cell, _sel_edge.dir, "opens_from", "a" if i == 1 else "b")
+		_changed())
+	_door_box.add_child(_field("Se abre desde", _door_side))
 	_door_switch_only = CheckBox.new()
 	_door_switch_only.text = "Solo se abre con una palanca"
 	_door_switch_only.toggled.connect(func(on: bool) -> void:
@@ -540,6 +559,10 @@ func _build_test_overlay() -> void:
 		_test_info.text = "Probando «%s»  ·  %s  ·  casilla (%d, %d)  ·  mirando al %s" % [_map.id, _explorer.map.level_name(),
 				c.x, c.y, DungeonMap.DIR_NAMES[d].to_lower()])
 	_explorer.encounter.connect(_on_encounter)
+	# Al probar, el ascensor va a la siguiente planta del hueco (en el juego se elige).
+	_explorer.elevator_entered.connect(func(_c: Vector2i, stops: Array) -> void:
+		var i := stops.find(_explorer.map.level)
+		_explorer.ride.call_deferred(stops[(i + 1) % stops.size()]))
 
 	var hud := Control.new()
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -819,6 +842,11 @@ func _refresh_selection() -> void:
 	_door_switch_only.set_pressed_no_signal(d.get("switch_only", false))
 	_door_secret.set_pressed_no_signal(d.get("secret", false))
 	_door_hidden.set_pressed_no_signal(d.get("hidden", false))
+	# Cara «a» = la casilla dueña del borde: al sur de un borde N, al este de uno W.
+	var north := DungeonMap.edge_key(c, _sel_edge.dir).ends_with("N")
+	_door_side.set_item_text(1, "Solo desde el " + ("sur" if north else "este"))
+	_door_side.set_item_text(2, "Solo desde el " + ("norte" if north else "oeste"))
+	_door_side.select({"a": 1, "b": 2}.get(d.get("opens_from", ""), 0))
 	_door_box.visible = true
 
 
@@ -1305,6 +1333,17 @@ func _apply_tool(h: Dictionary, primary: bool, first: bool) -> void:
 					_changed()
 			elif _map.thing(c).get("type", "") == DungeonMap.SAVE and _map.erase_thing(c):
 				_changed()
+		"elevator":
+			if primary:
+				if _map.thing(c).get("type", "") not in ["", DungeonMap.ELEVATOR]:
+					_set_status("Ahí ya hay algo.", true)
+				elif _map.set_elevator(c):
+					var stops := _map.elevator_stops(c)
+					_set_status("Ascensor: para en %s." % ", ".join(stops.map(func(i: int) -> String: return _map.level_name(i))) \
+							if stops.size() > 1 else "Ascensor puesto. Pon otra cabina en esta casilla en otra planta.")
+					_changed()
+			elif _map.thing(c).get("type", "") == DungeonMap.ELEVATOR and _map.erase_thing(c):
+				_changed()
 		"lights":
 			if not first or not _map.has_cell(c):
 				return
@@ -1415,6 +1454,16 @@ func _draw_plan() -> void:
 				_plan.draw_line(seg[0], seg[1], UIStyle.WHITE, wall_w)
 			elif d == DungeonMap.N or d == DungeonMap.W:   # cada puerta, una vez
 				_draw_door(seg[0], seg[1], wall_w, _map.is_secret(DungeonMap.edge_key(c, d)))
+				# Puerta de un solo lado: flecha ámbar en el lado desde el que se abre.
+				var from: Variant = _map.door_side_cell(DungeonMap.edge_key(c, d))
+				if from != null:
+					var mid: Vector2 = (seg[0] + seg[1]) * 0.5
+					var to_side: Vector2 = (_cell_rect(from).get_center() - mid).normalized()
+					var k := _cell_px * 0.16
+					var tip := mid + to_side * k * 0.4
+					var base := mid + to_side * k * 1.6
+					var w := to_side.orthogonal() * k * 0.7
+					_plan.draw_colored_polygon(PackedVector2Array([tip, base + w, base - w]), Color("f2c230"))
 	_draw_things()
 	# Selección y cursor
 	if not _sel_edge.is_empty():
@@ -1522,6 +1571,13 @@ func _draw_things() -> void:
 						HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, 4, UIStyle.INK)
 				_plan.draw_string(UIStyle.FONT_BOLD, r.position + Vector2(0, r.size.y - 2), label.strip_edges(),
 						HORIZONTAL_ALIGNMENT_CENTER, r.size.x, fs, UIStyle.RED if th.get("boss", false) else UIStyle.WHITE)
+		elif th.type == DungeonMap.ELEVATOR:
+			var center := r.get_center()
+			var k := _cell_px * 0.16
+			var amber := Color("f2c230")
+			_plan.draw_rect(r.grow(-_cell_px * 0.12), amber, false, 2.0)
+			_plan.draw_colored_polygon(PackedVector2Array([center + Vector2(0, -k * 2), center + Vector2(k, -k * 0.4), center + Vector2(-k, -k * 0.4)]), amber)
+			_plan.draw_colored_polygon(PackedVector2Array([center + Vector2(0, k * 2), center + Vector2(k, k * 0.4), center + Vector2(-k, k * 0.4)]), amber)
 		elif th.type == DungeonMap.SAVE:
 			var center := r.get_center()
 			var k := _cell_px * 0.3
