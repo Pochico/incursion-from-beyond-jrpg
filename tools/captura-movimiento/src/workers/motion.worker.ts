@@ -1,6 +1,7 @@
-import { FilesetResolver, HolisticLandmarker } from '@mediapipe/tasks-vision';
-import type { HolisticLandmarkerResult } from '@mediapipe/tasks-vision';
+import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision';
+import type { PoseLandmarkerResult } from '@mediapipe/tasks-vision';
 import { bodyConfidence, LandmarkSmoother } from '../motion/filters.ts';
+import { FacingTracker } from '../motion3d/facing.ts';
 import { MotionSolver } from '../motion/solver.ts';
 import type { Landmark, LandmarkSet, MotionFrame, MotionWorkerRequest, MotionWorkerResponse } from '../tracking/types.ts';
 
@@ -10,7 +11,10 @@ const workerScope = self as unknown as {
   postMessage: (message: MotionWorkerResponse) => void;
 };
 
-let landmarker: HolisticLandmarker | null = null;
+// Modelo de pose «heavy» (solo cuerpo, el más preciso de MediaPipe): la
+// herramienta solo usa el cuerpo, y el de Holistic es más flojo.
+let landmarker: PoseLandmarker | null = null;
+let facing = new FacingTracker();
 let smoother = new LandmarkSmoother('balanced');
 let lastTimestampMs = -Infinity;
 let initializing = false;
@@ -20,19 +24,26 @@ function copyPoints(points: Landmark[] | undefined): Landmark[] {
   return (points ?? []).map(point => ({ ...point }));
 }
 
-function snapshot(result: HolisticLandmarkerResult): LandmarkSet {
-  const blendshapes: Record<string, number> = {};
-  for (const category of result.faceBlendshapes[0]?.categories ?? []) {
-    blendshapes[category.categoryName] = category.score;
-  }
+function snapshot(result: PoseLandmarkerResult): LandmarkSet {
   return {
-    pose: copyPoints(result.poseLandmarks[0]),
-    poseWorld: copyPoints(result.poseWorldLandmarks[0]),
-    face: copyPoints(result.faceLandmarks[0]),
-    leftHand: copyPoints(result.leftHandLandmarks[0]),
-    rightHand: copyPoints(result.rightHandLandmarks[0]),
-    blendshapes,
+    pose: copyPoints(result.landmarks[0]),
+    poseWorld: copyPoints(result.worldLandmarks[0]),
+    face: [], leftHand: [], rightHand: [], blendshapes: {},
   };
+}
+
+async function createLandmarker(fileset: Awaited<ReturnType<typeof FilesetResolver.forVisionTasks>>, modelUrl: string,
+  delegate: 'GPU' | 'CPU'): Promise<PoseLandmarker> {
+  return PoseLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: modelUrl, delegate },
+    canvas: new OffscreenCanvas(1, 1),
+    runningMode: 'VIDEO',
+    numPoses: 1,
+    outputSegmentationMasks: false,
+    minPoseDetectionConfidence: 0.5,
+    minPosePresenceConfidence: 0.5,
+    minTrackingConfidence: 0.5,
+  });
 }
 
 async function initialize(message: Extract<MotionWorkerRequest, { type: 'initialize' }>): Promise<void> {
@@ -48,25 +59,18 @@ async function initialize(message: Extract<MotionWorkerRequest, { type: 'initial
     // to public assets. BASE_URL also keeps the paths correct on a static subpath.
     const assetRoot = new URL(import.meta.env.BASE_URL, self.location.origin);
     const wasmRoot = new URL('mediapipe/wasm', assetRoot).href;
-    const modelUrl = new URL('models/holistic_landmarker.task', assetRoot).href;
+    const modelUrl = new URL('models/pose_landmarker_heavy.task', assetRoot).href;
     // tasks-vision 1.1.x ships an ES module WASM loader for module workers.
     const fileset = await FilesetResolver.forVisionTasks(wasmRoot, true);
-    landmarker = await HolisticLandmarker.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath: modelUrl,
-        delegate: 'CPU',
-      },
-      canvas: new OffscreenCanvas(1, 1),
-      runningMode: 'VIDEO',
-      outputFaceBlendshapes: true,
-      outputPoseSegmentationMasks: false,
-      minFaceDetectionConfidence: 0.5,
-      minFacePresenceConfidence: 0.5,
-      minHandLandmarksConfidence: 0.5,
-      minPoseDetectionConfidence: 0.5,
-      minPosePresenceConfidence: 0.5,
-    });
+    // La gráfica es mucho más rápida (sobre todo en el móvil); si el navegador
+    // no la deja usar en segundo plano, se queda en la CPU.
+    try {
+      landmarker = await createLandmarker(fileset, modelUrl, 'GPU');
+    } catch {
+      landmarker = await createLandmarker(fileset, modelUrl, 'CPU');
+    }
     smoother = new LandmarkSmoother(message.smoothing);
+    facing = new FacingTracker();
     solver = null;
     lastTimestampMs = -Infinity;
     workerScope.postMessage({ type: 'ready', id: message.id });
@@ -86,7 +90,9 @@ function processFrame(message: Extract<MotionWorkerRequest, { type: 'frame' }>):
     const result = landmarker.detectForVideo(message.bitmap, message.timestampMs);
     const inferenceMs = performance.now() - startedAt;
     try {
-      const raw = snapshot(result);
+      // Frente/espaldas e izquierda/derecha se corrigen antes de suavizar: si no,
+      // un cambio de etiquetas se suaviza como un brazo que cruza el cuerpo.
+      const raw = facing.process(snapshot(result));
       const frame: MotionFrame = {
         timestampMs: message.timestampMs,
         raw,
@@ -98,7 +104,7 @@ function processFrame(message: Extract<MotionWorkerRequest, { type: 'frame' }>):
       frame.canonical = solver.process(frame);
       workerScope.postMessage({ type: 'frame', id: message.id, frame });
     } finally {
-      for (const mask of result.poseSegmentationMasks ?? []) mask.close();
+      for (const mask of result.segmentationMasks ?? []) mask.close();
     }
   } finally {
     message.bitmap.close();

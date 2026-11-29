@@ -14,9 +14,20 @@ y three.js (MIT). Avisos de terceros en `THIRD_PARTY_NOTICES.md` y
 1. **Vídeo**: *Grabar* (abre la cámara del móvil) o *Elegir vídeo* (galería o
    archivo; MP4, MOV, WebM; hasta 60 s y 250 MB). Consejos de grabación en la
    propia página.
-2. **Análisis**: MediaPipe Holistic saca el esqueleto 3D del cuerpo en cada
-   muestra (12, 24 o 30 por segundo), en un worker y en el propio dispositivo.
-   La vista 3D se pausa mientras tanto (en el móvil hace falta toda la CPU).
+2. **Análisis**: MediaPipe Pose (modelo *heavy*, el más preciso; con la
+   gráfica si el navegador la deja usar en segundo plano, si no con la CPU)
+   saca el esqueleto 3D del cuerpo en cada muestra (12, 24 o 30 por segundo),
+   en un worker y en el propio dispositivo. La vista 3D se pausa mientras tanto.
+   Correcciones sobre lo que da MediaPipe:
+   - **De espaldas y cambios izquierda/derecha** (`src/motion3d/facing.ts`,
+     antes de suavizar): cada fotograma se lee también «de espaldas» y gana la
+     lectura que sigue al fotograma anterior, con la cara visible (de frente) y
+     la anchura del torso como pistas.
+   - **Anatomía** (`constrainBody` en `src/motion3d/solver.ts`): las rodillas
+     solo se doblan hacia delante y codos y manos no atraviesan el torso.
+   - **Giro del tronco** (`src/motion3d/smooth.ts`): al terminar, se suaviza
+     hacia delante y hacia atrás (sin retraso); brazos y piernas conservan su
+     dirección medida.
 3. **Personaje**: el humanoide de prueba o un modelo propio `.glb`/`.fbx`.
    - Con esqueleto propio: los huesos se asignan solos por nombre (Mixamo,
      Blender, Bip01…) y se pueden corregir a mano en «Orientación y huesos».

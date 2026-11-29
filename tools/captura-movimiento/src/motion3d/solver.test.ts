@@ -251,3 +251,17 @@ test('anatomical reference calibrates body orientation and does not freeze a lim
   assert.ok(pose.confidence.forearmL >= 0.35);
   assert.equal(pose.needsReview, false);
 });
+
+test('la rodilla doblada hacia atrás se corrige y la mano no atraviesa el pecho', () => {
+  const solver = new MotionSolver3D();
+  // Rodilla izquierda hacia atrás (z negativo = detrás en el solver) y muñeca derecha dentro del torso.
+  const frame = input(0, point => point);
+  frame.cleaned.poseWorld[25] = { x: 0.105, y: 0.44, z: 0.12, visibility: 0.98, presence: 0.99 };
+  frame.cleaned.poseWorld[16] = { x: -0.02, y: -0.2, z: -0.01, visibility: 0.98, presence: 0.99 };
+  const result = solver.solve(frame);
+  assert.ok(result.positions.shinL.z > 0, 'rodilla hacia delante');
+  // La muñeca (inicio de handR) sale por delante del pecho: 0,09 m de media profundidad / 0,4 m de torso.
+  assert.ok(Math.abs(result.positions.handR.z - 0.09 / 0.4) < 1e-6, String(result.positions.handR.z));
+  const fixed = solver.solve(input(40));
+  assert.ok(fixed.valid);
+});

@@ -6,6 +6,13 @@ import { createSampleTimes, loadVideoMetadata, sampleVideo } from '../video/vide
 import { MotionSolver3D } from '../motion3d/solver';
 import type { Motion3DFrame } from '../motion3d/types';
 import { createDemo3D } from '../motion3d/demo';
+import { smoothMotion3D } from '../motion3d/smooth';
+
+/** Al terminar (o cortar) el análisis: el tronco suavizado sin retraso, con el vídeo entero. */
+function finish(collected: AnalysisSample3D[]): AnalysisSample3D[] {
+  const motion = smoothMotion3D(collected.map(sample => sample.motion));
+  return collected.map((sample, index) => ({ tracking: sample.tracking, motion: motion[index] }));
+}
 
 export type AnalysisPhase = 'idle' | 'loading' | 'analyzing' | 'complete' | 'cancelled' | 'error';
 export interface SourceVideo3D { url: string; name: string; width: number; height: number; duration: number; size: number; kind: 'video' | 'demo' }
@@ -151,10 +158,10 @@ export function useMotionStudio3D(active: boolean) {
           }
         },
       });
-      if (token === generation.current) { setSamples([...collected]); setPhase('complete'); }
+      if (token === generation.current) { setSamples(finish(collected)); setPhase('complete'); }
     } catch (cause) {
       if (token !== generation.current) return;
-      setSamples([...collected]);
+      setSamples(finish(collected));
       setPhase(controller.signal.aborted ? 'cancelled' : 'error');
       if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'No se ha podido analizar el vídeo.');
     } finally {

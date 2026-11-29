@@ -6,7 +6,12 @@ import type { Bone3D, Joint3D, Motion3DFrame, Quat } from './types.ts';
 const THRESHOLD = 0.35;
 const HOLD_MS = 150;
 const EPSILON = 1e-7;
-interface Sample { point: Vector3; confidence: number; held: boolean }
+/** Media profundidad del torso (m) y fracción de la anchura de hombros que ocupa, para que los brazos no lo atraviesen. */
+const TORSO_HALF_DEPTH = 0.09;
+const TORSO_WIDTH_SHARE = 0.8;
+/** Rodilla hacia atrás tolerada (m) antes de darle la vuelta. */
+const KNEE_BACK_TOLERANCE = 0.02;
+export interface Sample { point: Vector3; confidence: number; held: boolean }
 interface Observation { sample: Sample; timestampMs: number }
 const empty = (): Sample => ({ point: new Vector3(), confidence: 0, held: false });
 const combine = (a: Sample, b: Sample, t = 0.5): Sample => ({
@@ -73,7 +78,12 @@ export class MotionSolver3D {
       throw new Error('3D frame timestamps must be finite, nonnegative, and strictly increasing.');
     }
     this.lastTimestamp = timestamp;
-    const points = Array.from({ length: 33 }, (_, index) => this.sample(frame.cleaned.poseWorld, index, timestamp));
+    // Copias: sample() devuelve lo que guarda en el historial y aquí se corrigen.
+    const points = Array.from({ length: 33 }, (_, index) => {
+      const sample = this.sample(frame.cleaned.poseWorld, index, timestamp);
+      return { ...sample, point: sample.point.clone() };
+    });
+    constrainBody(points);
     const hips = combine(points[23], points[24]);
     const shoulders = combine(points[11], points[12]);
     const up = shoulders.point.clone().sub(hips.point);
@@ -166,6 +176,55 @@ export class MotionSolver3D {
 
   /** Alias for callers that share the existing 2D solver's process convention. */
   process(frame: MotionFrame): Motion3DFrame { return this.solve(frame); }
+}
+
+/**
+ * Correcciones anatómicas sobre los puntos (en el espacio del solver, Y arriba):
+ * - las rodillas solo se doblan hacia delante (MediaPipe a veces las da del revés);
+ * - codos, muñecas y manos no pueden quedar dentro del torso (se sacan por el
+ *   lado más cercano).
+ * Solo con los puntos de referencia bien vistos.
+ */
+export function constrainBody(points: Sample[]): void {
+  const ok = (...indices: number[]) => indices.every(i => points[i].confidence >= THRESHOLD);
+  if (!ok(11, 12, 23, 24)) return;
+  const hips = points[23].point.clone().add(points[24].point).multiplyScalar(0.5);
+  const shoulders = points[11].point.clone().add(points[12].point).multiplyScalar(0.5);
+  const up = shoulders.clone().sub(hips);
+  const torsoLength = up.length();
+  if (torsoLength < 1e-4) return;
+  up.normalize();
+  const side = points[11].point.clone().sub(points[12].point).add(points[23].point.clone().sub(points[24].point));
+  side.addScaledVector(up, -side.dot(up));
+  if (side.lengthSq() < EPSILON) return;
+  side.normalize();
+  const forward = side.clone().cross(up).normalize();
+
+  for (const [hip, knee, ankle] of [[23, 25, 27], [24, 26, 28]]) {
+    if (!ok(hip, knee, ankle)) continue;
+    const h = points[hip].point, k = points[knee].point, a = points[ankle].point;
+    const leg = a.clone().sub(h);
+    if (leg.lengthSq() < EPSILON) continue;
+    const t = k.clone().sub(h).dot(leg) / leg.lengthSq();
+    const onLine = h.clone().addScaledVector(leg, t);
+    const back = k.clone().sub(onLine).dot(forward);
+    if (back < -KNEE_BACK_TOLERANCE) k.addScaledVector(forward, -2 * back);
+  }
+
+  const center = hips.clone().add(shoulders).multiplyScalar(0.5);
+  const halfWidth = points[11].point.distanceTo(points[12].point) * 0.5 * TORSO_WIDTH_SHARE;
+  const halfHeight = torsoLength * 0.5;
+  for (const index of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]) {
+    if (points[index].confidence < THRESHOLD) continue;
+    const p = points[index].point;
+    const local = p.clone().sub(center);
+    const lx = local.dot(side), ly = local.dot(up), lz = local.dot(forward);
+    if (Math.abs(lx) >= halfWidth || Math.abs(ly) >= halfHeight || Math.abs(lz) >= TORSO_HALF_DEPTH) continue;
+    // Fuera por delante/detrás o por el costado, lo que pida menos movimiento.
+    const outZ = TORSO_HALF_DEPTH - Math.abs(lz), outX = halfWidth - Math.abs(lx);
+    if (outZ <= outX) p.addScaledVector(forward, (lz >= 0 ? 1 : -1) * outZ);
+    else p.addScaledVector(side, (lx >= 0 ? 1 : -1) * outX);
+  }
 }
 
 /** Prefer the first fully observed pose; otherwise return the best valid pose with its review flags intact. */
