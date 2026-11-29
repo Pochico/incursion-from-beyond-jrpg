@@ -1458,28 +1458,31 @@
 				},
 				"1,-12": {
 					"type": "enemy",
-					"enemy": "imp"
+					"enemy": "torreta"
 				},
 				"-11,0": {
 					"type": "enemy",
-					"enemy": "engendro"
+					"enemy": "turbina"
 				},
 				"-12,4": {
 					"type": "enemy",
-					"enemy": "imp",
+					"enemy": "crawler",
 					"group": [
-						"imp"
+						"torreta"
 					]
 				},
 				"10,4": {
 					"type": "enemy",
-					"enemy": "engendro"
+					"enemy": "torreta",
+					"group": [
+						"torreta"
+					]
 				},
 				"16,6": {
 					"type": "enemy",
-					"enemy": "imp",
+					"enemy": "turbina",
 					"group": [
-						"imp"
+						"crawler"
 					]
 				},
 				"5,-13": {
@@ -3156,18 +3159,21 @@
 				},
 				"1,-21": {
 					"type": "enemy",
-					"enemy": "imp"
+					"enemy": "crawler",
+					"group": [
+						"torreta"
+					]
 				},
 				"21,-23": {
 					"type": "enemy",
-					"enemy": "engendro",
+					"enemy": "turbina",
 					"group": [
-						"imp"
+						"turbina"
 					]
 				},
 				"8,-19": {
 					"type": "enemy",
-					"enemy": "imp"
+					"enemy": "torreta"
 				},
 				"15,-6": {
 					"type": "enemy",
@@ -3175,9 +3181,9 @@
 				},
 				"13,-11": {
 					"type": "enemy",
-					"enemy": "engendro",
+					"enemy": "crawler",
 					"group": [
-						"imp"
+						"turbina"
 					]
 				},
 				"5,-21": {
@@ -4704,13 +4710,16 @@
 				},
 				"9,-12": {
 					"type": "enemy",
-					"enemy": "turbina"
+					"enemy": "turbina",
+					"group": [
+						"torreta"
+					]
 				},
 				"-4,-14": {
 					"type": "enemy",
-					"enemy": "oni",
+					"enemy": "ciclope",
 					"group": [
-						"crawler"
+						"torreta"
 					],
 					"drop": "caja"
 				},
@@ -5547,20 +5556,21 @@
 				},
 				"12,-40": {
 					"type": "enemy",
-					"enemy": "querubin"
+					"enemy": "imp",
+					"group": [
+						"imp"
+					]
 				},
 				"20,-40": {
 					"type": "enemy",
-					"enemy": "troyano",
-					"group": [
-						"querubin"
-					]
+					"enemy": "ciclope"
 				},
 				"16,-43": {
 					"type": "enemy",
-					"enemy": "tiranosaurio",
+					"enemy": "centinela",
 					"group": [
-						"troyano"
+						"torreta",
+						"torreta"
 					],
 					"drop": "caja",
 					"boss": true

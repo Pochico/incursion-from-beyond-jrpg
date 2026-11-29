@@ -364,9 +364,12 @@ incursión ya existían para los cuatro.
 
 ### Fase 9 — Jefe y cierre del capítulo
 
-- **Jefe**: hoy el Tiranosaurio, en la planta 4 de La Torre. El jefe del
-  capítulo 1 y qué criaturas salen en cada sitio los decide el usuario más
-  adelante [PENDIENTE]: no tocarlos.
+- **Jefe** [DEFINIDO por el usuario]: el **Centinela** (torreta del techo),
+  en la planta 3 de la grieta con dos Torretas. Hoy usa el modelo y la imagen
+  de la Torreta en grande; el usuario lo cambiará para que se note que es el
+  jefe. Criaturas de la grieta: casi todas mecánicas (Torretas, Turbinas,
+  Crawlers, Cíclopes, un Troyano) y un par de Imps al final. Irá añadiendo
+  más criaturas mecánicas.
 - **Nivel justo**: que gane si juegas mal. Ajustarlo exige simular combates:
   **solo si el usuario lo pide** (regla del proyecto).
 - **Cierre**: escena final, fase `jefe_1`, guardado y aviso de fin de capítulo.
