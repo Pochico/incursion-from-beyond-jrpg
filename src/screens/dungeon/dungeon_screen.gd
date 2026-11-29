@@ -62,6 +62,7 @@ const EXIT_WARNING := "Si sales ahora perderás todo lo que hayas conseguido. Ha
 
 var _map: DungeonMap
 var _map_id := ""
+var _lift_menu := false   ## están a la vista las plantas del ascensor
 var _explorer: DungeonExplorer
 var _view: SubViewportContainer
 var _fx: Control
@@ -187,6 +188,7 @@ func _build() -> void:
 	_explorer.message.connect(_log)
 	_explorer.pulse_finished.connect(_on_pulse_finished)
 	_explorer.save_point_used.connect(func(_c: Vector2i) -> void: _use_save_point())
+	_explorer.elevator_entered.connect(_choose_floor)
 	_explorer.encounter.connect(_on_encounter)
 	_explorer.item_taken.connect(func(id: String, _n: int) -> void:
 		if not ItemDB.is_box(id):   # con la caja, la pregunta se queda a la vista
@@ -319,6 +321,8 @@ func _open_status(slot: int) -> void:
 
 func _on_moved() -> void:
 	_target = _explorer.front()
+	if _lift_menu and _map.thing(_explorer.cell).get("type", "") != DungeonMap.ELEVATOR:
+		_close_lift_menu()   # ha salido de la cabina sin elegir planta
 	_hover_console = false
 	var safe := _explorer.at_extraction()
 	if safe and not _was_extraction:
@@ -586,6 +590,26 @@ func _choose_weapon_carrier(item_id: String) -> void:
 				_clear_options()
 				_refresh_party()
 				_log("%s lleva %s." % [CharacterDB.display_name(who), ItemDB.display_name(item_id).to_lower()]))
+
+
+## Cabina de ascensor: a qué planta ir (o quedarse en esta).
+func _choose_floor(_cell: Vector2i, stops: Array) -> void:
+	_clear_options()
+	_set_info("Ascensor. ¿A qué planta?")
+	for lvl: int in stops:
+		if lvl == _map.level:
+			continue
+		_add_option(_map.level_name(lvl), func() -> void:
+			_close_lift_menu()
+			_explorer.ride(lvl))
+	_add_option("Quedarse aquí", _close_lift_menu)
+	_lift_menu = true
+
+
+func _close_lift_menu() -> void:
+	_lift_menu = false
+	_clear_options()
+	_set_info(COMMANDS[0].desc)
 
 
 ## Nombre de la mazmorra: la grieta o el sitio (La Torre).

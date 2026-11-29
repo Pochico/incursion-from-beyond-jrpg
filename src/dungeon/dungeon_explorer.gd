@@ -11,6 +11,10 @@ extends Node3D
 ## Interacción: solo con lo que hay justo delante (`front()`): la puerta del
 ## borde de delante o la cosa de la casilla de delante (enemigo, objeto,
 ## interruptor). Escaleras: al entrar en su casilla se pasa a la otra planta.
+## Ascensores: al entrar en la cabina (o usar su panel desde dentro) se emite
+## `elevator_entered` con las plantas a las que llega; quien lo usa pregunta a
+## cuál y llama a `ride()`. Puertas de un solo lado (`opens_from`): desde el
+## otro su consola sale en rojo y no se abren.
 ## Enemigos: al chocar con uno (o interactuar) se emite `encounter`; quien lo usa
 ## lanza el combate y, si se gana, llama a `defeat()`.
 ##
@@ -42,6 +46,8 @@ signal noticed(kind: String)
 signal pulse_finished(found: int)
 ## El grupo usa un punto de guardado (lo resuelve quien usa el explorador).
 signal save_point_used(cell: Vector2i)
+## El grupo está en una cabina de ascensor: `stops` = plantas a las que llega (incluida esta).
+signal elevator_entered(cell: Vector2i, stops: Array)
 
 const EYE_H := 1.55
 const STEP_TIME := 0.2
@@ -400,7 +406,7 @@ func front() -> Dictionary:
 			t.console = pads[0]
 		return t
 	if not map.can_cross(cell, dir, open_doors):
-		return {}
+		return _elevator_panel()
 	var nk := "%d,%d" % [ahead.x, ahead.y]
 	var foe := enemy_at(ahead)
 	if foe != "":
@@ -418,7 +424,15 @@ func front() -> Dictionary:
 	if map.thing(ahead).get("type", "") == DungeonMap.SAVE:
 		return {"kind": "save", "cell": ahead, "name": "Punto de guardado", "verb": "Guardar",
 				"node": _model.get_node("Guardado").get_node_or_null(nk)}
-	return {}
+	return _elevator_panel()
+
+
+## Dentro de una cabina, sin nada delante: su panel.
+func _elevator_panel() -> Dictionary:
+	if map.thing(cell).get("type", "") != DungeonMap.ELEVATOR or map.elevator_stops(cell).size() < 2:
+		return {}
+	return {"kind": "elevator", "cell": cell, "name": "Panel del ascensor", "verb": "Elegir planta",
+			"node": _model.get_node("Ascensores").get_node_or_null("%d,%d/Panel" % [cell.x, cell.y])}
 
 
 ## Rectángulo en pantalla (coordenadas del viewport 3D) de lo que hay delante.
@@ -533,6 +547,27 @@ func _step(d: int) -> void:
 		return
 	_visit()
 	moved.emit(cell, dir)
+	if map.thing(cell).get("type", "") == DungeonMap.ELEVATOR and map.elevator_stops(cell).size() > 1:
+		elevator_entered.emit(cell, map.elevator_stops(cell))
+
+
+## Sube o baja en el ascensor de la casilla actual hasta la planta `to`.
+func ride(to: int) -> void:
+	if _busy or to == map.level or not to in map.elevator_stops(cell):
+		return
+	_busy = true
+	var up := to > map.level
+	var from := _camera.position
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for i in 3:   # traqueteo de la cabina
+		tw.tween_property(_camera, "position", from + Vector3.UP * 0.03 * (1 if i % 2 == 0 else -1), 0.12)
+	tw.tween_property(_camera, "position", from, 0.12)
+	await tw.finished
+	map.set_level(to)
+	_build_level()
+	place(cell, dir)
+	level_changed.emit(map.level)
+	message.emit("El ascensor %s · %s" % ["sube" if up else "baja", map.level_name()])
 
 
 ## Pasa a la otra planta por una escalera.
@@ -590,6 +625,8 @@ func _interact() -> void:
 			await _use_switch(t.cell, t.node)
 		"save":
 			save_point_used.emit(t.cell)
+		"elevator":
+			elevator_entered.emit(cell, map.elevator_stops(cell))
 		"secret":
 			message.emit("Inspeccionas la pared: suena hueca. La empujas… y cede. ¡Un pasadizo oculto!")
 			noticed.emit("secret_found")
@@ -625,6 +662,16 @@ func _use_door(k: String) -> void:
 		message.emit("No se abre a mano. Habrá algún mecanismo.")
 		noticed.emit("locked")
 		return
+	var side: Variant = map.door_side_cell(k)
+	if side != null:
+		if side != cell:
+			message.emit("Está abierta. Se maneja desde el otro lado." if is_open else "No se abre desde este lado.")
+			if not is_open:
+				noticed.emit("locked")
+			return
+		if is_open:
+			message.emit("Mejor dejarla abierta: es un atajo.")
+			return
 	await _set_door(k, not is_open)
 
 
@@ -639,8 +686,11 @@ func update_door_locks() -> void:
 		var k: String = door.get_meta("key")
 		var info: Dictionary = map.edges.get(k, {}).get("door", {})
 		var req: String = info.get("requires", "")
-		DungeonBuilder.set_door_lock(door, door_open(k) or (not info.get("switch_only", false)
-				and (req == "" or GameState.item_count(req) > 0)))
+		var open := door_open(k)
+		var can: bool = open or (not info.get("switch_only", false) and (req == "" or GameState.item_count(req) > 0))
+		# Las de un solo lado, en rojo por el otro mientras estén cerradas.
+		var side: String = info.get("opens_from", "")
+		DungeonBuilder.set_door_lock(door, can and (open or side != "b"), can and (open or side != "a"))
 
 
 func _set_door(k: String, open: bool) -> void:

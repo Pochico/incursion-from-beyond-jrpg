@@ -258,8 +258,12 @@ incursión ya existían para los cuatro.
 > escáner `ItemDB.SCANNER` (sustituye al resonador; sin él, *Analizar*
 > bloqueado), en el mapa o, en la segunda entrada, en la entrada; con lo puesto
 > hasta tenerlo (regla `no_restore`); EXP de los que no van según afecto, hasta
-> el 50 % [DEFINIDO por el usuario]; caídos, 60 %. Mapa `grieta.json` pendiente
-> (usa La Torre). Pendiente de decidir: las habilidades BIO de inicio.
+> el 50 % [DEFINIDO por el usuario]; caídos, 60 %. Mapa `grieta.json` [DEFINIDO
+> por el usuario: nivel interconectado con varias alturas]: se sube y se baja
+> entre zonas (escaleras de bajada a otra zona de la planta de abajo), puertas
+> cerradas que se abren desde el otro lado (atajos, `opens_from`) y un
+> ascensor tras una puerta con tarjeta que salta plantas (`elevator`). Primera
+> versión de 4 plantas; el usuario la rehace en el editor. Pendiente de decidir: las habilidades BIO de inicio.
 
 - **Elegir equipo** [DEFINIDO]: pantalla antes de entrar. El equipo es de hasta
   4 contando **siempre a Ren**: Ren y hasta 3 más (Ren no se puede quitar). En el

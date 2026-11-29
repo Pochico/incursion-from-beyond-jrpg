@@ -71,6 +71,12 @@ func _draw() -> void:
 				var k := px * 0.3
 				var cc := r.get_center()
 				draw_colored_polygon(PackedVector2Array([cc + Vector2(0, -k), cc + Vector2(k, 0), cc + Vector2(0, k), cc + Vector2(-k, 0)]), UIStyle.CYAN)
+			DungeonMap.ELEVATOR:   # dos flechas, arriba y abajo
+				var k := px * 0.22
+				var cc := r.get_center()
+				var amber := Color("f2c230")
+				draw_colored_polygon(PackedVector2Array([cc + Vector2(0, -k * 2), cc + Vector2(k, -k * 0.4), cc + Vector2(-k, -k * 0.4)]), amber)
+				draw_colored_polygon(PackedVector2Array([cc + Vector2(0, k * 2), cc + Vector2(k, k * 0.4), cc + Vector2(-k, k * 0.4)]), amber)
 		if m.is_extraction(c):
 			draw_arc(r.get_center(), px * 0.32, 0, TAU, 24, UIStyle.CYAN, maxf(1.5, px * 0.08), true)
 		for d in 4:
