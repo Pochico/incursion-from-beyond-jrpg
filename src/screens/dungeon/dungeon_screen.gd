@@ -42,6 +42,7 @@ extends Control
 ## al andar, ante una criatura, junto a una pared falsa, al coger algo…
 
 const WORLD_SCREEN := "res://src/screens/world/world_screen.tscn"
+const CONVERSATION := preload("res://src/screens/world/conversation_view.tscn")
 const VIEWPORT_RECT := Rect2(10, 96, 1418, 782)
 const COMMAND_Y := 898.0
 const OPTION_ROW := Rect2(30, 990, 1864, 70)
@@ -102,6 +103,8 @@ var _log_who := ""
 var _extra := 0.0          ## ancho de más sobre 1920 (pantallas alargadas): lo gana el visor
 var _pad: Control          ## cruceta táctil (solo en pantallas táctiles)
 var _map_close: Button
+var _talk: ConversationView
+var _talk_shade: ColorRect   ## velo oscuro detrás de las conversaciones
 var _steps := 0
 var _next_idle := 0
 var _last_comment := -99
@@ -129,6 +132,7 @@ func _ready() -> void:
 		_companion = CharacterDB.COMPANIONS.pick_random()   # con sus habilidades de la ficha
 		_party = [_companion]
 	_next_idle = randi_range(IDLE_STEPS.x, IDLE_STEPS.y)
+	_place_captive()
 	_explorer.setup(_map, GameState.dungeon_state(_map_id))
 	DungeonLook.apply(_view, _explorer)
 	_mark_run_start()
@@ -189,6 +193,7 @@ func _build() -> void:
 	_explorer.pulse_finished.connect(_on_pulse_finished)
 	_explorer.save_point_used.connect(func(_c: Vector2i) -> void: _use_save_point())
 	_explorer.elevator_entered.connect(_choose_floor)
+	_explorer.captive_spoken.connect(_talk_to_captive)
 	_explorer.encounter.connect(_on_encounter)
 	_explorer.item_taken.connect(func(id: String, _n: int) -> void:
 		if id == Capture.ITEM:
@@ -272,6 +277,16 @@ func _build() -> void:
 	_status = StatusPanel.new()
 	_status.size = Vector2(1920, 1080)
 	add_child(_status)
+
+	# Conversaciones dentro de la mazmorra (la primera captura, la criatura cautiva).
+	_talk_shade = ColorRect.new()
+	_talk_shade.color = Color(UIStyle.INK, 0.72)
+	_talk_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_talk_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_talk_shade.visible = false
+	add_child(_talk_shade)
+	_talk = CONVERSATION.instantiate()
+	add_child(_talk)
 
 	# Combate, por encima de todo.
 	_combat = CombatView.new()
@@ -834,10 +849,94 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 		_log("Retrocedes. %s sigue%s ahí." % [_group_name(ids), "n" if ids.size() > 1 else ""])
 		await _explorer.act("back")
 	queue_redraw()
+	if Capture.pending_scene() != "":
+		await _first_capture_here()   # la criatura habla; se queda en la sala segura
 	_busy = false
 	_on_moved()
 	if not (won and _explorer.drop_at(cell) != ""):   # que se lea lo que ha soltado
 		_comment("victory" if won else "defeat", 1.4, true)
+
+
+# --- La criatura capturada ------------------------------------------------------------------
+
+## Primera captura, aún dentro: la criatura habla desde el capturador y pide
+## clemencia (`primera_captura`). El grupo la deja en la sala de la terminal
+## (punto de guardado) hasta la siguiente incursión y aparece allí con ella.
+func _first_capture_here() -> void:
+	var creature := Capture.pending_scene()
+	await _play_talk(Story.cue("primera_captura"), creature)
+	Capture.scene_done()
+	var spot := _safe_room_spot()
+	if spot.is_empty():
+		return
+	Capture.leave_captive(creature, _map_id, spot.level, spot.cell)
+	_map.floors[spot.level].things[spot.cell] = {"type": DungeonMap.CAPTIVE, "enemy": creature}
+	await SceneRouter.fade_out(0.4)
+	_explorer.relocate(spot.level, spot.stand, spot.facing)
+	await SceneRouter.fade_in(0.4)
+	_log("Dejáis a %s en la sala de la terminal, dentro del capturador. Volveréis a por respuestas." % CharacterDB.display_name(creature))
+
+
+## Conversación dentro de la mazmorra, con el grupo como presentes y la vista detrás oscurecida.
+func _play_talk(entry: Dictionary, npc: String) -> void:
+	GameState.scene_cast = _party.duplicate()
+	_talk_shade.visible = true
+	await _talk.play(entry, npc)
+	_talk_shade.visible = false
+	GameState.scene_cast = []
+
+
+## Sitio en la sala segura (la del punto de guardado; si no hay, la entrada):
+## {level, cell (la criatura), stand (donde se queda el grupo), facing}.
+func _safe_room_spot() -> Dictionary:
+	var anchor := {}
+	for i in _map.floors.size():
+		for c: Vector2i in _map.floors[i].things:
+			if _map.floors[i].things[c].type == DungeonMap.SAVE and (anchor.is_empty() or i == _map.level):
+				anchor = {"level": i, "cell": c}
+	if anchor.is_empty():
+		anchor = {"level": _map.start_level, "cell": _map.start}
+	var keep := _map.level
+	_map.set_level(anchor.level)
+	var found := {}
+	var seen := {anchor.cell: true}
+	var queue: Array = [anchor.cell]
+	while not queue.is_empty() and found.is_empty():
+		var c: Vector2i = queue.pop_front()
+		for d in 4:
+			var n: Vector2i = c + DungeonMap.DIRS[d]
+			if seen.has(n) or not _map.can_cross(c, d):
+				continue
+			seen[n] = true
+			queue.append(n)
+			# La criatura en `n` y el grupo en `c`, mirándola (los dos sitios libres).
+			if not _map.things.has(n) and not _map.is_extraction(n) and not _map.things.has(c) and c != anchor.cell:
+				found = {"level": anchor.level, "cell": n, "stand": c, "facing": d}
+				break
+	_map.set_level(keep)
+	return found
+
+
+## Al entrar: si dejaron aquí a la criatura capturada, sale en su sitio.
+func _place_captive() -> void:
+	var c := Capture.captive_in(_map_id)
+	if c.is_empty() or int(c.level) >= _map.floors.size():
+		return
+	var cell := Vector2i(int(c.cell[0]), int(c.cell[1]))
+	_map.floors[int(c.level)].things[cell] = {"type": DungeonMap.CAPTIVE, "enemy": c.id}
+
+
+## Hablar con la criatura cautiva: el mismo día, espera; en otra incursión, el
+## interrogatorio (`cautivo_interrogar`).
+func _talk_to_captive(creature: String, _cell: Vector2i) -> void:
+	if _busy:
+		return
+	_busy = true
+	var c := Capture.captive_in(_map_id)
+	var later := not c.is_empty() and GameState.day_number() > int(c.get("day", 0))
+	await _play_talk(Story.cue("cautivo_interrogar" if later else "cautivo_espera"), creature)
+	_busy = false
+	_on_moved()
 
 
 ## «Imp», «Imp y Engendro», «Imp, Imp y Engendro».

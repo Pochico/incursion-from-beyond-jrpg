@@ -48,6 +48,8 @@ signal pulse_finished(found: int)
 signal save_point_used(cell: Vector2i)
 ## El grupo está en una cabina de ascensor: `stops` = plantas a las que llega (incluida esta).
 signal elevator_entered(cell: Vector2i, stops: Array)
+## Se habla con la criatura capturada que el grupo dejó aquí (DungeonMap.CAPTIVE).
+signal captive_spoken(enemy_id: String, cell: Vector2i)
 
 const EYE_H := 1.55
 const STEP_TIME := 0.2
@@ -375,7 +377,7 @@ func drop_at(c: Vector2i) -> String:
 
 ## ¿Algo en `c` impide entrar? (enemigo vivo, interruptor o punto de guardado)
 func _blocked(c: Vector2i) -> bool:
-	return enemy_at(c) != "" or map.thing(c).get("type", "") in [DungeonMap.SWITCH, DungeonMap.SAVE]
+	return enemy_at(c) != "" or map.thing(c).get("type", "") in [DungeonMap.SWITCH, DungeonMap.SAVE, DungeonMap.CAPTIVE]
 
 
 ## Lo que hay justo delante y se puede usar: {kind (door, enemy, item, switch),
@@ -421,6 +423,10 @@ func front() -> Dictionary:
 	if map.thing(ahead).get("type", "") == DungeonMap.SWITCH:
 		return {"kind": "switch", "cell": ahead, "name": "Palanca", "verb": "Accionar",
 				"node": _model.get_node("Interruptores").get_node_or_null(nk)}
+	if map.thing(ahead).get("type", "") == DungeonMap.CAPTIVE:
+		var who: String = map.thing(ahead).enemy
+		return {"kind": "captive", "cell": ahead, "enemy": who, "name": "%s (capturado)" % CharacterDB.display_name(who),
+				"verb": "Hablar", "node": _model.get_node("Enemigos").get_node_or_null(nk)}
 	if map.thing(ahead).get("type", "") == DungeonMap.SAVE:
 		return {"kind": "save", "cell": ahead, "name": "Punto de guardado", "verb": "Guardar",
 				"node": _model.get_node("Guardado").get_node_or_null(nk)}
@@ -570,6 +576,17 @@ func ride(to: int) -> void:
 	message.emit("El ascensor %s · %s" % ["sube" if up else "baja", map.level_name()])
 
 
+## Lleva al grupo a otra planta y casilla de golpe (tras una escena: «bajáis a la
+## sala de la terminal»). Reconstruye la planta para que salga lo que haya cambiado.
+func relocate(to_level: int, at: Vector2i, facing: int) -> void:
+	var changed := to_level != map.level
+	map.set_level(to_level)
+	_build_level()
+	place(at, facing)
+	if changed:
+		level_changed.emit(map.level)
+
+
 ## Pasa a la otra planta por una escalera.
 func _change_level(exit: Dictionary) -> void:
 	var up: bool = exit.level > map.level
@@ -625,6 +642,8 @@ func _interact() -> void:
 			await _use_switch(t.cell, t.node)
 		"save":
 			save_point_used.emit(t.cell)
+		"captive":
+			captive_spoken.emit(t.enemy, t.cell)
 		"elevator":
 			elevator_entered.emit(cell, map.elevator_stops(cell))
 		"secret":

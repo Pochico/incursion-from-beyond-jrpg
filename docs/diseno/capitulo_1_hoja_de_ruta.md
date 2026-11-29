@@ -265,7 +265,11 @@ incursión ya existían para los cuatro.
 > ascensor tras una puerta con tarjeta que salta plantas (`elevator`). Primera
 > versión de 4 plantas; el usuario la rehace en el editor. Pendiente de decidir: las habilidades BIO de inicio.
 
-- **Elegir equipo** [DEFINIDO]: pantalla antes de entrar. El equipo es de hasta
+- **Elegir equipo** [DEFINIDO]: **por mensaje** [DEFINIDO por el usuario]: en
+  la ubicación de la grieta, Ren avisa por el móvil a quien quiere que venga
+  (`RiftCall`, chat «Avisar: vente a la grieta»); al entrar desde «La grieta»
+  van los avisados de esa franja. El día límite el grupo se planta en casa y se
+  elige allí con `TeamPicker`. El equipo es de hasta
   4 contando **siempre a Ren**: Ren y hasta 3 más (Ren no se puede quitar). En el
   capítulo 1 solo pueden ir los que Ren ya conoce [DEFINIDO]: **Rika, Yuna, Kenji
   y Shiori** (Akane no). La lista sale de datos del capítulo, no del código.
@@ -341,9 +345,13 @@ incursión ya existían para los cuatro.
 > casa (tecla R, ¥3.000 y una franja) o pidiéndoselo a alguien del grupo desde
 > su menú («Arreglar capturador», ¥6.000, listo a la mañana siguiente; aún no
 > por el móvil). Capturadas en `GameState.captured`. La **primera captura**
-> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`, texto
-> provisional para revisar con el usuario), que sale al volver a la calle con
-> la criatura hablando desde el aparato.
+> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`): en la
+> grieta sale nada más acabar el combate. La criatura habla desde el
+> capturador y pide clemencia; el grupo la deja en la sala de la terminal
+> (punto de guardado de la planta 2) mientras piensa qué hacer, y allí se queda
+> (`criatura_cautiva`). [DEFINIDO] por el usuario: en la **siguiente
+> incursión** la interrogan (cue `cautivo_interrogar`, por escribir).
+> Partida de prueba justo antes: `src/data/partidas_prueba/antes_del_capturador.json`.
 
 - **Dispositivo**: objeto en la mazmorra (antes del jefe). Una captura por
   incursión; después queda descargado y hay que repararlo antes de volver a
@@ -357,16 +365,20 @@ incursión ya existían para los cuatro.
   según PV que le queden a la criatura [PROPUESTA]; si falla, se gasta igual.
 - **Capturadas**: `GameState.captured`. Qué hacen después (asimilación,
   invocarlas, info) queda para el sistema de naturalezas.
-- **Primera captura**: escena con la criatura que cuenta un poco: el caos, las
-  criaturas extrañas… (texto por escribir con el usuario).
+- **Primera captura**: la criatura habla y pide clemencia; la dejan capturada
+  en una sala segura de la grieta hasta la siguiente incursión.
+- **Pendiente**: el interrogatorio en la siguiente incursión (qué cuenta del
+  otro lado, de las luces rojas…).
 - **Hecha cuando**: se captura una criatura, el dispositivo queda descargado
   hasta repararlo y sale la escena de la primera captura.
 
 ### Fase 9 — Jefe y cierre del capítulo
 
-- **Jefe**: hoy el Tiranosaurio, en la planta 4 de La Torre. El jefe del
-  capítulo 1 y qué criaturas salen en cada sitio los decide el usuario más
-  adelante [PENDIENTE]: no tocarlos.
+- **Jefe** [DEFINIDO por el usuario]: el **Centinela** (el mecha con orugas y
+  cañón rotativo), en la planta 3 de la grieta con dos Torretas. El usuario le
+  añadirá algo para que se note que es el jefe. Criaturas de la grieta: casi
+  todas mecánicas (Torretas, Turbinas, Crawlers, un Troyano) y un par de Imps
+  al final. Irá añadiendo más criaturas mecánicas.
 - **Nivel justo**: que gane si juegas mal. Ajustarlo exige simular combates:
   **solo si el usuario lo pide** (regla del proyecto).
 - **Cierre**: escena final, fase `jefe_1`, guardado y aviso de fin de capítulo.

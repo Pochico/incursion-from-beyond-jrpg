@@ -251,6 +251,16 @@ func incursion_with_name(n: int = 1) -> String:
 	return CharacterDB.display_name(incursion_with(n))
 
 
+## ¿Ha avisado Ren por el móvil a alguien para entrar en la grieta? (RiftCall)
+func rift_called() -> bool:
+	return not RiftCall.called().is_empty()
+
+
+## A quién ha avisado: «Kenji y Rika».
+func rift_team() -> String:
+	return RiftCall.team_names()
+
+
 # --- Puesta en escena ------------------------------------------------------------------------
 # Comandos de escena que se escriben en los .dialogue como `$> Story.efecto("temblor")`:
 # Dialogue Manager espera a que terminen antes de seguir. Los ejecuta quien muestra la

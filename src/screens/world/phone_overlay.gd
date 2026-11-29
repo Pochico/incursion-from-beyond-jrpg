@@ -14,6 +14,7 @@ extends Control
 ##    Si el contacto espera respuesta (una invitación o un reproche por un plantón,
 ##    ver Invites), en vez de «Saludar» salen las respuestas posibles. Si no,
 ##    «Saludar» y «Proponer plan» (actividad y cuándo; ver Invites.ren_invite).
+##    En la grieta, también «Avisar: vente a la grieta» (RiftCall).
 ##  - Inventario: objetos de GameState.inventory. Tocar una caja la abre (`notice`
 ##    cuenta lo que traía).
 ##  - Equipo: arma, accesorio y módulo de Ren y sus compañeros.
@@ -248,6 +249,8 @@ func _replies() -> Array[Dictionary]:
 		"":
 			out.append({"label": "Saludar", "reply": "saludar"})
 			out.append({"label": "Proponer plan", "reply": "proponer"})
+			if RiftCall.can_call(_chat_with):
+				out.append({"label": "Avisar: vente a la grieta", "reply": "grieta"})
 		"actividad":
 			for act: String in ChapterDB.REN_ACTIVITIES:
 				if not Invites.proposal_slots(act).is_empty():
@@ -288,6 +291,11 @@ func _reply(i: int) -> void:
 		"cancelar":
 			_propose = ""
 			_redraw()
+			return
+		"grieta":
+			GameState.record("message", CharacterDB.PROTAGONIST, who)
+			Story.speaker = CharacterDB.display_name(who)
+			await _play_chat(who, RiftCall.call_member(who))
 			return
 		"cuando":
 			var activity := _propose

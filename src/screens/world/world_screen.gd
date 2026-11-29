@@ -253,8 +253,9 @@ func _has_rift() -> bool:
 	return LocationDB.get_location(GameState.location_id).get("rift", false)
 
 
-## «La grieta»: mirarla (cue `grieta_mirar`). Si Ren decide entrar (flag
-## Pressure.DECIDED en la escena), avisa al grupo: _enter_rift.
+## «La grieta»: mirarla (cue `grieta_mirar`). Si Ren ha avisado por el móvil a
+## alguien (RiftCall) y decide entrar (flag Pressure.DECIDED en la escena), entra
+## con los avisados: _enter_rift.
 func _look_at_rift() -> void:
 	mode = Mode.TALK
 	_set_cast_interactive(false)
@@ -270,15 +271,18 @@ func _look_at_rift() -> void:
 	_set_cast_interactive(true)
 
 
-## Entrar en la grieta: elegir equipo (TeamPicker, ChapterDB.EXPEDITION) y a la
-## mazmorra desde Colinas. Sin `forced` se puede echar atrás (devuelve false y
-## quita la decisión). `forced` = el día límite: no hay «Ahora no».
+## Entrar en la grieta desde Colinas. Normalmente con los que Ren ha avisado por
+## el móvil (RiftCall). `forced` = el día límite: el grupo se planta en casa y se
+## elige equipo allí mismo (TeamPicker, ChapterDB.EXPEDITION), sin «Ahora no».
 func _enter_rift(forced: bool = false) -> bool:
-	var who: Array = ChapterDB.EXPEDITION.filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
-	var team: Variant = await TeamPicker.ask(self, who, ChapterDB.EXPEDITION_SIZE, not forced)
-	if team == null:
+	var team: Variant = RiftCall.called()
+	if forced:
+		var who: Array = ChapterDB.EXPEDITION.filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
+		team = await TeamPicker.ask(self, who, ChapterDB.EXPEDITION_SIZE, false)
+	if team == null or (team as Array).is_empty():
 		GameState.set_flag(Pressure.DECIDED, false)
 		return false
+	RiftCall.clear()
 	GameState.set_flag(Pressure.DECIDED)
 	GameState.expedition = team
 	GameState.location_id = "plaza"
@@ -481,8 +485,6 @@ func _travel(location_id: String) -> void:
 		GameState.save_game()
 		await _dungeon_entrance(1.4)
 		return
-	if LocationDB.is_hostile(location_id):
-		await _ambush()
 	GameState.save_game()
 	mode = Mode.EXPLORE
 	_update_empty_hint()
@@ -726,17 +728,9 @@ func _date_info() -> Dictionary:
 	return {"weekday": GameState.weekday_long(), "day": int(GameState.date.day), "month": GameState.month_short()}
 
 
-## Ubicación sin nadie: algo acecha y salta un combate contra un enemigo al azar.
-func _ambush() -> void:
-	mode = Mode.COMBAT
-	await get_tree().create_timer(1.2).timeout
-	await _quake()
-	await _run_combat(LocationDB.RANDOM_ENEMIES.pick_random())
-
-
 func _update_empty_hint() -> void:
 	var id := GameState.location_id
-	_empty_hint.text = "No queda nadie por aquí." if LocationDB.is_hostile(id) else "No hay nadie a estas horas."
+	_empty_hint.text = "No hay nadie a estas horas."
 	if Merchants.here_now():
 		_empty_hint.text = "Al fondo hay dos tíos con una lona llena de trastos."
 	_empty_hint.visible = id != LocationDB.HOME and not LocationDB.is_dungeon(id) and _cast(id).is_empty() and GameState.story_step == ""

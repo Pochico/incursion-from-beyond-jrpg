@@ -670,13 +670,45 @@ $> Story.set_flag("grieta_vista")
 # titulo: Mirar la grieta
 La grieta sigue entre los dos pinos. Dentro sigue sonando la maquinaria.
 Sale aire caliente. Huele a aceite quemado.
-- Todavía no. [#prudente]
-	Ren: Todavía no.
-- Escribir al grupo: hoy entramos. [#decidido]
-	Ren: Vale. Se acabó esperar.
-	Escribes en el grupo\: «Hoy entramos. Os espero en Colinas, junto a los pinos».
-	$> Story.text("kenji", "Vamos. Voy para allá.")
-	$> Story.set_flag("grieta_entrar")
+if Story.rift_called()
+	Llegan {{Story.rift_team()}}.
+	- Todavía no. [#prudente]
+		Ren: Todavía no.
+	- Entrar. [#decidido]
+		Ren: Vale. Se acabó esperar.
+		$> Story.set_flag("grieta_entrar")
+else
+	Para entrar, avisa antes por el móvil a quien quieras que venga.
+=> END
+
+~ grieta_aviso
+# titulo: Avisar para entrar en la grieta (por el móvil)
+Ren: Estoy en la grieta. ¿Te vienes?
+{{Story.speaker}}: Voy para allá.
+=> END
+
+~ grieta_aviso_kenji
+# titulo: Avisar a Kenji para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Kenji: Obvio. Voy para allá, socio.
+=> END
+
+~ grieta_aviso_rika
+# titulo: Avisar a Rika para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Rika: Voy. No entres sin mí.
+=> END
+
+~ grieta_aviso_yuna
+# titulo: Avisar a Yuna para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Yuna: Vale. Espérame fuera.
+=> END
+
+~ grieta_aviso_shiori
+# titulo: Avisar a Shiori para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Shiori: Voy. Diez minutos.
 => END
 
 ~ grieta_ultimatum
@@ -1458,19 +1490,57 @@ Wez: Y si no estamos, no nos busques. Ya aparecemos nosotros.
 => END
 
 ~ primera_captura
-# titulo: Primera captura (provisional)
-Al volver, el capturador empieza a pitar dentro de la mochila.
-Ren: ¿Y ahora qué le pasa a esto?
-La pantalla se enciende sola. Dentro se mueve algo.
-{{Story.speaker}}: ...¿Me oyes?
-Ren: No me jodas. ¿Hablas?
-{{Story.speaker}}: Hablo. Aquí dentro se está más tranquilo que fuera.
-Ren: ¿Fuera dónde? ¿En la grieta?
-{{Story.speaker}}: Al otro lado. Allí todo se rompe y se vuelve a montar solo. Nadie manda.
-{{Story.speaker}}: Algunos cruzan porque huyen. Otros porque tienen hambre.
-Ren: ¿Y tú?
-{{Story.speaker}}: Yo me perdí. Las luces rojas me empujaron hacia aquí.
-{{Story.speaker}}: Arriba hay cosas más grandes. Esas no vienen a esconderse.
-La pantalla se apaga y el capturador se queda frío.
-Ren: Vale. Esto se lo cuento mañana a los demás.
+# titulo: Primera captura: la criatura habla y pide clemencia (en la grieta)
+El capturador se cierra con un chasquido. La cápsula vibra en la mano de Ren y se queda caliente.
+Dentro, algo se mueve. Y luego habla.
+{{Story.speaker}}: ...Espera. Espera, por favor.
+Ren: ...¿Eso ha hablado?
+if Story.present("kenji")
+	Kenji: No me jodas. No me jodas, loco. HABLA.
+if Story.present("rika")
+	Rika: Vale. Una cosa que habla. Genial. Me encanta mi vida.
+if Story.present("shiori")
+	Shiori: Lo apunto. Primera criatura que habla.
+if Story.present("yuna")
+	Yuna: (Se pone detrás de Ren.) Que no salga. Que no salga de ahí, por favor.
+{{Story.speaker}}: No me hagáis daño. Yo no quería pelear.
+{{Story.speaker}}: Las luces rojas nos empujan. Si no atacamos, nos rompen a nosotros.
+- ¿Qué eres? [#curioso]
+	{{Story.speaker}}: No lo sé. Antes era otra cosa. Me cuesta acordarme.
+- Has intentado matarnos. [#franco]
+	{{Story.speaker}}: Lo sé. Lo siento. No pido que me perdonéis. Pido que no me rompáis.
+- Tranquilo. No te vamos a hacer nada. [#cariñoso, #criaturas=acoger]
+	{{Story.speaker}}: ...Gracias. Nadie me había dicho eso desde que crucé.
+{{Story.speaker}}: Clemencia. Por favor. Os cuento lo que sé. Pero aquí no. Aquí oyen.
+if Story.present("shiori")
+	Shiori: Si sabe cosas, nos sirve más entero que roto.
+if Story.present("kenji")
+	Kenji: ¿Y qué hacemos con él? ¿Nos lo llevamos a casa? Ni de broma.
+if Story.present("rika")
+	Rika: A mi casa no entra. Ni en cápsula ni sin cápsula.
+if Story.present("yuna")
+	Yuna: Ni a la mía. Haruto lo abriría en cinco minutos.
+- Lo dejamos en la sala de la terminal. Allí está seguro. [#prudente, #decidido]
+	Ren: Lo dejamos en la sala de la terminal. Cerrado. La próxima vez que vengamos, hablamos con él.
+- No me fío. Pero tampoco lo voy a romper. [#franco]
+	Ren: No me fío de él. Pero romperlo tampoco. Se queda en la sala de la terminal y ya veremos.
+{{Story.speaker}}: Esperaré. No me voy a ir a ningún sitio. No puedo.
+Bajáis hasta la sala de la terminal. Dejáis el capturador en el suelo, pegado a la pared. La cápsula brilla flojito, como si respirara.
+=> END
+
+~ cautivo_espera
+# titulo: La criatura capturada espera (misma incursión)
+La cápsula brilla flojito. Dentro, la criatura se gira hacia vosotros.
+{{Story.speaker}}: Sigo aquí. Volved otro día. Os lo contaré todo.
+if Story.present("kenji")
+	Kenji: Qué mal rollo da que te hable una pelota.
+=> END
+
+~ cautivo_interrogar
+# titulo: Interrogar a la criatura capturada (siguiente incursión; provisional)
+La cápsula sigue donde la dejasteis. La luz de dentro se enciende al oíros llegar.
+{{Story.speaker}}: Habéis vuelto. Pensaba que no.
+Ren: Te dijimos que volveríamos. Ahora te toca hablar.
+{{Story.speaker}}: Preguntad.
+(El interrogatorio está por escribir.)
 => END

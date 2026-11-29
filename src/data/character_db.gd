@@ -202,6 +202,47 @@ const ALL := {
 			"stats": {"FUE": 11, "TEC": 12, "INT": 11, "VOL": 7, "RES": 11, "AGI": 11}, "tags": ["datos", "electronica", "materia", "vision"],
 			"skills": ["dig_corrupcion_datos", "dig_depuracion"]},
 	},
+	# Mecánico: cañón que cuelga del techo.
+	"torreta": {
+		"name": "Torreta", "color": Color("9aa3b5"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/torreta.png",
+		"hover": 1.4,   # cuelga del techo
+		"battle_rect": Rect2(420, 120, 840, 560),
+		"combat": {"level": 1, "tier": 1, "attack": "Ráfaga",
+			"stats": {"FUE": 8, "TEC": 13, "INT": 8, "VOL": 6, "RES": 12, "AGI": 9},
+			"skills": ["mec_proyeccion_fragmentos", "MECH-04"]},
+	},
+	# Mecánico: jefe de la grieta. Mecha con orugas, cañón rotativo y un ojo rojo.
+	"centinela": {
+		"name": "Centinela", "color": Color("5b6f9e"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/centinela.png",
+		"battle_rect": Rect2(360, 150, 900, 600),
+		"combat": {"level": 1, "tier": 2, "boss": true, "attack": "Cañón rotativo",
+			"stats": {"FUE": 13, "TEC": 12, "INT": 7, "VOL": 6, "RES": 14, "AGI": 6},
+			"skills": ["mec_proyeccion_fragmentos", "mec_impacto_cinetico", "MECH-02", "MECH-03"]},
+	},
+	# Biológico: bicho alto de carne con mandíbulas abiertas. No sale en el capítulo 1 (full mech).
+	"fauces": {
+		"name": "Fauces", "color": Color("e0605a"), "enemy": true,
+		"nature": "biological",
+		"portrait": "res://assets/enemies/fauces.png",
+		"battle_rect": Rect2(520, 60, 600, 720),
+		"combat": {"level": 1, "tier": 2, "attack": "Zarpazo",
+			"stats": {"FUE": 13, "TEC": 6, "INT": 7, "VOL": 9, "RES": 12, "AGI": 11}, "tags": ["tejido", "materia", "vision", "oido"],
+			"skills": ["bio_impulso_organico", "bio_secrecion_caustica", "BIO-06"]},
+	},
+	# Biológico: gusano con patas y vetas de luz azul. No sale en el capítulo 1 (full mech).
+	"gusano": {
+		"name": "Gusano", "color": Color("4fb8ff"), "enemy": true,
+		"nature": "biological",
+		"portrait": "res://assets/enemies/gusano.png",
+		"battle_rect": Rect2(380, 170, 860, 580),
+		"combat": {"level": 1, "tier": 1, "attack": "Mordisco",
+			"stats": {"FUE": 12, "TEC": 5, "INT": 6, "VOL": 8, "RES": 13, "AGI": 7}, "tags": ["tejido", "materia", "oido"],
+			"skills": ["bio_impulso_organico", "bio_secrecion_caustica"]},
+	},
 }
 
 ## Compañeros que pueden unirse al grupo en combate.

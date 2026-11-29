@@ -11,8 +11,12 @@ extends RefCounted
 ## no se pueden capturar. Valores provisionales [PROPUESTA].
 ##
 ## Estado en GameState: `capturer` {charged, ready_day, by} y `captured`
-## [{id, day}]. La primera captura deja el flag FIRST_SCENE para que la escena
-## (cue `primera_captura`) salga al volver a la calle.
+## [{id, day}]. La primera captura deja el flag FIRST_SCENE: en la grieta, la
+## escena (cue `primera_captura`: la criatura habla y pide clemencia) sale nada
+## más acabar el combate y el grupo la deja en la sala de la terminal
+## (`leave_captive`, flag CAPTIVE_FLAG) hasta la siguiente incursión, en la que
+## la interrogarán (cue `cautivo_interrogar`). Fuera de la grieta, la escena sale
+## al volver a la calle (WorldScreen._first_capture_scene).
 
 const ITEM := "capturador"
 const REPAIR_HOME := 3000
@@ -23,6 +27,8 @@ const LOW_PV_BONUS := 0.75
 ## Las de tier 2 o más se resisten más.
 const STRONG_TIER_MULT := 0.7
 const FIRST_SCENE := "primera_captura_pendiente"
+## Dónde dejaron a la criatura: {id, map, level, cell: [x, y], day}.
+const CAPTIVE_FLAG := "criatura_cautiva"
 
 
 static func has_device() -> bool:
@@ -74,6 +80,18 @@ static func pending_scene() -> String:
 static func scene_done() -> void:
 	GameState.flags.erase(FIRST_SCENE)
 	GameState.set_flag("primera_captura_vista")
+
+
+## La criatura capturada se queda en `map`, planta `level`, casilla `cell`.
+static func leave_captive(enemy_id: String, map_id: String, level: int, cell: Vector2i) -> void:
+	GameState.set_flag(CAPTIVE_FLAG, {"id": enemy_id, "map": map_id, "level": level,
+			"cell": [cell.x, cell.y], "day": GameState.day_number()})
+
+
+## La criatura que dejaron en `map_id` ({} si ninguna).
+static func captive_in(map_id: String) -> Dictionary:
+	var v: Variant = GameState.get_flag(CAPTIVE_FLAG, {})
+	return v if v is Dictionary and v.get("map", "") == map_id else {}
 
 
 ## Reparación en casa. Devuelve un problema ("" si se ha hecho).
