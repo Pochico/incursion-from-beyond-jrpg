@@ -1514,6 +1514,11 @@
 					"type": "stairs",
 					"up": true,
 					"dir": 0
+				},
+				"3,4": {
+					"type": "item",
+					"item": "capturador",
+					"count": 1
 				}
 			}
 		},
@@ -4754,11 +4759,6 @@
 				"19,-26": {
 					"type": "item",
 					"item": "caja",
-					"count": 1
-				},
-				"13,-26": {
-					"type": "item",
-					"item": "capturador",
 					"count": 1
 				},
 				"19,-18": {
