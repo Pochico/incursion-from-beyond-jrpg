@@ -197,6 +197,44 @@ En las fórmulas, `D(A)` abrevia `D(L, atributo A, defensa correspondiente)` y `
 - **Amparo espiritual:** afecta a aliados cercanos. Distancia exacta/radio de equipo, **pendiente** de la mecánica de posicionamiento.
 - **Quimiorrecepción, Autodiagnóstico, Análisis de protocolos y Resonancia oculta:** los radios se miden en casillas en entornos de exploración por cuadrícula; NO implican detección garantizada si no existe un rastro, interfaz o fenómeno susceptible.
 
+### 3.b Básicas de inicio (capítulo 1) [DEFINIDO por el usuario]
+
+Los protagonistas empiezan con habilidades BIO básicas y flojitas, distintas
+para cada uno; el ataque básico es algo real que haga daño, según su estilo
+(nada de instrumentos: no los llevan). **Nadie empieza con armas** [DEFINIDO]: se compran a Wez y Delta (ver la hoja de ruta, fase 7). Ids `bas_*` en `SkillDB` (tier 1).
+
+| Id | Nombre | Efecto | Coste / espera |
+|---|---|---|---|
+| `arma_tablazo` | Tablazo | Daño ×1,00 (FUE). Con la tabla de madera | 4 PM, sin espera |
+| `arma_batazo` | Batazo | Daño ×1,15 (FUE). Con el bate viejo | 5 PM, sin espera |
+| `arma_tuberia` | Tuberiazo | Daño ×1,25 (FUE), 10 % de aturdir. Con la tubería oxidada | 6 PM, sin espera |
+| `arma_disparo` | Disparo | Daño ×1,40 (TEC), a distancia. Con la pistola de airsoft | 6 PM, sin espera |
+| `BIO-03` | Puñete | Daño ×0,90 (FUE), 10 % de aturdir | 5 PM |
+| `bas_doble_patada` | Doble patada | Dos golpes ×0,55 (FUE) | 6 PM, 2 turnos |
+| `bas_respiro` | Respiro | Cura ×0,90 (RES) a uno mismo | 0 PM, 3 turnos |
+| `bas_recobrar` | Recobrar el aliento | Recupera PM (6 + 0,3·nivel + 0,3·VOL) | 0 PM, 3 turnos |
+| `bas_pausa` | Pausa | Las demás habilidades en espera, un turno menos (op `reduce_cd`) | 0 PM, 2 turnos |
+| `bas_apoyo_moral` | Apoyo moral | FUE +10 % a alguien del grupo, 2 turnos (estado `animado`) | 5 PM, 3 turnos |
+
+| Personaje | Ataque básico | Habilidades |
+|---|---|---|
+| Ren | Puñetazo | Puñete, Respiro, Apoyo moral |
+| Yuna (todo físico) | Patada de hacha | Puñete, Doble patada, Pausa |
+| Kenji | Codazo | Puñete, Apoyo moral, Recobrar el aliento |
+| Rika | Tortazo | Apoyo moral, Respiro, Recobrar el aliento |
+| Shiori | Rodillazo | Recobrar el aliento, Pausa, Apoyo moral |
+| Akane | Patada de pogo | Puñete, Respiro, Pausa |
+
+Las `arma_*` solo las tiene quien lleva el arma (`GameState.weapons`, ItemDB `weapon`).
+
+**Aprender habilidades** [DEFINIDO por el usuario]: por la historia o con cosas
+que se encuentran por el mapa (libros, películas…); no todos aprenden las mismas,
+para que convenga usar a distintos personajes. [PROPUESTA] Máximo 5 propias por
+personaje (las 3 de inicio + 2 aprendidas en el capítulo 1), sin contar la del
+arma. Pendiente de añadir.
+
+Valores provisionales, sin probar en combate.
+
 ## 4. Tabla de pruebas de referencia: niveles 1, 30 y 60
 
 Se emplea **el mismo personaje ficticio de referencia** para todas las naturalezas. Los tres ejemplos son una herramienta matemática, no una clase ni progresión impuesta a todo el bestiario.

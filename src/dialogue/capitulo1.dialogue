@@ -12,7 +12,7 @@ Lunes, siete y veinte.
 La alarma suena por tercera vez. La apagas sin abrir los ojos.
 Ren: Ay no...
 Mamá: ¡Ren! ¡Que son y veinte! ¡Que llegas tarde!
-Ren: Ya voy, mamá...
+Ren: Ya voooooy...
 Mamá: Te he dejado el desayuno en la mesa. ¡Y abrígate, que hace frío! Yo ya me voy a trabajar.
 $> Story.text("kenji", "¿Vienes hoy o te doy por muerto? Te espero en mates.")
 El móvil vibra encima de la mesilla. Es Kenji.
@@ -81,12 +81,12 @@ Kenji: Un Chocopolvo, pero con eso ya cuenta.
 Yuna: ¿Pero cómo va a contar un Chocopolvo a tu edad? Toma anda, te he guardado media napolitana. [#cara=enfado]
 Kenji: ¿Lo ves, Ren? Por esto me voy a casar con ella.
 Yuna: Hola, Ren. Este no ha parado en todo el finde con que no le contestabas.
-- Lo siento, se me pasó. [#franco]
-	Yuna: A mí no me lo digas. Díselo a él, que estaba preocupado.
-	Kenji: No estaba preocupado. Estaba... atento.
+- Kenji no exageres,que si me escribes 90 veces tampoco voy a contestar a todas. [#franco, #bromista, #alude=kenji]
+	Yuna: ¿Ves? Te dije que igual te estabas pasando de insistente...
+	Kenji: Cómo no voy a insistir, si acaba de salir el GTA viladrau. Tiene unas gráficas muy potentes. [#cara=sorpresa]
 - Le estaba poniendo a prueba. [#bromista]
 	Yuna: Pues casi suspende. Ha mirado el móvil cuarenta veces.
-- Gracias por cuidar de él. [#cariñoso]
+- Mucho lío, perdona. [#independiente, #desenfadado]
 	Yuna: Alguien tiene que hacerlo. Tú también, ¿eh?
 if Story.flag("dia1_cita_yuna")
 	Kenji: Amor. Que sepas que Ren va diciendo por ahí que el finde tuvisteis una cita.
@@ -107,25 +107,27 @@ if Story.flag("dia1_cita_rika")
 	- Y si fuese así ¿qué dirías? [#atrevido, #coqueto]
 		Rika: Eh, eh, echa el freno magdaleno. Somos amigos. Lo dices de coña, ¿no?
 		$> Story.change("rika", "atraccion", 2)
-	- Fue un bubble tea, Kenji. Tampoco te emociones. [#reservado]
-		Rika: Eso, eso. Un bubble tea. ...Muy rico, por cierto.
+	- Sólo estuvimos estudiando, ¿te hubieses venido? [#evasivo, #alude=kenji]
+		Rika: Eso, nunca te vienes a estudiar. Igual así no te perdías tantas cosas.
+		if Story.present("kenji")
+			Kenji: Cómo os gusta quedar para estudiar...
 Rika: Ren, ¿hiciste los ejercicios del viernes? Dime que sí y que me los dejas.
 - Sí, toma. [#cariñoso]
-	Rika: ¡Te quiero! Bueno, quiero tus ejercicios, pero para ti también hay un poquito
+	Rika: ¡Te quiero! Bueno, quiero tus ejercicios, pero ya me entiendes.
 - No los hice. [#franco]
 	Rika: ¿Tú tampoco? Pues ya somos dos. Tres, que Kenji seguro que tampoco.
 	Kenji: Me ofende que lo des por hecho. Aunque aciertas.
 - Pídeselos a Shiori. [#bromista]
-	Rika: ¿A Shiori? Me cobra intereses.
-Shiori: Buenos días. Los ejercicios del viernes estaban en el libro, Rika. Con las soluciones al final.
-Rika: ¿Al final? ¿Desde cuándo? [#cara=sorpresa]
-Shiori: Desde siempre.
+	Rika: ¿A Shiori? No me los va a dejar...
+Shiori: Buenos días. Los ejercicios del viernes estaban en el libro, Rika.
+Rika: El problema no es encontrarlos, el problema es hacerlos yo sola... Qué pereza [#cara=sorpresa]
+Shiori: Yo no te los voy a hacer, que si no no aprendes.
 if Story.flag("dia1_cita_shiori")
 	Kenji: Shiori, una pregunta rápida. ¿Es verdad que el finde tuviste una cita con Ren?
 	Shiori: No.
-	Shiori: El sábado estuve en la biblioteca municipal de diez a dos y después en casa. Si alguien dice otra cosa, que lo demuestre.
+	Shiori: El sábado estuve en la biblioteca.
 	Rika: Uy, qué frío ha hecho de repente. ¿Y por qué lo dice Ren, entonces?
-	Shiori: Pregúntaselo a él. Aunque, si lo dice para que lo dejéis en paz, entiendo la estrategia.
+	Shiori: Pregúntaselo a él.
 Se abre la puerta. Entra la profesora con una pila de fotocopias y el café a medio terminar.
 Profesora: Buenos días. Sentaos, que hoy empezamos tema nuevo.
 Profesora: Toca aprender a derivar. Id abriendo los libros por la página ciento doce.
@@ -134,19 +136,19 @@ Shiori: Espabila, Kenji. Que al final no llegas a selectividad. [#cara=enfado]
 Kenji: ¿Así me animas? Qué solo estoy...¡QUÉ SOLO! [#cara=sorpresa]
 Yuna: (Bajito.) Venga, osito, que tú puedes. Luego te lo explico yo.
 Profesora: ¿Algún comentario que queráis compartir con la clase?
-Kenji: No, no. Le decía que me encantan las derivadas. [#cara=sorpresa]
+Kenji: No, no. Me callo, me callo... [#cara=sorpresa]
 => END
 
 ~ dia1_clase_fundido
-Cincuenta minutos de límites, pendientes y una pizarra llena de letras que nadie pidió.
-Kenji dibuja en el margen. Rika mira el reloj cada dos minutos. Shiori subraya con tres colores distintos.
+Cincuenta minutos de límites y pendientes más tarde...
+Kenji dibuja en el margen. Rika mira el reloj cada dos minutos. Shiori solo presta atención.
 Suena el timbre.
 => END
 
 ~ dia1_clase_salida
 Profesora: Para mañana, del uno al quince. Y no copiéis, que se nota.
 Rika: ¡Por fin! Oye, ¿hacemos algo esta tarde? Necesito despejarme después de esto.
-Kenji: Han abierto unas camas elásticas en el Westfield Parquesur. Si vas en grupo, hacen descuento.
+Kenji: ¿Vamos a las camas? Me apetece un huevo.
 Yuna: Me apunto. Así te grabo, osito.
 Rika: ¡Sí! Camas elásticas. Ren, tú vienes.
 - Vale, me apunto. [#decidido]
@@ -164,48 +166,49 @@ Rika: ¡Pues quedamos allí después de clase! ¡No lleguéis tarde!
 # --- Westfield Parquesur --------------------------------------------------------------
 
 ~ dia1_camas
-Westfield Parquesur. Música alta, calcetines antideslizantes y un monitor que repite las normas sin mucha fe.
+Westfield Parquesur. Lugar de sueños e ilusiones. Un centro comercial con camas elásticas, y los best friendos del grupo. El rumano y el chinomoro.
 Kenji: Atención, público. Lo que vais a ver a continuación no lo intentéis en casa. Esto va por ti, mi amor.
 Yuna: Te estoy grabando, cielo. Sin presión.
-Kenji intenta un mortal. Aterriza de espaldas, rebota dos veces y se queda mirando el techo.
+Kenji intenta un mortal pero se va de morros a la madera y se come la caja de los zapatos.
 Shiori: Lo he grabado. Para la posteridad.
-Yuna: Yo también. Desde dos ángulos.
-Kenji: Ha sido intencionado. Es arte contemporáneo.
+Yuna: ¿Pero qué haces Kenji? ¿Estás bien?
+Kenji: Ossstia terrible... [#cara=sorpresa]
 Rika: ¡Ren, salta conmigo! ¡A la de tres!
 - (Saltar con todas tus fuerzas.) [#decidido, #desenfadado]
 	Saltas tan alto que, durante un segundo, no piensas en nada. Te acuerdas de tu padre lanzándote a la piscina de pequeño. Por una vez, el recuerdo te hace sonreír.
-	Rika: ¡Eso! ¡Así se hace!
+	Rika: ¡Espera, para! Para, para. Que se me sale una teta. [#cara=sorpresa]
 - (Saltar sin muchas ganas.) [#reservado]
-	Rika: ¡Venga ya, que no muerde! ¡Más alto!
+	Rika: Vamos hombre ¡Dale con ganas!
 	Al tercer salto se te escapa la risa. Aquí es imposible hacerse el serio.
 Shiori: Kenji, Ren salta más alto que tú.
-Kenji: Porque yo cargo con el peso del arte. Es otra liga.
+Kenji: Porque a mí me pesa LA PO...
+Shiori: Qué tonto eres, macho.
 if Story.flag("dia1_cita_madre_kenji")
 	Kenji: Le he contado a mi madre lo de vuestra «cita».
 	Kenji: Me ha mandado tres corazones y un «ay, mi niño».
-	Yuna: Tu madre es la mejor, cielo.
+	Yuna: A ver si tú al final no vas a ser su favorito...
 => END
 
 ~ dia1_camas_fundido
 Una hora después, nadie siente las piernas.
-Rika ha perdido un calcetín. Kenji insiste en que el mortal le salió «casi». Shiori tiene el vídeo, por si alguien lo duda.
+Según salen beben de la manguera que llena el agua de los barquitos de choque y se paran un rato a hablar con el chinomoro, que al parecer se ha comprado un móvil nuevo, y ya está preguntando qué tal es y si debería cambiarlo de nuevo
 => END
 
 ~ dia1_despedida
 Al salir ya está anocheciendo. El aparcamiento empieza a encender sus farolas.
 Rika: Me duele todo. Mañana no me levanto.
-Shiori: Mañana hay clase a primera hora.
-Rika: Por eso lo digo.
+Shiori: ¿Vienes a primera o no?
+Rika: Sí hija sí, pero no será por voluntad propia...
 Un coche se para junto a la acera y baja la ventanilla.
-Madre de Kenji: ¡Kenji! ¡Yuna! Subid, que os acerco. ¡Ren, mi niño! ¿Te llevo a ti también?
+Madre de Kenji: ¡Venga Kenji! Yuna, sube tú también que te acercamos. ¡Ren, mi niño! ¿Te llevo a ti también?
 Ren: No hace falta, gracias. Voy andando, que está aquí al lado.
 Madre de Kenji: Pues dale recuerdos a tu madre. ¡Y abrígate!
-Kenji: Bueno, cada mochuelo a su olivo. Ren, contesta los mensajes, que te conozco.
-- Que sí, pesado. [#bromista]
-	Kenji: Eso dices siempre. Y luego, nada.
-- Gracias por el plan. Me hacía falta. [#cariñoso, #franco]
-	Kenji: ...Vale, eso no me lo esperaba. Me has pillado sin respuesta graciosa.
-	Kenji: De nada, tío. Cuando quieras.
+Kenji: Bueno, mañana nos olemos en clase.
+- Por desgracia. [#bromista]
+	Kenji: Tu cara sí que es una desgracia. Venga anda, hasta mañana. [#cara=sorpresa]
+- Al final me lo he pasado bien y todo. [#cariñoso, #franco]
+	Kenji: Claro, si es que eres tonto, sabes que te lo pasas bien pero luego no quieres venirte.
+	Kenji: A la próxima en vez de hacerte el remolón te vienes directamente, bobo.
 Cada uno se va a su casa.
 => END
 
@@ -619,14 +622,14 @@ $> Story.efecto("negro")
 Entre los dos pinos, el aire hace un ruido. Como una tela que se rasga muy despacio.
 $> Story.efecto("temblor")
 $> Story.efecto("vuelve")
-Ahí está. Una raja en el aire, de arriba abajo, más alta que una persona. Por dentro es violeta y se mueve, como si respirara.
+Ahí está. Una raja en el aire, de arriba abajo, más alta que una persona. Por dentro se ve metal y luz roja.
 Rika: ¿Qué es eso? ¿Eso qué es?
 Kenji: No me jodas.
 Yuna: Kenji. Kenji, vámonos.
 Shiori: No la toquéis. Nadie la toque.
 if Story.is_friend("akane")
 	Akane: Es como lo de la máquina. Igual.
-Del otro lado sale aire frío. Huele a hierro.
+Del otro lado sale aire caliente. Huele a aceite quemado.
 Kenji: Yo me asomo. Un segundo y salgo.
 - Voy contigo. [#decidido]
 	Kenji: Eso, my brodel. Los dos.
@@ -641,10 +644,10 @@ Kenji: Yo me asomo. Un segundo y salgo.
 Pasáis los dos. Detrás, Shiori os agarra de la mochila.
 $> Story.efecto("destello")
 $> Story.efecto("negro")
-Del otro lado no hay pinos. Hay un pasillo que no acaba, con paredes que parecen de carne y de cable a la vez.
-Algo gotea. Algo más lejos contesta.
-Kenji: Ren... ¿eso son ojos?
-Al fondo se encienden una docena de luces. Todas a la vez. Todas os miran.
+Del otro lado no hay pinos. Hay un pasillo de metal que no acaba. Se oye maquinaria.
+Al fondo, algo grande se mueve.
+Kenji: Ren... ¿eso se está moviendo?
+Al fondo se encienden una docena de luces rojas. Todas a la vez. Todas os apuntan.
 Ren: Fuera. ¡Fuera!
 $> Story.efecto("temblor")
 $> Story.efecto("vuelve")
@@ -665,10 +668,154 @@ $> Story.set_flag("grieta_vista")
 
 ~ grieta_mirar
 # titulo: Mirar la grieta
-La grieta sigue entre los dos pinos. Se abre y se cierra muy despacio, como si respirara.
-Sale aire frío. Huele a hierro.
-Ren: Todavía no.
+La grieta sigue entre los dos pinos. Dentro sigue sonando la maquinaria.
+Sale aire caliente. Huele a aceite quemado.
+- Todavía no. [#prudente]
+	Ren: Todavía no.
+- Escribir al grupo: hoy entramos. [#decidido]
+	Ren: Vale. Se acabó esperar.
+	Escribes en el grupo\: «Hoy entramos. Os espero en Colinas, junto a los pinos».
+	$> Story.text("kenji", "Vamos. Voy para allá.")
+	$> Story.set_flag("grieta_entrar")
 => END
+
+~ grieta_ultimatum
+# titulo: El grupo se planta en casa
+Llaman al timbre a las nueve y cuarto. Tres veces seguidas.
+Kenji: Buenos días, socio. Una semana. Ni un día más.
+Yuna: Le he dicho que esperara a las diez. No ha querido.
+Rika: Yo no he dormido. Así que me da igual la hora.
+if Story.is_friend("akane")
+	Akane: Si no entráis vosotros, entro yo.
+Shiori: Hemos hablado. Si lo seguimos dejando, cualquier día entra alguien que no sabe lo que hay. Mejor nosotros.
+- Vale. Vamos. [#decidido]
+	Kenji: Eso, my brodel.
+- ¿Y si nos esperamos un poco más? [#prudente]
+	Kenji: Ren. Una semana.
+	Shiori: No es una votación. Bueno, sí lo era. Y has perdido.
+	Ren: Vale. Vale. Vamos.
+Rika: Voy a coger una linterna.
+=> END
+
+# --- Entrenamiento (fase 5; TrainingDB): la primera vez, descubrirlo; luego, entrenar ---
+# La primera vez Ren solo cae en que le puede venir bien. Si entrena con alguien,
+# Story.companion es quién (habla con {{Story.companion_name()}}).
+
+~ entreno_voley_descubre
+# titulo: Vóley en Colinas (descubrirlo)
+En Colinas hay un partido a medias. Les falta uno y te hacen señas.
+Juegas una hora. Al final te tiemblan los brazos y te arden los hombros.
+Te acuerdas del pasillo de la grieta. De lo que había al fondo.
+Ren: Igual no me viene mal estar más fuerte. Por si acaso.
+=> END
+
+~ entreno_voley
+# titulo: Vóley en Colinas
+Colinas. La red, la arena llena de hojas y el mismo grupo de siempre buscando gente.
+if Story.companion != ""
+	{{Story.companion_name()}}: Yo saco. Tú remata y no pienses.
+	Jugáis en el mismo equipo. Perdéis el primer set y ganáis los otros dos.
+	{{Story.companion_name()}}: Mañana no voy a poder levantar los brazos.
+else
+	Juegas hasta que se va la luz. Cada remate, un poco más fuerte.
+Ren: Esto se nota.
+=> END
+
+~ entreno_camas_descubre
+# titulo: Camas elásticas (descubrirlo)
+Westfield Parquesur. Calcetines antideslizantes y el mismo monitor de las normas.
+Saltas, giras, caes de lado y te levantas antes de pensarlo.
+Te das cuenta de que has esquivado al crío de al lado sin mirar.
+Ren: Pues igual esto sirve. Para moverme rápido. Para quitarme de en medio.
+=> END
+
+~ entreno_camas
+# titulo: Camas elásticas
+Las camas elásticas del Parquesur. Hoy casi no hay nadie.
+if Story.companion != ""
+	{{Story.companion_name()}}: El que toque el suelo pierde. A la de tres.
+	Os pasáis la hora esquivándoos. Nadie gana. Acabáis tirados en la colchoneta.
+	{{Story.companion_name()}}: Echa el freno, magdaleno. Me muero.
+else
+	Repites el mismo giro hasta que te sale sin pensar.
+Ren: Más rápido que ayer.
+=> END
+
+~ entreno_grotesco_descubre
+# titulo: La mazmorra de lo grotesco (descubrirlo)
+En la tele ponen «La mazmorra de lo grotesco». Gente comiendo cosas que no se deberían comer.
+Al principio apartas la vista. Al rato ya no.
+Ren: Si allí dentro veo algo peor que esto... Más vale que tenga estómago.
+=> END
+
+~ entreno_grotesco
+# titulo: La mazmorra de lo grotesco
+Otra noche de «La mazmorra de lo grotesco». Hoy toca un concurso de ojos de cordero.
+if Story.companion != ""
+	{{Story.companion_name()}}: No. No, no, no. ¿Cómo puedes ver eso cenando?
+	Ren: Entrenamiento.
+	{{Story.companion_name()}}: Vale. Pues me quedo. Pero no me mires.
+else
+	Aguantas el programa entero sin cambiar de canal. Hasta el final.
+Ren: Ya casi ni me da asco.
+=> END
+
+~ entreno_egaleo_descubre
+# titulo: Leer en Egaleo (descubrirlo)
+Egaleo está en silencio. Coges un libro de leyendas de por aquí que nadie ha sacado en años.
+Hay un capítulo sobre «puertas» en el sur de Madrid. Lo lees dos veces.
+Ren: Saber más no me va a hacer daño. Igual me salva el pellejo.
+=> END
+
+~ entreno_egaleo
+# titulo: Leer en Egaleo
+Egaleo. La mesa del fondo, la de la ventana.
+if Story.companion != ""
+	{{Story.companion_name()}}: ¿Esto lo lees por gusto?
+	Ren: Por si acaso.
+	Os pasáis la tarde subrayando. {{Story.companion_name()}} encuentra un mapa viejo de Colinas.
+else
+	Lees hasta que te echan. Apuntas tres cosas en el móvil.
+Ren: Poco a poco.
+=> END
+
+~ entreno_nerf_descubre
+# titulo: Guerra de nerf (descubrirlo)
+En Bowls hay una guerra de nerf. Chavales de quince años con pistolas de espuma y muchas ganas.
+Te prestan una. Al principio fallas todo. Luego le pillas el truco al gatillo y a recargar sin mirar.
+Ren: Apuntar, recargar, no quedarse quieto. Esto me sirve.
+=> END
+
+~ entreno_nerf
+# titulo: Guerra de nerf
+Bowls. Hoy la guerra de nerf es por equipos.
+if Story.companion != ""
+	{{Story.companion_name()}}: Cúbreme. Voy a por la bandera.
+	{{Story.companion_name()}} cae a los diez segundos. Tú llegas.
+	{{Story.companion_name()}}: Ha sido estrategia. Te he abierto camino.
+else
+	Te toca el equipo que va perdiendo. Remontáis.
+Ren: Cada vez recargo más rápido.
+=> END
+
+~ entreno_zombis_descubre
+# titulo: Zombis en tinieblas (descubrirlo)
+En las Cloacas, unos chavales juegan a los zombis en tinieblas. Luces apagadas y uno persigue a los demás.
+Te toca de vivo. Oyes pasos detrás. Se te acelera el pulso, pero no sales corriendo.
+Ren: Si allí dentro se va la luz, no puedo quedarme bloqueado.
+=> END
+
+~ entreno_zombis
+# titulo: Zombis en tinieblas
+Las Cloacas, de noche. Alguien apaga la última linterna.
+if Story.companion != ""
+	{{Story.companion_name()}}: Si me agarras, grito. Te lo advierto.
+	Al final grita igual. Y tú no.
+else
+	Te quedas quieto en la oscuridad, escuchando, hasta que pasan de largo.
+Ren: Ya no me tiembla el pulso.
+=> END
+
 
 
 # =====================================================================================
@@ -1284,4 +1431,46 @@ Kenji: ¿Y? Sé sincero.
 	Kenji: Ya... Lo sabía. Lo sabía y no lo quería quitar.
 	$> Story.change("kenji", "respeto", 2)
 Kenji: Se la voy a mandar a mi padre. Cuando esté terminada del todo.
+=> END
+
+# --- Wez y Delta (fase 7): a veces, en el túnel de Leganés Norte (Merchants) --------
+
+~ wez_delta_presentacion
+# titulo: Wez y Delta (primera vez)
+Al fondo del túnel hay dos tíos sentados en unas cajas, con una lona llena de trastos.
+Wez: Eh, eh, tranqui. Que no mordemos.
+Delta: Nosotros no.
+Wez: Yo soy Wez. Este es Delta. Vendemos cosas para que no te coman.
+Delta: Barato no es. Pero sale más caro no llevar nada.
+=> END
+
+~ wez_delta_vuelven
+# titulo: Wez y Delta vuelven a estar
+Al fondo del túnel, Wez y Delta, con su lona.
+Wez: ¡Mira quién sigue vivo!
+Delta: Pasa, pasa.
+=> END
+
+~ wez_delta_despedida
+# titulo: Wez y Delta se despiden
+Delta: Cuidadito por ahí.
+Wez: Y si no estamos, no nos busques. Ya aparecemos nosotros.
+=> END
+
+~ primera_captura
+# titulo: Primera captura (provisional)
+Al volver, el capturador empieza a pitar dentro de la mochila.
+Ren: ¿Y ahora qué le pasa a esto?
+La pantalla se enciende sola. Dentro se mueve algo.
+{{Story.speaker}}: ...¿Me oyes?
+Ren: No me jodas. ¿Hablas?
+{{Story.speaker}}: Hablo. Aquí dentro se está más tranquilo que fuera.
+Ren: ¿Fuera dónde? ¿En la grieta?
+{{Story.speaker}}: Al otro lado. Allí todo se rompe y se vuelve a montar solo. Nadie manda.
+{{Story.speaker}}: Algunos cruzan porque huyen. Otros porque tienen hambre.
+Ren: ¿Y tú?
+{{Story.speaker}}: Yo me perdí. Las luces rojas me empujaron hacia aquí.
+{{Story.speaker}}: Arriba hay cosas más grandes. Esas no vienen a esconderse.
+La pantalla se apaga y el capturador se queda frío.
+Ren: Vale. Esto se lo cuento mañana a los demás.
 => END

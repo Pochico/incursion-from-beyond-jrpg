@@ -102,9 +102,10 @@
 		"shiori": {"afecto": 5, "confianza": 5, "respeto": 15}
 	},
 
-	"gear": {"arma": "Botas con puntera", "accesorio": "Muñequera de pinchos", "modulo": ""},
+	"gear": {"arma": "", "accesorio": "Muñequera de pinchos", "modulo": ""},
 	"combat": {
 		"level": 1, "attack": "Patada de pogo",
+		"skills": ["BIO-03", "bas_respiro", "bas_pausa"],
 		"items": {"pochicola": 1},
 		"stats": {"FUE": 14, "TEC": 7, "INT": 8, "VOL": 11, "RES": 13, "AGI": 10},
 		"growth": {"FUE": 1.4, "TEC": 0.5, "INT": 0.6, "VOL": 1.1, "RES": 1.4, "AGI": 1.0}

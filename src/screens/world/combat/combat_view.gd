@@ -8,7 +8,7 @@ extends Control
 ##    de color, sus placas de PV y el medidor de Tensión. Con varios rivales, al
 ##    atacar o usar algo contra uno se elige a cuál.
 ##  - Columna derecha: minimapa y fichas del grupo.
-##  - Fila de comandos (Atacar, Habilidad, Objeto, Defender, Analizar, Huir).
+##  - Fila de comandos (Atacar, Habilidad, Objeto, Defender, Analizar, Capturar, Huir).
 ##  - Fila de opciones del comando seleccionado + descripción / registro.
 ##  - Pantalla de estado (StatusPanel): clic en una ficha del grupo o Tab.
 ##
@@ -37,6 +37,7 @@ const COMMANDS := [
 	{"id": "item", "label": "Objeto", "icon": "flask", "desc": "Usar un objeto del inventario."},
 	{"id": "defend", "label": "Defender", "icon": "shield", "desc": "Cubrirte para reducir el próximo golpe."},
 	{"id": "analyze", "label": "Analizar", "icon": "antenna", "desc": "Estudiar al rival. No gasta el turno."},
+	{"id": "capture", "label": "Capturar", "icon": "sparkle", "desc": "Encerrar a una criatura en el capturador. Gasta su carga, salga bien o mal."},
 	{"id": "flee", "label": "Huir", "icon": "run", "desc": "Abandonar el combate."},
 ]
 
@@ -71,6 +72,7 @@ var _minimap: MiniMap
 var _cards: Array[CombatantCard] = []
 var _commands: Array[SlantButton] = []
 var _options: HBoxContainer
+var _tip: OptionTooltip      ## descripción completa de la opción seleccionada (no cabe en la barra)
 var _info: Control
 var _status: StatusPanel
 var _tension_shown := 0.0
@@ -203,6 +205,8 @@ func _build() -> void:
 	_options.size = Vector2(900, 50)
 	_options.add_theme_constant_override("separation", 18)
 	add_child(_options)
+	_tip = OptionTooltip.new()
+	add_child(_tip)
 
 	# Pantalla de estado, por encima de todo.
 	_status = StatusPanel.new()
@@ -217,17 +221,20 @@ const DEFAULT_ENEMY_SIZE := Vector2(560, 600)
 
 
 ## Prepara el combate contra `enemy_ids` (un id o una lista de hasta tres) y lo
-## hace visible (sin dar el control). Con `ally_id`, un compañero lucha junto al
-## protagonista; `ally_skills` sustituye sus habilidades. `vitals`
+## hace visible (sin dar el control). Con `ally_ids` (un id o hasta tres), los
+## compañeros luchan junto al protagonista; `ally_skills` sustituye las del primero. `vitals`
 ## (Battle.party_vitals) = PV y PM con los que empieza el grupo (vacío = al
 ## máximo); al acabar, `party_vitals()`. `enemy_level` > 0 fija el nivel de las
 ## criaturas (ver ProgressionDB). `boss`: el primero es el jefe de la zona.
-func setup(enemy_ids: Variant, ally_id: String = "", ally_skills: Array = [], vitals: Dictionary = {},
+## Reglas (`combat_rules`): `basic_only` (sin habilidades, objetos ni analizar),
+## `retreat` (retirada forzada, Battle.should_retreat) y `no_restore` (sin
+## objetos que curen: se entra con lo puesto).
+func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], vitals: Dictionary = {},
 		enemy_level: int = 0, boss: bool = false, combat_rules: Dictionary = {}) -> void:
 	rules = combat_rules
 	var ids: Array = enemy_ids if enemy_ids is Array else [enemy_ids]
 	_enemy_id = ids[0]
-	_battle = Battle.new(CharacterDB.PROTAGONIST, ids, ally_id, ally_skills, enemy_level, boss)
+	_battle = Battle.new(CharacterDB.PROTAGONIST, ids, ally_ids, ally_skills, enemy_level, boss)
 	_battle.set_party_vitals(vitals, 1)
 	_actor = Battle.PLAYER
 	_state = State.IDLE
@@ -263,8 +270,10 @@ func setup(enemy_ids: Variant, ally_id: String = "", ally_skills: Array = [], vi
 	_build_options(0)
 	var who := _foe_names()
 	var verb := "te cierran" if _battle.foes.size() > 1 else "te cierra"
-	if ally_id != "":
-		_log("¡%s %s el paso! %s lucha a tu lado." % [who, verb, CharacterDB.display_name(ally_id)])
+	if _battle.party.size() > 1:
+		var names: Array = _battle.party.slice(1).map(func(w: String) -> String: return _fighter_name(w))
+		var team: String = names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " y " + names.back()
+		_log("¡%s %s el paso! %s %s a tu lado." % [who, verb, team, "luchan" if names.size() > 1 else "lucha"])
 	elif CharacterDB.is_enemy(_enemy_id):
 		_log("¡%s %s el paso!" % [who, verb])
 	else:
@@ -418,12 +427,23 @@ func _first_enabled_option() -> PillButton:
 
 ## ¿Está el comando cerrado por las reglas de este combate?
 func _blocked(command_id: String) -> bool:
-	return rules.get("basic_only", false) and command_id in ["skill", "item", "analyze"]
+	if command_id == "analyze" and GameState.item_count(ItemDB.SCANNER) <= 0:
+		return true   # sin escáner no se puede analizar (fase 6)
+	if command_id == "capture" and (not Capture.charged() or not CharacterDB.is_enemy(_enemy_id)):
+		return true   # sin capturador cargado, o contra una persona
+	return rules.get("basic_only", false) and command_id in ["skill", "item", "analyze", "capture"]
 
 
 ## Opciones de cada comando.
 func _options_for(command_id: String) -> Array:
 	var p := _battle.fighter(_actor)
+	if command_id == "analyze" and GameState.item_count(ItemDB.SCANNER) <= 0:
+		return [{"label": "Sin escáner", "icon": "lock", "disabled": true,
+			"desc": "Hace falta un escáner para analizar a las criaturas."}]
+	if command_id == "capture" and not Capture.charged() and CharacterDB.is_enemy(_enemy_id):
+		return [{"label": "Descargado" if Capture.has_device() else "Sin capturador", "icon": "lock", "disabled": true,
+			"desc": "El capturador está descargado: hay que repararlo en casa o pedir a alguien que lo lleve a arreglar."
+				if Capture.has_device() else "Hace falta un capturador. Está en algún sitio de la grieta."}]
 	if _blocked(command_id):
 		return [{"label": "Ahora no", "icon": "lock", "disabled": true,
 			"desc": "No hay tiempo para nada más: atacar, cubrirse o huir."}]
@@ -446,7 +466,7 @@ func _options_for(command_id: String) -> Array:
 			var can_use := _battle.can_use_items(_actor)
 			for id: String in GameState.inventory:
 				var n := GameState.item_count(id)
-				if n <= 0 or not ItemDB.usable_in_combat(id):
+				if n <= 0 or not ItemDB.usable_in_combat(id) or (rules.get("no_restore", false) and ItemDB.restores(id)):
 					continue
 				opts.append({"label": "%s  ×%d" % [ItemDB.display_name(id), n], "icon": ItemDB.get_item(id).get("icon", "can"),
 					"action": "item:%s" % id, "disabled": not can_use,
@@ -472,6 +492,16 @@ func _options_for(command_id: String) -> Array:
 		"analyze":
 			return [{"label": "Escanear", "icon": "antenna", "action": "analyze",
 				"desc": "Revela los PV y el ataque del rival. No gasta el turno."}]
+		"capture":
+			var opts := []
+			for who in _battle.alive_foes():
+				var f := _battle.fighter(who)
+				var odds := Capture.chance(f)
+				opts.append({"label": "%s  %d %%" % [f.name, roundi(odds * 100)], "icon": "sparkle", "action": "capture@" + who,
+					"disabled": odds <= 0.0,
+					"desc": ("Probabilidad: %d %%. Cuanto más débil, más fácil. Gasta la carga del capturador aunque falle." % roundi(odds * 100))
+						if odds > 0.0 else "Es demasiado fuerte: no cabe en el capturador."})
+			return opts
 		"flee":
 			if CharacterDB.is_enemy(_enemy_id):
 				return [{"label": "Huir", "icon": "run", "action": "flee",
@@ -483,6 +513,7 @@ func _options_for(command_id: String) -> Array:
 
 ## Cambia las opciones del comando Objeto por los miembros del grupo.
 func _show_item_targets() -> void:
+	_tip.hide()
 	for c in _options.get_children():
 		c.queue_free()
 	for opt in _options_for("item_target"):
@@ -493,7 +524,7 @@ func _show_item_targets() -> void:
 		b.description = opt.desc
 		b.font_size = 24
 		b.custom_minimum_size = Vector2(250, 50)
-		b.focus_entered.connect(func() -> void: _set_info(b.description))
+		_hook_tip(b, opt.label)
 		b.pressed.connect(_execute.bind(opt.action))
 		_options.add_child(b)
 	_log("¿A quién?")
@@ -516,7 +547,21 @@ func _skill_option(id: String) -> Dictionary:
 		"action": "skill:" + id, "disabled": disabled, "desc": desc}
 
 
+## Al seleccionar una opción (teclado o ratón): su descripción en la barra y,
+## entera, en el cuadro flotante.
+func _hook_tip(b: PillButton, title: String) -> void:
+	var reveal := func() -> void:
+		_set_info(b.description)
+		_tip.show_for(b, title, b.description)
+	b.focus_entered.connect(reveal)
+	b.mouse_entered.connect(reveal)
+	b.mouse_exited.connect(func() -> void:
+		if not b.has_focus():
+			_tip.hide())
+
+
 func _build_options(index: int) -> void:
+	_tip.hide()
 	for c in _options.get_children():
 		c.queue_free()
 	for opt in _options_for(COMMANDS[index].id):
@@ -530,7 +575,7 @@ func _build_options(index: int) -> void:
 		b.custom_minimum_size = Vector2(250, 50)
 		if b.disabled:
 			b.modulate.a = 0.45
-		b.focus_entered.connect(func() -> void: _set_info(b.description))
+		_hook_tip(b, opt.label)
 		if opt.has("action"):
 			b.set_meta("action", opt.action)
 			b.pressed.connect(_execute.bind(opt.action))
@@ -672,6 +717,7 @@ func _choosing() -> bool:
 ## por la izquierda). La opción elegida queda marcada abajo; se confirma tocando
 ## al rival enmarcado, volviendo a pulsar la opción o con Enter.
 func _start_targeting(action: String, who: String = "") -> void:
+	_tip.hide()
 	_pending_action = action
 	_state = State.TARGET
 	for c in _options.get_children():
@@ -760,6 +806,7 @@ func _prompt() -> void:
 
 ## Ejecuta la acción de `_actor` y, si gasta el turno, pasa al siguiente.
 func _run_action(action: String) -> void:
+	_tip.hide()
 	_state = State.ANIMATING
 	get_viewport().gui_release_focus()
 	_set_commands_enabled(false)
@@ -778,6 +825,12 @@ func _run_action(action: String) -> void:
 		"analyze":
 			events = _battle.analyze()
 			uses_turn = false
+		"capture":
+			Capture.spend()
+			events = _battle.capture(_actor, target)
+			for ev: Dictionary in events:
+				if ev.ok:
+					Capture.add(ev.enemy)
 		"flee":
 			events = _battle.surrender()
 		_:
@@ -787,6 +840,7 @@ func _run_action(action: String) -> void:
 			elif action.begins_with("skill:"):
 				events = _battle.use_skill(_actor, action.substr(6), target)
 	await _play_events(events)
+	await _check_retreat()
 	if not _battle.is_over() and uses_turn:
 		await _advance()
 
@@ -805,10 +859,36 @@ func _advance() -> void:
 			continue
 		await get_tree().create_timer(0.35).timeout
 		await _play_events(_battle.enemy_turn(who))
+		await _check_retreat()
+	if _battle.is_over():
+		return
 	_battle.end_round()
 	var alive := _battle.alive_party()
 	if not alive.is_empty():
 		_actor = alive[0]
+
+
+## Retirada forzada (regla `retreat`): si va demasiado mal, alguien del grupo
+## (un compañero en pie, si hay) dice de irse y el combate acaba sin derrota.
+func _check_retreat() -> void:
+	if not rules.get("retreat", false) or _battle.is_over() or not _battle.should_retreat():
+		return
+	var speaker := Battle.PLAYER
+	for who in _battle.alive_party():
+		if who != Battle.PLAYER:
+			speaker = who
+			break
+	await _play_events(_battle.retreat(speaker))
+
+
+## ¿Ha caído todo el grupo? (DungeonScreen vuelve a la entrada.)
+func party_down() -> bool:
+	return _battle != null and _battle.alive_party().is_empty()
+
+
+## ¿Ha acabado en retirada? (DungeonScreen saca al grupo de la mazmorra.)
+func retreated() -> bool:
+	return _battle != null and _battle.retreated
 
 
 ## Siguiente miembro del grupo en pie después de `who` en esta ronda ("" si no hay).
@@ -846,6 +926,9 @@ func _play_events(events: Array) -> void:
 				_refresh_pv(ev.target)
 				_popup(ev.target, str(ev.amount), Color("ff6b7d"))
 				await get_tree().create_timer(0.7).timeout
+			"cooldown":
+				_log("%s: %s" % [SkillDB.display_name(ev.skill), ("%d habilidad%s espera%s un turno menos." % [ev.count, "" if ev.count == 1 else "es", "" if ev.count == 1 else "n"]) if ev.count > 0 else "no tenía nada en espera."])
+				await get_tree().create_timer(0.8).timeout
 			"pm_restore":
 				_log("%s: %s recupera %d PM." % [SkillDB.display_name(ev.skill), _fighter_name(ev.target), ev.amount])
 				if not Battle.is_enemy(ev.target):
@@ -903,9 +986,16 @@ func _play_events(events: Array) -> void:
 					parts.append(text)
 				_log("Analizas: " + ". ".join(parts) + ".")
 				await get_tree().create_timer(0.8 + 0.4 * (_battle.foes.size() - 1)).timeout
+			"capture":
+				await _anim_capture(ev)
 			"surrender":
 				_log("%s levanta las manos. Se acabó el duelo." % _pname())
 				await get_tree().create_timer(0.8).timeout
+			"retreat":
+				var id: String = _battle.fighter(ev.target).id
+				var line := DungeonBanter.line(id, "retreat")
+				_log("%s: %s" % [_fighter_name(ev.target), line] if line != "" else "El grupo se retira.")
+				await get_tree().create_timer(2.2).timeout
 		for who in _battle.party:
 			_card(who).guarding = _battle.fighter(who).defending
 		_tween_tension()
@@ -934,6 +1024,36 @@ func _anim_player_hits(ev: Dictionary) -> void:
 
 
 ## Un rival cae: se apaga y su placa se atenúa (los demás siguen).
+## El capturador: un destello lima sobre la criatura; si entra, se encoge hasta
+## desaparecer; si no, se sacude y se suelta.
+func _anim_capture(ev: Dictionary) -> void:
+	var who: String = ev.target
+	var sprite := _sprite(who)
+	_log("%s usa el capturador con %s (%d %%)..." % [_fighter_name(ev.source), _fighter_name(who), roundi(ev.chance * 100)])
+	var t := create_tween()
+	t.tween_property(sprite, "modulate", Color(1.4, 1.8, 0.6), 0.25)
+	t.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+	await t.finished
+	await get_tree().create_timer(0.4).timeout
+	if not ev.ok:
+		_shake(sprite, 18.0)
+		_popup(who, "SE SUELTA", UIStyle.GRAY)
+		_log("¡%s se suelta! El capturador se queda sin carga." % _fighter_name(who))
+		await get_tree().create_timer(0.9).timeout
+		return
+	var base := sprite.scale
+	var t2 := create_tween().set_parallel(true)
+	t2.tween_property(sprite, "scale", base * 0.05, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	t2.tween_property(sprite, "modulate", Color(0.8, 1.6, 0.3, 0.0), 0.45)
+	t2.tween_property(_plate_of(who), "modulate", Color(1, 1, 1, 0.35), 0.45)
+	await t2.finished
+	sprite.scale = base
+	sprite.glow_idle = 0.0
+	_popup(who, "CAPTURADO", UIStyle.LIME)
+	_log("¡%s capturado!" % _fighter_name(who))
+	await get_tree().create_timer(0.9).timeout
+
+
 func _anim_foe_down(who: String) -> void:
 	_log("¡%s cae!" % _fighter_name(who))
 	var t := create_tween().set_parallel(true)
@@ -1129,8 +1249,8 @@ func _skill_banner(text: String, color: Color) -> void:
 
 func _show_result() -> void:
 	var won := _battle.player_won()
-	_result_text = "VICTORIA" if won else "DERROTA"
-	_result_color = UIStyle.LIME if won else UIStyle.RED
+	_result_text = "VICTORIA" if won else ("RETIRADA" if _battle.retreated else "DERROTA")
+	_result_color = UIStyle.LIME if won else (UIStyle.VIOLET if _battle.retreated else UIStyle.RED)
 	_result_sub = ""
 	_result_levels = ""
 	var gains: Array[String] = []
@@ -1141,7 +1261,8 @@ func _show_result() -> void:
 		queue_redraw()   # La cabecera muestra el dinero.
 	var xp := _battle.xp_reward()
 	if xp > 0:
-		var results := GameState.grant_xp(_battle.party_ids(), xp)
+		# Quien ha caído se lleva una parte (ProgressionDB.FALLEN_SHARE) y vuelve con 1 PV.
+		var results := GameState.grant_xp(_battle.standing_ids(), xp, _battle.fallen_ids())
 		gains.append("+ %d EXP" % xp)
 		_result_levels = GameState.level_up_text(results)
 		for i in _battle.party.size():
@@ -1270,7 +1391,8 @@ func _draw_info() -> void:
 	])
 	_info.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(_info, shape, UIStyle.LINE, 1.5)
-	var div_x := 960.0
+	# Si las opciones ocupan más, la descripción se corre a la derecha (entera, en _tip).
+	var div_x := maxf(960.0, _options.get_combined_minimum_size().x + 48.0)
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
 	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), _info_text, HORIZONTAL_ALIGNMENT_LEFT,

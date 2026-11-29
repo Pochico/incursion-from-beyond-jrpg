@@ -18,6 +18,7 @@ extends RefCounted
 ##     Enemigos     un Node3D por enemigo (nombre = "x,y")
 ##     Objetos      un Node3D por objeto del suelo (nombre = "x,y")
 ##     Interruptores  un Node3D por palanca (nombre = "x,y") con su «Palanca»
+##     Ascensores   un Node3D por cabina (nombre = "x,y") con su «Panel» en una pared
 ##
 ## Construye la planta activa del mapa (`map.set_level`).
 
@@ -113,8 +114,11 @@ static func build(map: DungeonMap) -> Node3D:
 			doors.add_child(_secret_door(map, k, map.edges[k].door.get("open", false)))
 		else:
 			var info: Dictionary = map.edges[k].door
-			var door := _door(k, info.get("open", false))
-			set_door_lock(door, info.get("open", false) or (info.get("requires", "") == "" and not info.get("switch_only", false)))
+			var open: bool = info.get("open", false)
+			var door := _door(k, open)
+			var can: bool = open or (info.get("requires", "") == "" and not info.get("switch_only", false))
+			var side: String = info.get("opens_from", "")
+			set_door_lock(door, can and (open or side != "b"), can and (open or side != "a"))
 			doors.add_child(door)
 
 	var lights := Node3D.new()
@@ -138,6 +142,9 @@ static func build(map: DungeonMap) -> Node3D:
 	var saves := Node3D.new()
 	saves.name = "Guardado"
 	root.add_child(saves)
+	var lifts := Node3D.new()
+	lifts.name = "Ascensores"
+	root.add_child(lifts)
 	for c: Vector2i in map.things:
 		if not map.has_cell(c):
 			continue
@@ -153,6 +160,8 @@ static func build(map: DungeonMap) -> Node3D:
 			switches.add_child(_switch(c, _switch_on(map, th)))
 		elif th.type == DungeonMap.SAVE:
 			saves.add_child(_save_point(c))
+		elif th.type == DungeonMap.ELEVATOR:
+			lifts.add_child(_elevator(map, c))
 	# Zonas de extracción (y la entrada): un círculo cian en el suelo.
 	var exits := Node3D.new()
 	exits.name = "Extraccion"
@@ -275,6 +284,93 @@ static func _item(c: Vector2i, item_id: String = "") -> Node3D:
 		band.material_override = _glow_material(UIStyle.LIME)
 		band.position.y = 0.13
 		spin.add_child(band)
+	return node
+
+
+## Cabina de ascensor: placa metálica en el suelo con franjas de aviso y un
+## panel con las plantas en la pared de enfrente de la entrada.
+static func _elevator(map: DungeonMap, c: Vector2i) -> Node3D:
+	var node := Node3D.new()
+	node.name = "%d,%d" % [c.x, c.y]
+	node.position = cell_center(c)
+	var t := tile()
+	var long := t - WALL_THICK
+	var plate := MeshInstance3D.new()
+	var pb := BoxMesh.new()
+	pb.size = Vector3(long, 0.03, long)
+	plate.mesh = pb
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color("3a3d44")
+	pm.metallic = 0.8
+	pm.roughness = 0.3
+	plate.material_override = pm
+	plate.position.y = 0.015
+	node.add_child(plate)
+	var edge_m := _glow_material(Color("f2c230"), 0.5)
+	var off := (long - 0.08) * 0.5
+	for i in 4:
+		var strip := MeshInstance3D.new()
+		var sb := BoxMesh.new()
+		sb.size = Vector3(long, 0.035, 0.08) if i % 2 == 0 else Vector3(0.08, 0.035, long)
+		strip.mesh = sb
+		strip.material_override = edge_m
+		strip.position = Vector3(0, 0.02, off * (1 if i == 2 else -1)) if i % 2 == 0 \
+				else Vector3(off * (1 if i == 1 else -1), 0.02, 0)
+		node.add_child(strip)
+	# Panel enfrente de la entrada (la pared opuesta a la puerta), o en la primera pared.
+	var wall_dir := -1
+	for d in 4:
+		if map.edge_type(c, d) != DungeonMap.WALL and map.edge_type(c, (d + 2) % 4) == DungeonMap.WALL:
+			wall_dir = (d + 2) % 4
+			break
+	if wall_dir < 0:
+		for d in 4:
+			if map.edge_type(c, d) == DungeonMap.WALL:
+				wall_dir = d
+				break
+	var panel := Node3D.new()
+	panel.name = "Panel"
+	panel.position = Vector3.UP * 1.25
+	if wall_dir >= 0:
+		var out := Vector3(DungeonMap.DIRS[wall_dir].x, 0, DungeonMap.DIRS[wall_dir].y)
+		panel.position += out * (t * 0.5 - WALL_THICK * 0.5 - 0.02)
+		panel.rotation.y = dir_yaw(wall_dir)   # su cara (+Z) mira hacia dentro de la cabina
+	var box := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.2, 0.3, 0.03)
+	box.mesh = bm
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color("1c1e24")
+	bmat.roughness = 0.7
+	box.material_override = bmat
+	panel.add_child(box)
+	var stops := map.elevator_stops(c)
+	for i in stops.size():
+		var b := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.022
+		cyl.bottom_radius = 0.022
+		cyl.height = 0.02
+		b.mesh = cyl
+		b.rotation.x = PI * 0.5
+		b.material_override = _glow_material(UIStyle.LIME if stops[i] == map.level else Color("f2c230"), 0.9)
+		b.position = Vector3(0, -0.09 + i * (0.16 / maxf(stops.size() - 1, 1)), 0.02)
+		panel.add_child(b)
+	var label := Label3D.new()
+	label.font = UIStyle.FONT_SEMIBOLD
+	label.font_size = 64
+	label.pixel_size = 0.0009
+	label.text = "P%d" % (map.level - map.ground)
+	label.modulate = UIStyle.LIME
+	label.position = Vector3(0, 0.22, 0.02)
+	panel.add_child(label)
+	node.add_child(panel)
+	var light := OmniLight3D.new()
+	light.light_color = Color("e8ecff")
+	light.light_energy = 0.45
+	light.omni_range = 2.2
+	light.position.y = 2.2
+	node.add_child(light)
 	return node
 
 
@@ -776,24 +872,27 @@ static func _door_mat(path: String) -> StandardMaterial3D:
 	return _door_mats[path]
 
 
-## Pantallas y luz de una puerta de seguridad: verde si se puede pasar, roja si no.
-static func set_door_lock(door_node: Node3D, can_pass: bool) -> void:
-	var col := LOCK_GREEN if can_pass else LOCK_RED
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = col.darkened(0.72)
-	var lamp_m := StandardMaterial3D.new()
-	lamp_m.albedo_color = col
-	lamp_m.emission_enabled = true
-	lamp_m.emission = col
-	lamp_m.emission_energy_multiplier = 1.6
+## Pantallas y luz de una puerta de seguridad: verde si se puede pasar, roja si
+## no. `can_pass_b` = la cara de la casilla vecina, si es distinta (puertas que
+## se abren desde un solo lado).
+static func set_door_lock(door_node: Node3D, can_pass: bool, can_pass_b: Variant = null) -> void:
 	for face in ["A", "B"]:
+		var ok: bool = can_pass if face == "A" or can_pass_b == null else can_pass_b
+		var col := LOCK_GREEN if ok else LOCK_RED
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = col.darkened(0.72)
+		var lamp_m := StandardMaterial3D.new()
+		lamp_m.albedo_color = col
+		lamp_m.emission_enabled = true
+		lamp_m.emission = col
+		lamp_m.emission_energy_multiplier = 1.6
 		var pad := door_node.get_node_or_null("Consola" + face)
 		if pad == null:
 			return
 		(pad.get_node("Pantalla") as MeshInstance3D).material_override = m
 		var text: Label3D = pad.get_node("Texto")
-		text.text = "> ACCESO" if can_pass else "> BLOQUEADA"
+		text.text = "> ACCESO" if ok else "> BLOQUEADA"
 		text.modulate = col
 		(door_node.get_node("Luz" + face) as MeshInstance3D).material_override = lamp_m
 

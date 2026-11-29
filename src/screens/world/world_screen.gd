@@ -111,6 +111,7 @@ func _ready() -> void:
 		_banner.play(LocationDB.display_name(GameState.location_id), "Región · %s" % GameState.region_name)
 		_show_objective(false)
 		_announce_plans()
+		_first_capture_scene()
 	else:
 		_play_intro()
 
@@ -175,7 +176,76 @@ func _refresh_hints() -> void:
 		items.append({"id": "dungeon", "key": "E", "label": "Entrar"})
 	if _has_rift():
 		items.append({"id": "rift", "key": "G", "label": "La grieta"})
+	var activity := Training.available_at(GameState.location_id)
+	if activity != "":
+		items.append({"id": "train", "key": "F", "label": TrainingDB.activity(activity).name})
+	if _shop_here() != "":
+		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if _shop_here() == Merchants.SHOP else "Comprar"})
+	if _can_repair_here():
+		items.append({"id": "repair", "key": "R", "label": "Reparar capturador"})
 	_hint_bar.set_items(items)
+
+
+## En casa, con el capturador descargado (Capture).
+func _can_repair_here() -> bool:
+	return GameState.location_id == LocationDB.HOME and Capture.needs_repair()
+
+
+## Reparar el capturador en casa: dinero y una franja del día.
+func _repair_capturer() -> void:
+	mode = Mode.MENU
+	_set_cast_interactive(false)
+	var ok := await ConfirmPopup.ask(self, "Reparar el capturador",
+			"Te pasas un buen rato con el soldador. Cuesta ¥ %s en piezas y una franja del día." % UIStyle.format_money(Capture.REPAIR_HOME),
+			"Reparar", "Ahora no", UIStyle.LIME)
+	if ok:
+		var problem := Capture.repair_home()
+		if problem != "":
+			Toast.show_in(self, problem, UIStyle.RED, 3.0, 250.0)
+		else:
+			Toast.show_in(self, "Capturador reparado: vuelve a tener carga", UIStyle.LIME, 4.0, 250.0)
+			if GameState.slot_id() != "noche":
+				_pass_time()
+			GameState.save_game()
+			_refresh_hints()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
+
+
+## Pedirle a `who` que lleve el capturador a reparar: el doble, listo mañana.
+func _ask_repair(who: String) -> void:
+	mode = Mode.MENU
+	var ok := await ConfirmPopup.ask(self, "Que %s lo lleve a arreglar" % CharacterDB.display_name(who),
+			"Cuesta ¥ %s (el doble que en casa), pero no pierdes tiempo. Te lo devuelve mañana por la mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND),
+			"Dárselo", "Ahora no", UIStyle.LIME)
+	if ok:
+		var problem := Capture.ask_repair(who)
+		Toast.show_in(self, problem if problem != "" else "%s se lleva el capturador" % CharacterDB.display_name(who),
+				UIStyle.RED if problem != "" else UIStyle.LIME, 3.5, 250.0)
+		if problem == "":
+			GameState.save_game()
+			_refresh_hints()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_focus_character(who)
+
+
+## Primera captura: al volver a la calle, la criatura habla desde el capturador.
+func _first_capture_scene() -> void:
+	var creature := Capture.pending_scene()
+	if creature == "" or not Story.has_cue("primera_captura"):
+		return
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	_show_hud(false)
+	Capture.scene_done()
+	await _conversation.play(Story.cue("primera_captura"), creature)
+	GameState.save_game()
+	_show_hud(true)
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
 
 
 ## Colinas desde la fase `grieta` (LocationDB `from_phase` → `rift`).
@@ -183,17 +253,111 @@ func _has_rift() -> bool:
 	return LocationDB.get_location(GameState.location_id).get("rift", false)
 
 
-## «La grieta»: por ahora solo mirarla (cue `grieta_mirar`); entrar llega en la fase 6.
+## «La grieta»: mirarla (cue `grieta_mirar`). Si Ren decide entrar (flag
+## Pressure.DECIDED en la escena), avisa al grupo: _enter_rift.
 func _look_at_rift() -> void:
 	mode = Mode.TALK
 	_set_cast_interactive(false)
 	_fade_cast(false, 0.25)
 	_show_hud(false)
+	GameState.set_flag(Pressure.DECIDED, false)
 	await _conversation.play(Story.cue("grieta_mirar"), "")
+	if GameState.get_flag(Pressure.DECIDED) and await _enter_rift():
+		return
 	_fade_cast(true, 0.25)
 	_show_hud(true)
 	mode = Mode.EXPLORE
 	_set_cast_interactive(true)
+
+
+## Entrar en la grieta: elegir equipo (TeamPicker, ChapterDB.EXPEDITION) y a la
+## mazmorra desde Colinas. Sin `forced` se puede echar atrás (devuelve false y
+## quita la decisión). `forced` = el día límite: no hay «Ahora no».
+func _enter_rift(forced: bool = false) -> bool:
+	var who: Array = ChapterDB.EXPEDITION.filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
+	var team: Variant = await TeamPicker.ask(self, who, ChapterDB.EXPEDITION_SIZE, not forced)
+	if team == null:
+		GameState.set_flag(Pressure.DECIDED, false)
+		return false
+	GameState.set_flag(Pressure.DECIDED)
+	GameState.expedition = team
+	GameState.location_id = "plaza"
+	GameState.save_game()
+	SceneRouter.go_to(DUNGEON_SCREEN)
+	return true
+
+
+# --- Tiendas (ShopDB) -------------------------------------------------------------------
+
+## Tienda del sitio ("" si no hay o hay un paso de la historia en curso): la de
+## la ubicación (el Pidl) o Wez y Delta si están ahora (Merchants).
+func _shop_here() -> String:
+	if GameState.story_step != "":
+		return ""
+	if Merchants.here_now():
+		return Merchants.SHOP
+	return LocationDB.get_location(GameState.location_id).get("shop", "")
+
+
+func _open_shop() -> void:
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	var shop := _shop_here()
+	if shop == Merchants.SHOP:
+		# Wez y Delta: la primera vez se presentan; venden armas para el grupo.
+		_show_hud(false)
+		var first: bool = not GameState.get_flag(Merchants.MET)
+		await _conversation.play(Story.cue("wez_delta_presentacion" if first else "wez_delta_vuelven"), "")
+		GameState.set_flag(Merchants.MET)
+		await ShopPanel.open(self, shop, Merchants.carriers())
+		await _conversation.play(Story.cue("wez_delta_despedida"), "")
+		_show_hud(true)
+		_refresh_hints()
+	else:
+		await ShopPanel.open(self, shop)
+	GameState.save_game()
+	queue_redraw()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+
+
+# --- Entrenamiento (Training) ----------------------------------------------------------
+
+## Hace la actividad del sitio, solo o con `partner`: su escena (la primera vez,
+## la de descubrirla) y lo que sube.
+func _run_training(activity_id: String, partner: String = "") -> void:
+	var a := TrainingDB.activity(activity_id)
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	_empty_hint.visible = false
+	_show_hud(false)
+	var first := not Training.discovered(activity_id)
+	var cue: String = a.cue + ("_descubre" if first else "")
+	Story.companion = partner
+	GameState.scene_cast = [partner] if partner != "" else []
+	_fade_cast(false, 0.25)   # quien entrena con Ren sale en el retrato de la conversación
+	await _conversation.play(Story.cue(cue), partner)
+	GameState.scene_cast = []
+	Story.companion = ""
+	var result := Training.perform(activity_id, partner)
+	var stat: String = TrainingDB.STAT_NAMES[a.stat]
+	if result.first:
+		Toast.show_in(self, "Lo tendrás en cuenta: %s puede subir tu %s (una vez por semana)" % [a.name, stat], UIStyle.VIOLET, 5.0, 250.0)
+	elif result.repeated:
+		Toast.show_in(self, "Esta semana ya has entrenado %s" % stat, UIStyle.VIOLET, 4.0, 250.0)
+	else:
+		var names: Array = result.gained.keys().map(func(w: String) -> String: return CharacterDB.display_name(w))
+		Toast.show_in(self, "%s +%d · %s" % [stat, TrainingDB.STAT_GAIN, ", ".join(names)], UIStyle.LIME, 5.0, 250.0)
+	if GameState.slot_id() != "noche":
+		_pass_time()
+	_spawn_cast()
+	_fade_cast(true, 0.25)
+	GameState.save_game()
+	_show_hud(true)
+	_refresh_hints()
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
 
 
 func _on_hint_pressed(id: String) -> void:
@@ -204,6 +368,12 @@ func _on_hint_pressed(id: String) -> void:
 			_dungeon_entrance()
 		"rift":
 			_look_at_rift()
+		"train":
+			_run_training(Training.available_at(GameState.location_id))
+		"shop":
+			_open_shop()
+		"repair":
+			_repair_capturer()
 		"map":
 			_open_map()
 		"phone":
@@ -229,6 +399,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_G and _has_rift():
 				_look_at_rift()
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_F and Training.available_at(GameState.location_id) != "":
+				_run_training(Training.available_at(GameState.location_id))
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_C and _shop_here() != "":
+				_open_shop()
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_R and _can_repair_here():
+				_repair_capturer()
 			elif (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")) \
 					and get_viewport().gui_get_focus_owner() == null:
 				_focus_character(_first_character())
@@ -490,6 +669,8 @@ func _go_to_next_morning(narration: String = "") -> void:
 		await _conversation.play(Story.cue(narration), "", false)
 		await SceneRouter.fade_out(0.5)
 	GameState.wake_up_next_day()
+	Pressure.on_new_day()
+	var repaired_by := Capture.on_new_day()
 	_backdrop.set_location(GameState.location_id)
 	_spawn_cast()
 	var transition := DayTransition.new()
@@ -509,8 +690,20 @@ func _go_to_next_morning(narration: String = "") -> void:
 		GameState.scene_cast = [morning.npc]
 		await _conversation.play(Story.cue(morning.cue), morning.npc)
 		GameState.scene_cast = []
+	# El día límite tras la grieta: el grupo se planta en casa y entráis.
+	if Pressure.forced_today():
+		await SceneRouter.fade_out(0.3)
+		_fade_room(true)
+		await SceneRouter.fade_in(0.4)
+		GameState.scene_cast = Pressure.TEMPERS.keys().filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
+		await _conversation.play(Story.cue("grieta_ultimatum"), "kenji")
+		GameState.scene_cast = []
+		await _enter_rift(true)
+		return
 	GameState.save_game()
 	_enter_explore()
+	if repaired_by != "":
+		Toast.show_in(self, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
 	await _check_partner()
 	_show_objective(true)
 	_announce_plans()
@@ -544,6 +737,8 @@ func _ambush() -> void:
 func _update_empty_hint() -> void:
 	var id := GameState.location_id
 	_empty_hint.text = "No queda nadie por aquí." if LocationDB.is_hostile(id) else "No hay nadie a estas horas."
+	if Merchants.here_now():
+		_empty_hint.text = "Al fondo hay dos tíos con una lona llena de trastos."
 	_empty_hint.visible = id != LocationDB.HOME and not LocationDB.is_dungeon(id) and _cast(id).is_empty() and GameState.story_step == ""
 
 
@@ -729,6 +924,14 @@ func _on_character_activated(id: String) -> void:
 		actions = Acquaintance.menu_actions(id)   # saludar / charla corta / pedir el número
 	elif CharacterDB.get_character(id).get("talk_only", false):
 		actions = actions.filter(func(a: Dictionary) -> bool: return a.id in ["talk", "plan"])
+	# Entrenar juntos: si en este sitio hay actividad ahora y es del grupo.
+	var activity := Training.available_at(GameState.location_id)
+	if activity != "" and Training.can_partner(id) and not CharacterDB.get_character(id).get("talk_only", false):
+		actions = actions + [{"id": "entrenar", "label": "Entrenar juntos", "icon": "run",
+				"desc": "%s (%s)." % [TrainingDB.activity(activity).name, TrainingDB.STAT_NAMES[TrainingDB.activity(activity).stat]]}]
+	if Capture.can_repair(id):
+		actions = actions + [{"id": "reparar", "label": "Arreglar capturador", "icon": "sparkle",
+				"desc": "Que lo lleve a reparar: ¥ %s, listo mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND)}]
 	_interaction.open(id, Rect2(sprite.position + img.position, img.size), "", Color(0, 0, 0, 0), actions)
 
 
@@ -748,6 +951,12 @@ func _on_action_chosen(id: String, action: String) -> void:
 		return
 	if action == "plan":
 		_open_plan_activities(id)
+		return
+	if action == "entrenar":
+		await _run_training(Training.available_at(GameState.location_id), id)
+		return
+	if action == "reparar":
+		await _ask_repair(id)
 		return
 	if action.begins_with(InteractionMenu.PLAN_PREFIX):
 		_open_plan_slots(id, action.trim_prefix(InteractionMenu.PLAN_PREFIX))
@@ -986,7 +1195,6 @@ func _run_combat(enemies: Variant, ally_hint: String = "", rules: Dictionary = {
 	elif CharacterDB.is_enemy(enemy_id) and (ally_hint != "" or not GameState.first_creature_fight_done):
 		GameState.first_creature_fight_done = true
 		ally = ally_hint if ally_hint != "" else CharacterDB.COMPANIONS.pick_random()
-		ally_skills = SkillDB.random_skills(2, CharacterDB.combat_tags(ally), CharacterDB.get_character(ally).get("nature", ""))
 	await SceneRouter.fade_out(0.25)
 	# Criaturas en la calle: al nivel de Ren (ver ProgressionDB). Las personas, al suyo.
 	var level := ProgressionDB.street_creature_level(GameState.level_of(CharacterDB.PROTAGONIST)) \

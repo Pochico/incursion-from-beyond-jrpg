@@ -200,6 +200,20 @@ incursión ya existían para los cuatro.
 
 ### Fase 5 — Preparación: estadísticas y presión del grupo
 
+> **Hecho**: `TrainingDB` + `Training` (actividades del usuario: FUE vóley en
+> Colinas, AGI camas elásticas en el Parquesur, RES «La mazmorra de lo
+> grotesco» en casa, INT leer en Egaleo, TEC guerra de nerf en Bowls, VOL
+> zombis en tinieblas en las Cloacas; los sitios de nerf y zombis son
+> provisionales). La primera vez de cada una solo se descubre (cue
+> `entreno_<id>_descubre`, sin subir nada); después sube +1 una vez por semana
+> por estadística (`entreno_<id>`). Solo o con alguien del grupo («Entrenar
+> juntos» en su menú: sube lo mismo y +2 de afecto). Tecla F en el sitio. En el
+> panel de estado, triángulo lima en lo entrenado esta semana. `Pressure`:
+> etapas `grieta_etapa_1..3` (días 1, 3 y 5) como flags exclusivos, ánimos por
+> carácter, tres charlas por personaje y mensajes con `phase_day`. El día 7, el
+> grupo se planta en casa (`grieta_ultimatum`); antes, desde «La grieta» Ren
+> puede decidir entrar. La entrada en sí es la fase 6 (por ahora, aviso).
+
 - **Subir estadísticas** [DEFINIDO]: cada estadística, una vez por semana,
   haciendo una actividad disponible.
   - Sistema `Training` + datos `TrainingDB`: actividad → estadística, sitio,
@@ -233,6 +247,23 @@ incursión ya existían para los cuatro.
   grupo cambia de tono con los días y el 7.º día te obligan.
 
 ### Fase 6 — Primera exploración
+
+> **Hecho** (mecánica; la mazmorra la diseña el usuario, con plantas
+> interconectadas, y el capítulo 1 es todo mecánico): `TeamPicker` al entrar
+> (`ChapterDB.EXPEDITION`, `EXPEDITION_SIZE`; `GameState.expedition`); combate
+> de hasta 4 (`Battle.ALLIES`); retirada [DEFINIDO por el usuario] al bajar del
+> 35 % de PV del grupo o del 15 % de uno (`Battle.should_retreat`, regla
+> `retreat` de `CombatView`; también antes de un combate); caer entero = vuelta
+> a la entrada perdiendo la incursión (`DungeonScreen._restart_at_entry`);
+> escáner `ItemDB.SCANNER` (sustituye al resonador; sin él, *Analizar*
+> bloqueado), en el mapa o, en la segunda entrada, en la entrada; con lo puesto
+> hasta tenerlo (regla `no_restore`); EXP de los que no van según afecto, hasta
+> el 50 % [DEFINIDO por el usuario]; caídos, 60 %. Mapa `grieta.json` [DEFINIDO
+> por el usuario: nivel interconectado con varias alturas]: se sube y se baja
+> entre zonas (escaleras de bajada a otra zona de la planta de abajo), puertas
+> cerradas que se abren desde el otro lado (atajos, `opens_from`) y un
+> ascensor tras una puerta con tarjeta que salta plantas (`elevator`). Primera
+> versión de 4 plantas; el usuario la rehace en el editor. Pendiente de decidir: las habilidades BIO de inicio.
 
 - **Elegir equipo** [DEFINIDO]: pantalla antes de entrar. El equipo es de hasta
   4 contando **siempre a Ren**: Ren y hasta 3 más (Ren no se puede quitar). En el
@@ -271,6 +302,23 @@ incursión ya existían para los cuatro.
 
 ### Fase 7 — El Pidl, entrenamiento y aprender habilidades
 
+- **Armas: Wez y Delta** [DEFINIDO por el usuario]: al empezar nadie lleva
+  armas. Se compran a **Wez y Delta**, que aparecen de vez en cuando, al azar,
+  en el túnel (el de Leganés Norte, «Túnel tren», `punto_2` del editor del mapa). Habrá armas **a distancia** y **cuerpo a cuerpo**; dan
+  habilidades de arma sin espera.
+  > **Hecho**: tras la primera exploración, en el túnel, cada franja de cada
+  > día están o no al azar (`Merchants.CHANCE`), nunca en un día ni a una hora
+  > fijos. Venden 2 tablas de madera, 1 bate viejo, 1 tubería oxidada y 1
+  > pistola de airsoft (la más cara; la tabla, la más barata), sin reponer
+  > (`ShopDB` `wez_delta`, `GameState.shop_stock`). Se presentan la primera vez
+  > (`capitulo1.dialogue`, `wez_delta_*`). Falta su imagen.
+- **El Pidl** > **Hecho**: chocopolvos, pochicolas, tiritas y pilas, con precios
+  para poder comprar pero no ir cargado; máximo 7 de cada cosa en el inventario
+  (`ItemDB.MAX_STACK`). `ShopPanel` es la pantalla de compra de las dos tiendas.
+- **Aprender habilidades** [DEFINIDO]: por la historia o con libros, películas
+  y cosas que se encuentran por el mapa; distintas para cada uno. Máximo 4–5
+  (ver `habilidades_1.md`, 3.b). Se añadirá más adelante.
+
 - **Ubicación nueva** `pidl` (supermercado), desbloqueada al conseguir el
   escáner.
 - **Tienda**: `ShopDB` (qué vende cada sitio, precios) + pantalla de compra con
@@ -282,6 +330,20 @@ incursión ya existían para los cuatro.
   puede aprender al menos una habilidad.
 
 ### Fase 8 — Dispositivo de captura y primera captura
+
+> **Hecho** (valores provisionales): el **Capturador** (`ItemDB` `capturador`,
+> `src/systems/capture.gd`) está en la grieta, planta 2, al fondo del ala a la
+> que se llega bajando a la planta 1 y volviendo a subir. Viene cargado; salir
+> de la grieta con él pasa a la fase `captura`. En combate, comando
+> **Capturar** (por criatura, con su probabilidad: 15 % con los PV llenos y
+> hasta 90 % casi muerta, ×0,7 en tier 2 o más; los jefes no se pueden); gasta
+> la carga salga como salga (`Battle.capture`, evento `capture`). Reparar: en
+> casa (tecla R, ¥3.000 y una franja) o pidiéndoselo a alguien del grupo desde
+> su menú («Arreglar capturador», ¥6.000, listo a la mañana siguiente; aún no
+> por el móvil). Capturadas en `GameState.captured`. La **primera captura**
+> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`, texto
+> provisional para revisar con el usuario), que sale al volver a la calle con
+> la criatura hablando desde el aparato.
 
 - **Dispositivo**: objeto en la mazmorra (antes del jefe). Una captura por
   incursión; después queda descargado y hay que repararlo antes de volver a

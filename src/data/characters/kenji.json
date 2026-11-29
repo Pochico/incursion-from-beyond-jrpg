@@ -103,9 +103,10 @@
 		"yuna": {"afecto": 90, "confianza": 80, "respeto": 60, "atraccion": 85}
 	},
 
-	"gear": {"arma": "Bajo eléctrico", "accesorio": "Cascos de estudio", "modulo": ""},
+	"gear": {"arma": "", "accesorio": "Cascos de estudio", "modulo": ""},
 	"combat": {
-		"level": 1, "attack": "Golpe de bajo",
+		"level": 1, "attack": "Codazo",
+		"skills": ["BIO-03", "bas_apoyo_moral", "bas_recobrar"],
 		"items": {"pochicola": 1},
 		"stats": {"FUE": 11, "TEC": 12, "INT": 8, "VOL": 10, "RES": 12, "AGI": 9},
 		"growth": {"FUE": 1.1, "TEC": 1.3, "INT": 0.6, "VOL": 1.0, "RES": 1.3, "AGI": 0.7}

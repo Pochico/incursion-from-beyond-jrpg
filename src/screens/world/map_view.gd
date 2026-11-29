@@ -51,6 +51,15 @@ var _dragging := false
 var _mouse_selecting := false
 var _city: CityMap
 var _layer: Control          ## Rombos y etiquetas, por encima del 3D.
+var _label_boxes: Array[Rect2] = []   ## caja de la etiqueta de cada ubicación (sin solaparse)
+
+## Dónde se prueba a poner la etiqueta respecto al rombo (esquina de la caja),
+## en orden: derecha, izquierda, abajo, arriba… La primera que no pise otra gana.
+const LABEL_SPOTS := [
+	Vector2(16, -40), Vector2(-16, -40), Vector2(16, 8), Vector2(-16, 8),
+	Vector2(-0.5, -64), Vector2(-0.5, 24), Vector2(16, -76), Vector2(-16, -76),
+	Vector2(16, 44), Vector2(-16, 44),
+]
 
 
 func _init() -> void:
@@ -242,19 +251,63 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## Ubicación bajo el punto: vale tanto el rombo como la etiqueta con su nombre.
+## Si se tocan varios rombos, el más cercano; en táctil, con más margen.
 func _location_at(point: Vector2) -> int:
 	for i in locations.size():
-		if point.distance_to(_to_local(i)) < 34.0 or _label_rect(i).has_point(point):
+		if _label_rect(i).has_point(point):
 			return i
-	return -1
+	var reach := 48.0 if App.is_touch() else 34.0
+	var best := -1
+	for i in locations.size():
+		var d := point.distance_to(_to_local(i))
+		if d < reach and (best < 0 or d < point.distance_to(_to_local(best))):
+			best = i
+	return best
 
 
 ## Caja de la etiqueta de la ubicación `i` (la misma que se dibuja).
 func _label_rect(i: int) -> Rect2:
-	var p := _to_local(i)
-	var tw := UIStyle.FONT_BOLD_ITALIC.get_string_size(locations[i].name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x
-	var lp := p + Vector2(26, -14)
-	return Rect2(lp - Vector2(10, 26), Vector2(tw + 34, 36))
+	return _label_boxes[i] if i < _label_boxes.size() else Rect2()
+
+
+## Coloca las etiquetas sin que se pisen entre sí ni tapen los rombos: la
+## elegida primero, luego el resto de arriba abajo; cada una en el primer sitio
+## libre de LABEL_SPOTS (si no hay, en el que menos pisa).
+func _place_labels() -> void:
+	_label_boxes.resize(locations.size())
+	var points: Array[Vector2] = []
+	for i in locations.size():
+		points.append(_to_local(i))
+	var order: Array = range(locations.size())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		if (a == selected) != (b == selected):
+			return a == selected
+		return points[a].y < points[b].y)
+	var taken: Array[Rect2] = []
+	for p in points:
+		taken.append(Rect2(p - Vector2(18, 18), Vector2(36, 36)))
+	for i: int in order:
+		var w := UIStyle.FONT_BOLD_ITALIC.get_string_size(locations[i].name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + 34
+		var best := Rect2()
+		var best_overlap := INF
+		for spot: Vector2 in LABEL_SPOTS:
+			var x := points[i].x + spot.x if spot.x > 0 else points[i].x + spot.x - w
+			if spot.x == -0.5:
+				x = points[i].x - w * 0.5
+			var r := Rect2(x, points[i].y + spot.y, w, 36)
+			var overlap := 0.0
+			for k in taken.size():
+				if k != i:   # su propio rombo no cuenta
+					overlap += r.intersection(taken[k]).get_area()
+			if not Rect2(Vector2.ZERO, size).encloses(r):
+				overlap += 400.0
+			if overlap < best_overlap:
+				best_overlap = overlap
+				best = r
+			if overlap <= 0.0:
+				break
+		_label_boxes[i] = best
+		taken.append(best)
 
 
 func _to_local(i: int) -> Vector2:
@@ -266,6 +319,7 @@ func _to_local(i: int) -> Vector2:
 func _draw_layer() -> void:
 	var c := _layer
 	var font := UIStyle.FONT_BOLD_ITALIC
+	_place_labels()
 	for i in locations.size():
 		var loc: Dictionary = locations[i]
 		var p := _to_local(i)
@@ -282,8 +336,9 @@ func _draw_layer() -> void:
 		UIStyle.draw_outline(c, diamond, accent, 2.0)
 
 		# Etiqueta.
-		var lp := p + Vector2(26, -14)
-		var box := UIStyle.slanted_rect(_label_rect(i), 10)
+		var lr := _label_rect(i)
+		var lp := lr.position + Vector2(10, 26)
+		var box := UIStyle.slanted_rect(lr, 10)
 		c.draw_colored_polygon(box, accent if is_sel else Color(UIStyle.INK, 0.85))
 		if not is_sel:
 			UIStyle.draw_outline(c, box, Color(UIStyle.WHITE, 0.5), 1.0)

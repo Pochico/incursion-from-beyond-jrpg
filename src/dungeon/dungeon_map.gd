@@ -30,6 +30,12 @@ extends RefCounted
 ##    se sale en la planta de arriba/abajo, en la casilla siguiente en esa
 ##    dirección. Va en pareja: la de la otra planta está en la misma casilla,
 ##    con el sentido contrario (las crea y borra `place_stairs` / `erase_stairs`).
+##    Una escalera de bajada puede llevar a otra zona de la planta de abajo: las
+##    plantas se recorren subiendo y bajando, no solo hacia arriba.
+##  - {type: "elevator"}: cabina de ascensor. Las cabinas en la misma casilla de
+##    distintas plantas forman un hueco: al entrar en una se elige a qué planta ir
+##    (`elevator_stops`), aunque no sean contiguas. La puerta de la cabina puede
+##    pedir tarjeta como cualquier otra.
 ##
 ## Se guarda en JSON: src/data/mazmorras/<id>.json.
 
@@ -53,6 +59,7 @@ const SWITCH := "switch"
 const EXTRACTION := "extraction"
 ## Punto de guardado: terminal que guarda la partida y asegura lo conseguido.
 const SAVE := "save"
+const ELEVATOR := "elevator"
 
 var id := "mazmorra"
 var theme := "pruebas"
@@ -67,7 +74,9 @@ var ground := 0
 var cells: Dictionary = {}
 ## "x,y,N|W" -> {type (wall/door; sin type = automático), a, b (texturas de cada cara),
 ## door: {open (estado inicial), requires (id de objeto necesario), switch_only,
-## secret (parece pared hasta que se examina; una vez abierta no se cierra)}}
+## secret (parece pared hasta que se examina; una vez abierta no se cierra),
+## opens_from ("a"/"b": solo se abre desde la casilla de esa cara; abierta, queda
+## abierta: un atajo de vuelta)}}
 var edges: Dictionary = {}
 ## Vector2i -> cosa (enemigo o escalera).
 var things: Dictionary = {}
@@ -243,6 +252,23 @@ func toggle_switch_door(c: Vector2i, key: String) -> bool:
 		return false
 	doors.append(key)
 	return true
+
+
+## Cabina de ascensor en `c` (sin nada más en la casilla).
+func set_elevator(c: Vector2i) -> bool:
+	if not has_cell(c) or thing(c).get("type", "") != "":
+		return false
+	things[c] = {"type": ELEVATOR}
+	return true
+
+
+## Plantas a las que llega el ascensor de `c` (las que tienen cabina en esa casilla), de abajo arriba.
+func elevator_stops(c: Vector2i) -> Array[int]:
+	var out: Array[int] = []
+	for i in floors.size():
+		if floors[i].cells.has(c) and floors[i].things.get(c, {}).get("type", "") == ELEVATOR:
+			out.append(i)
+	return out
 
 
 func count_of(type: String) -> int:
@@ -464,6 +490,16 @@ func set_door(c: Vector2i, dir: int, field: String, value: Variant) -> void:
 	var e := edge(c, dir)
 	if e.has("door"):
 		e.door[field] = value
+
+
+## Desde qué casilla se abre la puerta `key` ("" = desde las dos; si no, la
+## dueña del borde con "a" o la vecina con "b").
+func door_side_cell(key: String) -> Variant:
+	var side: String = edges.get(key, {}).get("door", {}).get("opens_from", "")
+	if side == "":
+		return null
+	var cs := key_cells(key)
+	return cs[0] if side == "a" else cs[1]
 
 
 func _store_edge(k: String, e: Dictionary) -> void:

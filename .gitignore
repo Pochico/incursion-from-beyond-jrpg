@@ -22,3 +22,4 @@ Thumbs.db
 # Herramientas con rama propia (herramientas/*): las trae tools/herramientas/traer.sh
 /src/tools/editor_mazmorras/
 /docs/editor-dialogos/
+/tools/captura-movimiento/
