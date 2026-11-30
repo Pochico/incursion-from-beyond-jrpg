@@ -1150,21 +1150,25 @@ Ren: ...una tortilla triste. Ya lo sé.
 
 ~ dia5_clase
 Aula de 2.º B. Viernes a primera. Nadie atiende. Ni la profesora, que mira el reloj más que vosotros.
-Kenji: (Asomándose otra vez por la puerta.) Socio. Mañana juega el Lega. Lo vemos en el bar de los padres de Yuna, en Zarza. A las cinco.
-Yuna: (Detrás de él.) Mi padre pone tapas gratis si gana. Si pierde, no pone nada y no habla.
+Kenji: (Asomándose otra vez por la puerta.) Mi hermano mío. Mañana juega el Lega. Lo vemos en el bar de los padres de Yuna, en Zarza. A las cinco.¿Te vienes?
+Yuna: (Detrás de él.) Mi padre pone tapas gratis si gana. Si pierde, no pone nada ni aunque pagues.
 - Allí estaré. Con la gorra. [#decidido, #cariñoso]
 	$> Story.plan_answer("partido_lega", "si")
 	$> Story.set_flag("ren_lleva_gorra")
-	Kenji: ¿LA gorra? Uf. Eso es nivel final de Champions.
+	Kenji: ¿LA gorra? Uf. Eso es nivel final de Champions. VAMO PEPINITOOOOOS.
 - Ya he quedado para {{Story.conflict_title("partido_lega")}}. [#franco] [if Story.has_conflict("partido_lega") /]
 	$> Story.plan_answer("partido_lega", "otro")
-	Kenji: Pues te lo pierdes. Te mando el gol en vídeo. Si hay gol.
-- El fútbol no es lo mío. [#reservado]
+	Kenji: Pero tiiiiiio no me seas. [#cara=sorpresa]
+	Ren: Llegaron primerito, mi rey. Haber corrido un poco más.
+- ¿Un fulbo? ¿Yo viendo fulbo? Nanai [#franco]
 	$> Story.plan_answer("partido_lega", "no")
 	Kenji: ¿Que no es lo tuyo? Tu padre te llevaba a Butarque con cuatro años. Bueno, vale. Tú verás.
-Rika: Y mañana por la noche, fiesta. Una de mi grupo la hace en la terraza de Westlake. Ren, vienes.
-Shiori: ¿Eso es una pregunta?
-Rika: Es una profecía.
+Rika: Y mañana por la noche, fiesta. Una de mi grupo la hace en la terraza de Westlake. Ren, ¿te vienes?
+if Story.present("kenji")
+	Kenji: ¿Sólo le invitas a él? ¿Qué me he perdido? [#cara=sorpresa]
+	Rika: Nada, nada... Tú también puedes venir si quieres. Pero daba por hecho que ibas a venir igual.
+Shiori: Yo también me apunto, que nunca salgo.
+Rika: Eh... Vale... [#cara=sorpresa]
 - Vale, voy. [#desenfadado]
 	$> Story.plan_answer("fiesta_rika", "si")
 	Rika: ¡Bien! Ponte algo que no sea la sudadera. Bueno, ponte la sudadera, pero la limpia.
