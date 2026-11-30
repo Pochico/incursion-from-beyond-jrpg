@@ -237,34 +237,35 @@ Te dejas caer en la cama con la ropa puesta.
 
 ~ dia2_clase
 Aula de 2.º B. La profesora todavía no ha llegado. Huele a café de máquina y a goma de borrar.
-Rika: ¡Ren! ¡Has venido! Dime que has hecho del uno al quince. Dímelo aunque sea mentira.
-- Los tengo. Todos. [#cariñoso]
+Rika: ¡Ren! ¡Corre que casi ha tocado! Dime que has hecho del uno al doce, que se me han olvidado...
+- Los tengo, toma corre que no llegas. [#cariñoso]
 	Rika: Te haría un altar. Pequeñito, pero con velas.
 	$> Story.change("rika", "afecto", 1)
-- He hecho tres. Y el tres está mal. [#franco, #bromista]
-	Rika: Tres más que yo. Sigues siendo mi héroe.
+- He hecho cuatro, pero no estoy seguro de que estén bien, de hecho empecé el 5 y no lo terminé porque no sé si lo estaba haciendo bien [#franco, #bromista]
+	Rika: Cuatro más que yo, con tenerlo me vale, ya lo corregiré.
 - ¿Qué ejercicios? [#evasivo]
-	Rika: Ren. Ren, por favor. No me hagas esto un martes.
-Shiori: Del uno al quince. Página ciento trece. Están en la mochila de Ren, en una carpeta azul, si es que los ha hecho.
-Rika: ¿Cómo sabes de qué color es su carpeta?
-Shiori: Me fijo en las cosas. No es tan raro.
+	Rika: Bueno, al menos no soy la única...
+Shiori: Del uno al quince, no al doce. Sólo tenéis que prestar un poco de atención en clase y por la tarde tardaríais nada.
+Shiori: El único con un poco de excusa es Ren por lo de su padre, que entiendo que le cueste más concentrarse, pero entre tú y Kenji...
+Rika: Es que es un rollo, no juzgues tanto...
+Shiori: Perdona, perdona. A tu ritmo.
 if Story.phase("incursion_1")
-	Kenji: (Entrando con Yuna.) Buenos días, gente. ¿Habéis visto el grupo? Hay vídeos nuevos de lo de {{Story.incursion_place()}}.
+	Kenji: (Entrando con Yuna.) Buenos días, mi gente. ¿Habéis visto el grupo? Hay vídeos nuevos de lo de {{Story.incursion_place()}}.
 	Kenji: En uno se me ve a mí corriendo. Corro fatal, tío. Parezco un pato con prisa.
 	Yuna: Corres muy bien, osito. Lo importante es que corrías hacia el lado correcto.
 	Shiori: Hacia el lado contrario, querrás decir.
 	Rika: ¿Podemos no hablar de eso antes de mates? Ya tengo bastante con las derivadas.
 else
-	Kenji: (Entrando con Yuna.) Buenos días, gente. Traigo noticias. Anoche terminé la base. LA base.
+	Kenji: (Entrando con Yuna.) Buenos días, mi gente. Traigo noticias. Anoche terminé la base. LA base.
 	Yuna: Y me despertaste a las cuatro para ponérmela por audio.
 	Kenji: Era importante, amor.
-	Yuna: Era un audio de nueve minutos.
-Profesora: Buenos días. Cuadernos fuera. Corregimos los ejercicios en la pizarra. Voluntarios.
+	Yuna: Podía haberlo escuchado por la mañana, la cosa es que ¿¿para qué me llamas a esas horas?? [#cara=enfado]
+Profesora: Buenos días. Toca corregir los ejercicios en la pizarra. ¿Algún voluntario?
 Nadie se mueve. Rika encuentra algo fascinante en su estuche. Kenji, en el techo.
 Profesora: Muy bien. Pues elijo yo. A ver... Ren.
 - (Salir a la pizarra con decisión.) [#decidido]
 	Escribes la derivada. Te sale a la primera. Hasta tú te sorprendes.
-	Profesora: Correcto. ¿Ves como cuando quieres...?
+	Profesora: Muy bien ¿Ves como cuando quieres...?
 	Rika: (Bajito.) ¡Toma ya!
 	$> Story.change("rika", "respeto", 2)
 	$> Story.change("shiori", "respeto", 1)
@@ -277,9 +278,9 @@ Profesora: Muy bien. Pues elijo yo. A ver... Ren.
 	Profesora: Por lo menos eres sincero. Shiori, ¿puedes?
 	Shiori: Puedo.
 	Shiori lo resuelve en treinta segundos y vuelve a su sitio sin mirar a nadie.
-Profesora: Para mañana, del dieciséis al treinta. Y repasad, que se acerca algo.
+Profesora: Para mañana, del dieciséis al treinta. Y repasad anda, que mañana...
 Kenji: ¿Un examen?
-Profesora: Algo.
+Profesora: Mañana lo sabréis.
 => END
 
 ~ dia2_clase_fundido
