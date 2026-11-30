@@ -14,18 +14,13 @@ Kenji: ¡Ren! ¿Qué tal las piernas después de las camas elásticas? Yo no sie
 	Kenji: ¡Ja! Ese es mi Ren. Así me gusta, loco.
 - (Encogerte de hombros.) [#reservado]
 	Kenji: Vale, vale. Modo ahorro de energía. Lo respeto.
-Kenji: Oye, ya que estás aquí... ¿Te puedo contar una cosa rara sin que me mires como si estuviera mal de la cabeza?
-Ren: Depende de lo rara que sea.
-Kenji: Llevo semanas grabando de noche. Bases, samples, lo de siempre. Y a las 3\:33 los cascos pillan algo.
-Kenji: No es ruido. No es una radio. Es como... una voz metida entre los datos. Comprimida. Como si alguien hablara desde dentro del archivo.
-- Será una interferencia. [#pragmático]
-	Kenji: Eso pensé yo. Cambié de cables, de portátil, hasta de enchufe. Sigue ahí. Misma hora. Mismo segundo.
-- ¿Y qué dice esa voz? [#curioso]
-	Kenji: Al principio nada. Ahora la limpio un poco y se entiende una palabra. Solo una.
-	Kenji: «Abre».
-	$> Story.set_flag("kenji_voz_abre")
+Kenji: Oye, ya que estás aquí. El sábado saqué una base nueva. La mejor que he hecho, loco.
+- ¿Otra vez grabando hasta las tantas? [#pragmático]
+	Kenji: Hasta las cuatro. Pero ha merecido la pena.
+- ¿Cómo suena? [#curioso]
+	Kenji: Como si los Beastie Boys fueran de Zarza. Esta noche te la mando.
 - Duerme más, Kenji. [#sarcástico]
-	Kenji: Ya, ya... Tú también estás a una mala noche de oír cosas, no te creas.
+	Kenji: Ya, ya... Dormir es para los que no tienen talento.
 Kenji: En fin. Pásate un día por el estudio y lo escuchas tú mismo.
 Kenji: Y tráete algo de comer. El genio creativo no se alimenta del aire.
 => END
@@ -97,15 +92,13 @@ Kenji: No es nada. Una canción que no me sale. Llevo tres días con ella y suen
 
 ~ kenji_hablar_ansioso
 # cuando: hablar, ánimo = ansioso, no hoy >= 2
-Kenji: Tío, no he pegado ojo. A las 3\:33 he vuelto a oírla. Más clara que nunca.
-Kenji: Y esta vez no ha dicho «abre». Ha dicho tu nombre.
-- ¿Mi nombre? [#curioso]
-	Kenji: «Ren». Clarísimo. Como si te estuviera buscando.
-- Te estás sugestionando. [#pragmático, #franco]
-	Kenji: Ojalá. Te juro que ojalá.
-- Esta noche me quedo contigo a escucharla. [#protector, #decidido]
-	Kenji: ...¿De verdad? Vale. Vale. Eso me deja más tranquilo. Trae algo de cenar.
-	$> Story.set_flag("ren_escuchara_la_voz")
+Kenji: Tío, no he pegado ojo. Le he dado mil vueltas a una base y cada vez me suena peor.
+- ¿Qué le pasa? [#curioso]
+	Kenji: No lo sé. Ese es el problema. Si lo supiera, lo arreglaba.
+- Te estás rayando. [#pragmático, #franco]
+	Kenji: Ya lo sé. Pero no puedo parar.
+- Esta noche me paso y la escuchamos juntos. [#protector, #decidido]
+	Kenji: ...¿De verdad? Vale. Eso me deja más tranquilo. Trae algo de cenar.
 	$> Story.change("kenji", "confianza", 3)
 => END
 
@@ -127,10 +120,10 @@ Kenji: Mira, no sé qué te pasa últimamente, pero así no se trata a un amigo.
 ~ kenji_hablar_tras_incursion
 # cuando: hablar, fase >= incursion_1, sabe incursion_1, una vez
 Kenji: Tío. Llevo toda la noche dándole vueltas.
-Kenji: La voz de los cascos, el temblor, esa cosa... Todo encaja. Lo que hablaba desde dentro de los archivos quería salir.
-Kenji: «Abre». Ren, ¿y si alguien le ha abierto?
-- No es culpa tuya. [#empático, #protector]
-	Kenji: Eso no lo sabes. Yo tampoco. Pero gracias.
+Kenji: Un monstruo, Ren. Y nosotros ahí, a dos metros.
+Kenji: ¿Y si sale otro? ¿Y si sale en mi casa?
+- Si sale otro, estamos juntos. [#empático, #protector]
+	Kenji: Ya. Pero gracias, tío.
 	$> Story.change("kenji", "confianza", 2)
 - Tenemos que averiguar qué son. [#curioso, #criaturas=acoger]
 	Kenji: Sí... Eso. Si sabemos qué quieren, igual dejan de dar tanto miedo.
@@ -138,32 +131,31 @@ Kenji: «Abre». Ren, ¿y si alguien le ha abierto?
 	Kenji: Lo dices como si fuera un jefe de Tekken. ...Pero vale. Me alegra que alguien tenga las cosas claras.
 - Igual te estás montando una película. [#sarcástico]
 	Kenji: ¿Una película? Ren, había un monstruo en la plaza.
-Kenji: Esta noche voy a grabar otra vez. Si la voz vuelve, quiero que estés ahí.
+Kenji: Esta noche no quiero estar solo. ¿Te vienes a mi casa a echar un Tekken?
 - Allí estaré. [#decidido, #cariñoso]
 	Kenji: Eres el mejor. Te debo una pizza. Entera.
-	$> Story.set_flag("ren_escuchara_la_voz")
-- No sé si es buena idea. [#prudente]
-	Kenji: Ya... Probablemente no lo es. Por eso no quiero estar solo.
+- Mejor cada uno en su casa. [#prudente]
+	Kenji: Ya... Puede. Pero no me apetece nada estar solo.
 => END
 
 ~ kenji_hablar_rumores
 # cuando: hablar, fase >= incursion_1, no sabe incursion_1, una vez
 Kenji: ¿Has visto los vídeos de la plaza? Todo el grupo de la clase los está pasando.
-Kenji: La gente dice que es un montaje. Pero en uno de ellos se oye un sonido de fondo... Ren, es el mismo de mis grabaciones.
+Kenji: La gente dice que es un montaje. Yo no lo sé, tío. Se ve demasiado real.
 - Yo estaba allí. No es un montaje. [#franco]
 	$> Story.tell("kenji", "incursion_1")
 	Kenji: ...¿Qué? ¿Y no me lo has contado hasta ahora? Tío.
-	Kenji: Vale. Vamos a mi casa. Me lo cuentas todo y luego escuchamos las grabaciones juntos.
+	Kenji: Vale. Vamos a mi casa y me lo cuentas todo. Todo.
 	$> Story.change("kenji", "confianza", -1)
-- Será casualidad. [#evasivo]
-	Kenji: Puede. Pero yo ya no me creo las casualidades.
+- Será un montaje. [#evasivo]
+	Kenji: Puede. Pero a mí me da mal rollo igual.
 => END
 
 ~ kenji_hablar_post
 # cuando: hablar, fase >= incursion_1
-% Kenji: He subido el volumen de todo lo que grabo. Por si la voz vuelve a decir algo. Me estoy quedando sordo, pero por la ciencia.
+% Kenji: He visto los vídeos de la plaza cincuenta veces. Sigo sin creérmelo.
 % Kenji: Mi madre ha puesto una estampita en la puerta. Dice que por si acaso. Yo ya no me río.
-% Kenji: Tío, ¿tú también notas que la ciudad suena distinta? Más grave. Como si estuviera conteniendo la respiración.
+% Kenji: Ya no voy solo a ningún lado. Ni a por pan. Yuna dice que exagero. Yo digo que no.
 => END
 
 # =====================================================================================
@@ -254,9 +246,7 @@ Kenji: Hoy no, tío. De verdad. Mañana te cuento.
 
 ~ kenji_alarma
 # cuando: alarma
-Kenji: ¿Lo has notado? Eso no ha sido un camión, tío. Eso ha sonado... como un archivo rompiéndose. [#cara=sorpresa]
-if Story.flag("kenji_voz_abre")
-	Kenji: Es el mismo ruido. El de las 3\:33. Ren, es el mismo.
+Kenji: ¿Qué ha sido eso? ¡Tío! ¿Qué ha sido eso? [#cara=sorpresa]
 Ren: Algo viene.
 => END
 
@@ -317,7 +307,7 @@ Kenji: Hola.
 # cuando: movil, fase >= incursion_1, sabe incursion_1
 Ren: ¿Cómo estás?
 Kenji: Vivo. Que no es poco después de lo de la estación.
-Kenji: No dejo de oír ese ruido al dormirme. Si te pasa a ti también, dímelo y no me sentiré tan loco.
+Kenji: Cada vez que cierro los ojos veo a esa cosa. Si te pasa a ti también, dímelo y no me sentiré tan loco.
 => END
 
 # =====================================================================================
@@ -356,17 +346,16 @@ Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo 
 - Esta tarde hay Bowls, ¿no? [#curioso]
 	Kenji: ¡Exacto! Ves, el martes se salva por la tarde. Trae ganas. Y si puedes, un bocadillo. El mío siempre se lo come Yuna.
 	Kenji: Mentira. Me lo como yo y luego digo que ha sido ella.
-Kenji: Por cierto, anoche no oí la voz. Primera noche en semanas. Dormí como un bebé. Me da más miedo que oírla.
 => END
 
 ~ kenji_hablar_miercoles
 # cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
 Kenji: ¿Sabes qué me ha dicho Yuna esta mañana? Que nota que estoy nervioso. Que muevo la pierna.
-Kenji: Y es verdad. Llevo tres días con la pierna así. Como si el cuerpo supiera algo que yo no.
+Kenji: Y es verdad. Llevo tres días con la pierna así.
 - Será el examen de mates. [#pragmático]
-	Kenji: Ojalá. El examen me da igual. Es otra cosa. Como cuando va a llover y te duelen las rodillas.
+	Kenji: Ojalá. El examen me da igual. Es la base, que no me sale. Me tiene rayado.
 - Te pasa algo. Cuéntamelo. [#protector, #franco]
-	Kenji: No es nada, de verdad. Es... la ciudad. Suena rara. Como una canción con una nota desafinada que solo oigo yo.
+	Kenji: No es nada, de verdad. Duermo poco y ya está.
 	Kenji: Gracias por preguntar, tío. En serio.
 	$> Story.change("kenji", "confianza", 2)
 - Bebe menos café. [#bromista]
@@ -407,21 +396,21 @@ Kenji: Viniendo de ella es casi una declaración de amor. No se lo digas, que me
 ~ kenji_hablar_reunion
 # cuando: hablar, fase >= reunion, una vez
 Kenji: Ey. Cloacas FC. Suena bien, ¿eh? Shiori dice que es un nombre «infantil y antihigiénico». Pero lo ha dejado puesto.
-Kenji: Oye, Ren. Lo que dijiste allí abajo... Gracias. Me sentía solo con lo de la voz. Ahora no.
+Kenji: Oye, Ren. Lo que dijiste allí abajo... Gracias. Me sentía solo con lo del monstruo. Ahora no.
 - Nunca has estado solo. [#cariñoso, #protector]
 	Kenji: ...Para, tío. Que tengo la lágrima fácil desde que tengo novia.
 	$> Story.change("kenji", "afecto", 3)
 - Ahora somos un grupo. Raro, pero un grupo. [#bromista, #idealista]
 	Kenji: Raro es nuestro segundo nombre. Bueno, el tercero. El segundo es Cloacas.
-- Y si la voz es real, la encontraremos. [#decidido]
-	Kenji: Eso. Y le diré cuatro cosas por hacerme perder horas de sueño.
+- Y si sale otro, le damos entre todos. [#decidido]
+	Kenji: Eso. Y que se entere.
 	$> Story.change("kenji", "confianza", 2)
 => END
 
 ~ kenji_hablar_tras_reunion
 # cuando: hablar, fase >= reunion, no hoy >= 2
 %
-	Kenji: He grabado otra vez a las 3\:33. Ahora la voz dice dos palabras. «Abre» y algo que suena a «arriba». Shiori está como loca.
+	Kenji: He hecho una lista de sitios donde no hay que ir solo. Me ha salido todo Leganés.
 %
 	Kenji: Yuna me ha hecho un botiquín. Tiene tiritas de dinosaurios. Dice que son para la moral.
 %
@@ -776,7 +765,7 @@ Kenji: Pero no de miedo, ¿eh? Es que quiero saber qué hay al fondo.
 # titulo: Kenji se impacienta
 # cuando: hablar, flag grieta_etapa_2, una vez
 Kenji: ¿A qué estamos esperando, loco?
-Kenji: Cada día que pasa, eso sigue ahí. Y la voz de las 3\:33 también.
+Kenji: Cada día que pasa, eso sigue ahí. Y cualquier día sale algo.
 - A estar preparados. [#decidido, #pragmático]
 	Kenji: Vale. Pero preparados no es «nunca».
 - No lo sé. [#franco]

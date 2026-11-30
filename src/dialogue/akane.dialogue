@@ -55,24 +55,21 @@ $> Story.change("akane", "afecto", 2)
 Akane: Anda. El de las recreativas. El que nunca juega, solo mira.
 Ren: Mirar también cuenta.
 Akane: No para la máquina. La máquina solo entiende monedas y gente con ritmo.
-Akane: Hablando de eso. Ayer pasó algo raro en el turno de noche, y tú eres el único cliente que no me parece un pirado. Así que te lo cuento a ti.
+Akane: Hablando de eso. Ayer en el turno de noche vino un pirado. Y tú eres el único cliente que no me parece un pirado. Así que te lo cuento a ti.
 - Soy todo oídos. [#empático]
 - ¿Gracias... supongo? [#dubitativo, #bromista]
 	Akane: Era un cumplido. No te acostumbres.
 - Tengo prisa. [#reservado]
 	Akane: Nadie en este barrio tiene prisa. Escucha, que es corto.
-Akane: La máquina de baile del fondo. Esa que lleva dos años con la pantalla de récords congelada.
-Akane: A las tres de la mañana se encendió sola, puso una canción que no está en su lista y marcó una puntuación perfecta. Sin nadie encima.
-Akane: Y en la tabla, arriba del todo, apareció un nombre.
-Akane: REN.
-$> Story.set_flag("akane_maquina_ren")
-- Será una broma de alguien. [#pragmático]
-	Akane: Eso dije yo. Luego revisé las cámaras. La sala estaba vacía. Bueno... casi. Había algo en la imagen. Como estática con forma.
-- Yo no estaba allí. [#franco]
-	Akane: Ya lo sé. Si hubieras estado, te habría visto. Nadie entra en mi turno sin que me entere.
-- ¿Sigue ahí el nombre? [#curioso, #decidido]
-	Akane: Esta mañana he desenchufado la máquina. Al volver, la tabla seguía encendida. Sin cable.
-Akane: No sé qué es. Pero si alguien quiere jugar con tu nombre, a lo mejor te interesa averiguarlo antes que yo.
+Akane: Un señor con traje. A las tres de la mañana. Se puso en la máquina de baile del fondo y no paró en dos horas.
+Akane: Y batió el récord. Uno que llevaba dos años sin moverse.
+$> Story.set_flag("akane_maquina_traje")
+- Será un bailarín profesional. [#pragmático]
+	Akane: Eso le pregunté. Me dijo que es contable.
+- Aquí viene cada uno... [#franco]
+	Akane: Ya. Pero este bailaba bien. Eso es lo que me mata.
+- ¿Qué nombre puso? [#curioso, #decidido]
+	Akane: MAR. No caben más letras. Se llama Mariano. Me lo dijo al irse.
 Akane: Esta noche cierro yo. Si te pasas, igual te dejo echar una partida gratis. Igual.
 => END
 
@@ -110,17 +107,17 @@ Akane: Esta noche cierro yo. Si te pasas, igual te dejo echar una partida gratis
 => END
 
 ~ akane_hablar_maquina
-# cuando: hablar, flag akane_maquina_ren, visto akane_hablar_primera, una vez, fase = rutina
-Akane: Lo de la máquina ha vuelto a pasar. Tres de la mañana. Misma canción.
-Akane: Pero esta vez la puntuación no era perfecta. Había fallado una nota. Como si estuviera... aprendiendo.
+# cuando: hablar, flag akane_maquina_traje, visto akane_hablar_primera, una vez, fase = rutina
+Akane: El del traje ha vuelto. Tres de la mañana. Misma canción.
+Akane: Esta vez ha fallado una flecha. Se ha ido muy serio.
 - Esta noche me quedo contigo a mirar. [#decidido, #protector]
-	Akane: ¿Para protegerme? No me hace falta.
+	Akane: ¿Para protegerme? ¿De un contable? No me hace falta.
 	Akane: ...Pero vale. Tráete café. Del bueno, no de máquina.
 	$> Story.set_flag("ren_vigila_maquina")
-- Déjala desenchufada y olvídalo. [#prudente]
-	Akane: Ya estaba desenchufada, Ren. Por eso me preocupa.
+- Déjale en paz, que no hace daño a nadie. [#prudente]
+	Akane: Ya lo sé. Si me cae bien.
 - Grábalo con el móvil. [#pragmático]
-	Akane: Ya lo hice. En el vídeo solo se ve la pantalla en negro. Pero la canción se oye. La tengo aquí, por si quieres escucharla.
+	Akane: Ya lo hice. Tiene cuarenta mil visitas. Él no lo sabe.
 => END
 
 # --- Ánimo y relación ----------------------------------------------------------------
@@ -177,7 +174,7 @@ Akane: Eh, Ren. Te he guardado una ficha. Es de las antiguas, de las que ya no s
 
 ~ akane_hablar_tras_incursion
 # cuando: hablar, fase >= incursion_1, sabe incursion_1, una vez
-Akane: Bueno. Ahora ya sabemos que no estoy loca. La máquina, la estática con forma... era eso. O algo parecido.
+Akane: Bueno. Un monstruo. En Leganés. Vale.
 Akane: No me gusta no saber contra qué me pego.
 - Tenemos que entender qué son. [#curioso, #criaturas=acoger]
 	Akane: Entender. Claro. Mientras lo entiendes, que no te coma. Yo prefiero tenerlas lejos.
@@ -185,13 +182,12 @@ Akane: No me gusta no saber contra qué me pego.
 	Akane: Así me gusta. Directo. Yo voy delante, tú detrás.
 - Lo que sea, no vamos a dejar que hagan daño a nadie. [#protector, #proteger_a_otros=si]
 	Akane: ...Vale. Eso me ha gustado. Cuenta conmigo.
-Akane: Y Ren. Esa cosa iba a por ti. Lo he visto en cómo te miraba. Ten cuidado.
+Akane: Y Ren. La próxima vez no te pongas delante tú solo.
 => END
 
 ~ akane_hablar_rumores
 # cuando: hablar, fase >= incursion_1, no sabe incursion_1, una vez
-Akane: Esta noche todas las máquinas de la sala se han encendido a la vez. Todas. Y en todas las pantallas había el mismo dibujo. Una grieta.
-Akane: Y dicen que en la plaza ha pasado algo. ¿Tú sabes algo?
+Akane: Dicen que en la plaza ha pasado algo. Que hay vídeos. ¿Tú sabes algo?
 - Estaba allí. Salió algo de una grieta. [#franco]
 	$> Story.tell("akane", "incursion_1")
 	Akane: ...Joder. Vale. Siéntate. Me lo cuentas todo y luego decidimos a quién le partimos la cara.
@@ -203,7 +199,7 @@ Akane: Y dicen que en la plaza ha pasado algo. ¿Tú sabes algo?
 
 ~ akane_hablar_post
 # cuando: hablar, fase >= incursion_1
-% Akane: He pegado cinta americana en la pantalla de la máquina del fondo. No sé por qué. Me hace sentir mejor.
+% Akane: He visto el vídeo de la plaza. Tres veces. No me ha gustado ninguna.
 % Akane: Mi jefe quiere cerrar antes por la noche. Por primera vez en la vida, estoy de acuerdo con él.
 % Akane: Ahora llevo una barra de hierro en la mochila. Para la moto. Ya. Para la moto.
 => END
@@ -306,7 +302,7 @@ Akane: Hoy no. No me hagas repetirlo.
 
 ~ akane_alarma
 # cuando: alarma
-Akane: ¡¿Qué ha sido eso?! Ha sonado igual que la máquina del fondo la otra noche. Pero mucho más fuerte. [#cara=sorpresa]
+Akane: ¡¿Qué ha sido eso?! [#cara=sorpresa]
 Ren: Algo viene.
 => END
 
@@ -398,9 +394,9 @@ Akane: ...Y tú cuídate. No hagas el idiota.
 
 ~ akane_hablar_martes
 # cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
-Akane: Anoche cerré a las dos. A las dos y cinco, la máquina de baile hizo un pitido. Solo uno. Como si me diera las buenas noches.
-- ¿Y te fuiste sin más? [#curioso]
-	Akane: Le di una patada. Suavecita. Y luego me fui. No soy de piedra.
+Akane: Anoche cerré a las dos. A las dos y cinco, el del traje llamando a la persiana. Quería una última partida.
+- ¿Y le abriste? [#curioso]
+	Akane: Una partida. Una. No soy de piedra.
 - Deberías dejar ese trabajo. [#protector]
 	Akane: ¿Y quién me paga el alquiler del local de ensayo? ¿Tú? Ya me imaginaba.
 Akane: Esta tarde igual me paso por Bowls. A patinar. No a veros a vosotros. A patinar.
@@ -442,12 +438,8 @@ Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrad
 
 ~ akane_hablar_tras_recreativas
 # cuando: hablar, flag plan_hecho:recreativas, una vez, no hoy >= 2
-if Story.flag("akane_tabla_vista")
-	Akane: La tabla de la máquina de baile ha cambiado otra vez. Ahora pone REN dos veces. Arriba y abajo.
-	Akane: He tapado la pantalla con una sábana. Como en las películas. No ha servido de nada, pero me siento mejor.
-else
-	Akane: El otro día en las recres no estuviste mal. Para ser tú.
-	Akane: Si vuelves, la segunda partida va por ti. Que no se diga que no soy justa.
+Akane: El otro día en las recres no estuviste mal. Para ser tú.
+Akane: Si vuelves, la segunda partida va por ti. Que no se diga que no soy justa.
 => END
 
 ~ akane_hablar_reunion
@@ -563,7 +555,7 @@ Se da la vuelta y se va sin mirar atrás. Es muy buena en eso.
 ~ akane_hablar_pareja
 # cuando: hablar, flag pareja_akane, no hoy >= 2
 % Akane: Eh. Tú. Mi novio. (Lo dice como un reto.)
-% Akane: He sacado tu nombre en la máquina de baile. Esta vez lo he puesto yo.
+% Akane: He puesto tu nombre en la tabla de la máquina de baile. Arriba del todo. Aunque juegues fatal.
 % Akane: Kenji me ha preguntado si vamos en serio. Le he dicho que sí y se ha asustado. Me ha encantado.
 - Me alegro de verte. [#cariñoso]
 	Akane: Ya. Y yo. No hace falta decirlo todo, ¿eh?

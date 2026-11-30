@@ -347,7 +347,7 @@ incursión ya existían para los cuatro.
 > por el móvil). Capturadas en `GameState.captured`. La **primera captura**
 > deja pendiente la escena `primera_captura` (`capitulo1.dialogue`): en la
 > grieta sale nada más acabar el combate. La criatura habla desde el
-> capturador y pide clemencia; el grupo la deja en la sala de la terminal
+> capturador y pide que no la maten; el grupo la deja en la sala de la terminal
 > (punto de guardado de la planta 2) mientras piensa qué hacer, y allí se queda
 > (`criatura_cautiva`). [DEFINIDO] por el usuario: en la **siguiente
 > incursión** la interrogan (cue `cautivo_interrogar`, por escribir).
@@ -365,10 +365,10 @@ incursión ya existían para los cuatro.
   según PV que le queden a la criatura [PROPUESTA]; si falla, se gasta igual.
 - **Capturadas**: `GameState.captured`. Qué hacen después (asimilación,
   invocarlas, info) queda para el sistema de naturalezas.
-- **Primera captura**: la criatura habla y pide clemencia; la dejan capturada
+- **Primera captura**: la criatura habla y pide que no la maten; la dejan capturada
   en una sala segura de la grieta hasta la siguiente incursión.
-- **Pendiente**: el interrogatorio en la siguiente incursión (qué cuenta del
-  otro lado, de las luces rojas…).
+- **Pendiente**: el interrogatorio en la siguiente incursión (lo escribe el
+  usuario: la criatura no sabe mucho).
 - **Hecha cuando**: se captura una criatura, el dispositivo queda descargado
   hasta repararlo y sale la escena de la primera captura.
 

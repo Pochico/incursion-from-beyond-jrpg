@@ -49,7 +49,7 @@ const ALL := {
 		"name": "Plaza Mayor", "desc": "Centro del distrito. Siempre hay alguien con quien hablar.",
 		"on_map": true, "pos": Vector2(0.46, 0.46), "cast": ["kenji", "rika", "yuna"],
 		# La grieta (fase 4): fondo propio cuando exista la imagen (plaza_grieta[_franja]).
-		"from_phase": {"grieta": {"desc": "Pasadas las pistas, entre dos pinos, el aire está rajado. Nadie más parece verlo.",
+		"from_phase": {"grieta": {"desc": "Pasadas las pistas, entre dos pinos, el aire está rajado.",
 				"backdrop": "plaza_grieta", "rift": true, "dungeon_map": "grieta",
 				"battle_background": "res://assets/backgrounds/grieta_combate.png"}},
 		"sky_top": Color("15112a"), "sky_bottom": Color("7a64b4"), "trees": true, "tower": true,
@@ -60,7 +60,7 @@ const ALL := {
 		"sky_top": Color("10131f"), "sky_bottom": Color("3f6a7a"),
 	},
 	"estacion": {
-		"name": "Estación de Zarzaquemada", "desc": "Cercanías y metro. Los paneles parpadean más de la cuenta.",
+		"name": "Estación de Zarzaquemada", "desc": "Cercanías y metro.",
 		"on_map": true, "pos": Vector2(0.24, 0.30),
 		"sky_top": Color("0f1424"), "sky_bottom": Color("4f6a9a"), "tower": true,
 	},
@@ -70,12 +70,12 @@ const ALL := {
 		"sky_top": Color("1a1430"), "sky_bottom": Color("c08aa8"), "trees": true,
 	},
 	"parque": {
-		"name": "Parque de la Ribera", "desc": "Zona verde junto al río. Tranquila... casi siempre.",
+		"name": "Parque de la Ribera", "desc": "Zona verde junto al río.",
 		"on_map": true, "pos": Vector2(0.20, 0.72),
 		"sky_top": Color("1a1026"), "sky_bottom": Color("a0628e"), "trees": true, "water": true,
 	},
 	"campus": {
-		"name": "Campus", "desc": "Facultades y laboratorios. Rumores de un servidor que nadie administra.",
+		"name": "Campus", "desc": "Facultades, laboratorios y la hemeroteca.",
 		"on_map": true, "pos": Vector2(0.70, 0.24), "cast": ["shiori"],
 		"sky_top": Color("111a1c"), "sky_bottom": Color("4f8a86"), "trees": true,
 	},

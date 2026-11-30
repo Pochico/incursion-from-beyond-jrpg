@@ -15,15 +15,15 @@ Yuna: Hola, Ren. Kenji no está. Ha ido a por pipas. Lleva veinte minutos. Creo 
 	Yuna: Seguro. Con el quiosquero. Le estará contando su vida. O la tuya.
 - Vale, ya le veré luego. [#reservado]
 	Yuna: Espera. Ya que estás.
-Yuna: ¿Puedo pedirte una cosa? Kenji duerme poco. Se queda grabando de noche y dice que oye cosas en los cascos.
-Yuna: A mí me lo cuenta en broma. Pero a ti te lo cuenta en serio. Si te dice algo raro... avísame. Aunque sea una tontería.
+Yuna: ¿Puedo pedirte una cosa? Kenji duerme poco. Se queda grabando hasta las tantas y luego en clase no se entera de nada.
+Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
 - Te lo prometo. [#protector, #franco]
 	Yuna: Gracias. Sabía que podía contar contigo. Él dice que eres su hermano. Yo le creo.
 	$> Story.change("yuna", "confianza", 3)
 - Seguro que no es nada. [#pragmático]
-	Yuna: Ojalá. Pero cuando algo le preocupa de verdad, se ríe más. Y últimamente se ríe muchísimo.
-- No quiero espiarle. [#independiente]
-	Yuna: No es espiar. Es cuidar. Pero vale. Lo entiendo.
+	Yuna: Ojalá. Pero un día se va a quedar dormido en un examen.
+- No quiero ser su madre. [#independiente]
+	Yuna: Ya tiene una. Pero vale. Lo entiendo.
 	$> Story.change("yuna", "afecto", -1)
 => END
 
