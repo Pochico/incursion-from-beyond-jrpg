@@ -1265,29 +1265,91 @@ Mamá: Ya lo sé. Es la de papá.
 
 ~ dia6_hugo
 # titulo: Día 6 - Haruto
+$> Story.set_flag("hugo_disfrute", 0)
 Colinas. Los columpios. Un niño de siete años con un dinosaurio de plástico te mira de arriba abajo como un portero de discoteca.
 Yuna: Haruto, este es Ren. El de la foto.
 Haruto te pregunta si sabes hacer volcanes con bicarbonato. Luego si sabes qué dinosaurio es el más rápido. Luego si eres el novio de su hermana.
 Yuna: ¡Haruto!
 - No, es Kenji. Yo soy el que hace volcanes. [#bromista]
 	Haruto asiente muy serio.
+	$> Story.add("hugo_disfrute", 1)
 - El más rápido es el velocirraptor. [#curioso]
 	Haruto te corrige. Es el gallimimus. Te lo explica durante cinco minutos sin respirar.
 	Yuna: (Bajito.) Ya está. Te ha aceptado. Corrige solo a la gente que le cae bien.
+	$> Story.add("hugo_disfrute", 2)
 - ¿Crees que pegamos juntos? [#cariñoso, #bromista, #provocador]
-	{{Story.speaker}}: …
+	Haruto os mira a los dos. Primero a ti. Luego a su hermana. Luego otra vez a ti, con los ojos entrecerrados.
+	Haruto: No. Tú eres muy alto y ella se enfada mucho.
+	Haruto: Pero Kenji no sabe hacer volcanes.
+	if Story.value("yuna", "afecto") >= 40
+		Yuna se ríe. Se pone roja hasta las orejas y le revuelve el pelo a su hermano para no tener que mirarte.
+		Yuna: Tú cállate, enano. Que te quedas sin merienda.
+		Yuna: (A ti, sin mirarte.) Y tú no le des ideas.
+		$> Story.change("yuna", "atraccion", 3)
+		$> Story.add("hugo_disfrute", 1)
+	else
+		Yuna: [#cara=incomodo] Haruto, eso no se dice. Y tú tampoco, Ren. Qué manía.
+		Yuna: Que luego se lo suelta a Kenji en la cena, ¿eh? Y me toca a mí explicarlo.
+		$> Story.change("yuna", "respeto", -1)
 Durante una hora, eres un tobogán, un caballo, un dinosaurio herido y el árbitro de una carrera que gana siempre Haruto.
+A la tercera carrera, Haruto se tropieza con sus propios cordones y se queda sentado en la arena, con el labio temblando.
+- ¡Falta! ¡Eso ha sido el suelo! ¡Tarjeta roja al suelo! [#bromista]
+	Haruto se lo piensa. Decide que no llora. Se levanta y le da una patada a la arena, por si acaso.
+	Haruto: Otra vez. Y ahora sin suelo.
+	$> Story.add("hugo_disfrute", 2)
+- Venga, campeón, arriba. Que no ha sido nada. [#protector, #cariñoso]
+	Te agachas, le sacudes la arena de las rodillas y le atas los cordones con doble nudo. Haruto te mira el nudo como si fuera magia.
+	Haruto: Mi hermana los hace normales.
+	$> Story.add("hugo_disfrute", 1)
+	$> Story.change("yuna", "confianza", 1)
+- Yuna, tu hermano se ha caído. [#pragmático]
+	Yuna levanta la vista del móvil. Haruto ya está de pie, muy digno, como si no hubiera pasado nada.
+	Yuna: Si no llora, no ha pasado. Norma de la casa.
 Yuna se sienta en el banco. Con los ojos cerrados. Al sol. Sin hacer nada.
 Yuna: No te imaginas lo que es esto. Una hora sin tener que estar pendiente. Solo una.
 - Cuando quieras, repetimos. [#cariñoso, #protector]
 	Yuna: No me lo digas dos veces, que te tomo la palabra. Y Haruto también.
 	$> Story.change("yuna", "afecto", 3)
 	$> Story.change("yuna", "confianza", 2)
+	$> Story.add("hugo_disfrute", 2)
 - Tu hermano es agotador. ¿Cómo lo haces? [#franco]
 	Yuna: Como tú con Kenji. Queriéndole mucho y respirando hondo.
 	$> Story.change("yuna", "confianza", 2)
-Al irse, Haruto te da el dinosaurio. Para que lo cuides hasta la próxima. Es un honor. Lo sabes por la cara de Yuna.
-$> Story.set_flag("ren_dinosaurio_hugo")
+	$> Story.add("hugo_disfrute", 1)
+Se hace tarde. Haruto se resiste a irse como un gato al que meten en el transportín.
+Al despedirse, Haruto se queda delante de ti. Mira el dinosaurio. Te mira. Te lo tiende con el brazo muy estirado.
+Haruto: Para que lo cuides hasta la próxima.
+if Story.count("hugo_disfrute") >= 4 and Story.value("yuna", "afecto") >= 45
+	Yuna se queda mirando a su hermano. Luego a ti. No dice nada durante un segundo.
+	Yuna: Ese no se lo deja ni a Kenji. Que lo sepas.
+	Te coge del brazo, se pone de puntillas y te da un beso en la mejilla. Rápido. Como si no hubiera pasado.
+	Yuna: Gracias por lo de hoy. De verdad.
+	Haruto: Puaj.
+	- Cuidaré del dinosaurio con mi vida. [#bromista]
+		Yuna: Más te vale. Haruto tiene memoria de elefante.
+	- (Te quedas un poco cortado.) De nada, Yuna. [#tímido]
+		Yuna: (Ya de espaldas, tirando de Haruto.) No pongas esa cara, que se nota.
+		$> Story.change("yuna", "atraccion", 2)
+	$> Story.change("yuna", "afecto", 3)
+	$> Story.change("yuna", "atraccion", 4)
+	$> Story.set_flag("beso_mejilla_yuna")
+	$> Story.set_flag("ren_dinosaurio_hugo")
+elif Story.count("hugo_disfrute") >= 3 and Story.value("yuna", "afecto") >= 25
+	Yuna: ¿Estás seguro, Haruto? Es tu favorito. Luego por la noche lo vas a buscar.
+	Haruto lo piensa muy en serio. Asiente. Sigue con el brazo estirado.
+	- Lo cuido yo. Te lo devuelvo el próximo día, palabra. [#cariñoso]
+		Haruto te da el dinosaurio. Es un honor. Lo sabes por la cara de Yuna.
+		Yuna: Vale. Pero si llora esta noche, te llamo a ti.
+		$> Story.change("yuna", "afecto", 2)
+		$> Story.set_flag("ren_dinosaurio_hugo")
+	- Mejor quédatelo tú, campeón. Así me lo traes la próxima vez. [#prudente]
+		Haruto se lo vuelve a meter en el bolsillo de la sudadera. Parece aliviado.
+		Yuna: (Bajito.) Buena salida. Te lo agradezco.
+		$> Story.change("yuna", "respeto", 2)
+else
+	Yuna: No, Haruto. Guárdatelo, que luego te arrepientes.
+	Haruto se lo piensa un segundo y se lo vuelve a meter en el bolsillo. No discute. Se ve que esta conversación ya la han tenido.
+	Yuna: Otro día, ¿vale? Cuando le conozcas más.
 => END
 
 # --- Sábado: el partido del Lega en el bar (tarde) ---------------------------------

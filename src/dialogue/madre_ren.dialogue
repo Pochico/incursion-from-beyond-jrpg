@@ -130,13 +130,22 @@ Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
 ~ madre_ren_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Esta noche ceno contigo, mamá.
-	Mamá: ¡Bien! Me pongo el mandil bueno.
+	% Mamá: ¡Bien! Me pongo el mandil bueno.
+	% Mamá: ¡Mi niño! Hago tortilla. De la de verdad.
+	% Mamá: Qué ilusión, cariño. Trae hambre.
+	% Mamá: Bien. Pues pongo dos platos y no uno. Qué raro se me hace.
 elif Story.plan_reply() == "otro"
 	Ren: Esta noche no puedo, mamá. He quedado para {{Story.other_plan_title()}}.
-	Mamá: ¡Uy, qué social! Me alegro, cariño. Otra noche.
+	% Mamá: ¡Uy, qué social! Me alegro, cariño. Otra noche.
+	% Mamá: Vale, cariño. Pásalo bien. Y abrígate.
+	% Mamá: Me alegro, de verdad. Te dejo algo en la nevera.
+	% Mamá: Mira qué bien. Otra noche cenamos, ¿eh?
 else
 	Ren: Esta noche igual no llego, mamá.
-	Mamá: Vale. Tú pásalo bien. Pero avisa.
+	% Mamá: Vale. Tú pásalo bien. Pero avisa.
+	% Mamá: Vale, cariño. Te dejo un táper.
+	% Mamá: Ok. Escríbeme cuando vuelvas, que me quedo más tranquila.
+	% Mamá: Bueno. Pues ceno con la tele. Que también habla mucho.
 => END
 
 ~ madre_ren_movil_plantado

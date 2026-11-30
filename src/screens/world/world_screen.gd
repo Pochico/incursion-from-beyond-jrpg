@@ -1148,6 +1148,7 @@ func _run_date(id: String, place: String) -> void:
 ## anterior. Si le deja, se lo dice.
 func _check_partner() -> void:
 	RelationEvents.morning()   # antes: lo de esta mañana se cuenta mañana
+	Bonds.morning()            # los demás también se quieren, se pelean y lo dejan
 	Lies.morning()
 	var partner := Romance.ren_partner()
 	var why := Romance.morning()

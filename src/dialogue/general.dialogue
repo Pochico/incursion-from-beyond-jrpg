@@ -252,13 +252,19 @@ Pasáis un buen rato en {{Story.date_place()}}. Habláis de todo y de nada.
 ~ movil_plan
 if Story.plan_reply() == "si"
 	Ren: Me apunto.
-	{{Story.speaker}}: ¡Genial!
+	% {{Story.speaker}}: ¡Genial!
+	% {{Story.speaker}}: ¡Bien! Allí te veo.
+	% {{Story.speaker}}: Perfecto. No faltes.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}.
-	{{Story.speaker}}: Vale, otro día.
+	% {{Story.speaker}}: Vale, otro día.
+	% {{Story.speaker}}: Ah, vale. Pásalo bien.
+	% {{Story.speaker}}: Ok. Otra vez será.
 else
 	Ren: Hoy no puedo.
-	{{Story.speaker}}: Vale.
+	% {{Story.speaker}}: Vale.
+	% {{Story.speaker}}: Ok, sin problema.
+	% {{Story.speaker}}: Bueno. La próxima.
 => END
 
 ~ movil_plantado

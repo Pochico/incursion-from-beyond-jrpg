@@ -282,3 +282,19 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
   - en el texto: `Story.angry(id)`, `Story.grudge_cause(id)`, `Story.knows_breakup(quien, a, b)`, `Story.knows_couple(quien, a, b)` (lo último que pasó entre `a` y `b`).
 
 **[PENDIENTE]**: los diálogos que reaccionan; quizá que las madres se enteren por sus hijos (ahora casi no tienen relaciones con el grupo, así que no les llega).
+
+## Relaciones entre ellos (sin Ren)
+
+[PROPUESTA] con valores provisionales, pedida por el usuario: que entre los demás también haya roces, romances y rupturas. Lógica en `src/systems/bonds.gd` (`Bonds.morning`, cada mañana tras `RelationEvents.morning`). Reparto: Kenji, Yuna, Rika, Shiori y Akane (`Bonds.CAST`).
+
+- **Roce**: cada noche el afecto de cada par cambia `rumbo · (1..3)` más un ruido de −2..2, en los dos sentidos. El rumbo de cada par se sortea la primera mañana y se guarda en el indicador `rumbo` («a|b» → valor): uno a +2, dos a +1, uno a −1 y el resto 0 (`TRENDS`); Kenji y Yuna, que ya salen, a 0.
+- **Chispa**: con rumbo positivo y afecto ≥ 35, puede subir la atracción (más cuanto mejor es el rumbo).
+- **Parejas nuevas**: dos sin pareja que se tienen afecto ≥ 55 y atracción ≥ 45 pueden empezar a salir (`GameState.partners`, `pareja_<a>_<b>` en el registro). En simulación, más o menos en una de cada tres partidas a los 25 días.
+- **Celos**: si alguien con pareja siente por Ren afecto ≥ 50 y atracción ≥ 20 (`into_ren`), su pareja lo nota a veces (50 %, +20 % por cosas como el beso en la mejilla de Yuna o apoyarse en su hombro): baja lo que siente por su pareja y algo por Ren, se pone triste o se enfada, y quien se fija en Ren se enfría. Indicador `celoso_<id>` (vale el id de su pareja) hasta la mañana siguiente.
+- **Rupturas**: quien siente por Ren casi lo mismo que por su pareja (los umbrales de `Romance.BREAK_*`) la deja «por_ren», como cuando acepta una cita con Ren (Kenji y Yuna tienen sus escenas de siempre). Si el afecto entre ellos cae por debajo de 40, deja quien quiere menos, «celos» o «desgaste» (`Romance.break_up` con otro motivo: los dos tocados, sin culpar a Ren).
+- **Lo nuevo**: `pareja_nueva:<id>` y `ruptura_nueva:<id>` (valen el id del otro) y alguien del grupo que no está implicado se lo cuenta a Ren por el móvil.
+- **Diálogos**: en cada ficha, `<id>_hablar_celoso`, `<id>_hablar_pareja_nueva` y `<id>_hablar_ruptura_nueva` (reglas `flag celoso_<id>` / `flag pareja_nueva:<id>` / `flag ruptura_nueva:<id>`, una vez); además `yuna_hablar_kenji_celoso` y `kenji_hablar_yuna_celosa`. En el texto, `{{Story.flag_name("celoso_kenji")}}` da el nombre del otro y `Story.partner_name(id)` el de la pareja.
+
+## Escenas de confianza
+
+Cada personaje tiene tres escenas que salen al **hablar por segunda vez en un día** (`hoy >= 2, no hoy >= 3`) cuando lo que siente por Ren llega a un umbral, una detrás de otra (`visto` la anterior): `<id>_confianza_1/2/3`. Kenji va por confianza (68, 75, 82, porque ya empieza muy alto); Yuna por afecto (38, 48, 58); Rika y Akane (28, 40, 52); Shiori (18, 30, 42). Suben afecto y confianza, y la tercera deja un indicador (`kenji_hermanos`, `yuna_hombro`, `rika_de_casa`, `shiori_libreta`, `akane_cancion`) para usarlo después.

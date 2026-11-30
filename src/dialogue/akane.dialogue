@@ -636,14 +636,24 @@ Akane: No te estoy invitando. Te estoy informando.
 ~ akane_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
-	Akane: Vale.
-	Akane: Que no me importa, ¿eh? Pero vale.
+	% Akane: Vale. Que no me importa, ¿eh? Pero vale.
+	% Akane: Ok. No te emociones.
+	% Akane: Bien. Bueno, me da igual. Pero bien.
+	% Akane: Vale. Trae monedas.
+	% Akane: Ya. Pues allí te veo. Supongo.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}. Otra vez será.
-	Akane: Ya. Otra vez.
+	% Akane: Ya. Otra vez.
+	% Akane: Ok. Tampoco te lo había pedido de rodillas.
+	% Akane: Vale. Mejor. Menos gente.
+	% Akane: Lo que tú digas.
 else
 	Ren: Hoy no puedo.
-	Akane: Ok.
+	% Akane: Ok.
+	% Akane: Vale.
+	% Akane: Tampoco iba a pasar nada interesante.
+	% Akane: Me da igual. Pero ok.
+	% Akane: Ya. Pues nada.
 => END
 
 ~ akane_movil_plantado
@@ -765,4 +775,108 @@ Akane: En el curro no me concentro. Se me ha caído una bandeja entera.
 # cuando: hablar, flag grieta_etapa_3, una vez
 Akane: Una semana el domingo.
 Akane: Si no entráis, entro yo. No es una amenaza. Es lo que va a pasar.
+=> END
+
+# =====================================================================================
+# CONFIANZA — escenas que salen al hablar por segunda vez en un día, según el afecto
+# =====================================================================================
+
+~ akane_confianza_1
+# titulo: Akane · confianza 1: una partida
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 28, una vez
+Akane: ¿Sigues aquí? Vale. Echa una moneda. Te reto.
+Una partida en la máquina de lucha del fondo. Akane juega sin mirar los botones.
+- Dejarte ganar. [#diplomático]
+	Akane: Me has dejado ganar. Lo noto. Qué asco.
+	Akane: Otra. Y esta vez de verdad.
+	$> Story.change("akane", "respeto", -1)
+- Jugar en serio. A muerte. [#atrevido, #testarudo]
+	Pierdes. Por poco. Akane levanta una ceja.
+	Akane: No está mal. Para ser tú.
+	$> Story.change("akane", "respeto", 3)
+	$> Story.change("akane", "afecto", 2)
+=> END
+
+~ akane_confianza_2
+# titulo: Akane · confianza 2: la banda
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 40, visto akane_confianza_1, una vez
+Akane: El batería se quiere ir de la banda. Dice que no tenemos futuro.
+Akane: Me da igual. Que se vaya. Hay mil baterías.
+Lo dice muy deprisa. Demasiado deprisa.
+- No te da igual. [#franco]
+	Akane: ...No. No me da igual. ¿Contento?
+	Akane: Es mi sitio, ¿sabes? Lo único que es mío.
+	$> Story.change("akane", "confianza", 3)
+	$> Story.change("akane", "respeto", 2)
+- Si queréis, os ayudo a buscar otro. [#protector, #pragmático]
+	Akane: No necesito ayuda.
+	Akane: ...Pero si te enteras de alguien, me lo dices.
+	$> Story.change("akane", "afecto", 2)
+	$> Story.change("akane", "confianza", 1)
+=> END
+
+~ akane_confianza_3
+# titulo: Akane · confianza 3: la canción
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 52, visto akane_confianza_2, una vez
+Akane: Toma. Escucha esto. Y no digas nada hasta que acabe.
+Una maqueta grabada con el móvil. Ruido, guitarras, y la voz de Akane gritando algo sobre un barrio que se queda dormido.
+Akane: La he escrito yo. Es la primera que escribo entera.
+- Es buenísima. Va en serio. [#franco, #cariñoso]
+	Akane: ...
+	Akane: Si se lo cuentas a alguien, te mato.
+	Akane: Gracias.
+	$> Story.change("akane", "afecto", 4)
+	$> Story.change("akane", "confianza", 3)
+- La parte del final me ha puesto los pelos de punta. [#empático]
+	Akane: Ya. Esa parte es de cuando estaba peor. Por eso suena así.
+	$> Story.change("akane", "confianza", 4)
+Akane: Eres el primero que la oye. Ni la banda. Que lo sepas.
+$> Story.set_flag("akane_cancion")
+=> END
+
+# =====================================================================================
+# ENTRE ELLOS (Bonds): celos, parejas nuevas y rupturas que no son con Ren
+# =====================================================================================
+
+~ akane_hablar_celoso
+# titulo: Akane · celos de su pareja
+# cuando: hablar, flag celoso_akane, una vez, fase >= rutina, no hoy >= 3
+Akane: Voy a ser directa porque no sé ser de otra forma.
+Akane: ¿Qué pasa entre tú y {{Story.flag_name("celoso_akane")}}? Porque algo pasa.
+- Nada. Te lo juro. [#franco]
+	Akane: Vale. Si me mientes, me entero. Y luego te enteras tú.
+- Eso pregúntaselo a ella. [#franco, #testarudo]
+	Akane: Lo haré. Pero quería ver tu cara primero.
+	$> Story.change("akane", "respeto", 2)
+=> END
+
+~ akane_hablar_pareja_nueva
+# titulo: Akane · pareja nueva
+# cuando: hablar, flag pareja_nueva:akane, una vez, fase >= rutina, no hoy >= 3
+Akane: Antes de que te lo cuente alguien con muchos emojis: estoy con {{Story.flag_name("pareja_nueva:akane")}}.
+Akane: Y no, no me voy a poner moñas. No preguntes.
+- Me alegro. Sin moñadas. [#bromista]
+	Akane: Bien. Así me gusta.
+	$> Story.change("akane", "afecto", 2)
+- Pues se te nota contenta. [#franco]
+	Akane: ...Cállate.
+	Akane: Un poco. Vale.
+	$> Story.change("akane", "confianza", 2)
+$> Story.clear_flag("pareja_nueva:akane")
+=> END
+
+~ akane_hablar_ruptura_nueva
+# titulo: Akane · ruptura
+# cuando: hablar, flag ruptura_nueva:akane, una vez, fase >= rutina, no hoy >= 3
+Akane golpea la máquina de los peluches. Fuerte.
+Akane: Se acabó lo de {{Story.flag_name("ruptura_nueva:akane")}}. No quiero hablar.
+Akane: ...Bueno. Un poco sí.
+- Echa una partida conmigo. Pierdes y me lo cuentas. [#atrevido, #bromista]
+	Akane: Pierdes tú. Y aun así te lo cuento.
+	$> Story.change("akane", "afecto", 3)
+- Aquí me tienes. Sin preguntas. [#empático, #protector]
+	Akane: No necesito que me cuiden.
+	Akane: ...Pero quédate.
+	$> Story.change("akane", "confianza", 3)
+$> Story.clear_flag("ruptura_nueva:akane")
 => END
