@@ -217,13 +217,17 @@ Cada uno se va a su casa.
 ~ dia1_casa
 Mamá: ¿Ren? ¿Ya estás aquí, cariño? ¿Has cenado?
 Ren: Algo en Parquesur. Buah... Estoy hecho polvo.
-Mamá: Pues a la cama, que mañana hay clase. ¿Qué tal con los chicos? Ya me contarás.
-Ren: Muy bien. Kenji se ha intentado matar con un mortal. Lo normal.
-Mamá: Ese niño... Dale un beso de mi parte.
+Mamá: Pues a la cama, que mañana hay clase. ¿Qué tal con los chicos?
+Ren: Muy bien. Hemos estado todos en las camas elásticas.
+Mamá: Te sigues juntando con... Cómo se llamaba esta chica...
+Ren: ¿Quién, Yuna?
+Mamá: Yuna era la novia de Kenji, ¿no? Digo la otra, la rubita está que iba a tu clase, tan mona.
+Ren: ¿Rika? Sí, claro.¿Por?
+Mamá: Con lo mal que os llevabais al principio en el cole, y lo bien que os lleváis ahora. Me alegro de que lo hayas pasado bien. Ahora a la cama.
 $> Story.text("kenji", "El vídeo del mortal ya está en el grupo. Ni se te ocurra silenciarlo.")
 Al pasar por la entrada, le das un toquecito a la foto de tu padre. Costumbre.
-Ren: Buenas noches, papá. Hoy ha sido un buen día.
-Te dejas caer en la cama con la ropa puesta. Esta noche ni siquiera oyes el frigorífico.
+Ren: Buenas noches.
+Te dejas caer en la cama con la ropa puesta.
 => END
 
 # =====================================================================================
