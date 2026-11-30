@@ -38,6 +38,7 @@ const DOOR_PAD_TEX := "res://assets/mazmorra/puerta_teclado.png"
 const PAD_SIZE := Vector2(0.2, 0.29)       ## consola (m), proporción de su imagen (160×232)
 const PAD_X := 0.73                        ## centro de la consola desde el centro de la puerta
 const PAD_Y := 1.3
+const CAPTIVE_SHADER := preload("res://src/dungeon/captive_bonds.gdshader")
 const SCREEN_RECT := Rect2(22, 33, 114, 33)   ## pantalla dentro de la imagen de la consola (px)
 const LOCK_RED := Color("ff2f24")
 const LOCK_GREEN := Color("37ff6a")
@@ -166,6 +167,7 @@ static func build(map: DungeonMap) -> Node3D:
 			# Criatura capturada que el grupo ha dejado aquí: más pequeña, quieta.
 			var captive := _enemy(c, th.enemy)
 			captive.scale = Vector3.ONE * 0.6
+			_bind_captive(captive)
 			enemies.add_child(captive)
 	# Zonas de extracción (y la entrada): un círculo cian en el suelo.
 	var exits := Node3D.new()
@@ -531,6 +533,20 @@ static func _stairs(c: Vector2i, up: bool, d: int, tex: Texture2D) -> Node3D:
 ## Enemigo de pie en la casilla, mirando siempre a la cámara: su modelo 3D si
 ## existe (EnemyModel), si no su retrato plano y, sin retrato, una cápsula.
 ## Las voladoras (CharacterDB.hover) flotan y dejan una sombra en el suelo.
+## Ataduras doradas (captive_bonds.gdshader) sobre cada malla de la criatura
+## capturada, ajustadas a la caja de cada malla.
+static func _bind_captive(node: Node) -> void:
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var box := mi.mesh.get_aabb()
+		var mat := ShaderMaterial.new()
+		mat.shader = CAPTIVE_SHADER
+		mat.set_shader_parameter("center", box.get_center())
+		mat.set_shader_parameter("height", maxf(box.size.y, 0.001))
+		mi.material_overlay = mat
+
+
 static func _enemy(c: Vector2i, enemy_id: String) -> Node3D:
 	var node := Node3D.new()
 	node.name = "%d,%d" % [c.x, c.y]

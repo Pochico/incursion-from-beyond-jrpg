@@ -15,31 +15,25 @@ Shiori: Si vienes a pedirme los apuntes, la respuesta es no. Si vienes a otra co
 	Shiori: Todo el mundo «solo pasa por aquí». Es la frase más repetida de la ciudad. Aun así, te quedan cincuenta segundos.
 - ¿Un minuto exacto? [#bromista]
 	Shiori: Más o menos. Es una unidad de cortesía, no de tiempo. ...Está bien, me has hecho gracia. Dos minutos.
-Shiori: «Leyendas urbanas del sur de Madrid». Edición de 1987. La encontré en un contenedor de papel, cosa que ya me parece una leyenda en sí misma.
-Shiori: Hay una teoría en el prólogo que no me quito de la cabeza. Las ciudades también tienen mitos. Y los mitos necesitan que alguien crea en ellos para existir.
-Shiori: Cuanta más gente los cuenta, más reales se vuelven. Y cuando nadie los recuerda... se mueren de hambre.
+Shiori: «Leyendas urbanas del sur de Madrid». Edición de 1987. La encontré en un contenedor de papel.
+Shiori: Me gustan las leyendas. No porque me las crea. Porque dicen mucho de quien las cuenta.
 - Suena a cuento para asustar críos. [#pragmático, #franco]
-	Shiori: Lo es. Los cuentos para críos son los mitos que mejor han sobrevivido. Eso no los hace falsos; los hace eficaces.
-- ¿Y cuál es el mito de Leganés? [#curioso]
-	Shiori: Tiene varios. Pero uno se repite en ediciones distintas, con décadas de diferencia.
+	Shiori: Lo es. Por eso han durado tanto.
+- ¿Y cuál es la de Leganés? [#curioso]
+	Shiori: La del cocodrilo de las alcantarillas de Zarzaquemada. Alguien lo tiró por el váter en los ochenta. Dicen.
 - Me lo creo. [#idealista]
-	Shiori: No deberías decir eso tan rápido. Creer es justo lo que les da de comer.
-Shiori: La Torre. Dicen que, a medianoche, desde el andén de la estación se ve un piso más de los que tiene. Uno con la luz encendida.
-Shiori: Lo conté anoche desde el tren. Catorce plantas. Hoy, a plena luz, he contado trece.
-Ren: Te habrás equivocado.
-Shiori: Probablemente. Por eso pienso volver a contarlas esta noche.
-$> Story.set_flag("shiori_torre_14")
+	Shiori: No deberías decir eso tan rápido. Ni siquiera te lo he contado.
 Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 => END
 
 ~ shiori_hablar_rutina
 # cuando: hablar, fase = rutina
 %
-	Shiori: ¿Sabías que en 1962 hubo una semana entera en la que todos los relojes de la estación iban dos minutos tarde? Nadie lo arregló. Se arreglaron solos.
+	Shiori: ¿Sabías que el reloj de la estación de Zarzaquemada estuvo parado once años? Nadie lo arregló hasta que salió en el periódico.
 	- ¿Cómo sabes eso? [#curioso]
 		Shiori: Hemeroteca. Es el sitio más infravalorado de la ciudad. Hay calefacción y nadie habla.
-	- Sería un fallo eléctrico. [#pragmático]
-		Shiori: Eso decía el periódico. En una columna de cuatro líneas. Las explicaciones cortas me dan más miedo que las largas.
+	- Muy de Leganés. [#pragmático]
+		Shiori: Eso mismo decía el periódico. Con más faltas de ortografía.
 %
 	Shiori: Rika me ha pedido los apuntes. Otra vez. Le he dicho que no. Otra vez.
 	- Haces bien. [#franco, #independiente]
@@ -57,7 +51,7 @@ Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 		Shiori: Ya. Gracias por esperar. Casi nadie lo hace.
 		$> Story.change("shiori", "afecto", 1)
 	- ¿Tan bueno es? [#curioso]
-		Shiori: Es un hombre que jura que su ascensor tiene un botón que no estaba ayer. Es excelente.
+		Shiori: Es un hombre que lleva cuarenta años escribiendo cartas al ayuntamiento por una farola. Es excelente.
 => END
 
 ~ shiori_hablar_otra_vez_hoy
@@ -65,20 +59,6 @@ Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 % Shiori: ¿Has olvidado algo? Porque yo no he olvidado que ya hemos hablado hoy.
 % Shiori: Segunda visita. Empiezo a sospechar que te intereso como objeto de estudio.
 % Shiori: Si es otra vez por los apuntes, sigue siendo no.
-=> END
-
-~ shiori_hablar_torre
-# cuando: hablar, flag shiori_torre_14, una vez, fase = rutina
-Shiori: Las conté anoche. Desde el andén. A las doce y cinco.
-Shiori: Catorce. Y la de arriba tenía la luz encendida.
-- ¿Y si es un piso que no ves de día? [#curioso, #idealista]
-	Shiori: Esa es la pregunta correcta. La incorrecta sería «¿estás segura?».
-	$> Story.change("shiori", "respeto", 2)
-- ¿Estás segura? [#pragmático]
-	Shiori: Esa es la pregunta incorrecta. Sí. Estoy segura.
-- No vuelvas sola por la noche. [#protector]
-	Shiori: ...No necesito niñera. Pero tomo nota de que te preocupa.
-Shiori: Esta noche voy a sacar una foto. Si sale, ya no será una leyenda. Será un dato.
 => END
 
 # --- Ánimo y relación ----------------------------------------------------------------
@@ -112,12 +92,12 @@ Shiori: ...Y aunque no lo estuviera.
 
 ~ shiori_hablar_cercana
 # cuando: hablar, tramo >= cercana, no hoy >= 2, fase = rutina
-Shiori: Ren. Te he guardado una cosa. Es una fotocopia de un artículo de 1974 sobre «ruidos sin fuente» en el metro.
+Shiori: Ren. Te he guardado una cosa. Es una fotocopia de un artículo de 1974 sobre las fiestas de Leganés. Sale una vaquilla saltando la barrera.
 Shiori: Pensé que te gustaría. No sé por qué. Simplemente lo pensé.
 - Me encanta. Gracias. [#cariñoso]
 	Shiori: No es para tanto. Es una fotocopia.
 	Shiori: ...Me alegra que te guste.
-- ¿Ruidos sin fuente? Kenji tiene que ver esto. [#curioso]
+- ¿Una vaquilla? Kenji tiene que ver esto. [#curioso]
 	Shiori: ¿Tu amigo el del bajo? ...Interesante. Dile que me lo devuelva sin manchas de café.
 	$> Story.set_flag("shiori_articulo_kenji")
 => END
@@ -129,11 +109,7 @@ Shiori: Pensé que te gustaría. No sé por qué. Simplemente lo pensé.
 ~ shiori_hablar_tras_incursion
 # cuando: hablar, fase >= incursion_1, sabe incursion_1, una vez
 Shiori: He revisado el libro. Diecinueve leyendas de Leganés. Ninguna habla de algo como lo que vimos.
-Shiori: Pero el prólogo sí. «Los mitos necesitan que alguien crea en ellos». Y esa cosa venía hambrienta.
-if GameState.incursion_enemy == "oni"
-	Shiori: Dijo que esta ciudad ya no cree en nada. Que hacía siglos que no cenaba tan bien. Ren, ¿y si se alimenta de eso?
-else
-	Shiori: Era como si algo de dentro de las pantallas hubiera aprendido a tener dientes. No encaja con ninguna leyenda. Encaja con todas.
+Shiori: Ni el libro ni nadie. No sale en ningún sitio.
 - Quiero entender qué son. [#curioso, #criaturas=acoger]
 	Shiori: Bien. Es la única postura sensata. El miedo sin datos solo produce más miedo.
 - Hay que pararlas antes de que vuelvan. [#decidido, #criaturas=rechazar]
@@ -160,7 +136,7 @@ Shiori: ¿Tú sabes algo, Ren?
 ~ shiori_hablar_post
 # cuando: hablar, fase >= incursion_1
 % Shiori: He empezado un cuaderno nuevo. «Avistamientos». De momento tiene una entrada. Espero que siga teniendo solo una.
-% Shiori: La Torre sigue teniendo catorce plantas por la noche. Nadie más parece darse cuenta.
+% Shiori: He visto los vídeos de la plaza fotograma a fotograma. No sale nada que no viéramos ya.
 % Shiori: He dejado de leer antes de dormir. Es la primera vez en mi vida. No me gusta.
 => END
 
@@ -261,7 +237,7 @@ Shiori: Necesito estar sola. No es contigo.
 
 ~ shiori_alarma
 # cuando: alarma
-Shiori: Eso no ha sido un terremoto. Los terremotos no hacen parpadear las luces al ritmo de un pulso. [#cara=sorpresa]
+Shiori: ¿Un terremoto? ¿Aquí? [#cara=sorpresa]
 Ren: Algo viene.
 => END
 
@@ -336,9 +312,9 @@ Shiori: Hay más de los que debería. Mañana te enseño lo que he encontrado.
 %
 	Shiori: Estoy leyendo un libro de 1974 sobre fantasmas de la línea C5. El autor jura que el último tren de la noche lleva un vagón de más.
 	- ¿Lo has comprobado? [#curioso]
-		Shiori: Una vez. Conté los vagones dos veces. La segunda salió uno más. Puede que me equivocara. Puede.
+		Shiori: Una vez. Conté los vagones. Seis. Como siempre.
 	- Eso es imposible. [#pragmático]
-		Shiori: «Imposible» es lo que dice la gente justo antes de que algo pase. Estadísticamente.
+		Shiori: Claro que lo es. Es una leyenda. Por eso es bonita.
 %
 	Shiori: ¿Sabías que en Leganés hay tres calles con el mismo nombre? Bueno, casi el mismo. Una tiene una tilde de más.
 	Shiori: Nadie lo sabe porque nadie mira los carteles. Yo sí.
@@ -365,16 +341,16 @@ Shiori: Hoy a mediodía hay una charla en Egaleo. Por si te interesa. Que segura
 
 ~ shiori_hablar_miercoles
 # cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
-Shiori: Anoche volví a contar los pisos de La Torre. Catorce. Esta vez hice una foto.
-Shiori: En la foto salen trece.
-- A lo mejor la cámara no lo capta. [#curioso, #idealista]
-	Shiori: Esa es mi hipótesis. Hay cosas que solo se ven si las miras tú. Con tus ojos. Sin pantalla de por medio.
+Shiori: Anoche estuve hasta las dos en la estación con mi padre. Contando trenes. Para el trabajo de estadística.
+Shiori: Ciento doce. Mi padre se durmió en el banco.
+- Suena divertido. [#curioso, #idealista]
+	Shiori: Lo era. Nadie me cree cuando lo digo.
 	$> Story.change("shiori", "respeto", 2)
-- O a lo mejor te equivocaste al contar. [#pragmático, #provocador]
-	Shiori: Conté seis veces, Ren. Seis.
+- ¿Era para el trabajo o te apetecía? [#pragmático, #provocador]
+	Shiori: Las dos cosas. No veo el problema.
 	$> Story.change("shiori", "respeto", -1)
-- No vuelvas sola de noche. [#protector]
-	Shiori: Eso ya me lo dijiste. O me lo dirás. Da igual. ...No volví sola. Me acompañó mi padre. Se aburrió mucho.
+- No vuelvas tan tarde. [#protector]
+	Shiori: No volví sola. Me acompañó mi padre. Se aburrió mucho.
 => END
 
 ~ shiori_hablar_plantada_charla
@@ -411,13 +387,13 @@ Shiori: También me ha pedido que no vuelva a escribirle a las tres de la mañan
 ~ shiori_hablar_reunion
 # cuando: hablar, fase >= reunion, una vez
 Shiori: He pasado a limpio lo de las Cloacas. Las reglas, lo que sabemos y lo que no. Lo que no sabemos ocupa tres páginas más.
-Shiori: Hay una cosa que no dije allí abajo. La criatura apareció cuando tú estabas cerca. Siempre cerca de ti.
-- ¿Crees que vienen por mí? [#dubitativo, #franco]
-	Shiori: Creo que algo te reconoce. La máquina de Akane escribió tu nombre. Eso no es casualidad.
+Shiori: Y hay una cosa que no dije allí abajo. Tengo miedo. No me gusta decirlo.
+- ¿Crees que volverá a pasar? [#dubitativo, #franco]
+	Shiori: No lo sé. Y eso es lo que me da miedo.
 	Shiori: No te lo digo para asustarte. Te lo digo porque prefiero que lo sepas.
 	$> Story.change("shiori", "confianza", 2)
-- Entonces debería ir yo delante. [#protector, #decidido]
-	Shiori: O detrás de todos. Depende de si eres el cebo o la llave. Todavía no lo sé.
+- Si pasa, yo voy delante. [#protector, #decidido]
+	Shiori: Delante no. Juntos. Es la regla uno.
 - Me da igual. Lo vamos a averiguar. [#decidido]
 	Shiori: Bien. Sigue pensando así. Pero apúntalo todo. Todo.
 => END
@@ -425,10 +401,9 @@ Shiori: Hay una cosa que no dije allí abajo. La criatura apareció cuando tú e
 ~ shiori_hablar_tras_reunion
 # cuando: hablar, fase >= reunion, no hoy >= 2
 %
-	Shiori: He hecho un mapa de La Torre desde fuera. Cuarenta y dos ventanas por fachada. De noche, cuarenta y tres.
+	Shiori: He hecho un mapa de Leganés con los sitios donde ha pasado algo. Lo actualizo cada noche.
 %
-	Shiori: Kenji me ha pasado el audio de las 3\:33. Lo he ralentizado. Detrás de «abre» hay otra voz. Más baja. Dice tu nombre.
-	Shiori: ...O lo parece. Puede que me lo esté imaginando. Lo apunto igual.
+	Shiori: Kenji me ha preguntado si tengo miedo. Le he dicho que no. Le he mentido.
 %
 	Shiori: «Cloacas FC». Sigo sin votarlo. Pero he hecho un logotipo. Por si acaso.
 => END
@@ -436,7 +411,7 @@ Shiori: Hay una cosa que no dije allí abajo. La criatura apareció cuando tú e
 ~ shiori_movil_reunion
 # cuando: movil, fase >= reunion, sabe incursion_1
 Ren: ¿Qué haces?
-Shiori: Releer mis notas. Hay un patrón y no lo veo. Odio no ver los patrones.
+Shiori: Releer mis notas. Por si se me ha pasado algo.
 Shiori: Buenas noches, Ren. Regla tres, a las doce en casa.
 => END
 
@@ -656,10 +631,9 @@ if Story.went_instead("hemeroteca_shiori") != ""
 ~ shiori_hablar_tras_hemeroteca
 # cuando: hablar, flag plan_hecho:hemeroteca_shiori, una vez, no hoy >= 2
 Shiori: Ayer fui a ver a mi abuelo. Le enseñé la foto de La Torre.
-Shiori: La miró mucho rato. Luego dijo: «Ahí arriba vive alguien que cuenta». Y se puso a hablar de su perro de cuando era niño.
-- ¿Alguien que cuenta? ¿Qué cuenta? [#curioso]
-	Shiori: No lo sé. Pisos. Personas. Historias. Lo he apuntado tal cual.
-	$> Story.set_flag("shiori_abuelo_cuenta")
+Shiori: Se acordó de que la hizo él. A la primera. Hacía meses que no se acordaba de nada así.
+- ¿Y qué te contó? [#curioso]
+	Shiori: Que la hizo desde el andén, con una cámara prestada. Y que nadie se la quiso comprar. Lo he apuntado tal cual.
 - ¿Y cómo estaba él? [#empático]
 	Shiori: Contento. Me llamó por mi nombre. Dos veces. Lo he apuntado también.
 	$> Story.change("shiori", "afecto", 2)
@@ -721,8 +695,8 @@ if Story.other_plan_title() != ""
 ~ shiori_hablar_grieta_1
 # titulo: Shiori, días después de la grieta
 # cuando: hablar, flag grieta_etapa_1, una vez
-Shiori: He apuntado todo lo que vimos. El ruido, el olor a aceite, las luces.
-Shiori: Doce. Siempre doce. No creo que sea casualidad.
+Shiori: He apuntado todo lo que vimos. El pasillo, el olor a aceite, las máquinas del fondo.
+Shiori: Eran doce. Y nos apuntaban a nosotros.
 => END
 
 ~ shiori_hablar_grieta_2

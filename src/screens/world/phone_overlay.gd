@@ -20,7 +20,8 @@ extends Control
 ##  - Equipo: arma, accesorio y módulo de Ren y sus compañeros.
 ## En versiones de depuración, tocar a alguien en Relaciones abre `DebugRelations`
 ## (barras para editar en directo sus relaciones y su ánimo).
-## Misiones, Ajustes y Criaturas aún no tienen contenido (`app_unavailable`).
+##  - Ajustes: «Salir al menú principal» (`quit_requested`; WorldScreen pregunta y guarda).
+## Misiones y Criaturas aún no tienen contenido (`app_unavailable`).
 ##
 ## Ratón: clic en apps, filas, «<» y botones; rueda para desplazar; clic fuera cierra.
 ## Teclado: flechas, Enter; Esc vuelve atrás (o cierra en el inicio); T cierra.
@@ -29,6 +30,8 @@ signal closed
 signal app_unavailable(id: String)
 ## Aviso breve para mostrar fuera del móvil (p. ej. lo que traía una caja).
 signal notice(text: String)
+## Ajustes → «Salir al menú principal».
+signal quit_requested
 
 const BODY := Rect2(726, 40, 468, 1000)
 const SCREEN_INSET := 12.0
@@ -43,9 +46,13 @@ const APPS := [
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones",
-	"inventory": "Inventario", "gear": "Equipo"}
+	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
-const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear"]
+const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear", "settings"]
+## Opciones de Ajustes: id → texto y explicación.
+const SETTINGS := {
+	"salir": {"label": "Salir al menú principal", "desc": "Se guarda la partida antes de salir."},
+}
 const TIER_NAMES := {"hostil": "Hostil", "fria": "Fría", "neutral": "Neutral", "cercana": "Cercana", "intima": "Íntima"}
 const TIER_COLORS := {"hostil": Color("ff3b47"), "fria": Color("27b4f5"), "neutral": Color("f2f2f4"),
 	"cercana": Color("c6f432"), "intima": Color("ff7ad9")}
@@ -193,6 +200,8 @@ func _rows() -> Array:
 			return GameState.inventory.keys().filter(func(id: String) -> bool: return GameState.item_count(id) > 0)
 		"gear":
 			return [CharacterDB.PROTAGONIST] + Acquaintance.friends(CharacterDB.COMPANIONS)
+		"settings":
+			return SETTINGS.keys()
 	return []
 
 
@@ -211,6 +220,8 @@ func _activate_row(i: int) -> void:
 			_selected = mini(i, _rows().size() - 1)
 			_keep_visible()
 			_redraw()
+	elif _screen == "settings" and rows[i] == "salir":
+		quit_requested.emit()
 	elif _screen == "relations" and DebugRelations.enabled():
 		_debug.open(rows[i], BODY.position + Vector2(18, 50))
 	else:
@@ -663,6 +674,8 @@ func _draw_list(c: Control) -> void:
 				_draw_gear_row(c, r, rows[i], selected)
 			"relations":
 				_draw_relation_row(c, r, rows[i], selected)
+			"settings":
+				_draw_setting_row(c, r, rows[i], selected)
 	# Indicadores de que hay más filas.
 	if _scroll > 0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
@@ -735,6 +748,15 @@ func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 			HORIZONTAL_ALIGNMENT_RIGHT, 70, 24, UIStyle.WHITE)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	var box := _icon_box(c, r)
+	_app_icon(c, "gear", box.get_center(), UIStyle.WHITE)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), SETTINGS[id].label, selected, r.end.x - x - 20)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
 
 
 func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:

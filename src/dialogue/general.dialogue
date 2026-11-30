@@ -30,7 +30,7 @@ elif Story.flag("dia_2")
 	Ren: Algo verde... Las lentejas son marrones.
 elif Story.flag("dia_3")
 	Miércoles. Llueve fino, de ese que no moja pero se queda en el pelo.
-	Anoche soñaste con una pantalla que se encendía sola. No recuerdas qué ponía. Solo que era tu nombre.
+	Anoche te dormiste con el móvil en la cara. Otra vez.
 	Ren: Mitad de semana. Se puede.
 elif Story.flag("dia_5")
 	Viernes. La alarma suena y la apagas con una sonrisa. Hoy es viernes. Eso lo arregla todo.
@@ -97,37 +97,33 @@ Ren: Lo que no me atrevo a tirar: cómics de cuando era crío, cables «por si a
 
 ~ temblor
 $> Story.efecto("temblor")
-Un crujido sordo recorre el suelo. Las farolas parpadean. Los cristales de los escaparates vibran a la vez.
+Un golpe seco. Tiembla el suelo.
 => END
 
 ~ aparece_tiranosaurio
-El aire se rasga como una pantalla rota. De la grieta brota un amasijo de músculo violeta, cables y dientes.
-Un tiranosaurio. O lo que queda de uno. Sus visores escupen datos que nadie debería poder leer.
-Tiranosaurio mutante: KRRRZZT... PROCESO... HAMBRE...
+Delante de vosotros hay un tiranosaurio. Medio animal, medio máquina, lleno de cables y dientes.
 Ren: ¡Atrás! ¡Ponte a cubierto!
 => END
 
 ~ aparece_oni
-La temperatura cae de golpe. Delante de vosotros hay una figura altísima, descalza. No la habéis visto llegar.
-Melena azul, un cuerno, una sonrisa que no le cabe en la cara. Las cuentas de su cintura tintinean sin que se mueva.
-Oni: Qué ciudad tan ruidosa... y tan llena de gente que ya no cree en nada. Hacía siglos que no cenaba tan bien.
+Delante de vosotros hay una figura altísima, descalza. Melena azul, un cuerno y una sonrisa que no le cabe en la cara.
 Ren: No vas a tocar a nadie.
 => END
 
 ~ derrota_tiranosaurio_gana
-La criatura se desploma y se deshace en píxeles y chispas. Durante un segundo, todas las pantallas de la calle muestran el mismo error.
+La criatura se desploma entre chispas y ya no se mueve.
 => END
 
 ~ derrota_tiranosaurio_pierde
-Un latigazo de estática te tira al suelo. Cuando consigues abrir los ojos, la criatura ya no está. Solo queda olor a ozono y cables quemados.
+Un coletazo te tira al suelo. Cuando consigues abrir los ojos, la criatura ya no está. Solo queda olor a cables quemados.
 => END
 
 ~ derrota_oni_gana
-El oni se ríe mientras se deshace en humo. Sus cuentas caen al suelo, ruedan... y desaparecen antes de tocar la acera.
+El oni cae de rodillas y ya no se levanta.
 => END
 
 ~ derrota_oni_pierde
-Todo se vuelve negro. Cuando abres los ojos, la figura ya no está. Solo queda un rastro de incienso y una risa que no termina de irse.
+Todo se vuelve negro. Cuando abres los ojos, la figura ya no está.
 => END
 
 # --- Respaldo (cualquier personaje) ---------------------------------------------------
@@ -217,10 +213,8 @@ if Story.flag("torre_entrada_vista")
 	La Torre sigue ahí, más negra que el cielo que tiene detrás. La puerta de servicio está entornada, como la última vez.
 else
 	$> Story.set_flag("torre_entrada_vista")
-	La Torre se levanta sobre los bloques de alrededor como si no fuera del barrio. Nadie recuerda cuándo la terminaron.
-	Las ventanas de los pisos bajos están tapiadas. En la base, una puerta de servicio entornada deja escapar un zumbido grave.
-	Ren: Esto es lo que salía en los vídeos... El zumbido se te mete en los dientes.
-	Ren: Dicen que el Corredor empieza ahí dentro. Que la gente que entra sale... distinta.
+	La Torre se levanta sobre los bloques de alrededor. Las ventanas de los pisos bajos están tapiadas.
+	En la base hay una puerta de servicio entornada.
 Ren: ¿Entro?
 - Entrar en la torre
 	$> Story.set_flag("entrar_mazmorra", true)

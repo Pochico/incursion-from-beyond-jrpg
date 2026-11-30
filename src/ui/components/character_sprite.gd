@@ -13,6 +13,17 @@ signal activated
 const SHADER := preload("res://src/ui/shaders/character_glow.gdshader")
 ## Margen extra (px de pantalla) alrededor de la imagen para que quepa el brillo.
 const GLOW_MARGIN := 40.0
+## Estado alterado (SkillDB.STATUSES) → intensidad del shader que lo dibuja
+## (status_fx.gdshaderinc). Los que no están aquí no se ven sobre el retrato.
+const STATUS_FX := {
+	"veneno": "fx_veneno", "corrosion": "fx_corrosion", "acido": "fx_acido",
+	"sangrado": "fx_sangrado", "aturdido": "fx_aturdido", "interrumpido": "fx_interrumpido",
+	"desactivado": "fx_desactivado", "inmovilizado": "fx_inmovilizado",
+	"deslumbrado": "fx_deslumbrado", "desorientado": "fx_desorientado",
+	"expuesto": "fx_expuesto", "disonancia": "fx_disonancia",
+	"curse": "fx_maldicion", "maldito": "fx_maldicion",
+}
+const STATUS_FADE := 3.0   ## por segundo: lo que tarda un efecto en aparecer o irse
 
 @export var texture: Texture2D:
 	set(value):
@@ -78,6 +89,9 @@ var _old_texture: Texture2D
 var _fade := 1.0
 var _jolt := Vector2.ZERO
 var _change_tween: Tween
+## Efectos de estado: uniforme → intensidad actual y la que se busca.
+var _fx := {}
+var _fx_target := {}
 
 
 func _init() -> void:
@@ -95,12 +109,52 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _fx_target.is_empty():
+		_fade_statuses(delta)
 	if not interactive or Engine.is_editor_hint():
 		return
 	# Pulso suave mientras está seleccionado.
 	_time += delta
 	if has_focus():
 		_set_shader("glow_strength", _glow * (0.85 + 0.15 * sin(_time * 5.0)))
+
+
+## Muestra sobre el retrato los estados alterados de `ids` (los demás se van
+## con un fundido). Lista vacía = ninguno.
+func set_statuses(ids: Array) -> void:
+	var want := {}
+	for id: String in ids:
+		if STATUS_FX.has(id):
+			want[STATUS_FX[id]] = 1.0
+	for u: String in STATUS_FX.values():
+		var cur: float = _fx.get(u, 0.0)
+		if want.has(u) or cur > 0.0:
+			_fx_target[u] = want.get(u, 0.0)
+	if not want.is_empty() and texture != null:
+		var r := image_rect()
+		if r.size.x > 0.0 and r.size.y > 0.0:
+			_set_shader("head_uv", (head_point() - r.position) / r.size)
+
+
+## Quita los efectos de golpe (al cambiar de criatura).
+func clear_statuses() -> void:
+	for u: String in _fx:
+		_set_shader(u, 0.0)
+	_fx.clear()
+	_fx_target.clear()
+
+
+func _fade_statuses(delta: float) -> void:
+	for u: String in _fx_target.keys():
+		var cur: float = _fx.get(u, 0.0)
+		var goal: float = _fx_target[u]
+		cur = move_toward(cur, goal, delta * STATUS_FADE)
+		_fx[u] = cur
+		_set_shader(u, cur)
+		if cur == goal:
+			_fx_target.erase(u)
+			if cur == 0.0:
+				_fx.erase(u)
 
 
 func _on_mouse_entered() -> void:

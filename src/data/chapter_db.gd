@@ -324,7 +324,7 @@ const PLANS := {
 		"advance_time": true,
 		"sets_phase": "reunion",
 	},
-	# Fase 4: tras la incursión 3, Shiori junta las pistas (el barro, las brújulas)
+	# Fase 4: tras la incursión 3, Shiori junta las pistas (el barro, las marcas)
 	# y quedan en Colinas. Encuentran la grieta, se asoman y salen corriendo.
 	# Como la reunión, no caduca: cualquier día desde el siguiente, menos de noche.
 	"investigacion_colinas": {
@@ -337,7 +337,7 @@ const PLANS := {
 			{"cue": "grieta_asomarse", "npc": "kenji"},
 			{"cue": "grieta_fin", "black": true},
 		],
-		"invite": {"from": "shiori", "text": "Lo he mirado bien. El barro, las brújulas, todo da a Colinas, a la parte de atrás, pasadas las pistas. Os espero allí. Cuando podáis, pero hoy mejor que mañana."},
+		"invite": {"from": "shiori", "text": "Lo he mirado bien. El barro, las marcas, todo da a Colinas, a la parte de atrás, pasadas las pistas. Os espero allí. Cuando podáis, pero hoy mejor que mañana."},
 		"advance_time": true,
 		"sets_phase": "grieta",
 	},
@@ -423,7 +423,7 @@ const MESSAGES := [
 	{"phase": "grieta", "phase_day": 2, "slot": "tarde", "from": "kenji",
 		"text": "¿Y si entramos ya? Con palos, linternas y lo que sea. Lo digo en serio, loco."},
 	{"phase": "grieta", "phase_day": 3, "slot": "noche", "from": "rika",
-		"text": "No puedo dormir. Cada vez que cierro los ojos veo las luces esas. ¿Tú duermes?"},
+		"text": "No puedo dormir. Cada vez que cierro los ojos veo esos ojos rojos. ¿Tú duermes?"},
 	{"phase": "grieta", "phase_day": 4, "slot": "dia", "from": "akane",
 		"text": "Estoy harta de esperar. O entramos o lo dejo. Bueno, no lo dejo. Pero entramos."},
 	{"phase": "grieta", "phase_day": 5, "slot": "tarde", "from": "yuna",

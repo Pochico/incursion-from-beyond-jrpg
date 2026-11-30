@@ -67,15 +67,15 @@ Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, 
 ~ rika_hablar_con_kenji
 # cuando: hablar, presente kenji, una vez, visto rika_hablar_primera, fase = rutina
 Rika: Oye, Ren, ¿el de las rastas es tu amigo? Lleva media hora mirando a la nada con los cascos puestos.
-Kenji: Te estoy oyendo, ¿eh? Estoy trabajando. Escucho la ciudad.
-Rika: ¿Y qué dice la ciudad?
-Kenji: Hoy está rara. Desafina.
+Kenji: Te estoy oyendo, ¿eh? Estoy trabajando. Busco samples.
+Rika: ¿Y qué es un sample?
+Kenji: Un trozo de algo. Hoy, la máquina del café.
 Rika: ...Vale, tu amigo es muy mono, pero da un poco de miedo.
 - Es el mejor tío que conozco. [#protector, #franco]
 	Rika: Oooh, qué bonito. Defiendes a tus amigos. Eso suma puntos, ¿sabes?
 	$> Story.change("kenji", "afecto", 2)
 - Siempre ha sido así de raro. [#bromista]
-	Kenji: Raro no. Sensible al ruido de fondo. Es distinto.
+	Kenji: Raro no. Artista. Es distinto.
 	Rika: Vale, vale. Sois tal para cual.
 => END
 
@@ -388,14 +388,14 @@ Rika: Por cierto, Kenji dice que el que más alto saltó fue él. Mentira. Fuist
 ~ rika_hablar_miercoles
 # cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
 Rika: Miércoles. Mitad de la semana. Desde aquí ya se ve el viernes si entrecierras los ojos.
-Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches soñando con una puerta. Una puerta blanca en una pared negra.
-- Yo también sueño cosas raras. [#franco]
-	Rika: ¿Sí? Vale. Me quedo más tranquila. Raro compartido es medio raro.
+Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches sin pegar ojo. Mi vecino ha empezado a tocar la batería.
+- Yo también duermo fatal. [#franco]
+	Rika: ¿Sí? Vale. Mal de muchos, consuelo de tontos. Pero consuelo.
 	$> Story.change("rika", "confianza", 2)
 - Será del estrés. [#pragmático]
 	Rika: Eso dice mi madre. Y me ha dado una tila. La tila no funciona, para que lo sepas.
-- ¿Y qué hay detrás de la puerta? [#curioso]
-	Rika: No lo sé. Siempre me despierto justo antes. Mejor, ¿no? A lo mejor hay una lavadora. O algo peor.
+- ¿Y qué toca? [#curioso]
+	Rika: Siempre la misma canción. Y mal. Ya me la sé de memoria.
 => END
 
 ~ rika_hablar_plantado_voley
@@ -759,7 +759,7 @@ Rika: ¡Ren! Esta noche, fiesta en la terraza de Westlake. Una de mi grupo. Vien
 # titulo: Rika, días después de la grieta
 # cuando: hablar, flag grieta_etapa_1, una vez
 Rika: ¿Tú has dormido? Yo no.
-Rika: Cada vez que cierro los ojos veo las luces esas. Las doce.
+Rika: Cada vez que cierro los ojos veo esos ojos rojos.
 - Yo tampoco duermo bien. [#franco, #empático]
 	Rika: ¿Sí? Vale. Me alivia un poco. Qué mal suena eso.
 	$> Story.change("rika", "afecto", 2)

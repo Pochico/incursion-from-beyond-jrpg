@@ -317,6 +317,7 @@ func _layout_foes(reset: bool = true) -> void:
 		sprite.size = rect.size
 		sprite.pivot_offset = Vector2(rect.size.x * 0.5, rect.size.y)
 		sprite.texture = CharacterDB.portrait(f.id)
+		sprite.clear_statuses()
 		sprite.glow_color = CharacterDB.color(f.id)
 		sprite.glow_idle = 0.9
 		sprite.modulate = Color.WHITE
@@ -1224,6 +1225,8 @@ func _update_status_tags() -> void:
 		_card(who).statuses = StatusBadges.from_fighter(_battle.fighter(who))
 	for who in _battle.foes:
 		_plate_of(who).statuses = StatusBadges.from_fighter(_battle.fighter(who))
+		var alive := _battle.is_alive(who)
+		_sprite(who).set_statuses(_battle.fighter(who).statuses.keys() if alive else [])
 
 
 func _pname() -> String:
