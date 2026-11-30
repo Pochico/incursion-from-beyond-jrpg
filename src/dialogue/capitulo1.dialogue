@@ -1169,15 +1169,15 @@ if Story.present("kenji")
 	Rika: Nada, nada... Tú también puedes venir si quieres. Pero daba por hecho que ibas a venir igual.
 Shiori: Yo también me apunto, que nunca salgo.
 Rika: Eh... Vale... [#cara=sorpresa]
-- Vale, voy. [#desenfadado]
+- Venga va, me apunto. [#desenfadado, #decidido]
 	$> Story.plan_answer("fiesta_rika", "si")
-	Rika: ¡Bien! Ponte algo que no sea la sudadera. Bueno, ponte la sudadera, pero la limpia.
+	Rika: ¡Bien! Y ponte guapo.
 - Ya he quedado para {{Story.conflict_title("fiesta_rika")}}. [#franco] [if Story.has_conflict("fiesta_rika") /]
 	$> Story.plan_answer("fiesta_rika", "otro")
-	Rika: Jo. Bueno. Pues pásate después, que esas fiestas acaban tardísimo.
+	Rika: Jo. Bueno. Siempre puedes pasarte después, avisa cuando acabes, ¿vale?
 - Las fiestas no me van, Rika. [#franco, #reservado]
 	$> Story.plan_answer("fiesta_rika", "no")
-	Rika: Vale, vale. Pero si cambias de idea, la puerta está abierta. Bueno, no hay puerta. Es una terraza.
+	Rika: Vale, vale. Bueno, ya sabes donde estaremos...
 Profesora: ¿Alguien más quiere organizar el fin de semana en mi clase o seguimos con las integrales?
 Kenji: Ya me voy, ya me voy. ¡Buen finde, profe!
 => END
