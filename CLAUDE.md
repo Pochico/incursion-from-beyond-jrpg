@@ -153,7 +153,7 @@ muestra como bloques. Si añades un efecto, añádelo a `SCENE_EFFECTS` y a
 El antiguo editor de diálogos (misma carpeta y rama) ahora es el **editor de
 escenas**: lista con títulos legibles (`# titulo: …` en el cue, que solo usa
 el editor: `motor.parseFile` lo lee en `cue.title`; si no hay, `humanize` del
-nombre interno), agrupada por días y por tipo; pantalla de escena con
+nombre interno), agrupada por días y por tipo en grupos plegables (acordeón: `S.folded`, guardado en `localStorage` «plegadas»; en «Todas», personaje → tipos); pantalla de escena con
 «Cuándo sale» en una frase, bloques (diagrama + barra para añadir líneas,
 respuestas y comandos de escena) y «Avanzado» con lo técnico; y **▶ Ver
 escena** (`openPlayer`, recorre el cue con `walkScene` y pinta fondos de
