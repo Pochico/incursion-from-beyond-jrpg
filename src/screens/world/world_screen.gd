@@ -83,6 +83,7 @@ func _ready() -> void:
 		Toast.show_in(self, "Todavía no disponible", UIStyle.LIME, 1.6))
 	_phone.notice.connect(func(text: String) -> void:
 		Toast.show_in(self, text, UIStyle.LIME, 2.6))
+	_phone.quit_requested.connect(_quit_to_title)
 	_hint_bar.item_pressed.connect(_on_hint_pressed)
 	_interaction.action_chosen.connect(_on_action_chosen)
 	_interaction.closed.connect(_on_interaction_closed)
@@ -384,6 +385,19 @@ func _on_hint_pressed(id: String) -> void:
 			_open_phone()
 		"menu":
 			SceneRouter.go_to(TITLE_SCREEN)
+
+
+## Ajustes del móvil → «Salir al menú principal»: pregunta, guarda y vuelve al título.
+func _quit_to_title() -> void:
+	_phone.close()
+	mode = Mode.MENU   # que Esc no salga sin preguntar mientras está la ventana
+	var ok: bool = await ConfirmPopup.ask(self, "Salir al menú principal", "Se guarda la partida y vuelves al menú de inicio.",
+			"Salir", "Cancelar", UIStyle.LIME)
+	if not ok:
+		mode = Mode.EXPLORE
+		return
+	GameState.save_game()
+	SceneRouter.go_to(TITLE_SCREEN)
 
 
 # --- Entrada -----------------------------------------------------------------------
