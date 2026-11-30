@@ -1264,15 +1264,18 @@ Mamá: Ya lo sé. Es la de papá.
 # --- Sábado: Haruto con Yuna (mediodía) -------------------------------------------------
 
 ~ dia6_hugo
+# titulo: Día 6 - Haruto
 Colinas. Los columpios. Un niño de siete años con un dinosaurio de plástico te mira de arriba abajo como un portero de discoteca.
 Yuna: Haruto, este es Ren. El de la foto.
 Haruto te pregunta si sabes hacer volcanes con bicarbonato. Luego si sabes qué dinosaurio es el más rápido. Luego si eres el novio de su hermana.
 Yuna: ¡Haruto!
 - No, es Kenji. Yo soy el que hace volcanes. [#bromista]
-	Haruto asiente muy serio. Parece que es la respuesta correcta.
+	Haruto asiente muy serio.
 - El más rápido es el velocirraptor. [#curioso]
 	Haruto te corrige. Es el gallimimus. Te lo explica durante cinco minutos sin respirar.
 	Yuna: (Bajito.) Ya está. Te ha aceptado. Corrige solo a la gente que le cae bien.
+- ¿Crees que pegamos juntos? [#cariñoso, #bromista, #provocador]
+	{{Story.speaker}}: …
 Durante una hora, eres un tobogán, un caballo, un dinosaurio herido y el árbitro de una carrera que gana siempre Haruto.
 Yuna se sienta en el banco. Con los ojos cerrados. Al sol. Sin hacer nada.
 Yuna: No te imaginas lo que es esto. Una hora sin tener que estar pendiente. Solo una.
