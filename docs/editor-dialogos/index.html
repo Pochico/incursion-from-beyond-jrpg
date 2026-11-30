@@ -197,8 +197,14 @@ input[type=range] { width: 100%; accent-color: var(--lime); }
 .fadd { display: flex; justify-content: center; margin-top: 4px; }
 
 /* --- Escenas: lista, cabecera, bloques --- */
-.sgroup { font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--violet); font-weight: 700; margin: 16px 2px 8px; }
-.sgroup .muted { letter-spacing: 0; }
+.sgroup { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; font: inherit; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--violet); font-weight: 700; margin: 4px 0 6px; padding: 8px 2px; min-height: 44px; -webkit-tap-highlight-color: transparent; }
+.sgroup.top { font-size: 13px; }
+.sgroup.sub { margin: 4px 0 6px 14px; width: calc(100% - 14px); color: #b99af5; border-bottom-style: dashed; min-height: 40px; }
+.sgroup .muted { letter-spacing: 0; margin-left: auto; font-weight: 600; }
+.sgroup .fold { display: inline-block; width: 14px; color: var(--lime); transition: transform .15s; }
+.sgroup.open .fold { transform: rotate(90deg); }
+.sgroup .chipav { margin-left: 0; }
+.sbody[hidden] { display: none; }
 .cue-item .name { word-break: normal; font-size: 15px; }
 .savs { display: inline-flex; flex: none; }
 .sav { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid var(--panel); margin-right: -8px; }

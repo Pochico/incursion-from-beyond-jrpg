@@ -45,6 +45,7 @@
 		backgrounds: [],            // archivos de assets/backgrounds (vista previa)
 		effects: ["temblor", "destello", "negro", "vuelve"],   // Story.SCENE_EFFECTS (se lee de story.gd)
 		whenOpen: false, advOpen: false,
+		folded: new Set(loadJSON("plegadas", [])),   // grupos plegados de la lista (acordeón)
 	};
 
 	// --- Utilidades ---------------------------------------------------------------------------
@@ -563,14 +564,45 @@
 		const chip = (val, label, img) => `<span class="chip ${S.filter.file === val ? "on" : ""}" data-file="${esc(val)}">${img || ""}${esc(label)}</span>`;
 		const chips = chip("", "Todas") + chip(STORY, "Historia") + chars.map((id) => chip(id, charName(id), avatarImg(id, "chipav"))).join("");
 		// Secciones: la historia por días y en orden; cada personaje, por tipo de escena.
+		// En «Todas», cada personaje es una sección con sus tipos dentro. Todas se pliegan (acordeón).
 		const groups = new Map();
 		for (const c of cues) {
-			const g = (charInfo(c.file) && S.filter.file !== c.file ? charName(c.file) + " · " : "") + sceneGroup(c);
+			const g = (charInfo(c.file) && S.filter.file !== c.file ? c.file + "\u0000" : "") + sceneGroup(c);
 			if (!groups.has(g)) groups.set(g, []);
 			groups.get(g).push(c);
 		}
-		const rank = (g) => { const d = g.match(/^Día (\d+)$/); return d ? [0, +d[1]] : g.includes(" · ") ? [2, 0] : [1, 0]; };
-		const keys = [...groups.keys()].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || (x[0] === 2 ? a.localeCompare(b) : 0); });
+		const rank = (g) => { const d = g.match(/^Día (\d+)$/); return d ? [0, +d[1]] : g.includes("\u0000") ? [2, 0] : [1, 0]; };
+		const keys = [...groups.keys()].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || (x[0] === 2 ? charName(a.split("\u0000")[0]).localeCompare(charName(b.split("\u0000")[0])) : 0); });
+		const searching = q !== "";
+		const open = (k) => searching || !S.folded.has(k);
+		const head = (k, label, n, cls, img) => `<button class="sgroup ${cls} ${open(k) ? "open" : ""}" data-fold="${esc(k)}"><span class="fold">▸</span>${img || ""}${esc(label)} <span class="muted">${n}</span></button>`;
+		const allKeys = [];
+		let listHTML = "";
+		let lastChar = null;
+		for (const g of keys) {
+			const items = groups.get(g);
+			if (g.includes("\u0000")) {
+				const [id, type] = g.split("\u0000");
+				const top = "p:" + id;
+				if (id !== lastChar) {
+					if (lastChar !== null) listHTML += "</div>";
+					lastChar = id;
+					const n = cues.filter((c) => c.file === id).length;
+					allKeys.push(top);
+					listHTML += head(top, charName(id), n, "top", avatarImg(id, "chipav")) + `<div class="sbody" ${open(top) ? "" : "hidden"}>`;
+				}
+				const k = "s:" + id + "|" + type;
+				allKeys.push(k);
+				listHTML += head(k, type, items.length, "sub") + (open(k) ? items.map(cueItem).join("") : "");
+			} else {
+				const k = "g:" + (S.filter.file && S.filter.file !== STORY ? S.filter.file + "|" : "") + g;
+				allKeys.push(k);
+				listHTML += head(k, g, items.length, "top") + (open(k) ? items.map(cueItem).join("") : "");
+			}
+		}
+		if (lastChar !== null) listHTML += "</div>";
+		const anyOpen = allKeys.some((k) => !S.folded.has(k));
+		const foldAll = allKeys.length > 1 && !searching ? `<div class="row" style="justify-content:flex-end;margin:-4px 0 4px"><button class="btn ghost sm" id="fold-all">${anyOpen ? "Plegar todo" : "Desplegar todo"}</button></div>` : "";
 		const momentOpts = known.moments.map((m) => `<option value="${esc(m)}" ${S.filter.moment === m ? "selected" : ""}>${esc(momentLabel(m))}</option>`).join("");
 		v.innerHTML = `
 			<h2>Escenas</h2>
@@ -580,12 +612,24 @@
 				<select class="input grow" id="f-moment"><option value="">Cualquier momento</option>${momentOpts}</select>
 				<button class="btn lime" id="new-cue">+ Nueva escena</button>
 			</div>
-			${keys.map((g) => `<div class="sgroup">${esc(g)} <span class="muted">${groups.get(g).length}</span></div>${groups.get(g).map(cueItem).join("")}`).join("")
-				|| '<div class="empty">Nada coincide con el filtro.</div>'}`;
+			${listHTML ? foldAll + listHTML : '<div class="empty">Nada coincide con el filtro.</div>'}`;
 		$("#q", v).oninput = (e) => { S.filter.q = e.target.value; renderListKeepFocus(); };
 		v.querySelectorAll("[data-file]").forEach((el) => (el.onclick = () => { S.filter.file = el.dataset.file; renderList(); }));
 		$("#f-moment", v).onchange = (e) => { S.filter.moment = e.target.value; renderList(); };
 		$("#new-cue", v).onclick = newCueSheet;
+		v.querySelectorAll("[data-fold]").forEach((el) => (el.onclick = () => {
+			if (searching) return;
+			const k = el.dataset.fold;
+			S.folded.has(k) ? S.folded.delete(k) : S.folded.add(k);
+			saveJSON("plegadas", [...S.folded]);
+			renderList();
+		}));
+		const fa = $("#fold-all", v);
+		if (fa) fa.onclick = () => {
+			if (anyOpen) allKeys.forEach((k) => S.folded.add(k)); else allKeys.forEach((k) => S.folded.delete(k));
+			saveJSON("plegadas", [...S.folded]);
+			renderList();
+		};
 		v.querySelectorAll(".cue-item").forEach((el) => (el.onclick = () => selectCue(el.dataset.cue, el.dataset.file, true)));
 	}
 
