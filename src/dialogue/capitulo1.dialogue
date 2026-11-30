@@ -848,16 +848,13 @@ Ren: Ya no me tiembla el pulso.
 
 ~ dia4_desayuno
 Huele a café y a pan tostado. Mamá está en la cocina con el pijama de los gatos y la radio puesta.
-Mamá: ¡Buenos días, dormilón! Hoy libro por la mañana. Siéntate, que te he hecho tostadas.
-Ren: ¿Tostadas? ¿Qué ha pasado? ¿Nos ha tocado la lotería?
-Mamá: Ja. Ja. Qué gracioso es mi niño. Cómetelas antes de que me arrepienta.
-Mamá: Oye, que me ha dicho la madre de Kenji que el lunes estuvisteis en las camas elásticas. Que Kenji se dio un golpe tremendo.
-- Fue precioso. Lo tengo en vídeo. [#bromista]
-	Mamá: ¡Pásamelo! Que esa mujer me lo ha contado tres veces y nunca me lo enseña.
-- Sobrevivió. Más o menos. [#desenfadado]
-	Mamá: Ese niño es de goma. Desde los seis años.
+Mamá: ¡Buenos días, dormilón! Hoy libro por la mañana. Desayuna algo antes de irte, que te va a dar algo.
+Ren: Por no desayunar un día no me voy a morir, madre. Me voy que voy tarde.
+Mamá: Oye, que me ha dicho la madre de Kenji tenía un moratón en la cara. ¿Le ha pasado algo? No os habréis metido en algo raro...
+- Nah, sólo se cayó de boca en las camas el otro día. Pero todo bien. [#franco, #independiente]
+	Mamá: Ay pobre. Tened cuidadito en las camas, anda, que estoy viendo que un día os partís algo.
 Mamá: Por cierto... esta noche cenamos juntos, ¿vale? Hace mucho que no nos sentamos los dos.
-Mamá: Hago la tortilla de papá. La de cebolla. La que te gustaba robarle a trozos de la sartén.
+Mamá: Hago la tortilla de papá. Esa que siempre robabas un trozo antes de sacarla de la sartén cuando eras chiquito.
 - Hecho. Esta noche, tortilla. [#cariñoso, #decidido]
 	$> Story.plan_answer("cena_mama", "si")
 	Mamá: ¡Bien! Pues a las nueve y media en casa. Y si te sale algo, me avisas, que no soy adivina.
@@ -867,10 +864,10 @@ Mamá: Hago la tortilla de papá. La de cebolla. La que te gustaba robarle a tro
 - No sé si podré, mamá. Igual salgo. [#evasivo]
 	$> Story.plan_answer("cena_mama", "no")
 	Mamá: Vale, vale. Tú tranquilo. La tortilla aguanta.
-	Mamá: (Se le escapa un suspiro pequeñito, de esos que cree que no se oyen.)
-Mamá: Bueno, que llego tarde. ¡Y abrígate!
-Ren: Mamá, que llevas el pijama.
-Mamá: ...Que llego tarde a cambiarme.
+	Mamá: (Se le escapa un pequeño suspiro, casi imperceptible.)
+Mamá: Bueno, venga corre que no llegas.
+Ren: ¡Claro, si te he dicho que iba tarde!
+Mamá: ¡Corre!
 => END
 
 # --- Instituto ----------------------------------------------------------------------
