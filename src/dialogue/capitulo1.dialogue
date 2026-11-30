@@ -71,8 +71,6 @@ Kenji: Yo el sábado estuve grabando hasta las tantas. Me salió una base que fl
 Kenji: Y el domingo, comida familiar. Mi abuela me preguntó tres veces si tengo novia. Tres.
 - ¿Y qué le dijiste? ¿Le hablaste ya de Yuna? [#curioso]
 	Kenji: Mi madre se me adelantó. Estaba exultante hablando de su nuera
-- Pobre Yuna. [#provocador, #bromista]
-	Kenji: ¡Eh! Pobre yo, que me tocó traducirle a mi abuela todo el rato.
 Alguien llega por detrás y abraza a Kenji por la espalda, con la barbilla apoyada en su hombro.
 Yuna: Buenos días, amor.
 Kenji: ¡Hola cariño! Ya pensaba que no venías.¿Me ayudas con matemáticas?
@@ -84,16 +82,16 @@ Yuna: Hola, Ren. Este no ha parado en todo el finde con que no le contestabas.
 - Kenji no exageres,que si me escribes 90 veces tampoco voy a contestar a todas. [#franco, #bromista, #alude=kenji]
 	Yuna: ¿Ves? Te dije que igual te estabas pasando de insistente...
 	Kenji: Cómo no voy a insistir, si acaba de salir el GTA viladrau. Tiene unas gráficas muy potentes. [#cara=sorpresa]
-- Le estaba poniendo a prueba. [#bromista]
+- ¿Me echa más de menos que a ti? [#bromista, #provocador]
 	Yuna: Pues casi suspende. Ha mirado el móvil cuarenta veces.
 - Mucho lío, perdona. [#independiente, #desenfadado]
-	Yuna: Alguien tiene que hacerlo. Tú también, ¿eh?
+	Yuna: Nada, sólo que menuda rayada llevaba.
 if Story.flag("dia1_cita_yuna")
 	Kenji: Amor. Que sepas que Ren va diciendo por ahí que el finde tuvisteis una cita.
-	Yuna: ¿Una cita? El sábado no salí de casa. Estuve estudiando.
-	Yuna: Ren, si es una broma, no tiene gracia. Mira cómo lo has dejado.
-	Kenji: No me ha dejado de ninguna manera. Estoy perfectamente. ...Un poco tocado, quizá.
-	Yuna: Ya está, osito. Ya está.
+	Yuna: Aww ¿estás celoso?
+	Yuna: Pero no, no tuvimos ninguna cita. Estuve con mates, por si se te ha olvidado que había deberes.
+	Kenji: No se me ha olvidado. Espera, ¿cuántos ejercicios eran? He hecho 4, creo.
+	Yuna: Eran 13.
 	$> Story.change("yuna", "afecto", -2)
 Rika: ¡Buenos días, chicos! Uy, ya están los tortolitos dando envidia a primera hora.
 Kenji: Envidia sana, Rika. Envidia sana.
