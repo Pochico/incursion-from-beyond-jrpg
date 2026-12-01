@@ -18,6 +18,10 @@ contents: write). Hace tres cosas:
   3. Renombra lo que hayas subido a mano: minúsculas, sin tildes ni espacios y
      con el prefijo de la carpeta («Torreta Final (2).GLB» → «enemigo-torreta-final-2.glb»).
      En enemigos, si el nombre es el de una criatura del juego, le añade su naturaleza.
+     Un prefijo mal escrito («enemig-», «objet-») se corrige.
+     Si lo subido se llama igual que un modelo del juego (paso 2), se borra: en la
+     carpeta queda solo el del juego (con esqueleto e idle). Para cambiar un modelo
+     del juego, pásalo por tools/modelos/reducir_glb.py y tools/modelos/idle/.
   4. Rehace la descripción de cada carpeta: lista con tamaño y enlace de descarga.
 """
 import json
@@ -70,8 +74,11 @@ def tidy_name(tag: str, filename: str, natures: dict[str, str]) -> str:
     stem, ext = os.path.splitext(filename)
     ext = ext.lower() or ".glb"
     base = slug(stem)
-    if base.startswith(prefix + "-"):
-        base = base[len(prefix) + 1:]
+    while True:   # «enemig-», «enemigo-enemig-»… → «enemigo-»
+        first, _, rest = base.partition("-")
+        if not (rest and len(first) >= 4 and prefix.startswith(first)):
+            break
+        base = rest
     if prefix == "enemigo":
         parts = base.split("-")
         if parts[0] not in NATURES.values():
@@ -93,6 +100,16 @@ def assets(tag: str) -> list[dict]:
     return json.loads(gh("api", f"repos/{REPO}/releases/tags/{tag}"))["assets"]
 
 
+def game_names(natures: dict[str, str]) -> dict[str, set[str]]:
+    """Nombre ordenado de cada modelo del juego, por carpeta."""
+    out: dict[str, set[str]] = {"modelos-enemigos": set(), "modelos-objetos": set()}
+    for path in (ROOT / "assets/modelos").glob("*.glb"):
+        out["modelos-enemigos"].add(tidy_name("modelos-enemigos", path.name, natures))
+    for path in (ROOT / "assets/modelos/objetos").glob("*.glb"):
+        out["modelos-objetos"].add(tidy_name("modelos-objetos", path.name, natures))
+    return out
+
+
 def sync_game_models(natures: dict[str, str]) -> None:
     """Los modelos que ya usa el juego, con su nombre ordenado."""
     plan = [("modelos-enemigos", p) for p in sorted((ROOT / "assets/modelos").glob("*.glb"))]
@@ -108,12 +125,18 @@ def sync_game_models(natures: dict[str, str]) -> None:
         print("subido", tag, name)
 
 
-def tidy_uploads(natures: dict[str, str]) -> None:
+def tidy_uploads(natures: dict[str, str], game: dict[str, set[str]]) -> None:
     for tag in FOLDERS:
         taken = {a["name"] for a in assets(tag)}
         for asset in assets(tag):
             name = tidy_name(tag, asset["name"], natures)
             if name == asset["name"]:
+                continue
+            if name in game.get(tag, set()):
+                # Repite un modelo del juego: se queda solo el del juego.
+                gh("api", "-X", "DELETE", f"repos/{REPO}/releases/assets/{asset['id']}")
+                taken.discard(asset["name"])
+                print("borrado", asset["name"], "(ya está", name + ")")
                 continue
             stem, ext = os.path.splitext(name)
             n = 2
@@ -144,7 +167,7 @@ def main() -> None:
     ensure_folders()
     if "--sin-juego" not in sys.argv:
         sync_game_models(natures)
-    tidy_uploads(natures)
+    tidy_uploads(natures, game_names(natures) if "--sin-juego" not in sys.argv else {})
     describe()
 
 
