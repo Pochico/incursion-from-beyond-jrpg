@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { HUMANOID_BONES, HUMANOID_PARENTS } from '../motion3d/types.ts';
 import type { Bone3D } from '../motion3d/types.ts';
+import { NO_ZONE, ensurePaint, hasPaint, paintedSkinWeights } from './paint.ts';
 
 /** Puntas que no son huesos animados: dan la longitud de cabeza, manos y pies. */
 export const TIP_JOINTS = { head: 'headTop', handL: 'handTipL', handR: 'handTipR', footL: 'toeL', footR: 'toeR' } as const;
@@ -48,7 +49,13 @@ export const JOINT_LINKS: [JointName, JointName][] = [
 
 /** Malla estática del modelo, ya en el espacio del personaje (1,85 de alto, pies en y=0, mirando a +Z). */
 export interface AutoRigPart { geometry: THREE.BufferGeometry; material: THREE.Material | THREE.Material[]; name: string }
-export interface AutoRigSource { name: string; parts: AutoRigPart[]; facing: number }
+export interface AutoRigSource {
+  name: string; parts: AutoRigPart[]; facing: number;
+  /** Zonas pintadas a mano (una capa por parte, zona por vértice; ver paint.ts). */
+  paint?: Int8Array[];
+  /** Pasadas de suavizado en las fronteras entre zonas (degradado de los pesos). */
+  smoothing?: number;
+}
 
 /**
  * Copia las mallas del modelo tal y como se ven (con su pose de reposo si ya
@@ -216,6 +223,30 @@ export function computeSkinWeights(geometry: THREE.BufferGeometry, joints: Joint
   return { indices, weights };
 }
 
+/** Pesos de una parte: los de la pintura si hay algo pintado; si no, por distancia. */
+export function skinWeightsFor(source: AutoRigSource, part: number, geometry: THREE.BufferGeometry, joints: Joints3D): { indices: Uint16Array; weights: Float32Array } {
+  const byDistance = computeSkinWeights(geometry, joints);
+  if (!hasPaint(source)) return byDistance;
+  return paintedSkinWeights(source.parts[part].geometry, ensurePaint(source)[part], byDistance, source.smoothing ?? 6);
+}
+
+/**
+ * Punto de partida para pintar: cada vértice, en la zona del hueso que más lo
+ * mueve con los pesos por distancia. Luego se corrige con el pincel.
+ */
+export function autoPaint(source: AutoRigSource, joints: Joints3D): void {
+  const layers = ensurePaint(source);
+  source.parts.forEach((part, index) => {
+    const { indices, weights } = computeSkinWeights(part.geometry, joints);
+    const layer = layers[index];
+    for (let v = 0; v < layer.length; v++) {
+      let best = NO_ZONE, bestWeight = 0;
+      for (let slot = 0; slot < 4; slot++) if (weights[v * 4 + slot] > bestWeight) { bestWeight = weights[v * 4 + slot]; best = indices[v * 4 + slot]; }
+      layer[v] = best;
+    }
+  });
+}
+
 /**
  * Personaje con esqueleto a partir de la fuente y las articulaciones: huesos
  * con el nombre canónico (hips, spine…), sin rotación de reposo, puntas como
@@ -244,7 +275,7 @@ export function buildAutoRigObject(source: AutoRigSource, joints: Joints3D): { r
   const skeleton = new THREE.Skeleton(ordered);
   for (const part of source.parts) {
     const geometry = part.geometry.clone();
-    const { indices, weights } = computeSkinWeights(geometry, joints);
+    const { indices, weights } = skinWeightsFor(source, source.parts.indexOf(part), geometry, joints);
     geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(indices, 4));
     geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
     const mesh = new THREE.SkinnedMesh(geometry, part.material);

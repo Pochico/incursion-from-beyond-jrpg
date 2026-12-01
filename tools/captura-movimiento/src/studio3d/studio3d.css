@@ -116,10 +116,23 @@
 .rig3d-edit p { margin:0 0 10px; font-size:13px; color:#c9c4d6; }
 .rig3d-edit-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .rig3d-edit-tools label { display:flex; gap:6px; align-items:center; font-size:13px; margin-right:6px; }
+.rig3d-paint .rig3d-edit-tools + .rig3d-edit-tools { margin-top:8px; }
+.rig3d-edit-tools button { background:#292632; color:#ccc8d8; border:1px solid #454055; border-radius:4px; padding:8px 11px; font-size:12px; }
+.rig3d-edit-tools button.rig3d-primary { background:#c6f432; color:#201d2a; border-color:#c6f432; font-weight:600; }
+.rig3d-zones { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.rig3d-zone-group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.rig3d-zone-group > span { width:84px; font-size:11px; color:#8f8aa0; text-transform:uppercase; letter-spacing:1px; }
+.rig3d-zone-group button { display:flex; align-items:center; gap:6px; background:#25222d; color:#d3cfe0; border:1px solid #403b4f; border-radius:4px; padding:7px 11px; font-size:12px; }
+.rig3d-zone-group button::before { content:""; width:11px; height:11px; border-radius:50%; background:var(--zone); }
+.rig3d-zone-group button.selected { background:#37324a; border-color:#c6f432; box-shadow:0 0 0 1px #c6f432 inset; color:#fff; }
+.rig3d-edit-tools input[type=range] { width:110px; accent-color:#c6f432; }
+.rig3d-paint-info { margin:10px 0 0 !important; color:#c6f432 !important; font-size:12px !important; }
 @media (max-width:560px) {
   .studio3d button, .studio3d select, .studio3d input[type=number] { min-height:44px; font-size:15px; }
   .rig3d-tools button, .rig3d-edit-tools button { flex:1 1 calc(50% - 8px); }
   .motion3d-source-buttons .motion3d-drop { min-height:104px; }
   .rig3d-stage { height:62vh !important; min-height:380px; }
   .rig3d-stage-note { font-size:11px !important; }
+  .rig3d-zone-group > span { width:100%; }
+  .rig3d-zone-group button { flex:1 1 28%; justify-content:center; }
 }

@@ -38,6 +38,21 @@ y three.js (MIT). Avisos de terceros en `THIRD_PARTY_NOTICES.md` y
      modo **Esqueleto**: tocar y arrastrar cada articulación (con simetría
      izquierda/derecha, vistas de frente y de lado); al soltar se rehacen el
      esqueleto y la piel.
+   - **Pintar** (`src/character3d/paint.ts`): con un pincel se marca qué zona
+     del cuerpo es cada trozo de la malla (cabeza, pecho, brazo, antebrazo,
+     mano, muslo…). Empieza con un reparto automático para corregir; el pincel
+     pinta lo conectado dentro de su radio (no salta al costado al pintar el
+     brazo) y tiene simetría izquierda/derecha y goma. Lo que no se pinta toma
+     la zona más cercana caminando por la malla. Al **aplicar**: cada
+     articulación va al centro de la frontera con la zona de su padre (el codo,
+     entre brazo y antebrazo; el hombro, entre brazo y pecho), las puntas al
+     punto más alejado de su zona, y la piel de cada zona la mueve su hueso,
+     con un degradado en las fronteras (control «Degradado»).
+   - **Probar** (`src/character3d/pull.ts`): arrastrar un punto (la muñeca, un
+     pie, la cabeza) tira de su padre, que tira del suyo, y la fuerza se pierde
+     hacia el centro del cuerpo («Fuerza hacia el centro»: cuánto conserva
+     cada eslabón). La cadera no gira. Los hijos siguen al padre: el codo mueve
+     la mano. Sirve para ver cómo se dobla la piel sin una captura.
 4. **Calibración**: momento de referencia, intensidad y «en el sitio».
 5. **Exportar**: **GLB animado** (modelo + esqueleto + animación; Godot lo
    importa con su `AnimationPlayer`), BVH (solo esqueleto, para Blender) y JSON

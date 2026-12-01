@@ -10,8 +10,10 @@ import {
   disposeObject3D, loadCharacter3D, resetCharacter3D, validateMapping3D,
 } from '../character3d/rig.ts';
 import type { BoneMapping3D, CharacterRig3D } from '../character3d/rig.ts';
-import { JOINT_LABELS, JOINT_LINKS, JOINT_NAMES, estimateJoints, jointSide, mirrorJoint, setSourceFacing } from '../character3d/autorig.ts';
-import type { JointName, Joints3D } from '../character3d/autorig.ts';
+import { JOINT_LABELS, JOINT_LINKS, JOINT_NAMES, TIP_JOINTS, autoPaint, estimateJoints, jointSide, mirrorJoint, setSourceFacing } from '../character3d/autorig.ts';
+import type { AutoRigSource, JointName, Joints3D } from '../character3d/autorig.ts';
+import { NO_ZONE, UNPAINTED_COLOR, ZONES, ZONE_COLORS, ZONE_GROUPS, ZONE_LABELS, clearPaint, ensurePaint, hasPaint, jointsFromPaint, mirrorZone, nearestSurface, paintStroke, zoneIndex } from '../character3d/paint.ts';
+import { PULL_DEFAULTS, pullChain, pullTowards } from '../character3d/pull.ts';
 import { exportAnimatedGLB3D } from '../character3d/export.ts';
 import './character3d.css';
 
@@ -36,6 +38,19 @@ interface JointGizmo {
   lines: THREE.LineSegments;
 }
 
+/** Capa de colores para pintar zonas: la malla de partida, sin huesos, con un color por vértice. */
+interface PaintOverlay {
+  group: THREE.Group;
+  meshes: THREE.Mesh[];
+  cursor: THREE.Mesh;
+}
+
+/** Asas para tirar de cada hueso en el modo «Probar». */
+interface PullGizmo {
+  group: THREE.Group;
+  handles: Map<THREE.Bone, THREE.Mesh>;
+}
+
 interface Stage3D {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
@@ -44,6 +59,8 @@ interface Stage3D {
   helper?: THREE.SkeletonHelper;
   rig: CharacterRig3D;
   gizmo?: JointGizmo;
+  paint?: PaintOverlay;
+  pull?: PullGizmo;
   home: () => void;
   render: () => void;
 }
@@ -84,9 +101,21 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
   const [editing, setEditing] = useState(false);
   const [mirror, setMirror] = useState(true);
   const [selected, setSelected] = useState<JointName>();
+  const [painting, setPainting] = useState(false);
+  const [pulling, setPulling] = useState(false);
+  const [zone, setZone] = useState<number>(zoneIndex('chest'));
+  const [brush, setBrush] = useState(5);
+  const [smoothing, setSmoothing] = useState(6);
+  const [falloff, setFalloff] = useState(PULL_DEFAULTS.falloff);
+  const [pulled, setPulled] = useState('');
+  const [paintInfo, setPaintInfo] = useState('');
   current.current = props;
-  const display = useRef({ restMode, showBones, showMesh, editing });
-  display.current = { restMode, showBones, showMesh, editing };
+  const display = useRef({ restMode, showBones, showMesh, editing, painting, pulling });
+  display.current = { restMode, showBones, showMesh, editing, painting, pulling };
+  // Pincel y tirar: lo que leen los manejadores del puntero (fuera de React).
+  const tool = useRef({ zone, brush, mirror, falloff, source: undefined as AutoRigSource | undefined, stroking: false, dragging: undefined as THREE.Bone | undefined, plane: new THREE.Plane(), onPulled: (_name: string) => {} });
+  tool.current.zone = zone; tool.current.brush = brush; tool.current.mirror = mirror; tool.current.falloff = falloff;
+  tool.current.onPulled = setPulled;
   // El editor de articulaciones trabaja sobre una copia; al soltar, se rehace el rig.
   const edit = useRef({ joints: undefined as Joints3D | undefined, mirror, dragging: undefined as JointName | undefined, plane: new THREE.Plane(), commit: () => {} });
   edit.current.mirror = mirror;
@@ -140,14 +169,17 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
       const source = current.current;
       if (source.active === false) return;
       const settings = display.current;
-      if (settings.restMode || settings.editing || !source.frame || !source.reference) resetCharacter3D(value.rig);
+      if (settings.pulling) { /* la pose la pone quien tira */ }
+      else if (settings.restMode || settings.editing || settings.painting || !source.frame || !source.reference) resetCharacter3D(value.rig);
       else {
         try { applyPose3D(value.rig, retargetFrame3D(source.frame, source.reference, value.rig.skeleton, { strength: source.strength, inPlace: source.inPlace, calibration: source.calibration })); }
         catch { resetCharacter3D(value.rig); }
       }
-      value.rig.root.visible = settings.restMode || settings.editing || (!source.reference && !source.frame) || !!source.frame?.valid;
-      value.rig.root.traverse(object => { if ((object as THREE.Mesh).isMesh) object.visible = settings.showMesh; });
-      if (value.helper) { value.helper.visible = settings.showBones && !settings.editing && value.rig.root.visible; value.helper.updateMatrixWorld(true); }
+      value.rig.root.visible = settings.restMode || settings.editing || settings.painting || settings.pulling || (!source.reference && !source.frame) || !!source.frame?.valid;
+      value.rig.root.traverse(object => { if ((object as THREE.Mesh).isMesh) object.visible = settings.showMesh && !settings.painting; });
+      if (value.paint) value.paint.group.visible = settings.painting;
+      if (value.pull) { value.pull.group.visible = settings.pulling; if (settings.pulling) updatePullGizmo(value.pull); }
+      if (value.helper) { value.helper.visible = (settings.showBones || settings.pulling) && !settings.editing && !settings.painting && value.rig.root.visible; value.helper.updateMatrixWorld(true); }
       if (value.gizmo) value.gizmo.group.visible = settings.editing;
       controls.update(); renderer.render(scene, camera);
     };
@@ -178,7 +210,64 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
       }
       return best;
     };
+    // Pincel: pinta donde toca el rayo (y, con simetría, en el punto del otro lado).
+    const paintHit = (): THREE.Intersection | undefined => {
+      if (!value.paint) return undefined;
+      return raycaster.intersectObjects(value.paint.meshes, false)[0];
+    };
+    const paintAt = (hit: THREE.Intersection) => {
+      const overlay = value.paint, source = tool.current.source;
+      if (!overlay || !source) return;
+      const part = overlay.meshes.indexOf(hit.object as THREE.Mesh);
+      const radius = tool.current.brush / 100;
+      const zoneNow = tool.current.zone;
+      recolor(overlay, source, part, paintStroke(source, part, hit.point, radius, zoneNow));
+      if (tool.current.mirror && Math.abs(hit.point.x) > radius * .5) {
+        const twin = nearestSurface(source, new THREE.Vector3(-hit.point.x, hit.point.y, hit.point.z));
+        if (twin && twin.distance < radius * 2) recolor(overlay, source, twin.part, paintStroke(source, twin.part, twin.point, radius, mirrorZone(zoneNow)));
+      }
+    };
+    const moveCursor = (hit?: THREE.Intersection) => {
+      const cursor = value.paint?.cursor;
+      if (!cursor) return;
+      cursor.visible = !!hit;
+      if (hit) { cursor.position.copy(hit.point); cursor.scale.setScalar(tool.current.brush / 100); }
+    };
+    // Tirar: el asa más cercana al dedo, en pantalla.
+    const pickHandle = (): THREE.Bone | undefined => {
+      if (!value.pull) return undefined;
+      let best: THREE.Bone | undefined, bestDistance = Infinity;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const touchRadius = 30 / Math.min(rect.width, rect.height) * 2;
+      for (const [bone, handle] of value.pull.handles) {
+        const projected = handle.position.clone().project(camera);
+        const distance = Math.hypot(projected.x - pointer.x, (projected.y - pointer.y) * rect.height / rect.width);
+        if (distance < touchRadius && distance < bestDistance) { best = bone; bestDistance = distance; }
+      }
+      return best;
+    };
     const onDown = (event: PointerEvent) => {
+      if (display.current.painting) {
+        toPointer(event);
+        const hit = paintHit();
+        if (!hit) return;
+        controls.enabled = false; event.stopPropagation();
+        renderer.domElement.setPointerCapture(event.pointerId);
+        tool.current.stroking = true;
+        paintAt(hit); moveCursor(hit);
+        return;
+      }
+      if (display.current.pulling) {
+        toPointer(event);
+        const bone = pickHandle();
+        if (!bone) return;
+        controls.enabled = false; event.stopPropagation();
+        renderer.domElement.setPointerCapture(event.pointerId);
+        tool.current.dragging = bone;
+        tool.current.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), bone.getWorldPosition(new THREE.Vector3()));
+        tool.current.onPulled(boneLabel(bone));
+        return;
+      }
       if (!display.current.editing || !edit.current.joints) return;
       toPointer(event);
       const name = pick();
@@ -192,6 +281,19 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
       setSelected(name);
     };
     const onMove = (event: PointerEvent) => {
+      if (display.current.painting) {
+        toPointer(event);
+        const hit = paintHit();
+        moveCursor(hit);
+        if (tool.current.stroking && hit) paintAt(hit);
+        return;
+      }
+      if (tool.current.dragging) {
+        toPointer(event);
+        const target = raycaster.ray.intersectPlane(tool.current.plane, new THREE.Vector3());
+        if (target) pullTowards(tool.current.dragging, target, { falloff: tool.current.falloff });
+        return;
+      }
       const name = edit.current.dragging, joints = edit.current.joints;
       if (!name || !joints) return;
       toPointer(event);
@@ -204,6 +306,12 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
       updateGizmo(value, joints);
     };
     const onUp = (event: PointerEvent) => {
+      if (tool.current.stroking || tool.current.dragging) {
+        tool.current.stroking = false; tool.current.dragging = undefined;
+        controls.enabled = true;
+        if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId);
+        return;
+      }
       if (!edit.current.dragging) return;
       edit.current.dragging = undefined;
       controls.enabled = true;
@@ -254,6 +362,29 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
     updateGizmo(value, edit.current.joints);
   }, [editing, rig]);
 
+  // Capa de pintura: aparece con «Pintar» y se rehace con cada rig automático.
+  useEffect(() => {
+    const value = stage.current;
+    if (!value) return;
+    if (value.paint) removePaintOverlay(value);
+    tool.current.source = undefined;
+    if (!painting || !rig?.auto) return;
+    const source = rig.auto.source;
+    // Si no hay nada pintado, se empieza desde el reparto automático: solo hay que corregir.
+    if (!hasPaint(source)) autoPaint(source, rig.auto.joints);
+    tool.current.source = source;
+    value.paint = createPaintOverlay(value.scene, source);
+  }, [painting, rig]);
+
+  // Asas para tirar: una por hueso que tiene algo que mover por encima.
+  useEffect(() => {
+    const value = stage.current;
+    if (!value) return;
+    if (value.pull) removePullGizmo(value);
+    if (!pulling || !rig) return;
+    value.pull = createPullGizmo(value.scene, rig.root);
+  }, [pulling, rig]);
+
   useEffect(() => {
     const value = stage.current;
     if (!value?.gizmo) return;
@@ -303,6 +434,37 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
       replaceRig(next, true);
       setEditing(true); setSelected(undefined);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'No se ha podido crear el esqueleto automático.'); }
+  }
+
+  function setView(next: 'move' | 'rest' | 'joints' | 'paint' | 'pull') {
+    setRestMode(next === 'rest'); setEditing(next === 'joints'); setPainting(next === 'paint'); setPulling(next === 'pull');
+    setPaintInfo(''); setPulled('');
+    if (next === 'pull' && rig) resetCharacter3D(rig);
+  }
+
+  function refillPaint() {
+    const value = stage.current;
+    if (!rig?.auto || !value?.paint) return;
+    autoPaint(rig.auto.source, rig.auto.joints);
+    recolorAll(value.paint, rig.auto.source);
+    setPaintInfo('Zonas repartidas automáticamente. Corrige con el pincel lo que esté mal.');
+  }
+
+  function emptyPaint() {
+    const value = stage.current;
+    if (!rig?.auto || !value?.paint) return;
+    clearPaint(rig.auto.source);
+    recolorAll(value.paint, rig.auto.source);
+    setPaintInfo('Sin zonas: pinta al menos un trozo de cada parte.');
+  }
+
+  function applyPaint() {
+    if (!rig?.auto) return;
+    const source = rig.auto.source;
+    source.smoothing = smoothing;
+    const { joints, moved } = jointsFromPaint(source, rig.auto.joints);
+    swapAutoRig(createAutoRig3D(source, joints));
+    setPaintInfo(`Hecho: ${moved.length} articulaciones colocadas en las fronteras entre zonas y la piel repartida por zonas. Pruébalo en «Probar».`);
   }
 
   function reestimate() {
@@ -356,19 +518,53 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
     <div className="preview-header">
       <div className="panel-title"><i>02</i><span id="rig3d-title">Personaje 3D</span><span className="rig3d-label">{rig?.name ?? 'Iniciando WebGL'}</span></div>
       <div className="view-switch" role="group" aria-label="Modo de la vista">
-        <button className={!restMode && !editing ? 'selected' : ''} aria-pressed={!restMode && !editing} onClick={() => { setRestMode(false); setEditing(false); }}>Movimiento</button>
-        <button className={restMode && !editing ? 'selected' : ''} aria-pressed={restMode && !editing} onClick={() => { setRestMode(true); setEditing(false); }}>Reposo</button>
-        {rig?.auto && <button className={editing ? 'selected' : ''} aria-pressed={editing} onClick={() => setEditing(value => !value)}>Esqueleto</button>}
+        <button className={!restMode && !editing && !painting && !pulling ? 'selected' : ''} aria-pressed={!restMode && !editing && !painting && !pulling} onClick={() => setView('move')}>Movimiento</button>
+        <button className={restMode && !editing ? 'selected' : ''} aria-pressed={restMode && !editing} onClick={() => setView('rest')}>Reposo</button>
+        {rig?.auto && <button className={painting ? 'selected' : ''} aria-pressed={painting} onClick={() => setView(painting ? 'rest' : 'paint')}>Pintar</button>}
+        {rig?.auto && <button className={editing ? 'selected' : ''} aria-pressed={editing} onClick={() => setView(editing ? 'rest' : 'joints')}>Esqueleto</button>}
+        {rig && <button className={pulling ? 'selected' : ''} aria-pressed={pulling} onClick={() => setView(pulling ? 'rest' : 'pull')}>Probar</button>}
       </div>
     </div>
     <div className="rig3d-stage" ref={host}>
-      <div className="rig3d-stage-note">{editing ? 'Toca y arrastra una articulación · Gira la vista con el otro dedo libre' : 'Arrastra para girar · Pellizca o rueda para acercar'}</div>
+      <div className="rig3d-stage-note">{painting ? 'Pinta sobre el modelo · Toca fuera del modelo para girar la vista' : pulling ? 'Arrastra un punto para tirar de esa parte · Toca fuera para girar la vista' : editing ? 'Toca y arrastra una articulación · Gira la vista con el otro dedo libre' : 'Arrastra para girar · Pellizca o rueda para acercar'}</div>
       {editing && selected && <div className="rig3d-joint-name">{JOINT_LABELS[selected]}</div>}
+      {pulling && pulled && <div className="rig3d-joint-name">{pulled}</div>}
       {props.captureBusy && <div className="rig3d-waiting">Vista en pausa mientras se analiza el vídeo</div>}
-      {!editing && (invalid || (!frame && reference)) && !restMode && <div className="rig3d-status" role="status">Sin movimiento detectado en este momento</div>}
-      {!editing && !frame && !reference && !restMode && <div className="rig3d-waiting">Modelo listo. Analiza un vídeo para animarlo.</div>}
-      {!editing && frame?.valid && frame.needsReview && !restMode && <div className="rig3d-waiting rig3d-review">Algunas partes del cuerpo son dudosas</div>}
+      {!editing && !painting && !pulling && (invalid || (!frame && reference)) && !restMode && <div className="rig3d-status" role="status">Sin movimiento detectado en este momento</div>}
+      {!editing && !painting && !pulling && !frame && !reference && !restMode && <div className="rig3d-waiting">Modelo listo. Analiza un vídeo para animarlo.</div>}
+      {!editing && !painting && !pulling && frame?.valid && frame.needsReview && !restMode && <div className="rig3d-waiting rig3d-review">Algunas partes del cuerpo son dudosas</div>}
     </div>
+    {painting && rig?.auto && <div className="rig3d-edit rig3d-paint">
+      <p>Pinta cada parte con su zona. Lo que no pintes toma la zona pintada más cercana. Al aplicar, cada articulación se coloca en la frontera entre dos zonas (el codo, entre brazo y antebrazo) y la piel de cada zona la mueve su hueso, con un degradado en las fronteras.</p>
+      <div className="rig3d-zones">
+        {ZONE_GROUPS.map(group => <div className="rig3d-zone-group" key={group.label}>
+          <span>{group.label}</span>
+          {group.zones.map(name => { const index = zoneIndex(name); return <button key={name} className={zone === index ? 'selected' : ''} aria-pressed={zone === index} style={{ '--zone': ZONE_COLORS[name] } as React.CSSProperties} onClick={() => setZone(index)}>{ZONE_LABELS[name]}</button>; })}
+        </div>)}
+        <div className="rig3d-zone-group"><span>Pincel</span><button className={zone === NO_ZONE ? 'selected' : ''} aria-pressed={zone === NO_ZONE} style={{ '--zone': UNPAINTED_COLOR } as React.CSSProperties} onClick={() => setZone(NO_ZONE)}>Borrar</button></div>
+      </div>
+      <div className="rig3d-edit-tools">
+        <label>Tamaño <input type="range" min={1} max={20} value={brush} onChange={event => setBrush(Number(event.target.value))} /> {brush} cm</label>
+        <label>Degradado <input type="range" min={0} max={16} value={smoothing} onChange={event => setSmoothing(Number(event.target.value))} /> {smoothing}</label>
+        <label><input type="checkbox" checked={mirror} onChange={event => setMirror(event.target.checked)} /> Simetría izq./der.</label>
+      </div>
+      <div className="rig3d-edit-tools">
+        <button onClick={refillPaint}>Rellenar automático</button>
+        <button onClick={emptyPaint}>Vaciar</button>
+        <button onClick={() => { const value = stage.current; if (value) { value.camera.position.set(0, 1, 3.6); value.controls.target.set(0, .95, 0); } }}>De frente</button>
+        <button onClick={() => { const value = stage.current; if (value) { value.camera.position.set(3.6, 1, 0); value.controls.target.set(0, .95, 0); } }}>De lado</button>
+        <button className="rig3d-primary" onClick={applyPaint}>Aplicar al esqueleto</button>
+      </div>
+      {paintInfo && <p className="rig3d-paint-info" role="status">{paintInfo}</p>}
+    </div>}
+    {pulling && rig && <div className="rig3d-edit">
+      <p>Arrastra la mano, un pie o la cabeza: tira de su padre, que tira del suyo, y la fuerza se pierde hacia el centro del cuerpo. Sirve para ver si la piel se dobla bien.</p>
+      <div className="rig3d-edit-tools">
+        <label>Fuerza hacia el centro <input type="range" min={10} max={95} value={Math.round(falloff * 100)} onChange={event => setFalloff(Number(event.target.value) / 100)} /> {Math.round(falloff * 100)} %</label>
+        <button onClick={() => { resetCharacter3D(rig); setPulled(''); }}>Soltar pose</button>
+        {rig.auto && <button onClick={() => setView('paint')}>Volver a pintar</button>}
+      </div>
+    </div>}
     {editing && rig?.auto && <div className="rig3d-edit">
       <p>Coloca cada punto en su articulación (de frente y de lado). Al soltar, el esqueleto y la piel se recalculan.</p>
       <div className="rig3d-edit-tools">
@@ -376,7 +572,7 @@ export function CharacterPreview3D(props: CharacterPreview3DProps) {
         <button onClick={reestimate}>Recolocar automáticamente</button>
         <button onClick={() => { const value = stage.current; if (value) { value.camera.position.set(0, 1, 3.6); value.controls.target.set(0, .95, 0); } }}>De frente</button>
         <button onClick={() => { const value = stage.current; if (value) { value.camera.position.set(3.6, 1, 0); value.controls.target.set(0, .95, 0); } }}>De lado</button>
-        <button className="rig3d-primary" onClick={() => setEditing(false)}>Listo</button>
+        <button className="rig3d-primary" onClick={() => setView('rest')}>Listo</button>
       </div>
     </div>}
     <div className="rig3d-tools">
@@ -450,4 +646,97 @@ function removeGizmo(value: Stage3D): void {
   gizmo.lines.geometry.dispose();
   gizmo.group.removeFromParent();
   value.gizmo = undefined;
+}
+
+// --- Pintar zonas ----------------------------------------------------------------------
+
+function zoneColor(zone: number): THREE.Color {
+  return new THREE.Color(zone === NO_ZONE ? UNPAINTED_COLOR : ZONE_COLORS[ZONES[zone]]);
+}
+
+function createPaintOverlay(scene: THREE.Scene, source: AutoRigSource): PaintOverlay {
+  const group = new THREE.Group();
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const layers = ensurePaint(source);
+  const meshes = source.parts.map((part, index) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', part.geometry.getAttribute('position'));
+    const normal = part.geometry.getAttribute('normal');
+    if (normal) geometry.setAttribute('normal', normal); else geometry.computeVertexNormals();
+    if (part.geometry.index) geometry.setIndex(part.geometry.index);
+    const colors = new Float32Array(layers[index].length * 3);
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = part.name;
+    group.add(mesh);
+    return mesh;
+  });
+  const cursor = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: .35, depthTest: false }));
+  cursor.visible = false; cursor.renderOrder = 12;
+  group.add(cursor);
+  scene.add(group);
+  const overlay = { group, meshes, cursor };
+  recolorAll(overlay, source);
+  return overlay;
+}
+
+function recolor(overlay: PaintOverlay, source: AutoRigSource, part: number, vertices: number[]): void {
+  if (!vertices.length) return;
+  const layer = ensurePaint(source)[part];
+  const colors = overlay.meshes[part].geometry.getAttribute('color') as THREE.BufferAttribute;
+  for (const v of vertices) { const c = zoneColor(layer[v]); colors.setXYZ(v, c.r, c.g, c.b); }
+  colors.needsUpdate = true;
+}
+
+function recolorAll(overlay: PaintOverlay, source: AutoRigSource): void {
+  ensurePaint(source).forEach((layer, part) => recolor(overlay, source, part, Array.from(layer.keys())));
+}
+
+function removePaintOverlay(value: Stage3D): void {
+  const overlay = value.paint!;
+  // Las posiciones, normales e índices son de la fuente: solo se libera lo propio.
+  for (const mesh of overlay.meshes) mesh.geometry.dispose();
+  (overlay.meshes[0]?.material as THREE.Material | undefined)?.dispose();
+  overlay.cursor.geometry.dispose(); (overlay.cursor.material as THREE.Material).dispose();
+  overlay.group.removeFromParent();
+  value.paint = undefined;
+}
+
+// --- Probar: tirar de los huesos -------------------------------------------------------
+
+function boneLabel(bone: THREE.Bone): string {
+  const name = bone.name;
+  if (name.endsWith('_end')) {
+    const tip = TIP_JOINTS[name.slice(0, -4) as keyof typeof TIP_JOINTS];
+    if (tip) return JOINT_LABELS[tip];
+  }
+  return (JOINT_LABELS as Record<string, string>)[name] ?? name ?? 'Hueso';
+}
+
+function createPullGizmo(scene: THREE.Scene, root: THREE.Object3D): PullGizmo {
+  const group = new THREE.Group();
+  const handles = new Map<THREE.Bone, THREE.Mesh>();
+  const geometry = new THREE.SphereGeometry(.024, 14, 8);
+  root.traverse(object => {
+    const bone = object as THREE.Bone;
+    if (!bone.isBone || !pullChain(bone).length) return;
+    const handle = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: bone.name.endsWith('_end') ? '#c6f432' : '#9b5cf0', depthTest: false, transparent: true, opacity: .9 }));
+    handle.renderOrder = 11;
+    group.add(handle); handles.set(bone, handle);
+  });
+  scene.add(group);
+  return { group, handles };
+}
+
+function updatePullGizmo(gizmo: PullGizmo): void {
+  for (const [bone, handle] of gizmo.handles) bone.getWorldPosition(handle.position);
+}
+
+function removePullGizmo(value: Stage3D): void {
+  const gizmo = value.pull!;
+  let geometry: THREE.BufferGeometry | undefined;
+  for (const handle of gizmo.handles.values()) { geometry = handle.geometry; (handle.material as THREE.Material).dispose(); }
+  geometry?.dispose();
+  gizmo.group.removeFromParent();
+  value.pull = undefined;
 }
