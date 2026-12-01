@@ -100,7 +100,12 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   esqueleto 3D → modelo `.glb`/`.fbx` con su esqueleto o con **rig automático**
   (`src/character3d/autorig.ts`: esqueleto estimado por la forma, pesos por
   distancia a los huesos, articulaciones editables en el modo «Esqueleto» de
-  `src/ui3d/CharacterPreview3D.tsx`) → GLB animado para Godot. Solo el espacio
+  `src/ui3d/CharacterPreview3D.tsx`; modo «Pintar»: pincel de zonas del
+  cuerpo sobre la malla, `src/character3d/paint.ts`, `AutoRigSource.paint`,
+  articulaciones en las fronteras entre zonas con `jointsFromPaint` y pesos por
+  zona con degradado `paintedSkinWeights`; modo «Probar»: tirar de una parte
+  con fuerza que decae hacia el centro, `src/character3d/pull.ts`) → GLB
+  animado para Godot. Solo el espacio
   3D de MotionBridge (`src/app/Workspace.tsx`). Detección con MediaPipe Pose
   *heavy* (`pose_landmarker_heavy.task`, GPU con vuelta a CPU; no Holistic) y
   correcciones propias: frente/espaldas e izquierda/derecha antes de suavizar
