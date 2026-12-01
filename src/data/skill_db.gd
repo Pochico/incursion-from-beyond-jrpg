@@ -283,6 +283,97 @@ const ALL := {
 		"cost": [32, 0.40], "cd": 5, "target": "self",
 		"ops": [{"op": "status", "status": "camuflaje", "turns": 2, "eva": [50, 10, 3]}],
 	},
+	# === Escuadrón mecánico (solo criaturas, tier 2: el máximo de la grieta) ==========
+	# Ataques fuertes de los Squad (character_db.gd). Valores provisionales, sin probar.
+	"esc_pisoton": {
+		"name": "Pisotón sísmico", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "alert",
+		"desc": "Las cuatro patas golpean el suelo a la vez: daño en área ×0,80 (FUE) y 35 % base de aturdir 1 turno.",
+		"cost": [18, 0.28], "cd": 3, "target": "enemies", "requires": ["materia"],
+		"ops": [
+			{"op": "damage", "mult": 0.80, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+			{"op": "status", "status": "aturdido", "turns": 1, "chance": 35.0, "attr": "FUE", "resist": "RES"},
+		],
+	},
+	"esc_rayo_ocular": {
+		"name": "Rayo del ojo", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "antenna",
+		"desc": "Descarga concentrada desde el ojo: daño ×1,45 (TEC contra RES) y 45 % base de deslumbrar (precisión −30 %) 2 turnos.",
+		"cost": [16, 0.26], "cd": 2, "target": "enemy",
+		"ops": [
+			{"op": "damage", "mult": 1.45, "attr": "TEC", "defense": "RES", "kind": "electrico"},
+			{"op": "status", "status": "deslumbrado", "turns": 2, "chance": 45.0, "attr": "TEC", "resist": "TEC",
+				"requires": ["vision"], "acc": -30},
+		],
+	},
+	"esc_orden": {
+		"name": "Orden de ataque", "nature": "mechanical", "tier": 2, "role": "buff", "icon": "sparkle",
+		"desc": "Coordina al escuadrón: todos los suyos hacen +20 % de daño durante 2 turnos.",
+		"cost": [14, 0.22], "cd": 4, "target": "allies",
+		"ops": [{"op": "status", "status": "orden", "turns": 2, "dmg_out": 20}],
+	},
+	"esc_bombardeo": {
+		"name": "Bombardeo", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "alert",
+		"desc": "Salva de artillería sobre todo el grupo: daño en área ×0,90 (TEC contra RES).",
+		"cost": [20, 0.30], "cd": 3, "target": "enemies", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 0.90, "attr": "TEC", "defense": "RES", "kind": "explosivo"}],
+	},
+	"esc_obus": {
+		"name": "Obús perforante", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "alert",
+		"desc": "Un solo disparo del cañón principal: daño ×1,65 (TEC contra RES).",
+		"cost": [18, 0.28], "cd": 3, "target": "enemy", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 1.65, "attr": "TEC", "defense": "RES", "kind": "explosivo"}],
+	},
+	"esc_fijar": {
+		"name": "Fijar objetivo", "nature": "mechanical", "tier": 2, "role": "debuff", "icon": "antenna",
+		"desc": "Le marca con el láser: 90 % base de que la siguiente habilidad ofensiva contra él en 2 turnos haga +25 %.",
+		"cost": [9, 0.16], "cd": 3, "target": "enemy",
+		"ops": [{"op": "status", "status": "expuesto", "turns": 2, "chance": 90.0, "attr": "TEC", "resist": "TEC", "bonus": 25}],
+	},
+	"esc_tiro_certero": {
+		"name": "Tiro certero", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "antenna",
+		"desc": "Disparo de precisión desde lejos: daño ×1,75 (TEC contra RES).",
+		"cost": [19, 0.30], "cd": 3, "target": "enemy", "requires": ["materia"],
+		"ops": [{"op": "damage", "mult": 1.75, "attr": "TEC", "defense": "RES", "kind": "metralla"}],
+	},
+	"esc_rafaga_garras": {
+		"name": "Ráfaga de garras", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "slash",
+		"desc": "Cuchilladas muy rápidas: daño ×1,35 (FUE) y 50 % base de sangrado 2 turnos (con tejido vivo).",
+		"cost": [14, 0.24], "cd": 2, "target": "enemy", "requires": ["materia"],
+		"ops": [
+			{"op": "damage", "mult": 1.35, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+			{"op": "status", "status": "sangrado", "turns": 2, "chance": 50.0, "attr": "FUE", "resist": "RES",
+				"requires": ["tejido"], "tick": {"mult": 0.15, "attr": "FUE", "defense": "RES"}},
+		],
+	},
+	"esc_embestida": {
+		"name": "Embestida", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "swords",
+		"desc": "Se lanza a toda velocidad: daño ×1,50 (FUE) y 30 % base de aturdir 1 turno.",
+		"cost": [16, 0.26], "cd": 3, "target": "enemy", "requires": ["materia"],
+		"ops": [
+			{"op": "damage", "mult": 1.50, "attr": "FUE", "defense": "RES", "kind": "fisico"},
+			{"op": "status", "status": "aturdido", "turns": 1, "chance": 30.0, "attr": "FUE", "resist": "RES"},
+		],
+	},
+	"esc_pulso_emp": {
+		"name": "Pulso EMP", "nature": "mechanical", "tier": 2, "role": "attack", "icon": "antenna",
+		"desc": "Onda eléctrica sobre todo el grupo: daño en área ×0,65 (TEC contra RES) y 35 % base de interrumpir su siguiente acción.",
+		"cost": [18, 0.28], "cd": 3, "target": "enemies", "requires": ["electronica", "tejido"],
+		"ops": [
+			{"op": "damage", "mult": 0.65, "attr": "TEC", "defense": "RES", "kind": "electrico"},
+			{"op": "status", "status": "interrumpido", "turns": 1, "chance": 35.0, "attr": "TEC", "resist": "RES"},
+		],
+	},
+	"esc_blindaje": {
+		"name": "Blindaje", "nature": "mechanical", "tier": 2, "role": "buff", "icon": "shield",
+		"desc": "Despliega placas sobre el escuadrón: todos los suyos reciben un 25 % menos de daño durante 2 turnos.",
+		"cost": [15, 0.24], "cd": 4, "target": "allies",
+		"ops": [{"op": "status", "status": "blindado", "turns": 2, "dmg_in": 25}],
+	},
+	"esc_reparacion": {
+		"name": "Reparación en campo", "nature": "mechanical", "tier": 2, "role": "heal", "icon": "plus",
+		"desc": "Suelda y recoloca piezas del escuadrón: restaura PV ×0,60 (TEC) a todos los suyos.",
+		"cost": [17, 0.26], "cd": 3, "target": "allies",
+		"ops": [{"op": "heal", "mult": 0.60, "attr": "TEC"}],
+	},
 	# === Básicas de inicio (capítulo 1): flojitas, BIO tier 1, una mezcla por personaje ===
 	# Repartidas en las fichas (combat.skills). Ver habilidades_1.md, «Básicas de inicio».
 	# Las de arma (`arma_*`) las da el arma que se lleve (ItemDB `weapon`), sin espera;
@@ -509,6 +600,10 @@ const STATUSES := {
 		"desc": "Recibes un 20 % menos de daño y resistes mejor los estados."},
 	"sobrecarga": {"name": "Sobrecarga", "origin": "tech",
 		"desc": "Tus habilidades mecánicas hacen más daño. Al acabar, el calor te quita PV."},
+	"orden": {"name": "Orden de ataque", "origin": "tech",
+		"desc": "Su escuadrón le ha dado la orden: hace más daño."},
+	"blindado": {"name": "Blindado", "origin": "tech",
+		"desc": "Lleva placas de más: recibe menos daño."},
 	"camuflaje": {"name": "Camuflaje óptico", "origin": "tech",
 		"desc": "Es difícil verte: esquivas los ataques que dependen de la vista. Atacar lo rompe."},
 }

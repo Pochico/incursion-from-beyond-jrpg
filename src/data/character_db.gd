@@ -223,6 +223,57 @@ const ALL := {
 			"stats": {"FUE": 13, "TEC": 12, "INT": 7, "VOL": 6, "RES": 14, "AGI": 6},
 			"skills": ["mec_proyeccion_fragmentos", "mec_impacto_cinetico", "MECH-02", "MECH-03"]},
 	},
+	# --- Escuadrón mecánico: tier 2, el máximo de la grieta. Ataques en skill_db.gd (`esc_*`).
+	# Mecánico: araña de cuatro patas con un ojo y dos pinzas. Manda el escuadrón.
+	"squad_boss": {
+		"name": "Squad Boss", "color": Color("e2582c"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/squad_boss.png",
+		"battle_rect": Rect2(340, 110, 940, 680),
+		"combat": {"level": 1, "tier": 2, "attack": "Pinzazo",
+			"stats": {"FUE": 14, "TEC": 13, "INT": 9, "VOL": 8, "RES": 14, "AGI": 8},
+			"skills": ["esc_pisoton", "esc_rayo_ocular", "esc_orden", "MECH-02"]},
+	},
+	# Mecánico: tanque de artillería de cuatro patas con un cañón enorme.
+	"squad_goliath": {
+		"name": "Squad Goliath", "color": Color("d8452f"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/squad_goliath.png",
+		"battle_rect": Rect2(360, 150, 900, 620),
+		"combat": {"level": 1, "tier": 2, "attack": "Cañonazo",
+			"stats": {"FUE": 12, "TEC": 15, "INT": 7, "VOL": 6, "RES": 16, "AGI": 5},
+			"skills": ["esc_bombardeo", "esc_obus", "mec_proyeccion_fragmentos"]},
+	},
+	# Mecánico: trípode con un rifle largo y una antena de plato.
+	"squad_snipe": {
+		"name": "Squad Snipe", "color": Color("e0763a"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/squad_snipe.png",
+		"battle_rect": Rect2(420, 130, 760, 660),
+		"combat": {"level": 1, "tier": 2, "attack": "Disparo",
+			"stats": {"FUE": 8, "TEC": 16, "INT": 10, "VOL": 7, "RES": 10, "AGI": 12},
+			"skills": ["esc_tiro_certero", "esc_fijar", "mec_proyeccion_fragmentos"]},
+	},
+	# Mecánico: bípedo rapidísimo, cabeza roja y garras. Salta.
+	"squad_speed": {
+		"name": "Squad Speed", "color": Color("ef4a2a"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/squad_speed.png",
+		"battle_rect": Rect2(470, 110, 640, 700),
+		"combat": {"level": 1, "tier": 2, "attack": "Garra veloz",
+			"stats": {"FUE": 15, "TEC": 10, "INT": 8, "VOL": 7, "RES": 11, "AGI": 16},
+			"skills": ["esc_rafaga_garras", "esc_embestida", "MECH-03"]},
+	},
+	# Mecánico: androide de apoyo con brazos larguísimos y cables a la espalda.
+	"squad_supp": {
+		"name": "Squad Supp", "color": Color("c9413a"), "enemy": true,
+		"nature": "mechanical",
+		"portrait": "res://assets/enemies/squad_supp.png",
+		"battle_rect": Rect2(500, 60, 560, 740),
+		"combat": {"level": 1, "tier": 2, "attack": "Garra larga",
+			"stats": {"FUE": 11, "TEC": 15, "INT": 12, "VOL": 9, "RES": 12, "AGI": 10},
+			"skills": ["esc_pulso_emp", "esc_blindaje", "esc_reparacion", "MECH-02"]},
+	},
 	# Biológico: bicho alto de carne con mandíbulas abiertas. No sale en el capítulo 1 (full mech).
 	"fauces": {
 		"name": "Fauces", "color": Color("e0605a"), "enemy": true,
