@@ -1,0 +1,37 @@
+# Carpeta de modelos 3D fuera del historial de git: una «release» por categoría
+# (modelos-enemigos, -objetos, -personajes, -escenarios, -otros) con los .glb
+# adjuntos. Crea las carpetas, copia los modelos del juego con nombre ordenado,
+# renombra lo que se suba a mano y rehace la lista de cada carpeta.
+# Ver tools/modelos/carpeta.py. Se lanza al cambiar los modelos del juego, a mano
+# (Actions → «Modelos: carpeta» → Run workflow) y cada hora (para ordenar lo subido).
+name: "Modelos: carpeta"
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets/modelos/**.glb"
+      - "tools/modelos/carpeta.py"
+      - ".github/workflows/modelos.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: modelos
+  cancel-in-progress: false
+jobs:
+  ordenar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            assets/modelos
+            src/data/character_db.gd
+            tools/modelos
+          sparse-checkout-cone-mode: false
+      - name: Ordenar la carpeta de modelos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/modelos/carpeta.py
