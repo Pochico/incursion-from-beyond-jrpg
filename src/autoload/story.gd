@@ -67,11 +67,41 @@ func phase(id: String) -> bool:
 
 
 func flag(id: String) -> bool:
-	return bool(GameState.get_flag(id))
+	# Los indicadores pueden guardar números o ids (Bonds: celoso_kenji = "yuna").
+	var v: Variant = GameState.get_flag(id)
+	if v is bool:
+		return v
+	if v is int or v is float:
+		return v != 0
+	if v is String:
+		return v != ""
+	return v != null
 
 
 func set_flag(id: String, value: Variant = true) -> void:
 	GameState.set_flag(id, value)
+
+
+## Contador guardado como indicador (p. ej. cuánto lo ha pasado bien alguien en una escena):
+## $> Story.add("hugo_disfrute", 2) y luego if Story.count("hugo_disfrute") >= 4.
+func add(id: String, amount: int = 1) -> void:
+	GameState.set_flag(id, count(id) + amount)
+
+
+func count(id: String) -> int:
+	var v: Variant = GameState.get_flag(id, 0)
+	return int(v) if (v is int or v is float) else (1 if v else 0)
+
+
+## Quita un indicador: $> Story.clear_flag("pareja_nueva:rika")
+func clear_flag(id: String) -> void:
+	GameState.flags.erase(id)
+
+
+## Nombre del personaje cuyo id guarda un indicador (Bonds: `celoso_kenji` = "yuna"):
+## {{Story.flag_name("ruptura_nueva:rika")}}
+func flag_name(id: String) -> String:
+	return CharacterDB.display_name(str(GameState.get_flag(id, "")))
 
 
 func present(who: String) -> bool:
@@ -179,6 +209,12 @@ func snitch(who: String) -> String:
 ## Pareja de `who` ("" si no tiene). En los diálogos: if Story.partner("yuna") == "ren".
 func partner(who: String) -> String:
 	return Romance.partner_of(who)
+
+
+## Nombre de la pareja de `who` ("" si no tiene): {{Story.partner_name("rika")}}
+func partner_name(who: String) -> String:
+	var p := Romance.partner_of(who)
+	return CharacterDB.display_name(p) if p != "" else ""
 
 
 ## ¿Aceptaría `who` salir en serio con Ren ahora? (al final de una cita)

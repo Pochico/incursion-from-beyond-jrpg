@@ -5,6 +5,8 @@ extends Node3D
 ## El modelo se usa a su tamaño (metros, con el origen en los pies) y mirando a +Z,
 ## como exportan Meshy y glTF. Las criaturas con `hover` en su ficha
 ## (CharacterDB.hover) flotan a esa altura y suben y bajan despacio.
+## Si el GLB trae la animación `idle` (rig y reposo estimados con
+## tools/modelos/idle/), la reproduce en bucle, cada criatura en un punto distinto.
 
 const DIR := "res://assets/modelos/"
 const TURN_SPEED := 6.0   ## Lo rápido que se gira hacia la cámara.
@@ -32,8 +34,22 @@ static func create(enemy_id: String) -> EnemyModel:
 	return node
 
 
+func _play_idle() -> void:
+	var players := find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		return
+	var player: AnimationPlayer = players[0]
+	if not player.has_animation("idle"):
+		return
+	var anim := player.get_animation("idle")
+	anim.loop_mode = Animation.LOOP_LINEAR
+	player.play("idle")
+	player.seek(randf() * anim.length, true)
+
+
 func _ready() -> void:
 	_face_camera(1.0)
+	_play_idle()
 
 
 func _process(delta: float) -> void:

@@ -577,14 +577,24 @@ Shiori: Ren. A mediodía estoy en la hemeroteca del campus. He encontrado algo y
 ~ shiori_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
-	Shiori: Bien. Lo apunto.
+	% Shiori: Bien. Lo apunto.
+	% Shiori: Correcto. Hora y sitio, como dije.
+	% Shiori: Bien. Seremos uno más. Lo tendré en cuenta.
+	% Shiori: De acuerdo. No llegues tarde. Lo cronometro.
+	% Shiori: Vale. Me alegro. Que conste.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}. Lo siento.
-	Shiori: No lo sientas. Es un dato. Otro día.
+	% Shiori: No lo sientas. Es un dato. Otro día.
+	% Shiori: Comprensible. Prioridades.
+	% Shiori: Entendido. Lo dejo para otra ocasión.
+	% Shiori: Vale. Ya me contarás si mereció la pena.
 else
 	Ren: Hoy no puedo, Shiori.
-	Shiori: Entendido.
-	Shiori: Era información, de todas formas. No una invitación.
+	% Shiori: Entendido. Era información, de todas formas. No una invitación.
+	% Shiori: De acuerdo.
+	% Shiori: Vale. Lo anoto.
+	% Shiori: Bien. Otra vez será.
+	% Shiori: Sin problema. Leeré sola. Como siempre.
 => END
 
 ~ shiori_movil_plantado
@@ -716,4 +726,104 @@ Shiori: Pero no a lo loco. Agua, linternas, algo para defendernos. Y salir antes
 # cuando: hablar, flag grieta_etapa_3, una vez
 Shiori: Mañana o pasado entramos. Ya no lo para nadie.
 Shiori: Prefiero que estemos todos. Y que vayas descansado.
+=> END
+
+# =====================================================================================
+# CONFIANZA — escenas que salen al hablar por segunda vez en un día, según el afecto
+# =====================================================================================
+
+~ shiori_confianza_1
+# titulo: Shiori · confianza 1: el libro prestado
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 18, una vez
+Shiori te tiende un libro viejo, con las esquinas dobladas.
+Shiori: Toma. Leyendas de Madrid sur. No lo pierdas. No lo dobles más. No lo leas en el baño.
+- ¿Me lo prestas? ¿A mí? [#curioso]
+	Shiori: Es un préstamo. No un regalo. Hay una diferencia y la vigilo.
+	Shiori: Página cuarenta y dos. La de la fuente de Leganés. Ya me dirás.
+	$> Story.change("shiori", "confianza", 2)
+- Gracias, Shiori. Lo cuidaré. [#formal, #cariñoso]
+	Shiori: Eso espero.
+	Shiori: (Algo más bajo.) No se lo dejo a casi nadie.
+	$> Story.change("shiori", "afecto", 2)
+	$> Story.change("shiori", "confianza", 1)
+=> END
+
+~ shiori_confianza_2
+# titulo: Shiori · confianza 2: el té
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 30, visto shiori_confianza_1, una vez
+Shiori: ¿Has leído la página cuarenta y dos?
+- Sí. Y la cuarenta y tres. Y la cuarenta y cuatro. [#curioso, #franco]
+	Shiori: ...
+	Shiori: Bien. Muy bien. Pregunta algo.
+	Durante veinte minutos, Shiori habla sin mirar el reloj. Se le olvida. Se nota.
+	$> Story.change("shiori", "afecto", 3)
+	$> Story.change("shiori", "respeto", 2)
+- Todavía no. Perdona. [#franco]
+	Shiori: Te doy hasta el viernes. Luego lo reclamo con intereses.
+	$> Story.change("shiori", "respeto", 1)
+Shiori: Por cierto. Hago té los jueves. En casa de mi abuela. Si quieres... puedes venir. No es una invitación formal. Es un dato.
+=> END
+
+~ shiori_confianza_3
+# titulo: Shiori · confianza 3: que nadie la crea
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 42, visto shiori_confianza_2, una vez
+Shiori tiene la libreta abierta. No escribe nada.
+Shiori: ¿Puedo decirte algo raro?
+Shiori: De pequeña contaba lo que leía y la gente se reía. Que si estaba loca. Que si me lo inventaba. Así que dejé de contarlo.
+Shiori: Lo apunto todo porque así, al menos, alguien me cree. Yo.
+- Yo te creo. Y te escucho. [#empático, #cariñoso]
+	Shiori cierra la libreta. Te mira de frente, cosa que no hace casi nunca.
+	Shiori: Ya lo sé. Por eso te lo cuento.
+	$> Story.change("shiori", "afecto", 4)
+	$> Story.change("shiori", "confianza", 3)
+- Pues que se rían. Los que se ríen nunca leen nada. [#franco, #protector]
+	Shiori: (Se le escapa media sonrisa.) Eso es estadísticamente cierto.
+	$> Story.change("shiori", "confianza", 3)
+	$> Story.change("shiori", "respeto", 2)
+$> Story.set_flag("shiori_libreta")
+=> END
+
+# =====================================================================================
+# ENTRE ELLOS (Bonds): celos, parejas nuevas y rupturas que no son con Ren
+# =====================================================================================
+
+~ shiori_hablar_celoso
+# titulo: Shiori · celos de su pareja
+# cuando: hablar, flag celoso_shiori, una vez, fase >= rutina, no hoy >= 3
+Shiori: Tengo una hipótesis y no me gusta.
+Shiori: {{Story.flag_name("celoso_shiori")}} pasa más tiempo pensando en ti que conmigo. Lo he medido. Más o menos.
+- Tu hipótesis está mal. [#franco, #conciliador]
+	Shiori: Ojalá. Seguiré midiendo.
+- Habla con ella, Shiori. No con una libreta. [#franco]
+	Shiori: ...Es más fácil con la libreta.
+	$> Story.change("shiori", "respeto", 2)
+=> END
+
+~ shiori_hablar_pareja_nueva
+# titulo: Shiori · pareja nueva
+# cuando: hablar, flag pareja_nueva:shiori, una vez, fase >= rutina, no hoy >= 3
+Shiori: Dato nuevo. Estoy saliendo con {{Story.flag_name("pareja_nueva:shiori")}}.
+Shiori: No hace falta que digas nada. Bueno, si quieres decir algo, dilo.
+- Me alegro mucho, Shiori. [#cariñoso]
+	Shiori: Gracias. Yo también. Me alegro. Es raro.
+	$> Story.change("shiori", "afecto", 2)
+- ¿Y quién se lanzó primero? [#curioso]
+	Shiori: Fue mutuo. Lo he analizado.
+$> Story.clear_flag("pareja_nueva:shiori")
+=> END
+
+~ shiori_hablar_ruptura_nueva
+# titulo: Shiori · ruptura
+# cuando: hablar, flag ruptura_nueva:shiori, una vez, fase >= rutina, no hoy >= 3
+Shiori: Lo he dejado con {{Story.flag_name("ruptura_nueva:shiori")}}. O ha terminado. Las dos cosas.
+Shiori: No quiero consejos. Quiero que te sientes aquí y no digas nada un rato.
+- (Sentarte a su lado. En silencio.) [#empático, #reservado]
+	Pasa un buen rato. Shiori lee. O hace que lee.
+	Shiori: Gracias.
+	$> Story.change("shiori", "afecto", 3)
+	$> Story.change("shiori", "confianza", 3)
+- Lo siento mucho. [#cariñoso]
+	Shiori: Lo sé. Ahora, silencio.
+	$> Story.change("shiori", "afecto", 1)
+$> Story.clear_flag("ruptura_nueva:shiori")
 => END

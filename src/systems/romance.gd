@@ -211,11 +211,18 @@ static func break_up(a: String, b: String, why: String, witnesses: Array = []) -
 		Social.change(other, PROTAGONIST, {"afecto": -15.0, "resentimiento": 15.0}, 1.0, "ruptura")
 		Social.set_mood(other, "triste", 75.0)
 		return
-	# Una pareja del grupo rompe por Ren: el dejado se lo toma fatal (con Ren y con su ex).
 	var left := b
 	var pair := [a, b]
 	pair.sort()
 	GameState.set_flag("%s_%s_rotos" % pair)   # kenji_yuna_rotos
+	# Lo dejan sin que Ren tenga que ver (Bonds: celos o desgaste): los dos tocados.
+	if why != "por_ren":
+		Social.change(left, a, {"afecto": -10.0, "confianza": -10.0, "resentimiento": 10.0}, 1.0, "le_deja")
+		Social.change(a, left, {"atraccion": -10.0}, 1.0, "lo_deja")
+		Social.set_mood(left, "triste", 75.0)
+		Social.set_mood(a, "triste", 50.0)
+		return
+	# Una pareja del grupo rompe por Ren: el dejado se lo toma fatal (con Ren y con su ex).
 	GameState.set_flag("dejado_por_ren_" + left)   # dejado_por_ren_kenji: Yuna dejó a Kenji
 	Social.change(left, PROTAGONIST, {"afecto": -30.0, "confianza": -30.0, "resentimiento": 40.0}, 1.0, "dejado_por_ren")
 	Social.change(left, a, {"afecto": -25.0, "confianza": -30.0, "resentimiento": 30.0}, 1.0, "le_deja")

@@ -456,13 +456,24 @@ else
 ~ yuna_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
-	Yuna: Bien. Llevo tenedor para ti. No preguntes de qué.
+	% Yuna: Bien. Llevo tenedor para ti. No preguntes de qué.
+	% Yuna: Genial. Puntual, ¿eh? Que te conozco.
+	% Yuna: Perfecto. Así Kenji tiene con quién hacer el tonto y yo descanso.
+	% Yuna: Bien. Me alegra, de verdad.
+	% Yuna: Vale. Te guardo sitio.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}. Otro día, ¿vale?
-	Yuna: Vale. Te guardo un trozo. Si sobrevive a Kenji.
+	% Yuna: Vale. Te guardo un trozo. Si sobrevive a Kenji.
+	% Yuna: Normal, si es que no se puede estar en todo. Otro día.
+	% Yuna: Vale. Pásalo bien. Y luego me cuentas.
+	% Yuna: Ok. Te tomo la palabra con lo de otro día.
 else
 	Ren: Hoy no puedo, Yuna. Lo siento.
-	Yuna: No pasa nada. Otro día.
+	% Yuna: No pasa nada. Otro día.
+	% Yuna: Tranquilo. Ya habrá más.
+	% Yuna: Vale. Descansa, que te hace falta.
+	% Yuna: Ok. Pero la próxima no te libras.
+	% Yuna: Sin problema. Le digo a Kenji que no te dé la lata.
 => END
 
 ~ yuna_movil_plantado
@@ -578,4 +589,130 @@ Yuna: Pero tengo miedo, Ren. Por Kenji, sobre todo. Él no tiene miedo y eso me 
 # cuando: hablar, flag grieta_etapa_3, una vez
 Yuna: Kenji va a entrar el domingo. Con o sin nosotros.
 Yuna: Así que voy. Y tú también, ¿verdad?
+=> END
+
+# =====================================================================================
+# CONFIANZA — escenas que salen al hablar por segunda vez en un día, según el afecto
+# =====================================================================================
+
+~ yuna_confianza_1
+# titulo: Yuna · confianza 1: el chándal y las agujetas
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 38, una vez
+Yuna llega estirando el cuello. Viene del entreno.
+Yuna: Hoy me ha tocado con una cinturón negro de veintitantos. Me ha dejado la pierna como un mapa.
+- ¿Y quién ganó? [#curioso]
+	Yuna: Ella. Por poco. La próxima no.
+	Yuna: (Se le escapa una sonrisa.) Me gusta perder así. Aprendes más.
+	$> Story.change("yuna", "confianza", 2)
+- Siéntate un rato, anda. [#protector, #cariñoso]
+	Yuna se sienta. No dice nada. Se nota que lo agradece.
+	Yuna: Kenji me habría hecho un masaje con los codos. Literalmente.
+	$> Story.change("yuna", "afecto", 2)
+	$> Story.change("yuna", "confianza", 1)
+Yuna: Gracias por preguntar. Casi nadie pregunta por el taekwondo. Preguntan por Kenji.
+=> END
+
+~ yuna_confianza_2
+# titulo: Yuna · confianza 2: pendiente de todos
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 48, visto yuna_confianza_1, una vez
+Yuna: ¿Te puedo contar una cosa sin que se la cuentes a Kenji?
+Yuna: Estoy cansada. No de él. De estar pendiente. De Haruto, de mi madre, del turno de la tienda. De todo.
+Yuna: Y si se lo digo a Kenji, se preocupa. Y entonces también tengo que estar pendiente de que no se preocupe.
+- A mí me lo puedes decir siempre. Sin que tengas que cuidarme luego. [#empático, #cariñoso]
+	Yuna te mira un buen rato.
+	Yuna: Vale. Me lo apunto.
+	$> Story.change("yuna", "confianza", 3)
+	$> Story.change("yuna", "afecto", 2)
+- ¿Y quién está pendiente de ti? [#protector]
+	Yuna: ...Nadie. Bueno. A lo mejor tú, ahora.
+	$> Story.change("yuna", "afecto", 3)
+	$> Story.change("yuna", "atraccion", 1)
+- Díselo a Kenji. Se lo merece. [#franco, #alude=kenji]
+	Yuna: Ya. Tienes razón. Es que me cuesta.
+	$> Story.change("yuna", "respeto", 2)
+=> END
+
+~ yuna_confianza_3
+# titulo: Yuna · confianza 3: quedarse sola
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 58, visto yuna_confianza_2, una vez
+Yuna está sentada con las rodillas abrazadas. No te ha oído llegar.
+Yuna: Ah. Eres tú. Menos mal.
+Yuna: ¿Sabes qué me da miedo? Quedarme sola. Es una tontería. Siempre hay gente alrededor.
+Yuna: Pero a veces pienso en qué pasaría si un día no está nadie. Ni Kenji, ni Haruto. Nadie.
+- Yo voy a estar. [#protector, #cariñoso]
+	Yuna: No prometas cosas así, Ren.
+	Yuna: (Bajito.) Pero gracias.
+	$> Story.change("yuna", "afecto", 4)
+	$> Story.change("yuna", "atraccion", 2)
+- No es ninguna tontería. A mí me pasa igual. [#empático, #franco]
+	Yuna: ¿A ti? Si siempre estás de broma.
+	Yuna: ...Ya. Por eso.
+	$> Story.change("yuna", "confianza", 4)
+Yuna apoya un momento la cabeza en tu hombro. Un segundo. Luego se levanta como si nada.
+Yuna: Esto no ha pasado, ¿vale?
+$> Story.set_flag("yuna_hombro")
+=> END
+
+# =====================================================================================
+# ENTRE ELLOS (Bonds): celos, parejas nuevas y rupturas que no son con Ren
+# =====================================================================================
+
+~ yuna_hablar_celoso
+# titulo: Yuna · celos de su pareja
+# cuando: hablar, flag celoso_yuna, una vez, fase >= rutina, no hoy >= 3
+Yuna te ve venir y se cruza de brazos.
+Yuna: ¿Tú has hablado con {{Story.flag_name("celoso_yuna")}}? Porque a mí casi no me habla. Y cuando me habla, es de ti.
+Yuna: No te estoy acusando de nada. Solo te lo pregunto.
+- No pasa nada raro, Yuna. Te lo prometo. [#franco, #conciliador]
+	Yuna: Vale. Te creo. Creo.
+	$> Story.change("yuna", "confianza", 1)
+- A lo mejor tenéis que hablar vosotros dos. [#franco]
+	Yuna: Ya. Lo sé. Es que no sé ni cómo empezar.
+	$> Story.change("yuna", "respeto", 2)
+=> END
+
+~ yuna_hablar_pareja_nueva
+# titulo: Yuna · pareja nueva
+# cuando: hablar, flag pareja_nueva:yuna, una vez, fase >= rutina, no hoy >= 3
+Yuna: Te lo digo yo antes de que te enteres por otro. Estoy con {{Story.flag_name("pareja_nueva:yuna")}}.
+Yuna: No pongas esa cara. Ha pasado y ya está.
+- Me alegro por ti. De verdad. [#cariñoso]
+	Yuna: Gracias. (Media sonrisa.) Lo necesitaba.
+	$> Story.change("yuna", "afecto", 2)
+- ¿Y estás bien? [#empático]
+	Yuna: Sí. Estoy bien. Raro de decir, pero sí.
+$> Story.clear_flag("pareja_nueva:yuna")
+=> END
+
+~ yuna_hablar_ruptura_nueva
+# titulo: Yuna · ruptura
+# cuando: hablar, flag ruptura_nueva:yuna, una vez, fase >= rutina, no hoy >= 3
+Yuna está más callada que de costumbre. Que ya es decir.
+Yuna: Lo he dejado con {{Story.flag_name("ruptura_nueva:yuna")}}. O me ha dejado. Ya no lo tengo claro.
+Yuna: No quiero hablar mucho de eso. Solo quería decírtelo a ti.
+- Vale. Cuando quieras hablar, aquí estoy. [#empático, #cariñoso]
+	Yuna: Ya. Por eso te lo he dicho a ti.
+	$> Story.change("yuna", "confianza", 3)
+- ¿Necesitas algo? Lo que sea. [#protector]
+	Yuna: Una napolitana de chocolate. Y que no me mires con pena.
+	$> Story.change("yuna", "afecto", 2)
+$> Story.clear_flag("ruptura_nueva:yuna")
+=> END
+
+~ yuna_hablar_kenji_celoso
+# titulo: Yuna · Kenji está celoso
+# cuando: hablar, flag celoso_kenji, una vez, fase >= rutina, no hoy >= 3, no flag kenji_yuna_rotos
+Yuna: Kenji está raro. Conmigo. Y contigo.
+Yuna: Anoche me preguntó si me gustabas. Así, a bocajarro. En mitad de la cena.
+- ¿Y qué le dijiste? [#curioso]
+	Yuna: Que no fuera tonto.
+	Yuna: ...No le dije que no.
+	$> Story.change("yuna", "atraccion", 1)
+- Tienes que hablar con él, Yuna. Esto le está haciendo daño. [#franco, #alude=kenji]
+	Yuna: Ya lo sé. Pero no sé qué decirle. Ni qué decirme a mí.
+	$> Story.change("yuna", "respeto", 2)
+- Mejor no nos vemos tanto unos días. [#prudente, #protector]
+	Yuna: ...Vale. Tienes razón. Aunque no me guste.
+	$> Story.change("yuna", "afecto", -1)
+	$> Story.change("kenji", "afecto", 1)
 => END

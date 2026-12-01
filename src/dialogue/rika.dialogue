@@ -612,13 +612,24 @@ else
 ~ rika_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Cuenta conmigo.
-	Rika: ¡Sí! Eres un sol. Te quiero. Bueno, ya sabes cómo te quiero.
+	% Rika: ¡Sí! Eres un sol. Te quiero. Bueno, ya sabes cómo te quiero.
+	% Rika: ¡Aaah! ¡Qué bien! Ya estoy pensando qué me pongo.
+	% Rika: ¡Ese es mi chico! Bueno, mi amigo. Ya me entiendes, cielo.
+	% Rika: Sabía que dirías que sí. Tengo un sexto sentido para esto.
+	% Rika: ¡Bieeen! Te lo vas a pasar genial, palabrita.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}, Rika. Lo siento.
-	Rika: Jo. Vale. Pero que conste que me lo apunto. Con boli rojo.
+	% Rika: Jo. Vale. Pero que conste que me lo apunto. Con boli rojo.
+	% Rika: ¿Y me lo dices así, sin anestesia? Vale, vale. Te perdono. Casi.
+	% Rika: Ugh, qué popular eres. Me pongo celosa y todo.
+	% Rika: Vale, cielo. Pero me debes un café. Grande.
 else
 	Ren: Hoy no puedo, Rika.
-	Rika: Ugh. Vale. Pero la próxima no te escapas, cielo.
+	% Rika: Ugh. Vale. Pero la próxima no te escapas, cielo.
+	% Rika: ¿Nooo? Jo. Bueno. Me enfado un poquito y se me pasa.
+	% Rika: Vale. Te lo perdono porque eres tú.
+	% Rika: Pues tú te lo pierdes. Y yo también, un poco.
+	% Rika: Vale... Pero me mandas una foto de lo que estés haciendo.
 => END
 
 ~ rika_movil_plantado
@@ -785,4 +796,108 @@ Rika: ¿Y si no salimos? ¿Lo habéis pensado?
 # cuando: hablar, flag grieta_etapa_3, una vez
 Rika: Si vais a entrar, voy.
 Rika: No porque quiera. Porque no os voy a dejar solos.
+=> END
+
+# =====================================================================================
+# CONFIANZA — escenas que salen al hablar por segunda vez en un día, según el afecto
+# =====================================================================================
+
+~ rika_confianza_1
+# titulo: Rika · confianza 1: las uñas
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 28, una vez
+Rika: Mira. Mira. ¿Ves algo diferente?
+Lleva las uñas pintadas de lima. Cada una con un dibujito distinto.
+- ¿Eso es un dinosaurio? [#curioso]
+	Rika: ¡Es un gato! ...Vale, es un gato muy raro. Ya lo sé.
+	$> Story.change("rika", "afecto", 1)
+- Te quedan genial. ¿Te las haces tú? [#cariñoso]
+	Rika: ¡Sí! Dos horas. Con la mano mala y todo.
+	Rika: Eres el primero que se da cuenta, ¿eh? Apúntatelo.
+	$> Story.change("rika", "afecto", 3)
+	$> Story.change("rika", "confianza", 1)
+Rika: Algún día monto un sitio de uñas. Con música buena. Y sin clientas pesadas.
+=> END
+
+~ rika_confianza_2
+# titulo: Rika · confianza 2: lo que no se ve
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 40, visto rika_confianza_1, una vez
+Rika: Oye. ¿Tú crees que soy superficial?
+Rika: No me pongas esa cara. Es que me lo dijeron el otro día. Una de la otra clase. Que solo pienso en la ropa.
+- Para nada. Te fijas en todo. En todo el mundo. [#franco, #empático]
+	Rika: ...¿Sí?
+	Rika: Vale. Me lo quedo. Y si te pregunta alguien, dilo así, tal cual.
+	$> Story.change("rika", "confianza", 3)
+	$> Story.change("rika", "afecto", 2)
+- ¿Quién fue? Dame un nombre. [#protector]
+	Rika: ¡Ja! No, no, quieto. Que te veo.
+	Rika: Pero me gusta que te pongas así. Un poquito.
+	$> Story.change("rika", "afecto", 3)
+- ¿Y a ti qué más te da lo que piense esa? [#pragmático]
+	Rika: Me da. Un poco. Pero menos ahora que te lo he contado.
+	$> Story.change("rika", "confianza", 2)
+=> END
+
+~ rika_confianza_3
+# titulo: Rika · confianza 3: la Rika de casa
+# cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 52, visto rika_confianza_2, una vez
+Rika viene sin maquillar. Con sudadera grande y moño mal hecho. Al verte, se tapa la cara.
+Rika: ¡No mires! Esta es la Rika de casa. No se enseña.
+- Pues a mí la Rika de casa me gusta. [#cariñoso, #coqueto]
+	Rika: (Entre los dedos.) ...Calla.
+	Rika: Bueno. No calles. Pero no lo digas tan alto.
+	$> Story.change("rika", "afecto", 3)
+	$> Story.change("rika", "atraccion", 3)
+- Si quieres hago como que no te he visto. [#diplomático]
+	Rika: No. Quédate. Total, ya me has visto.
+	$> Story.change("rika", "confianza", 3)
+Rika: Mis padres trabajan hasta tarde. Mucho. Me he criado sola, en plan. Por eso me arreglo tanto. Para que se note que alguien se ha esforzado por mí, aunque sea yo.
+Rika: Ya está. Ya lo sabes. No se lo cuentes a nadie, que me destrozas la imagen.
+$> Story.change("rika", "confianza", 2)
+$> Story.set_flag("rika_de_casa")
+=> END
+
+# =====================================================================================
+# ENTRE ELLOS (Bonds): celos, parejas nuevas y rupturas que no son con Ren
+# =====================================================================================
+
+~ rika_hablar_celoso
+# titulo: Rika · celos de su pareja
+# cuando: hablar, flag celoso_rika, una vez, fase >= rutina, no hoy >= 3
+Rika: Cielo. Pregunta seria. Sin bromas.
+Rika: {{Story.flag_name("celoso_rika")}} está muy rara conmigo. Y muy simpática contigo. ¿Me lo explicas?
+- No hay nada que explicar, Rika. [#conciliador]
+	Rika: Ya. Eso dicen todos en las series antes del drama.
+	$> Story.change("rika", "confianza", -1)
+- Pregúntale a ella. Yo no voy a hablar por nadie. [#franco]
+	Rika: Uf. Odio cuando tienes razón.
+	$> Story.change("rika", "respeto", 2)
+=> END
+
+~ rika_hablar_pareja_nueva
+# titulo: Rika · pareja nueva
+# cuando: hablar, flag pareja_nueva:rika, una vez, fase >= rutina, no hoy >= 3
+Rika: ¡Ren! ¡Ren, Ren, Ren! ¡Tengo novedades!
+Rika: Estoy con {{Story.flag_name("pareja_nueva:rika")}}. ¿A que no te lo esperabas? Ni yo, cielo. Ni yo.
+- ¡Qué fuerte! Me alegro un montón. [#cariñoso]
+	Rika: ¡Ya ves! Estoy que floto.
+	$> Story.change("rika", "afecto", 2)
+- Pues que te trate bien, o se las ve conmigo. [#protector]
+	Rika: Aww. Mi guardaespaldas. Ya se lo digo yo.
+	$> Story.change("rika", "afecto", 3)
+$> Story.clear_flag("pareja_nueva:rika")
+=> END
+
+~ rika_hablar_ruptura_nueva
+# titulo: Rika · ruptura
+# cuando: hablar, flag ruptura_nueva:rika, una vez, fase >= rutina, no hoy >= 3
+Rika lleva gafas de sol. Dentro. Nublado.
+Rika: No preguntes por las gafas. Bueno, pregunta. Lo he dejado con {{Story.flag_name("ruptura_nueva:rika")}}.
+Rika: Estoy bien. Estoy fenomenal. Me voy a comprar unos pendientes enormes y se me pasa.
+- ¿Te acompaño a por los pendientes? [#cariñoso, #bromista]
+	Rika: (Se quita las gafas.) ...Vale. Sí. Te dejo elegir uno.
+	$> Story.change("rika", "afecto", 3)
+- No hace falta que estés fenomenal, Rika. [#empático]
+	Rika: ...Ya. Gracias. Igual luego te llamo y lloro un poco.
+	$> Story.change("rika", "confianza", 3)
+$> Story.clear_flag("ruptura_nueva:rika")
 => END
