@@ -30,11 +30,11 @@ const DOOR_W := 1.2
 const DOOR_H := 2.1
 const DOOR_THICK := 0.12
 const DOOR_COLOR := Color("2c3530")
-## Puerta de seguridad: dos hojas con la imagen (assets/mazmorra/puerta_hoja_*)
+## Puerta de seguridad: dos hojas con la imagen (assets/dungeon/puerta_hoja_*)
 ## que se abren del centro hacia los lados, y a la derecha (vista de frente, por
 ## cada cara) una consola con pantalla: roja si no se puede pasar, verde si sí.
-const DOOR_LEAF_TEX := ["res://assets/mazmorra/puerta_hoja_izq.png", "res://assets/mazmorra/puerta_hoja_der.png"]
-const DOOR_PAD_TEX := "res://assets/mazmorra/puerta_teclado.png"
+const DOOR_LEAF_TEX := ["res://assets/dungeon/puerta_hoja_izq.png", "res://assets/dungeon/puerta_hoja_der.png"]
+const DOOR_PAD_TEX := "res://assets/dungeon/puerta_teclado.png"
 const PAD_SIZE := Vector2(0.2, 0.29)       ## consola (m), proporción de su imagen (160×232)
 const PAD_X := 0.73                        ## centro de la consola desde el centro de la puerta
 const PAD_Y := 1.3

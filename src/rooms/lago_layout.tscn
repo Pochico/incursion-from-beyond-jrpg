@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://src/rooms/room_layout.gd" id="1_layout"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/lago.png" id="2_fondo"]
-[ext_resource type="Texture2D" path="res://assets/escenas/lago/kenji.png" id="3_kenji"]
-[ext_resource type="Texture2D" path="res://assets/escenas/lago/shiori.png" id="4_shiori"]
-[ext_resource type="Texture2D" path="res://assets/escenas/lago/rika.png" id="5_rika"]
-[ext_resource type="Texture2D" path="res://assets/escenas/lago/yuna.png" id="6_yuna"]
-[ext_resource type="Texture2D" path="res://assets/escenas/lago/akane.png" id="7_akane"]
+[ext_resource type="Texture2D" path="res://assets/poses/lago/kenji.png" id="3_kenji"]
+[ext_resource type="Texture2D" path="res://assets/poses/lago/shiori.png" id="4_shiori"]
+[ext_resource type="Texture2D" path="res://assets/poses/lago/rika.png" id="5_rika"]
+[ext_resource type="Texture2D" path="res://assets/poses/lago/yuna.png" id="6_yuna"]
+[ext_resource type="Texture2D" path="res://assets/poses/lago/akane.png" id="7_akane"]
 
 [node name="LagoLayout" type="Control"]
 layout_mode = 3

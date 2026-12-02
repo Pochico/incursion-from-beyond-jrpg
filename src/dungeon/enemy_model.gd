@@ -1,6 +1,6 @@
 class_name EnemyModel
 extends Node3D
-## Modelo 3D de un enemigo en la mazmorra (assets/modelos/<id>.glb): gira sobre
+## Modelo 3D de un enemigo en la mazmorra (assets/models/enemies/<id>.glb): gira sobre
 ## sí mismo para mirar siempre a la cámara, como hacía su retrato plano.
 ## El modelo se usa a su tamaño (metros, con el origen en los pies) y mirando a +Z,
 ## como exportan Meshy y glTF. Las criaturas con `hover` en su ficha
@@ -8,7 +8,7 @@ extends Node3D
 ## Si el GLB trae la animación `idle` (rig y reposo estimados con
 ## tools/modelos/idle/), la reproduce en bucle, cada criatura en un punto distinto.
 
-const DIR := "res://assets/modelos/"
+const DIR := "res://assets/models/enemies/"
 const TURN_SPEED := 6.0   ## Lo rápido que se gira hacia la cámara.
 const BOB_HEIGHT := 0.08  ## m: vaivén de las que vuelan.
 const BOB_SPEED := 1.6

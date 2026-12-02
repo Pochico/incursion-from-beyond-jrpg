@@ -21,7 +21,7 @@ extends RefCounted
 ## no sale en el mapa hasta esa fase de la historia (el Pidl, con el escáner).
 ## El fondo real, si existe, es assets/backgrounds/<id>.png.
 ##
-## Poses: si existe `assets/escenas/<id>/<personaje>.png` y la escena `layout`
+## Poses: si existe `assets/poses/<id>/<personaje>.png` y la escena `layout`
 ## tiene un nodo con el id del personaje, ese personaje aparece integrado en el
 ## fondo con esa pose, en su sitio (ver `pose`). Si no, sale su retrato de pie.
 
@@ -160,7 +160,7 @@ static func capacity(id: String) -> int:
 ## Personajes que hay ahora en `id`: nunca más que su `capacity`. Si caben
 ## todos, todos; si no, una selección estable durante la franja del día actual,
 ## en el orden de `cast`.
-const POSE_DIR := "res://assets/escenas/"
+const POSE_DIR := "res://assets/poses/"
 
 
 ## Pose de `character` en la ubicación `id`: {texture, rect} (rect en píxeles del

@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "assets/modelos/**.glb"
+      - "assets/models/**.glb"
       - "tools/modelos/carpeta.py"
       - ".github/workflows/modelos.yml"
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            assets/modelos
+            assets/models
             src/data/tablas/character_db.gd
             tools/modelos
           sparse-checkout-cone-mode: false

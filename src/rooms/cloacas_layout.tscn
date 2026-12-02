@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://src/rooms/room_layout.gd" id="1_layout"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/cloacas.png" id="2_fondo"]
-[ext_resource type="Texture2D" path="res://assets/escenas/cloacas/kenji.png" id="3_kenji"]
-[ext_resource type="Texture2D" path="res://assets/escenas/cloacas/shiori.png" id="4_shiori"]
-[ext_resource type="Texture2D" path="res://assets/escenas/cloacas/rika.png" id="5_rika"]
-[ext_resource type="Texture2D" path="res://assets/escenas/cloacas/akane.png" id="6_akane"]
-[ext_resource type="Texture2D" path="res://assets/escenas/cloacas/yuna.png" id="7_yuna"]
+[ext_resource type="Texture2D" path="res://assets/poses/cloacas/kenji.png" id="3_kenji"]
+[ext_resource type="Texture2D" path="res://assets/poses/cloacas/shiori.png" id="4_shiori"]
+[ext_resource type="Texture2D" path="res://assets/poses/cloacas/rika.png" id="5_rika"]
+[ext_resource type="Texture2D" path="res://assets/poses/cloacas/akane.png" id="6_akane"]
+[ext_resource type="Texture2D" path="res://assets/poses/cloacas/yuna.png" id="7_yuna"]
 
 [node name="CloacasLayout" type="Control"]
 layout_mode = 3

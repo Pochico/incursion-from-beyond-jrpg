@@ -34,7 +34,7 @@ Convenciones de nombre (las que usa el juego):
   fondos      <id>.png y <id>_<franja>.png       (assets/backgrounds/)
               franjas: manana, dia, tarde, noche
   objetos     los de `props` de cada ubicación   (assets/props/)
-  poses       <personaje>.png de cada lugar      (assets/escenas/<id del lugar>/)
+  poses       <personaje>.png de cada lugar      (assets/poses/<id del lugar>/)
 
 Uso:
   tools/assets/organizar.sh               # organiza y avisa
@@ -63,7 +63,7 @@ PROJECT_DIRS = {
     "enemies": ROOT / "assets/enemies",
     "backgrounds": ROOT / "assets/backgrounds",
     "props": ROOT / "assets/props",
-    "escenas": ROOT / "assets/escenas",
+    "escenas": ROOT / "assets/poses",
 }
 POSES = "Personajes"
 

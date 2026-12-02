@@ -14,7 +14,7 @@ suben y se bajan desde la web o la app de GitHub.
 Lo lanza .github/workflows/modelos.yml (necesita `gh` con GH_TOKEN y permiso
 contents: write). Hace tres cosas:
   1. Crea las carpetas que falten.
-  2. Copia los modelos del juego (assets/modelos/) con su nombre ordenado.
+  2. Copia los modelos del juego (assets/models/enemies/) con su nombre ordenado.
   3. Renombra lo que hayas subido a mano: minúsculas, sin tildes ni espacios y
      con el prefijo de la carpeta («Torreta Final (2).GLB» → «enemigo-torreta-final-2.glb»).
      En enemigos, si el nombre es el de una criatura del juego, le añade su naturaleza.
@@ -103,17 +103,17 @@ def assets(tag: str) -> list[dict]:
 def game_names(natures: dict[str, str]) -> dict[str, set[str]]:
     """Nombre ordenado de cada modelo del juego, por carpeta."""
     out: dict[str, set[str]] = {"modelos-enemigos": set(), "modelos-objetos": set()}
-    for path in (ROOT / "assets/modelos").glob("*.glb"):
+    for path in (ROOT / "assets/models/enemies").glob("*.glb"):
         out["modelos-enemigos"].add(tidy_name("modelos-enemigos", path.name, natures))
-    for path in (ROOT / "assets/modelos/objetos").glob("*.glb"):
+    for path in (ROOT / "assets/models/items").glob("*.glb"):
         out["modelos-objetos"].add(tidy_name("modelos-objetos", path.name, natures))
     return out
 
 
 def sync_game_models(natures: dict[str, str]) -> None:
     """Los modelos que ya usa el juego, con su nombre ordenado."""
-    plan = [("modelos-enemigos", p) for p in sorted((ROOT / "assets/modelos").glob("*.glb"))]
-    plan += [("modelos-objetos", p) for p in sorted((ROOT / "assets/modelos/objetos").glob("*.glb"))]
+    plan = [("modelos-enemigos", p) for p in sorted((ROOT / "assets/models/enemies").glob("*.glb"))]
+    plan += [("modelos-objetos", p) for p in sorted((ROOT / "assets/models/items").glob("*.glb"))]
     current = {tag: {a["name"]: a["size"] for a in assets(tag)} for tag in {t for t, _ in plan}}
     for tag, path in plan:
         name = tidy_name(tag, path.name, natures)
