@@ -29,7 +29,7 @@ extends Control
 ## elegidos, y al volver el mapa sigue como estaba (aunque no se haya guardado).
 ##
 ## Abrir: menú de inicio (botón «Editor de mazmorras», solo desde el editor de
-## Godot) o abrir esta escena y pulsar F6. Guarda en src/data/mazmorras/<id>.json.
+## Godot) o abrir esta escena y pulsar F6. Guarda en src/data/contenido/mazmorras/<id>.json.
 ##
 ## Versión web (móvil o cualquier navegador, publicada desde main): abre y
 ## guarda las mazmorras de main en GitHub (GithubStore), sin Estudio de

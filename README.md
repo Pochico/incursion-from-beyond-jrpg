@@ -7,7 +7,7 @@ Rama con **solo** el editor de mazmorras (`src/tools/editor_mazmorras/`) de
   (`.github/workflows/publicar.yml`) junta esta carpeta con el código de `main`,
   exporta el editor con Godot para web y lo publica en
   `https://pochico.github.io/incursion-from-beyond-jrpg/editor-mazmorras/`.
-  En web abre y guarda las mazmorras de `main` (`src/data/mazmorras/`) con la
+  En web abre y guarda las mazmorras de `main` (`src/data/contenido/mazmorras/`) con la
   API de GitHub y el mismo token que el editor de diálogos (`GithubStore`).
 - **En Godot (Mac)**: `tools/herramientas/traer.sh` (en `main`) copia esta
   carpeta al proyecto, ignorada por git. Para subir cambios del editor:
