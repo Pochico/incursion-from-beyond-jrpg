@@ -4,6 +4,14 @@ Contexto para Claude (Claude Code en local o en la nube). Léelo entero antes de
 trabajar. **Mantenlo al día**: no se puede subir nada al repositorio sin
 actualizarlo (ver «Regla de contexto antes de subir»).
 
+## ⛔ BLOQUEO: revisar la arquitectura y ordenar las carpetas
+
+**Pendiente obligatorio (pedido por el usuario el 2 de diciembre de 2026).** Hay
+que revisar la arquitectura del proyecto y ordenar las carpetas. **Hasta que esté
+hecho, no se hace ninguna otra tarea**: si el usuario pide otra cosa, recuérdale
+este bloqueo y propón empezar por aquí. Cuando esté resuelto (y el usuario lo dé
+por bueno), borra esta sección.
+
 ## Qué es
 
 JRPG híbrido con novela visual y dungeon crawler, ambientado en un Leganés
@@ -24,7 +32,8 @@ trabajar».
 - Ventana base 1920×1080, `stretch canvas_items` + `aspect expand`: las interfaces se maquetan sobre 1920×1080 con anclajes.
 - **GDScript con tipos** e indentación con tabuladores (`.editorconfig`).
 - Plugin **Dialogue Manager 4.2** en `addons/dialogue_manager/` (autoload `DialogueManager`). No modificar el addon.
-- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `DialogueManager`.
+- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `DialogueManager`.
+- **Música** (`Music`, `src/autoload/music.gd`): `assets/musica/mundo/` (de día, una al azar tras otra), `noche/` (franja de noche, en bucle) y `combate/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
 - Acciones de entrada propias en `project.godot`: `open_map` (M), `open_phone` (T).
 - El usuario trabaja en **macOS** (atajos con Cmd: ejecutar proyecto Cmd+B, escena actual Cmd+R).
 
@@ -57,7 +66,7 @@ trabajar».
 | `src/ui/` | `UIStyle` (paleta, fuentes, dibujo), `UIIcons`, `components/`, `shaders/` | Reutilizar componentes y `UIStyle` antes de crear estilos nuevos. |
 | `src/rooms/` | Escenas `layout` de cada lugar (casa, cloacas, lago): sitio de los objetos y de las poses de personajes sobre el fondo (`RoomLayout`) | Poses en `assets/escenas/<lugar>/<personaje>.png` (`LocationDB.pose`); en `world_screen` van en `Scenario` como los demás personajes. Las del lago (`lago`, «Westlake») se recortaron de una ilustración de grupo con la segmentación de personas de macOS (Vision) y cortes a mano, y se llevaron al encuadre del fondo vacío (`assets/backgrounds/lago.png`) con una homografía: si se rehacen, el fondo y las poses deben seguir en el mismo encuadre. |
 | `src/tools/` | **Herramientas que corren en Godot**: `texture_studio`, `editor_mazmorras` (vive en su rama, ver «Herramientas en ramas»), `editor_relieve`, `editor_mapa`; y `editor_dialogos/paridad.tscn` (prueba, no herramienta de usuario) | Se abren con F6 o desde el menú de inicio (solo desde el editor). Guardan dentro del proyecto. `editor_mapa` también pone los fondos de cada ubicación (copia a `assets/backgrounds/<id>[_<franja>]`; `LocationBackdrop` los lee sin importar si se ejecuta desde el editor). |
-| `tools/` | Scripts **externos** (Python, Node, git…). `tools/modelos/carpeta.py` + `.github/workflows/modelos.yml`: carpeta de modelos en GitHub Releases (`modelos-enemigos/-objetos/-personajes/-escenarios/-otros`, fuera del historial): copia `assets/modelos` con nombre `enemigo-<naturaleza>-<id>.glb`/`objeto-<id>.glb`, renombra lo que suba el usuario y lista cada carpeta; cada hora y al cambiar los modelos. Desde Claude Code no se pueden crear ni editar releases (403): solo con la acción. `tools/assets/organizar.sh`: copia ordenada de las imágenes en `~/Documents/assets-game` del usuario (Personajes, Enemigos/<tipo>, Ubicaciones/<lugar>/<momento>) | Tiene `.gdignore`: Godot no lo ve. No poner escenas aquí. Si cambias nombres o rutas de imágenes, el organizador las clasifica por las convenciones del README. |
+| `tools/` | Scripts **externos** (Python, Node, git…). `tools/modelos/carpeta.py` + `.github/workflows/modelos.yml`: carpeta de modelos en GitHub Releases (`modelos-enemigos/-objetos/-personajes/-escenarios/-otros`, fuera del historial): copia `assets/modelos` con nombre `enemigo-<naturaleza>-<id>.glb`/`objeto-<id>.glb`, renombra lo que suba el usuario (corrige prefijos mal escritos), borra lo subido que repite el nombre de un modelo del juego (queda solo el animado) y lista cada carpeta; cada hora y al cambiar los modelos. Desde Claude Code no se pueden crear ni editar releases (403): solo con la acción. `tools/assets/organizar.sh`: copia ordenada de las imágenes en `~/Documents/assets-game` del usuario (Personajes, Enemigos/<tipo>, Ubicaciones/<lugar>/<momento>) | Tiene `.gdignore`: Godot no lo ve. No poner escenas aquí. Si cambias nombres o rutas de imágenes, el organizador las clasifica por las convenciones del README. |
 | `docs/editor-dialogos/` | **Editor de diálogos web** (HTML + JS, funciona en el móvil). Vive en su rama (ver «Herramientas en ramas») y se publica con la pipeline | `motor.js` replica el selector de `Story`: ver «Paridad». |
 | `assets/` | Fuentes, retratos, fondos, texturas `textures/<tema>/<superficie>/`, mapa, móvil | Medidas de texturas en `src/data/texture_formats.gd`. Fondos `backgrounds/<id>.png` y, por franja, `<id>_<franja>.png` (`LocationBackdrop`). |
 | `docs/` | Diseño, referencias de UI, capturas | Tiene `.gdignore`. |

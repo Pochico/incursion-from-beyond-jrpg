@@ -88,6 +88,7 @@ var _extra := 0.0
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group(Music.COMBAT_GROUP)   # mientras se ve, suena la música de combate
 	_build()
 	resized.connect(_layout)
 	_layout()
