@@ -4,7 +4,7 @@ extends RefCounted
 ## ubicaciones (posición, nombre y puntos nuevos). Se editan con la herramienta
 ## src/tools/editor_mapa y se guardan en PATH.
 
-const PATH := "res://src/data/mapa3d.json"
+const PATH := "res://src/data/contenido/mapa3d.json"
 
 ## Tamaño en pantalla del mapa del juego (MapOverlay). El editor muestra la vista
 ## con esta misma proporción para que el encuadre sea el mismo.

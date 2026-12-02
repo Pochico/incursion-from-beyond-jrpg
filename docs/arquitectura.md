@@ -8,7 +8,7 @@ CLAUDE.md (la regla de contexto acepta cambios en cualquiera de los dos).
 ## Capas
 
 ```
- Contenido      src/dialogue/*.dialogue · src/data/ (tablas *_db.gd y JSON) · assets/
+ Contenido      src/dialogue/*.dialogue · src/data/ (tablas/, capitulo1/, contenido/) · assets/
      │  lo leen
  Lógica         src/autoload/ (GameState, Story, App, SceneRouter, Music)
                 src/systems/  (Social, Romance, Invites, Bonds, Battle, DayCycle, StoryRules…)
@@ -79,7 +79,7 @@ llamada entre partes pasa por la pantalla: `world.tiempo.pass_time()`.
   día, un combate y la primera captura.
 - `tests/paridad/` es el lado Godot de la prueba de paridad del editor web
   (`tools/editor_dialogos/paridad.sh`) y `tests/partidas_prueba/` los
-  generadores de las partidas de prueba (`src/data/partidas_prueba/*.json`).
+  generadores de las partidas de prueba (`src/data/contenido/partidas_prueba/*.json`).
 - La publicación las pasa (avisa, no frena).
 
 ## Detalle por carpeta
@@ -102,13 +102,13 @@ Mazmorras: `DungeonMap`, `DungeonBuilder`, `DungeonExplorer`, `DungeonTextures`,
 
 **Reglas:** `ConfirmPopup` (`src/ui/components/`) para confirmaciones con el estilo del juego.
 
-### Planes, mañanas y mensajes (`src/data/chapter_db.gd`)
+### Planes, mañanas y mensajes (`src/data/tablas/chapter_db.gd`)
 
 `PLANS` (condiciones `phase`, `before_phase`, `min_day`, `days_after_phase`; `investigacion_colinas` = fase 4, pasa a `grieta`) con `invite` {from, text, via mensaje\|persona, at, text_late} y `missed_text`; `MORNINGS` (escena con Mamá tras el despertar de los días 4, 6 y 7), `REN_ACTIVITIES` (lo que Ren puede proponer), `REN_MISSED_TEXT` y `MESSAGES` (mensajes sueltos por día y franja, con `if`/`unless` de flag; o `phase` + `phase_day` = días después de empezar una fase)
 
 **Reglas:** Los textos de invitación y reproche viven aquí (llegan como mensajes); lo que se dice en persona o al contestar va en el `.dialogue` (`<id>_movil_plan`, `<id>_movil_plantado`, `<id>_hablar_invita_<plan>`, `<id>_hablar_plantado_<plan>`; de los planes de Ren: `<id>_quedar`, `<id>_quedada`, `<id>_hablar_plantado` y `quedada_<actividad>` en general).
 
-### Ubicaciones (`src/data/location_db.gd`)
+### Ubicaciones (`src/data/tablas/location_db.gd`)
 
 Ubicaciones. `from_phase` = cambios desde una fase (Colinas con la grieta: `desc`, fondo `backdrop` → `assets/backgrounds/plaza_grieta[_franja]`, `rift` = acción «La grieta», tecla G, cue `grieta_mirar`; la entrada a la mazmorra llega en la fase 6). `cast_when` = alguien solo está a ciertas franjas o desde un día (Mamá en casa por la mañana y la noche desde el día 4). `CharacterDB` `talk_only` = en el menú solo «Hablar» (Mamá). **Sin combates al azar** en el capítulo 1 fuera de la mazmorra (decisión del usuario): un sitio vacío no tiene pelea; solo hay los combates del guion (`ChapterDB.BEATS`) y los de la grieta
 

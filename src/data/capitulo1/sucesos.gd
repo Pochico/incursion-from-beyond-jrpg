@@ -1,7 +1,7 @@
 class_name Chapter1Beats
 extends RefCounted
 ## Sucesos de guion del capítulo 1 (StoryBeats): saltan solos cuando se cumplen sus condiciones.
-## Lo lee ChapterDB (src/data/chapter_db.gd), que es la puerta de entrada: usa
+## Lo lee ChapterDB (src/data/tablas/chapter_db.gd), que es la puerta de entrada: usa
 ## ChapterDB.BEATS y sus funciones, no esta clase directamente.
 
 ## Sucesos de guion (StoryBeats): saltan solos cuando se cumplen sus condiciones.

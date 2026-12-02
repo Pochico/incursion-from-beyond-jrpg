@@ -9,7 +9,7 @@ costes y valores escalables. Este documento añade **cómo se sube de nivel** y
 Leyenda: **[DEFINIDO]** decidido · **[PROPUESTA]** implementado con valores
 provisionales, pendiente de validar · **[PENDIENTE]** sin implementar.
 
-Código: fórmulas y constantes en `src/data/progression_db.gd` (`ProgressionDB`);
+Código: fórmulas y constantes en `src/data/tablas/progression_db.gd` (`ProgressionDB`);
 nivel y EXP guardados en `GameState.levels`; reparto en `GameState.grant_xp`.
 
 ---

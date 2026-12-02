@@ -102,11 +102,11 @@ def field(body, name):
 
 def load_game_data():
     chars = {}
-    char_text = read("src/data/character_db.gd")
+    char_text = read("src/data/tablas/character_db.gd")
     for cid, body in blocks(char_text, "ALL").items():
         portrait = field(body, "portrait")
         nature = field(body, "nature")
-        profile = ROOT / "src/data/characters" / (cid + ".json")
+        profile = ROOT / "src/data/contenido/personajes" / (cid + ".json")
         if not nature and profile.exists():
             m = re.search(r'"nature":\s*"([^"]+)"', profile.read_text(encoding="utf-8"))
             nature = m.group(1) if m else ""
@@ -117,11 +117,11 @@ def load_game_data():
             "portrait": Path(portrait).stem if portrait else "",
         }
     natures = dict(re.findall(r'"(\w+)":\s*"([^"]+)"',
-                              re.search(r"const NATURE_NAMES := \{(.*?)\}", read("src/data/skill_db.gd"), re.S).group(1)))
+                              re.search(r"const NATURE_NAMES := \{(.*?)\}", read("src/data/tablas/skill_db.gd"), re.S).group(1)))
     slots = re.findall(r'\{"id": "(\w+)", "name": "([^"]+)"',
                        re.search(r"const TIME_SLOTS := \[(.*?)\]", read("src/autoload/game_state.gd"), re.S).group(1))
     locs = {}
-    for lid, body in blocks(read("src/data/location_db.gd"), "ALL").items():
+    for lid, body in blocks(read("src/data/tablas/location_db.gd"), "ALL").items():
         battle = field(body, "battle_background")
         locs[lid] = {
             "name": field(body, "name"),

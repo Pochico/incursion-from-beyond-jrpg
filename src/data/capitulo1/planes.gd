@@ -1,7 +1,7 @@
 class_name Chapter1Plans
 extends RefCounted
 ## Planes del capítulo 1: los que propone alguien (PLANS) y los que puede proponer Ren (REN_ACTIVITIES, REN_MISSED_TEXT). Ver ChapterDB e Invites.
-## Lo lee ChapterDB (src/data/chapter_db.gd), que es la puerta de entrada: usa
+## Lo lee ChapterDB (src/data/tablas/chapter_db.gd), que es la puerta de entrada: usa
 ## ChapterDB.PLANS y sus funciones, no esta clase directamente.
 
 # --- Planes (no obligatorios) ------------------------------------------------------------

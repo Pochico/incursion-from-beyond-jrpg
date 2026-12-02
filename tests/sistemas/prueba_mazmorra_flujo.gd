@@ -2,7 +2,7 @@ extends Prueba
 ## Flujo real de la grieta, sin nadie delante (ver Prueba.pulsar): la escena de la
 ## primera captura, dejar la criatura en la sala segura y que siga allí al volver.
 
-const PARTIDA := "res://src/data/partidas_prueba/antes_del_capturador.json"
+const PARTIDA := "res://src/data/contenido/partidas_prueba/antes_del_capturador.json"
 const MAZMORRA := "res://src/screens/mazmorra/dungeon_screen.tscn"
 
 

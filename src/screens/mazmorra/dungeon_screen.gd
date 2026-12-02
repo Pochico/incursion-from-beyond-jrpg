@@ -129,7 +129,7 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	if _map == null:
-		_log("No se encuentra el mapa «%s» (src/data/mazmorras/)." % _map_id)
+		_log("No se encuentra el mapa «%s» (src/data/contenido/mazmorras/)." % _map_id)
 		return
 	if _rift:
 		_party = GameState.expedition.duplicate()

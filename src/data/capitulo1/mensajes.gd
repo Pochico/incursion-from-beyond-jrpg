@@ -1,7 +1,7 @@
 class_name Chapter1Messages
 extends RefCounted
 ## Mañanas con Mamá (MORNINGS) y mensajes sueltos por día y franja (MESSAGES) del capítulo 1.
-## Lo lee ChapterDB (src/data/chapter_db.gd), que es la puerta de entrada: usa
+## Lo lee ChapterDB (src/data/tablas/chapter_db.gd), que es la puerta de entrada: usa
 ## ChapterDB.MORNINGS y sus funciones, no esta clase directamente.
 
 ## Escena extra de la mañana de algunos días, después del despertar (`intro`).

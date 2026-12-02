@@ -28,7 +28,7 @@ jobs:
         with:
           sparse-checkout: |
             assets/modelos
-            src/data/character_db.gd
+            src/data/tablas/character_db.gd
             tools/modelos
           sparse-checkout-cone-mode: false
       - name: Ordenar la carpeta de modelos

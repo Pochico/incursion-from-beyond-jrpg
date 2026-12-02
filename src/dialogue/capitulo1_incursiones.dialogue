@@ -1,5 +1,5 @@
 # CAPÍTULO 1 · Incursiones 2 y 3 en la calle (ChapterDB.BEATS, WorldIncursions).
-# El orden, los objetivos y los planes están en src/data/chapter_db.gd.
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
 
 # --- Incursiones 2 y 3 (ChapterDB.BEATS) ---------------------------------------------
 # Saltan al llegar a un sitio con alguien del grupo, días después de la anterior.

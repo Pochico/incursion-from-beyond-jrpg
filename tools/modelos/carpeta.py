@@ -60,7 +60,7 @@ def slug(text: str) -> str:
 
 def enemy_natures() -> dict[str, str]:
     """id de criatura → naturaleza abreviada, leída de character_db.gd."""
-    source = (ROOT / "src/data/character_db.gd").read_text(encoding="utf-8")
+    source = (ROOT / "src/data/tablas/character_db.gd").read_text(encoding="utf-8")
     out = {}
     for match in re.finditer(r'^\t"(\w+)": \{(.*?)^\t\}', source, re.S | re.M):
         nature = re.search(r'"nature": *"(\w+)"', match.group(2))

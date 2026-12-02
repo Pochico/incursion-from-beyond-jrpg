@@ -3,7 +3,7 @@ extends Prueba
 ## No comprueba nada por dentro: si algo se rompe, Godot escribe un «SCRIPT ERROR»
 ## y tests/ejecutar.sh falla. Usa la partida de prueba «antes del capturador».
 
-const PARTIDA := "res://src/data/partidas_prueba/antes_del_capturador.json"
+const PARTIDA := "res://src/data/contenido/partidas_prueba/antes_del_capturador.json"
 const TITULO := "res://src/screens/titulo/title_screen.tscn"
 const MUNDO := "res://src/screens/mundo/world_screen.tscn"
 const MAZMORRA := "res://src/screens/mazmorra/dungeon_screen.tscn"

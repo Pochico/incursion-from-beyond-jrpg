@@ -1,7 +1,7 @@
 class_name Chapter1Steps
 extends RefCounted
 ## Pasos del guion del día 1: objetivo, destino y escenas de cada uno (ver ChapterDB).
-## Lo lee ChapterDB (src/data/chapter_db.gd), que es la puerta de entrada: usa
+## Lo lee ChapterDB (src/data/tablas/chapter_db.gd), que es la puerta de entrada: usa
 ## ChapterDB.STEPS y sus funciones, no esta clase directamente.
 
 const STEPS := {

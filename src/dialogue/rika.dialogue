@@ -1,5 +1,5 @@
 # RIKA — compañera de clase de Ren y Shiori. Gyaru, juguetona y directa.
-# Ficha: src/data/characters/rika.json
+# Ficha: src/data/contenido/personajes/rika.json
 #
 # Etiquetas de las opciones: estilos de Ren ([#franco]) y posturas ([#criaturas=acoger]).
 # Reglas: «# cuando: momento, condición, condición...». Gana la más específica.

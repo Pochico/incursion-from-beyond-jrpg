@@ -1,5 +1,5 @@
 # CAPÍTULO 1 · Entrenar (fase 5; TrainingDB): la primera vez, descubrirlo; luego, entrenar.
-# El orden, los objetivos y los planes están en src/data/chapter_db.gd.
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
 
 # --- Entrenamiento (fase 5; TrainingDB): la primera vez, descubrirlo; luego, entrenar ---
 # La primera vez Ren solo cae en que le puede venir bien. Si entrena con alguien,

@@ -1,6 +1,6 @@
 # CAPÍTULO 1 · La grieta: investigar Colinas, mirarla, avisar al grupo, el día límite,
 # Wez y Delta (fase 7) y la criatura capturada (fase 8).
-# El orden, los objetivos y los planes están en src/data/chapter_db.gd.
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
 
 # --- La grieta (fase 4; plan investigacion_colinas de ChapterDB.PLANS) ------------------
 # Al día siguiente de la incursión 3, Shiori cita al grupo en Colinas. Encuentran

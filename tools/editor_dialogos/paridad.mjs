@@ -11,7 +11,7 @@ const M = require("../../docs/editor-dialogos/motor.js");
 const read = (p) => fs.readFileSync(p, "utf8");
 const cfg = M.configFromSources({
 	gameState: read("src/autoload/game_state.gd"), social: read("src/systems/social.gd"),
-	story: read("src/autoload/story.gd"), characterDb: read("src/data/character_db.gd"),
+	story: read("src/autoload/story.gd"), characterDb: read("src/data/tablas/character_db.gd"),
 });
 const files = fs.readdirSync("src/dialogue").filter((f) => f.endsWith(".dialogue"))
 	.map((f) => M.parseFile(f.slice(0, -9), read("src/dialogue/" + f), cfg));
