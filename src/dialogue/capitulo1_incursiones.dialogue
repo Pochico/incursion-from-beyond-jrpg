@@ -1,0 +1,43 @@
+# CAPÍTULO 1 · Incursiones 2 y 3 en la calle (ChapterDB.BEATS, WorldIncursions).
+# El orden, los objetivos y los planes están en src/data/chapter_db.gd.
+
+# --- Incursiones 2 y 3 (ChapterDB.BEATS) ---------------------------------------------
+# Saltan al llegar a un sitio con alguien del grupo, días después de la anterior.
+# Quien habla es ese compañero ({{Story.speaker}}). Cada una deja una pista hacia
+# Colinas para la fase de la grieta.
+
+~ incursion_2_aparece
+$> Story.efecto("temblor")
+De golpe, hay una criatura delante de vosotros.
+{{Story.speaker}}: Ren... No. Otra vez no.
+Ren: Ponte detrás de mí.
+=> END
+
+~ incursion_2_despues
+if Story.flag("incursion_ganada")
+	La criatura se deshace en el aire. Donde estaba solo queda un rastro de barro oscuro y hierba aplastada.
+else
+	Cuando consigues levantarte, la criatura ya no está. Donde estaba solo queda un rastro de barro oscuro y hierba aplastada.
+{{Story.speaker}}: ¿Barro? Aquí no hay barro. Aquí no hay ni un árbol.
+Ren: Y huele a césped recién cortado.
+{{Story.speaker}}: Le hago una foto. La subo al grupo.
+$> Story.set_flag("pista_barro")
+$> Story.text("shiori", "He visto la foto. Ese barro no es de la calle. Tiene semillas de las de los parques. Mañana lo miro mejor.")
+=> END
+
+~ incursion_3_aparece
+$> Story.efecto("temblor")
+De golpe, dos criaturas delante de vosotros.
+{{Story.speaker}}: ¡Ren!
+=> END
+
+~ incursion_3_despues
+if Story.flag("incursion_ganada")
+	Las dos criaturas caen. Las marcas que han dejado en el suelo vienen todas del mismo lado.
+else
+	Cuando te levantas, las dos criaturas se alejan calle abajo. Las marcas que dejan van todas hacia el mismo lado.
+Ren: Van hacia allí. Como el barro de la otra vez.
+{{Story.speaker}}: Por ahí está Colinas.
+$> Story.set_flag("pista_colinas")
+$> Story.text("shiori", "Ya lo he visto en el grupo. El barro de la otra vez, las marcas de hoy. Todo va hacia Colinas. Mañana hablamos.")
+=> END

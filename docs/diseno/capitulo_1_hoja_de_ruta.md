@@ -175,7 +175,7 @@ incursión ya existían para los cuatro.
 
 > **Hecho**: plan `investigacion_colinas` (Shiori lo propone por mensaje al día
 > siguiente de la incursión 3; no caduca), escenas `investigacion_colinas`,
-> `grieta_aparece`, `grieta_asomarse` y `grieta_fin` en `capitulo1.dialogue`
+> `grieta_aparece`, `grieta_asomarse` y `grieta_fin` en `capitulo1_*.dialogue`
 > con la puesta en escena en comandos `Story.efecto`; fase `grieta` al acabar.
 > Colinas cambia con la fase (`LocationDB` `from_phase`: descripción, fondo
 > `plaza_grieta[_franja]` si existe, `rift`) y tiene «La grieta» (tecla G, cue
@@ -315,7 +315,7 @@ incursión ya existían para los cuatro.
   > fijos. Venden 2 tablas de madera, 1 bate viejo, 1 tubería oxidada y 1
   > pistola de airsoft (la más cara; la tabla, la más barata), sin reponer
   > (`ShopDB` `wez_delta`, `GameState.shop_stock`). Se presentan la primera vez
-  > (`capitulo1.dialogue`, `wez_delta_*`). Falta su imagen.
+  > (`capitulo1_*.dialogue`, `wez_delta_*`). Falta su imagen.
 - **El Pidl** > **Hecho**: chocopolvos, pochicolas, tiritas y pilas, con precios
   para poder comprar pero no ir cargado; máximo 7 de cada cosa en el inventario
   (`ItemDB.MAX_STACK`). `ShopPanel` es la pantalla de compra de las dos tiendas.
@@ -345,7 +345,7 @@ incursión ya existían para los cuatro.
 > casa (tecla R, ¥3.000 y una franja) o pidiéndoselo a alguien del grupo desde
 > su menú («Arreglar capturador», ¥6.000, listo a la mañana siguiente; aún no
 > por el móvil). Capturadas en `GameState.captured`. La **primera captura**
-> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`): en la
+> deja pendiente la escena `primera_captura` (`capitulo1_*.dialogue`): en la
 > grieta sale nada más acabar el combate. La criatura habla desde el
 > capturador y pide que no la maten; el grupo la deja en la sala de la terminal
 > (punto de guardado de la planta 2) mientras piensa qué hacer, y allí se queda

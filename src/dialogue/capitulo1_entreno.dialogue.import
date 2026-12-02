@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dv0042ugqrusi"
+path="res://.godot/imported/capitulo1_entreno.dialogue-f141e2dc8c4ed32d6cc8c83f4bc4028b.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_entreno.dialogue"
+dest_files=["res://.godot/imported/capitulo1_entreno.dialogue-f141e2dc8c4ed32d6cc8c83f4bc4028b.tres"]
+
+[params]
+
+defaults=true
