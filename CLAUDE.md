@@ -4,6 +4,14 @@ Contexto para Claude (Claude Code en local o en la nube). Léelo entero antes de
 trabajar. **Mantenlo al día**: no se puede subir nada al repositorio sin
 actualizarlo (ver «Regla de contexto antes de subir»).
 
+## ⛔ BLOQUEO: revisar la arquitectura y ordenar las carpetas
+
+**Pendiente obligatorio (pedido por el usuario el 2 de diciembre de 2026).** Hay
+que revisar la arquitectura del proyecto y ordenar las carpetas. **Hasta que esté
+hecho, no se hace ninguna otra tarea**: si el usuario pide otra cosa, recuérdale
+este bloqueo y propón empezar por aquí. Cuando esté resuelto (y el usuario lo dé
+por bueno), borra esta sección.
+
 ## Qué es
 
 JRPG híbrido con novela visual y dungeon crawler, ambientado en un Leganés
@@ -24,7 +32,8 @@ trabajar».
 - Ventana base 1920×1080, `stretch canvas_items` + `aspect expand`: las interfaces se maquetan sobre 1920×1080 con anclajes.
 - **GDScript con tipos** e indentación con tabuladores (`.editorconfig`).
 - Plugin **Dialogue Manager 4.2** en `addons/dialogue_manager/` (autoload `DialogueManager`). No modificar el addon.
-- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `DialogueManager`.
+- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `DialogueManager`.
+- **Música** (`Music`, `src/autoload/music.gd`): `assets/musica/mundo/` (de día, una al azar tras otra), `noche/` (franja de noche, en bucle) y `combate/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
 - Acciones de entrada propias en `project.godot`: `open_map` (M), `open_phone` (T).
 - El usuario trabaja en **macOS** (atajos con Cmd: ejecutar proyecto Cmd+B, escena actual Cmd+R).
 
