@@ -600,10 +600,7 @@ func _play_plan(plan_id: String) -> void:
 ## Invitaciones y mensajes que tocan a esta hora (Invites), plantones de planes
 ## aceptados y un aviso con los planes de hoy que siguen en pie.
 func _announce_plans() -> void:
-	var senders := Invites.check_missed()
-	for who in Invites.deliver_due():
-		if not senders.has(who):
-			senders.append(who)
+	var senders := DayCycle.messages()
 	var y := 250.0
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
@@ -657,16 +654,14 @@ func _fade(node: CanvasItem, previous: Tween, on: bool, duration: float) -> Twee
 ## Una actividad hecha: pasa a la franja siguiente del día y lo avisa. (De noche
 ## no se llama: para eso está dormir.)
 func _pass_time() -> void:
-	if GameState.advance_slot():
+	var step := DayCycle.pass_slot()
+	if step.new_day:
 		return
 	_backdrop.set_location(GameState.location_id)   # fondo de la nueva franja, si lo hay
 	_spawn_cast()   # quién está aquí depende de la franja (p. ej. Mamá en casa)
 	Toast.show_in(self, "Ahora: %s" % GameState.slot_name(), UIStyle.VIOLET, 3.0, 250.0)
 	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
-	var senders := Invites.check_missed()
-	for who in Invites.deliver_due():
-		if not senders.has(who):
-			senders.append(who)
+	var senders: Array = step.senders
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
 		Toast.show_in(self, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 5.0, 312.0)
@@ -684,9 +679,8 @@ func _go_to_next_morning(narration: String = "") -> void:
 		await SceneRouter.fade_in(0.2)
 		await _conversation.play(Story.cue(narration), "", false)
 		await SceneRouter.fade_out(0.5)
-	GameState.wake_up_next_day()
-	Pressure.on_new_day()
-	var repaired_by := Capture.on_new_day()
+	var woke := DayCycle.wake_up()
+	var repaired_by: String = woke.repaired_by
 	_backdrop.set_location(GameState.location_id)
 	_spawn_cast()
 	var transition := DayTransition.new()
@@ -698,8 +692,8 @@ func _go_to_next_morning(narration: String = "") -> void:
 	await SceneRouter.fade_in(0.2)
 	await get_tree().create_timer(0.6).timeout
 	await _conversation.play(Story.cue("intro"), "", false)
-	var morning: Dictionary = ChapterDB.MORNINGS.get(GameState.day_number(), {})
-	if not morning.is_empty() and Story.has_cue(morning.cue):
+	var morning: Dictionary = woke.morning
+	if not morning.is_empty():
 		await SceneRouter.fade_out(0.3)
 		_fade_room(true)
 		await SceneRouter.fade_in(0.4)
@@ -707,7 +701,7 @@ func _go_to_next_morning(narration: String = "") -> void:
 		await _conversation.play(Story.cue(morning.cue), morning.npc)
 		GameState.scene_cast = []
 	# El día límite tras la grieta: el grupo se planta en casa y entráis.
-	if Pressure.forced_today():
+	if woke.forced_rift:
 		await SceneRouter.fade_out(0.3)
 		_fade_room(true)
 		await SceneRouter.fade_in(0.4)
@@ -720,7 +714,7 @@ func _go_to_next_morning(narration: String = "") -> void:
 	_enter_explore()
 	if repaired_by != "":
 		Toast.show_in(self, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
-	await _check_partner()
+	await _morning_news()
 	_show_objective(true)
 	_announce_plans()
 
@@ -1144,14 +1138,12 @@ func _run_date(id: String, place: String) -> void:
 	_update_empty_hint()
 
 
-## Cada mañana: se descubren secretos (Lies) y la pareja de Ren repasa el día
-## anterior. Si le deja, se lo dice.
-func _check_partner() -> void:
-	RelationEvents.morning()   # antes: lo de esta mañana se cuenta mañana
-	Bonds.morning()            # los demás también se quieren, se pelean y lo dejan
-	Lies.morning()
-	var partner := Romance.ren_partner()
-	var why := Romance.morning()
+## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Si la pareja
+## de Ren le deja, se lo dice.
+func _morning_news() -> void:
+	var news := DayCycle.morning_news()
+	var partner: String = news.dumped_by
+	var why: String = news.why
 	if why == "":
 		return
 	mode = Mode.TALK
