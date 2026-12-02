@@ -20,8 +20,11 @@ por bueno), borra esta sección.
 - **Hecho** (paso 4): `src/data/` en `tablas/`, `capitulo1/` y `contenido/`;
   `chapter_db.gd` partido en `src/data/capitulo1/` (ChapterDB sigue siendo la
   puerta de entrada); `capitulo1.dialogue` partido en `capitulo1_*.dialogue`.
-- **Falta**: paso 5 (carpetas de `assets/` en español y por tipo). El usuario
-  prefiere hacer todas las fases y dejar la limpieza del historial para el final.
+- **Hecho** (paso 5): carpetas de `assets/` por tipo y en inglés (decisión del
+  usuario): `escenas`→`poses`, `mazmorra`→`dungeon`, `objetos`→`items`,
+  `modelos`→`models/{enemies,items}`, `musica/{mundo,noche,combate}`→`music/{world,night,combat}`.
+- **Falta**: que el usuario lo dé por bueno (entonces se borra esta sección) y
+  la limpieza del historial desde su Mac (`tools/git/limpiar_historial.sh --subir`).
 - **Apuntado para después del bloqueo**: que plantar a la misma persona varias
   veces reste cada vez más (que se acumule).
 
@@ -46,7 +49,7 @@ trabajar».
 - **GDScript con tipos** e indentación con tabuladores (`.editorconfig`).
 - Plugin **Dialogue Manager 4.2** en `addons/dialogue_manager/` (autoload `DialogueManager`). No modificar el addon.
 - Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `DialogueManager`.
-- **Música** (`Music`, `src/autoload/music.gd`): `assets/musica/mundo/` (de día, una al azar tras otra), `noche/` (franja de noche, en bucle) y `combate/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
+- **Música** (`Music`, `src/autoload/music.gd`): `assets/music/world/` (de día, una al azar tras otra), `night/` (franja de noche, en bucle) y `combat/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
 - Acciones de entrada propias en `project.godot`: `open_map` (M), `open_phone` (T).
 - El usuario trabaja en **macOS** (atajos con Cmd: ejecutar proyecto Cmd+B, escena actual Cmd+R).
 
@@ -82,7 +85,7 @@ actualízalo allí.
 | `src/tools/` | Herramientas en Godot: `texture_studio`, `editor_relieve`, `editor_mapa` y `editor_mazmorras` (en su rama) | Se abren con F6 o desde el menú de inicio (solo desde el editor). |
 | `tests/` | Pruebas sin ventana (`tests/ejecutar.sh`), paridad del editor y generadores de partidas de prueba | Ver «Cómo probar los cambios». |
 | `tools/` | Scripts externos (Python, Node, git…) | Tiene `.gdignore`. No poner escenas aquí. |
-| `assets/` | Fuentes, retratos, fondos, texturas, modelos, música, mapa, móvil | Medidas de texturas en `src/data/tablas/texture_formats.gd`. |
+| `assets/` | Por tipo y con nombres en inglés: `characters/`, `enemies/`, `backgrounds/`, `poses/<lugar>/`, `props/`, `items/`, `phone/`, `dungeon/` (puertas y consolas), `models/{enemies,items}/`, `textures/<tema>/`, `music/{world,night,combat}/`, `fonts/`, `map/` | Medidas de texturas en `src/data/tablas/texture_formats.gd`. Nombres de carpeta en inglés; los de los archivos, como están (ids del juego). |
 | `docs/` | Diseño, arquitectura, referencias de UI, capturas, portada de Pages | Tiene `.gdignore`. |
 
 ## Documentos de diseño (`docs/diseno/`)

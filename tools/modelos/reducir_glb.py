@@ -9,7 +9,7 @@ Uso:
   las que sí, siguen en PNG.
 - `--altura`: escala el modelo para que mida eso en metros (algunos salen de
   Meshy en centímetros: 0,02 m de alto).
-- Sin DESTINO, se guarda en assets/modelos/<nombre>.glb del proyecto.
+- Sin DESTINO, se guarda en assets/models/enemies/<nombre>.glb del proyecto.
 - Usa `sips` (viene con macOS). No necesita nada instalado.
 """
 import argparse
@@ -100,7 +100,7 @@ def main():
     args = ap.parse_args()
     if not shutil.which("sips"):
         sys.exit("Hace falta `sips` (macOS).")
-    dest = args.destino or ROOT / "assets/modelos" / args.origen.name.lower().replace(" ", "_")
+    dest = args.destino or ROOT / "assets/models/enemies" / args.origen.name.lower().replace(" ", "_")
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     gltf, binary = read_glb(args.origen)

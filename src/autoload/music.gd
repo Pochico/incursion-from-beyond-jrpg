@@ -1,19 +1,19 @@
 extends Node
 ## Música de fondo (autoload `Music`). Tres listas, por carpeta:
-##   assets/musica/mundo/    de día, en el mundo y la mazmorra: una al azar tras otra
-##   assets/musica/noche/    en la franja de noche, siempre esa (en bucle)
-##   assets/musica/combate/  mientras hay un combate a la vista: una al azar, en bucle
+##   assets/music/world/    de día, en el mundo y la mazmorra: una al azar tras otra
+##   assets/music/night/    en la franja de noche, siempre esa (en bucle)
+##   assets/music/combat/   mientras hay un combate a la vista: una al azar, en bucle
 ## Para añadir una canción, basta con dejar el .mp3/.ogg en su carpeta.
 ## Cambia de lista con un fundido. Los combates se detectan por el grupo
 ## COMBAT_GROUP (CombatView se mete en él), sin que nadie tenga que avisar.
 
-const DIR := "res://assets/musica/"
+const DIR := "res://assets/music/"
 const COMBAT_GROUP := "combate"
 const VOLUME_DB := -8.0
 const FADE := 1.2         ## Segundos del fundido entre canciones.
 const CHECK_EVERY := 0.5  ## Cada cuánto mira si toca otra lista.
 
-var _lists := {}          # "mundo" | "noche" | "combate" -> Array[String]
+var _lists := {}          # "world" | "night" | "combat" -> Array[String]
 var _players: Array[AudioStreamPlayer] = []
 var _current := 0         # índice del reproductor que suena
 var _mode := ""
@@ -23,7 +23,7 @@ var _wait := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for list in ["mundo", "noche", "combate"]:
+	for list in ["world", "night", "combat"]:
 		_lists[list] = _songs(DIR + list)
 	for i in 2:
 		var p := AudioStreamPlayer.new()
@@ -45,8 +45,8 @@ func _process(delta: float) -> void:
 func wanted_mode() -> String:
 	for node in get_tree().get_nodes_in_group(COMBAT_GROUP):
 		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree():
-			return "combate"
-	return "noche" if GameState.slot_id() == "noche" else "mundo"
+			return "combat"
+	return "night" if GameState.slot_id() == "noche" else "world"
 
 
 func _update() -> void:
@@ -78,7 +78,7 @@ func _play(path: String) -> void:
 	var p := _players[_current]
 	var stream: AudioStream = load(path)
 	if "loop" in stream:
-		stream.set("loop", _mode != "mundo")   # el mundo encadena canciones
+		stream.set("loop", _mode != "world")   # el mundo encadena canciones
 	p.stream = stream
 	p.volume_db = -80.0
 	p.play()
@@ -87,8 +87,8 @@ func _play(path: String) -> void:
 
 ## Se acabó una canción del mundo: otra al azar.
 func _on_finished(player: AudioStreamPlayer) -> void:
-	if player == _players[_current] and _mode == "mundo":
-		_play(_pick("mundo"))
+	if player == _players[_current] and _mode == "world":
+		_play(_pick("world"))
 
 
 static func _songs(dir: String) -> Array:

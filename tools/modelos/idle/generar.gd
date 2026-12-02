@@ -1,5 +1,5 @@
 extends SceneTree
-## Rig estimado e idle en bucle para los modelos de enemigos (assets/modelos/<id>.glb).
+## Rig estimado e idle en bucle para los modelos de enemigos (assets/models/enemies/<id>.glb).
 ## Los modelos de Meshy vienen sin esqueleto: con los huesos de rigs.gd (medidos a ojo
 ## en vistas de frente, lado y arriba) se reparte cada vértice al hueso más cercano
 ## (al segmento, con el sesgo del hueso; dos huesos en las fronteras) y se genera la
@@ -12,7 +12,7 @@ extends SceneTree
 ## hueso, para ver el reparto (no la dejes en el proyecto).
 
 const Rigs := preload("rigs.gd")
-const DIR := "res://assets/modelos"
+const DIR := "res://assets/models/enemies"
 const FPS := 15
 const PALETTE := [Color.RED, Color.LIME, Color.BLUE, Color.YELLOW, Color.MAGENTA, Color.CYAN, Color.ORANGE,
 	Color.PURPLE, Color.WHITE, Color.SADDLE_BROWN, Color.PINK, Color.DARK_GREEN, Color.NAVY_BLUE, Color.GOLD,

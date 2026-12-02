@@ -15,12 +15,12 @@ extends RefCounted
 ##           `skill` = habilidad de arma que da (SkillDB, sin espera); `range` =
 ##           "melee" (cuerpo a cuerpo) o "ranged" (a distancia). No se gasta.
 ## Nadie lleva más de MAX_STACK de cada cosa (GameState.add_item).
-## El modelo 3D de la mazmorra, si existe, es assets/modelos/objetos/<id>.glb.
+## El modelo 3D de la mazmorra, si existe, es assets/models/items/<id>.glb.
 
 ## El escáner (fase 6): Analizar en combate y pulso en la mazmorra. Ya no se lleva
 ## desde el principio: se encuentra en la grieta (ver DungeonScreen).
 const SCANNER := "escaner"
-const MODEL_DIR := "res://assets/modelos/objetos/"
+const MODEL_DIR := "res://assets/models/items/"
 ## Máximo de cada objeto en el inventario.
 const MAX_STACK := 7
 
@@ -103,13 +103,13 @@ const ALL := {
 		"name": "Tarjeta de acceso",
 		"desc": "Tarjeta magnética con el logo de la Torre medio borrado. Abre alguna puerta de dentro.",
 		"icon": "lock",
-		"image": "res://assets/objetos/tarjeta.png",
+		"image": "res://assets/items/tarjeta.png",
 	},
 	"tarjeta_roja": {
 		"name": "Tarjeta de acceso roja",
 		"desc": "Tarjeta con una franja roja y un triángulo. La llevaba encima una criatura de lo alto de la Torre. Abre una puerta de las plantas de arriba.",
 		"icon": "lock",
-		"image": "res://assets/objetos/tarjeta.png",
+		"image": "res://assets/items/tarjeta.png",
 	},
 }
 
