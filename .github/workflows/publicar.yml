@@ -34,6 +34,10 @@ jobs:
         with: { ref: herramientas/editor-mazmorras, path: rama-mazmorras }
       - uses: actions/checkout@v4
         with: { ref: herramientas/captura-movimiento, path: rama-captura }
+      # El juego web de pruebas: se exporta aquí desde pruebas-movil (no se
+      # guarda en el repositorio: pesaba ~85 MB por exportación en el historial).
+      - uses: actions/checkout@v4
+        with: { ref: pruebas-movil, path: movil }
 
       - name: Juntar las herramientas con main
         run: |
@@ -100,6 +104,16 @@ jobs:
         run: |
           cp -r juego/docs/. _site/
           rm -f _site/.gdignore
+
+      - name: Exportar el juego de pruebas para web (rama pruebas-movil)
+        working-directory: movil
+        run: |
+          rm -rf docs/pruebas/web
+          ~/godot/godot --headless --import || true
+          ~/godot/godot --headless --import
+          mkdir -p "$GITHUB_WORKSPACE/_site/pruebas/web"
+          ~/godot/godot --headless --export-release "Web" "$GITHUB_WORKSPACE/_site/pruebas/web/index.html"
+          test -s "$GITHUB_WORKSPACE/_site/pruebas/web/index.pck"
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
 
