@@ -479,7 +479,7 @@ else
 ~ yuna_movil_plantado
 if Story.plan_reply() == "perdon"
 	Ren: Lo siento, Yuna. De verdad.
-	Yuna: Vale. Gracias por escribir. Muchos no lo hacen.
+	Yuna: Vale. Bueno, gracias por disculparte, pero espero que no se convierta en costumbre.
 elif Story.plan_reply() == "otro"
 	Ren: Estaba en {{Story.other_plan_title()}}. Tenía que haberte avisado.
 	Yuna: Sí. Con un mensaje me valía, Ren. No soy difícil.
