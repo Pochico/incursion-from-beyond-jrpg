@@ -37,7 +37,7 @@ extends Control
 ## plano (Deshacer, Borrar = clic derecho, Mover, zoom) y una cruceta al probar.
 
 const SELF_PATH := "res://src/tools/editor_mazmorras/editor_mazmorras.tscn"
-const TITLE_SCREEN := "res://src/screens/title/title_screen.tscn"
+const TITLE_SCREEN := "res://src/screens/titulo/title_screen.tscn"
 const TEXTURE_STUDIO := "res://src/tools/texture_studio/texture_studio.tscn"
 const RELIEF_EDITOR := "res://src/tools/editor_relieve/editor_relieve.tscn"
 const SIDEBAR_W := 560.0
