@@ -13,7 +13,8 @@ este bloqueo y propón seguir por aquí. Cuando esté resuelto (y el usuario lo 
 por bueno), borra esta sección.
 
 - **Hecho** (2 de diciembre): pasos 1-3 del plan. Pruebas en `tests/`, el juego
-  web de pruebas fuera del historial (lo exporta la publicación),
+  web de pruebas fuera del repositorio (lo exporta la publicación; falta
+  quitarlo del historial con `tools/git/limpiar_historial.sh --subir` desde el Mac),
   `docs/arquitectura.md`, `DayCycle`, `StoryRules`, pantallas en carpetas por
   tema y `WorldScreen`/`DungeonScreen` partidas en partes.
 - **Falta**: paso 4 (separar tablas y contenido en `src/data/`, partir
@@ -174,9 +175,12 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   (`GODOT_ANDROID_KEYSTORE_RELEASE_*`), nunca claves en el repo.
 - **El juego web de pruebas no está en el repositorio**: lo exporta la
   publicación (`publicar.yml`, desde la rama `pruebas-movil`, preset «Web») en
-  `/pruebas/web/` de Pages en cada publicación. Se quitó del historial el 2 de
+  `/pruebas/web/` de Pages en cada publicación. Salió del repositorio el 2 de
   diciembre de 2026 (pesaba ~85 MB por exportación): **no vuelvas a subir
-  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`.
+  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`. Para quitarlo
+  también del historial: `tools/git/limpiar_historial.sh --subir`, desde el Mac
+  del usuario (reescribe todas las ramas y etiquetas; desde Claude Code en la
+  nube GitHub no deja forzar la subida).
 - **La APK no se sube al repositorio** (ni a la rama ni a `main`): se genera y
   se le pasa al usuario directamente (el usuario pidió borrar del historial la
   que se subió).
