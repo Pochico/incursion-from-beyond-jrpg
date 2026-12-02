@@ -41,6 +41,11 @@ const REN_PREFIX := "ren:"
 ## Lo que pasa con la relación de quien invita (valores provisionales).
 const ACCEPT_GAIN := {"afecto": 1.0}
 const MISSED_COST := {"afecto": -5.0, "confianza": -4.0, "resentimiento": 3.0}
+## Plantar otra vez a la misma persona duele más: cada plantón anterior a esa
+## persona suma MISSED_GROWTH al multiplicador (×1; ×1,5; ×2…), hasta MISSED_MAX.
+## Al cuarto ya es un enfado grave (RelationEvents.GRUDGE_POINTS).
+const MISSED_GROWTH := 0.5
+const MISSED_MAX := 3.0
 ## Contestar al reproche por mensaje suaviza el golpe.
 const REPLY_EFFECT := {
 	"perdon": {"resentimiento": -2.0, "afecto": 1.0},
@@ -349,7 +354,7 @@ static func check_missed() -> Array[String]:
 		var hurt: Array = p.cast if is_ren(id) else [inviter(id)]
 		for who: String in hurt:
 			GameState.set_flag(_reproach_key(id, who))
-			Social.change(who, CharacterDB.PROTAGONIST, MISSED_COST, 1.0, "plan_plantado")
+			Social.change(who, CharacterDB.PROTAGONIST, MISSED_COST, missed_factor(who), "plan_plantado")
 			GameState.record("plan_plantado", CharacterDB.PROTAGONIST, who, {"plan": id})
 			var text: String = p.get("missed_text", "")
 			if is_ren(id):
@@ -359,6 +364,16 @@ static func check_missed() -> Array[String]:
 				if not senders.has(who):
 					senders.append(who)
 	return senders
+
+
+## Veces que Ren ha dejado plantado a `who` (planes suyos o de Ren con él).
+static func stood_up(who: String) -> int:
+	return GameState.events.count({"kind": "plan_plantado", "actor": CharacterDB.PROTAGONIST, "target": who})
+
+
+## Multiplicador del plantón que va a pasar ahora con `who`, según los anteriores.
+static func missed_factor(who: String) -> float:
+	return minf(1.0 + MISSED_GROWTH * stood_up(who), MISSED_MAX)
 
 
 static func _reproach_key(plan_id: String, who: String) -> String:

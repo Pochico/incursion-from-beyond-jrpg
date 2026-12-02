@@ -4,29 +4,22 @@ Contexto para Claude (Claude Code en local o en la nube). Léelo entero antes de
 trabajar. **Mantenlo al día**: no se puede subir nada al repositorio sin
 actualizarlo (ver «Regla de contexto antes de subir»).
 
-## ⛔ BLOQUEO: revisar la arquitectura y ordenar las carpetas
+## 📌 Pendientes del usuario: recuérdaselos en CADA respuesta
 
-**Pendiente obligatorio (pedido por el usuario el 2 de diciembre de 2026).** Hay
-que revisar la arquitectura del proyecto y ordenar las carpetas. **Hasta que esté
-hecho, no se hace ninguna otra tarea**: si el usuario pide otra cosa, recuérdale
-este bloqueo y propón seguir por aquí. Cuando esté resuelto (y el usuario lo dé
-por bueno), borra esta sección.
+**Al final de cada respuesta al usuario (en cualquier sesión: la nube o su Mac),
+recuérdale en una o dos líneas lo que sigue pendiente de esta lista.** Cuando
+algo esté hecho (compruébalo, no lo supongas), bórralo de la lista; si la lista
+se queda vacía, borra esta sección.
 
-- **Hecho** (2 de diciembre): pasos 1-3 del plan. Pruebas en `tests/`, el juego
-  web de pruebas fuera del repositorio (lo exporta la publicación; falta
-  quitarlo del historial con `tools/git/limpiar_historial.sh --subir` desde el Mac),
-  `docs/arquitectura.md`, `DayCycle`, `StoryRules`, pantallas en carpetas por
-  tema y `WorldScreen`/`DungeonScreen` partidas en partes.
-- **Hecho** (paso 4): `src/data/` en `tablas/`, `capitulo1/` y `contenido/`;
-  `chapter_db.gd` partido en `src/data/capitulo1/` (ChapterDB sigue siendo la
-  puerta de entrada); `capitulo1.dialogue` partido en `capitulo1_*.dialogue`.
-- **Hecho** (paso 5): carpetas de `assets/` por tipo y en inglés (decisión del
-  usuario): `escenas`→`poses`, `mazmorra`→`dungeon`, `objetos`→`items`,
-  `modelos`→`models/{enemies,items}`, `musica/{mundo,noche,combate}`→`music/{world,night,combat}`.
-- **Falta**: que el usuario lo dé por bueno (entonces se borra esta sección) y
-  la limpieza del historial desde su Mac (`tools/git/limpiar_historial.sh --subir`).
-- **Apuntado para después del bloqueo**: que plantar a la misma persona varias
-  veces reste cada vez más (que se acumule).
+1. **Borrar la rama sobrante `prueba-forzar`** (la dejó una prueba de Claude; desde
+   la nube no se pueden borrar ramas): `git push origin --delete prueba-forzar`.
+   Comprobar: `git ls-remote origin prueba-forzar` no devuelve nada.
+2. **Limpiar del historial el juego web de pruebas** (~53 MB), desde el Mac:
+   `brew install git-filter-repo` (una vez), `git pull`,
+   `tools/git/limpiar_historial.sh --subir` y poner al día cada copia local
+   (`git fetch origin --prune --force --tags && git checkout main && git reset --hard origin/main`).
+   Hacerlo después de borrar `prueba-forzar`. Tras la limpieza, cualquier otra
+   copia (también la de la nube) tiene que ponerse al día antes de subir nada.
 
 ## Qué es
 
@@ -188,7 +181,11 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   nube GitHub no deja forzar la subida).
 - **La APK no se sube al repositorio** (ni a la rama ni a `main`): se genera y
   se le pasa al usuario directamente (el usuario pidió borrar del historial la
-  que se subió).
+  que se subió). **Para generarla: `tools/apk/generar.sh [destino.apk] [--subir-rama]`**:
+  fusiona `main` en `pruebas-movil` en una copia aparte (los conflictos de `.import`
+  los resuelve con la versión de main y reimporta), exporta, comprueba firma,
+  diálogos y partidas de prueba. Necesita `GODOT`, `APKSIGNER` (o en el PATH) y
+  las variables de firma; en la nube, el almacén de depuración del scratchpad.
 - En la nube no hay SDK de Android de Google: basta un SDK mínimo con `adb`,
   `apksigner` y `zipalign` de apt (`platform-tools/`, `build-tools/35.0.0/`)
   y las plantillas de 4.7 en `~/.local/share/godot/export_templates/4.7.stable/`.
@@ -199,6 +196,11 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   - `godot --headless --import` (dos veces si hay recursos nuevos: la primera puede dar errores de fuentes que desaparecen).
   - `godot --headless --quit-after 200` para ver errores de arranque.
   - Para ver la interfaz: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s <script>.gd`, con un `SceneTree` que cargue la escena, simule entrada (`Input.parse_input_event`) y guarde capturas (`root.get_texture().get_image().save_png`). Revisa las capturas antes de dar algo por bueno.
+- **Todo de una vez: `tools/comprobar.sh`** (importar, arrancar sin errores, pruebas y,
+  si está el editor en local, paridad). Úsalo antes de dar un cambio por bueno.
+- **¿Qué se ha subido?** `tools/git/novedades.sh ["desde"] [rama]` (por defecto, las
+  últimas 24 horas en `main`): commits con fecha, hora y autor, los guardados de
+  los editores web resumidos y las carpetas tocadas.
 - **Pruebas**: `GODOT=/ruta/a/godot tests/ejecutar.sh` (o con un filtro:
   `tests/ejecutar.sh bonds`) tiene que acabar en «fallan: 0» y sin `SCRIPT ERROR`.
   Si tocas un sistema o una pantalla, añade o ajusta su prueba en
