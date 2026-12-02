@@ -254,7 +254,7 @@ incursión ya existían para los cuatro.
 > de hasta 4 (`Battle.ALLIES`); retirada [DEFINIDO por el usuario] al bajar del
 > 35 % de PV del grupo o del 15 % de uno (`Battle.should_retreat`, regla
 > `retreat` de `CombatView`; también antes de un combate); caer entero = vuelta
-> a la entrada perdiendo la incursión (`DungeonScreen._restart_at_entry`);
+> a la entrada perdiendo la incursión (`DungeonRun.restart_at_entry`);
 > escáner `ItemDB.SCANNER` (sustituye al resonador; sin él, *Analizar*
 > bloqueado), en el mapa o, en la segunda entrada, en la entrada; con lo puesto
 > hasta tenerlo (regla `no_restore`); EXP de los que no van según afecto, hasta
@@ -296,7 +296,7 @@ incursión ya existían para los cuatro.
   - los que **caen en un combate** ganan el 60 % de la EXP de ese combate y al
     terminarlo vuelven con 1 PV.
 - **Perder en la mazmorra** [DEFINIDO]: en cualquier momento, si el grupo cae,
-  se vuelve a empezar **desde la entrada** de la mazmorra. Hoy `_lose_run`
+  se vuelve a empezar **desde la entrada** de la mazmorra. Hoy `DungeonRun.lose_run`
   vuelve al último punto de guardado: cambia a la entrada (todo lo ganado en esa
   incursión se pierde y el grupo vuelve a estar como al entrar).
 - **Escáner**: objeto en el mapa a cierta profundidad. Si en la primera no
