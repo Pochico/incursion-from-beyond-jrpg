@@ -402,7 +402,7 @@ src/
   systems/                Lógica sin interfaz: Social, Romance, Lies, Invites, Bonds, Battle, Capture,
                           DayCycle (paso del tiempo), StoryRules (selector de conversaciones)…
   data/                   Tablas *_db.gd, fichas de personajes, mazmorras, mapa y partidas de prueba
-  dialogue/               Diálogos (.dialogue), uno por personaje + general, capitulo1 y mazmorra
+  dialogue/               Diálogos (.dialogue), uno por personaje + general, mazmorra y la historia (capitulo1_*)
   screens/
     titulo/               Menú de inicio
     mundo/                Escenario, HUD, viajes y guion (world_screen) y sus partes por tema:
