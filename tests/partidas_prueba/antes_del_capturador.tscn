@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/partidas_prueba/antes_del_capturador.gd" id="1"]
+
+[node name="AntesDelCapturador" type="Node"]
+script = ExtResource("1")

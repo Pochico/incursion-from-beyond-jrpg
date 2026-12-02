@@ -268,7 +268,7 @@ Dibuja mapas del dungeon crawler sobre un plano por casillas y los convierte en 
 - **Probar mapa [P]**: recorre el mapa en primera persona desde el inicio. W/S avanzar y retroceder, A/D girar 90°, Q/E paso lateral, Espacio abre o cierra la puerta de delante, Esc vuelve al editor. Al chocar con un enemigo (o pulsar Espacio delante) empieza el combate de verdad; si ganas, desaparece. Al entrar en una escalera cambias de planta; en un ascensor, vas a la siguiente planta del hueco (en el juego se elige).
 - **Cmd/Ctrl+Z** deshace (cada trazo es un paso), **Cmd/Ctrl+Shift+Z** rehace y **Cmd/Ctrl+S** guarda en `src/data/mazmorras/<nombre>.json`. Hay un mapa de ejemplo (`ejemplo`): pasillo en L, puerta, sala con un Oni y escalera a una segunda planta con un pasillo y otro enemigo.
 
-### Modo mazmorra en el juego (`src/screens/dungeon/`)
+### Modo mazmorra en el juego (`src/screens/mazmorra/`)
 
 - Al viajar a **La Torre** sale una escena con dos opciones: **«Entrar en la torre»** o **«Pensarlo mejor»** (cue `torre_llegada` en `general.dialogue`). Si te lo piensas, sigues en la Torre y puedes volver a intentarlo con **«Entrar» [E]** en la barra de abajo.
 - Al entrar empieza el **modo mazmorra** (`DungeonScreen`) con la interfaz del combate: cabecera, visor grande con la vista 3D, automapa en el hueco del minimapa, fichas del grupo, comandos (**Usar, Habilidades, Objetos, Escáner, Mapa, Vista, Salir**) y barra de descripción y registro. En pantallas más anchas que 16:9 (móviles) el visor se estira y la columna derecha se pega al borde (también en el combate). El automapa grande se cierra con la **✕** de su esquina.
@@ -390,79 +390,43 @@ assets-game/
 
 ## Estructura
 
+El mapa completo por capas (quién llama a quién, el paso del tiempo, las partes
+de cada pantalla y las pruebas) está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
 ```
 project.godot
-addons/dialogue_manager/  Plugin Dialogue Manager 4.2 (MIT)
-assets/
-  fonts/inter/            Tipografía Inter Display (licencia OFL, ver LICENSE.txt)
-  characters/             Retratos de personajes (PNG con transparencia)
-  backgrounds/            Fondos de ubicación opcionales (<id>.png)
+addons/                   Dialogue Manager 4.2 (MIT) y el complemento de exportación
+assets/                   Fuentes, retratos, fondos, poses, texturas, modelos 3D, música, mapa, móvil
 src/
-  autoload/               Singletons globales
-    app.gd                  Tema por defecto, pantalla completa, versión
-    game_state.gd           Estado de partida: región, fecha, ubicación, fase de la historia, indicadores, guardado
-    story.gd                Puente con los diálogos y selector de conversaciones
-    scene_router.gd         Cambio de pantalla y fundidos
-  data/                   Datos del juego (sin lógica)
-    location_db.gd          Ubicaciones
-    character_db.gd         Personajes
-    item_db.gd              Objetos (curan PV/PM, atacan, cajas con botín, herramientas, tarjetas)
-    texture_formats.gd      Medidas y formatos de textura del dungeon crawler
-  systems/
-    battle.gd               Lógica de combate del grupo contra 1-3 rivales (eventos, sin interfaz)
-    event_log.gd            Registro de acontecimientos: qué pasó y quién lo sabe
-    social.gd               Relaciones, ánimo y cansancio: cómo reaccionan los personajes
-    romance.gd              Citas, parejas y rupturas (GameState.partners)
-    lies.gd                 Mentiras ([#miente=tema]), testigos que cubren o delatan y secretos (GameState.secrets)
-    relation_events.gd      Parejas, rupturas y enfados graves en el registro (ids fijos para `sabe`) y cómo corren las noticias
-  ui/
-    ui_style.gd             Paleta, tipografías y utilidades de dibujo (UIStyle)
-    ui_icons.gd             Iconos vectoriales (chevrons, play, calendario, bocadillo...)
-    components/             Piezas reutilizables de interfaz
-      slant_button.gd         Botón inclinado (lima al seleccionarse)
-      region_header.gd        Cabecera «REGIÓN / LEGANÉS» (variantes mapa/escenario/compacta)
-      date_header.gd          Cabecera de fecha (variantes mapa/escenario)
-      info_bar.gd             Barra de descripción inferior
-      dialogue_box.gd         Caja de diálogo (marco continuo, nombre, texto, Saltar/Auto)
-      pill_button.gd          Botón píldora hexagonal con icono (Saltar / Auto)
-      character_sprite.gd     Personaje con silueta brillante / atenuado
-      hint_bar.gd             Atajos abajo a la derecha «(M) Mapa»
-      key_hint_button.gd      Un atajo clicable
-      name_tag.gd, toast.gd   Etiqueta de nombre y avisos breves
-    shaders/
-      background.gdshader     Fondo con grano, viñeta y destellos
-      character_glow.gdshader Silueta + halo de color de los personajes
+  autoload/               App, GameState (estado y guardado), Story (lo que ven los diálogos), SceneRouter, Music
+  systems/                Lógica sin interfaz: Social, Romance, Lies, Invites, Bonds, Battle, Capture,
+                          DayCycle (paso del tiempo), StoryRules (selector de conversaciones)…
+  data/                   Tablas *_db.gd, fichas de personajes, mazmorras, mapa y partidas de prueba
+  dialogue/               Diálogos (.dialogue), uno por personaje + general, capitulo1 y mazmorra
   screens/
-    title/                  Menú de inicio
-    world/                  Pantalla de juego: escenario, conversación, mapa
-      world_screen.*          Orquesta los modos (intro, explorar, mapa, menú, hablar)
-      location_backdrop.gd    Fondo de ubicación (imagen o generado)
-      conversation_view.gd    Interfaz de conversación + intérprete de guiones
-      interaction_menu.gd     Menú Hablar / Luchar / Ligar (o Examinar, en objetos)
-      map_overlay.gd          Mapa superpuesto (M)
-      map_view.gd             Dibujo del mapa provisional
-      location_banner.gd      Cartel de llegada a una ubicación
-      phone_overlay.gd        Móvil («Terminal»), superpuesto fuera de combate
-      combat/                 Interfaz de combate
-        combat_view.gd          Composición, entrada (comando → opción) y animaciones
-        combatant_card.gd       Ficha del grupo (PV/PM)
-        enemy_plate.gd          Placa del rival
-        attack_fx.gd            Animación de cada tipo de golpe
-        status_badges.gd        Marcas de estados (pastillas, rombos, latido)
-        status_panel.gd         Pantalla de estado de un miembro del grupo
-        mini_map.gd             Minimapa
-        damage_popup.gd         Números de daño/curación
-      talk_indicator.gd       Bocadillo «...» sobre los personajes interactuables
-  dialogue/               Diálogos (.dialogue), uno por personaje + general
-  tools/
-    texture_studio/         Estudio de texturas (suelo, techo, pared)
-    editor_mazmorras/       Editor de mazmorras (rama herramientas/editor-mazmorras; traer.sh)
-    editor_relieve/         Editor de relieve de las texturas
-    editor_dialogos/        Prueba de paridad del editor de diálogos (lado Godot)
+    titulo/               Menú de inicio
+    mundo/                Escenario, HUD, viajes y guion (world_screen) y sus partes por tema:
+                            mundo_tiempo, mundo_tiendas, mundo_mazmorras, mundo_entreno,
+                            mundo_quedadas, mundo_incursiones
+    mazmorra/             Modo mazmorra (dungeon_screen) y sus partes: mazmorra_cautivo, mazmorra_incursion
+    combate/              Interfaz de combate (la usan el mundo y la mazmorra)
+    conversacion/         Interfaz de conversación (la usan el mundo y la mazmorra)
+    movil/                El móvil («Terminal») y la depuración de relaciones
+    mapa/                 Mapa de viaje superpuesto (M)
+  ui/                     UIStyle, iconos, componentes reutilizables y shaders
+  dungeon/                Motor 3D de las mazmorras (lo comparten el juego y el editor)
+  map3d/                  Mapa 3D de Leganés
+  rooms/                  Escenas de cada lugar (sitio de objetos y poses)
+  tools/                  Herramientas en Godot: texture_studio, editor_relieve, editor_mapa
+                          (y editor_mazmorras, en su rama)
+tests/                    Pruebas sin ventana (tests/ejecutar.sh), paridad del editor y
+                          generadores de partidas de prueba
+tools/                    Scripts externos (Python, Node, git…)
 docs/
   index.html              Portada de la web de herramientas
-  editor-dialogos/        Editor de diálogos web (rama herramientas/editor-dialogos; traer.sh)
+  arquitectura.md         Mapa del código por capas
   diseno/                 Documentos de diseño de mecánicas
+  pruebas/                Página del juego de pruebas (la web la exporta la publicación)
   ui/referencias/         Referencias visuales de cada interfaz
   capturas/               Capturas del estado actual
 ```

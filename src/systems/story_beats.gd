@@ -3,7 +3,7 @@ extends RefCounted
 ## Sucesos de guion (ChapterDB.BEATS): momentos de la historia que saltan solos
 ## cuando se cumplen sus condiciones, en vez de en un sitio fijo del código.
 ## La pantalla pregunta en cada ocasión (`check`) y, si toca uno, lo reproduce
-## (WorldScreen._run_beat). Cada suceso pasa una vez (flag `suceso:<id>`).
+## (WorldIncursions.run_beat). Cada suceso pasa una vez (flag `suceso:<id>`).
 ##
 ## Condiciones de un suceso (todas opcionales):
 ##   phase / before_phase  desde esa fase / antes de esa fase

@@ -1,0 +1,34 @@
+extends Prueba
+## Invitaciones a planes: contestar y plantar.
+
+const PLAN := "lago_yuna"   # día 4, de día, lo propone Yuna por mensaje
+
+
+func _al_dia(dia: int, franja: int) -> void:
+	GameState.advance_days(dia - GameState.day_number())
+	GameState.time_slot = franja
+
+
+func prueba_decir_que_si() -> void:
+	var antes := Social.value("yuna", "ren", "afecto")
+	Invites.answer(PLAN, "si")
+	ok(Invites.said_yes(PLAN), "queda apuntado que dijo que sí")
+	ok(Invites.answered(PLAN), "queda contestado")
+	ok(Social.value("yuna", "ren", "afecto") > antes, "a Yuna le gusta que digas que sí")
+
+
+func prueba_plantar_tiene_reproche() -> void:
+	Invites.answer(PLAN, "si")
+	_al_dia(4, GameState.TIME_SLOTS.size() - 1)   # de noche: el plan ya pasó
+	var antes := Social.value("yuna", "ren", "confianza")
+	var quienes := Invites.check_missed()
+	ok("yuna" in quienes, "Yuna escribe por el plantón")
+	ok(Social.value("yuna", "ren", "confianza") < antes, "baja la confianza")
+	igual(Invites.reproach_for("yuna"), PLAN, "queda el reproche pendiente")
+	igual(Invites.check_missed().size(), 0, "el mismo plantón no se cuenta dos veces")
+
+
+func prueba_decir_que_no_no_es_plantar() -> void:
+	Invites.answer(PLAN, "no")
+	_al_dia(4, GameState.TIME_SLOTS.size() - 1)
+	igual(Invites.check_missed().size(), 0, "si dijiste que no, no hay plantón")

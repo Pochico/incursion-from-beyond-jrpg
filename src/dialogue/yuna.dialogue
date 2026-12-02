@@ -366,13 +366,13 @@ else
 # cuando: hablar, flag pareja_yuna, no hoy >= 2
 % Yuna: Hola, novio. (Lo dice bajito, como si fuera una palabrota.)
 % Yuna: Te he guardado media napolitana. La otra media me la he comido pensando en ti. Cuenta.
-% Yuna: Kenji todavía no me mira a la cara. Ya se le pasará. Creo.
+% Yuna: Kenji todavía no me mira a la cara. Espero que se le pase pronto...
 - Me alegro de verte. [#cariñoso]
-	Yuna: Ya. Se te nota. Tienes cara de tonto.
+	Yuna: Ya. Se te nota todo en la carita. No se te da bien guardarte nada.
 	$> Story.change("yuna", "afecto", 2)
 - Yuna, creo que deberíamos dejarlo. [#franco]
-	Yuna: (Se queda mirándote.) ¿En serio? ¿Después de todo?
-	Yuna: Vale. Vale. Vete, Ren. Vete antes de que diga algo de lo que me arrepienta.
+	Yuna: (Se queda mirándote.) ¿En serio? ¿Después de todo? [#cara=incomodo]
+	Yuna: Vale. Vale. Vete, Ren. Vete a tomar por culo. Después de lo que hice... Qué puta mierda. [#cara=enfado]
 	$> Story.break_up_with("yuna")
 - Estoy cansado, luego hablamos. [#evasivo]
 	Yuna: Siempre luego. Apúntatelo, que «luego» llega.
@@ -479,7 +479,7 @@ else
 ~ yuna_movil_plantado
 if Story.plan_reply() == "perdon"
 	Ren: Lo siento, Yuna. De verdad.
-	Yuna: Vale. Gracias por escribir. Muchos no lo hacen.
+	Yuna: Vale. Bueno, gracias por disculparte, pero espero que no se convierta en costumbre.
 elif Story.plan_reply() == "otro"
 	Ren: Estaba en {{Story.other_plan_title()}}. Tenía que haberte avisado.
 	Yuna: Sí. Con un mensaje me valía, Ren. No soy difícil.

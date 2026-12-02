@@ -742,7 +742,7 @@ else
 	Rika: Lo de {{Story.plan_title()}}. Dijiste que venías. Y yo me lo creí.
 if Story.other_plan_title() != ""
 	Rika: Y estabas en {{Story.other_plan_title()}}. Me lo han contado. Leganés es un pañuelo, Ren.
-- Lo siento muchísimo. [#franco, #conciliador]
+- Lo siento muchísimo.
 	Rika: Vale. Medio perdonado. La otra mitad, con un bubble tea.
 	$> Story.change("rika", "resentimiento", -2)
 - No es para tanto. [#provocador]

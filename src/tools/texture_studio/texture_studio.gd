@@ -17,7 +17,7 @@ extends Control
 ## menú de inicio (botón «Estudio de texturas», solo al ejecutar desde el editor).
 
 const SHADER := preload("res://src/tools/texture_studio/texture_studio.gdshader")
-const TITLE_SCREEN := "res://src/screens/title/title_screen.tscn"
+const TITLE_SCREEN := "res://src/screens/titulo/title_screen.tscn"
 const SIDEBAR_W := 540.0
 
 const REPEAT_LABELS := ["No", "Horizontal", "Horizontal y vertical"]

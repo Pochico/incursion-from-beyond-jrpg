@@ -1,6 +1,6 @@
 class_name Training
 ## Entrenar estadísticas (datos en TrainingDB). Devuelve resultados; la vista
-## (WorldScreen._run_training) reproduce la escena y los avisos.
+## (WorldTraining.run_training) reproduce la escena y los avisos.
 ##
 ## Flags: `entreno_visto:<actividad>` (ya la descubrió) y
 ## `entreno_semana:<estadística>` = semana en la que se entrenó por última vez.
