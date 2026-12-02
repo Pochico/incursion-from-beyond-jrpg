@@ -22,3 +22,49 @@ func preparar() -> void:
 	GameState.new_game()
 	GameState.intro_done = true
 	GameState.story_step = ""
+
+
+# --- Ayudas para pruebas con pantallas ------------------------------------------------
+
+var _pulsando := false
+
+
+func arbol() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+## Carga una partida guardada (JSON) como si la hubiera guardado el jugador.
+func cargar_partida(ruta: String) -> void:
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(FileAccess.get_file_as_string(ruta))
+	f.close()
+	GameState.load_game()
+
+
+## Un «dedo» que pulsa aceptar cada pocos fotogramas hasta `soltar()`: pasa las
+## conversaciones y elige la primera opción.
+func pulsar() -> void:
+	_pulsando = true
+	var n := 0
+	while _pulsando:
+		n += 1
+		if n % 6 == 0:
+			for pressed in [true, false]:
+				var e := InputEventAction.new()
+				e.action = "ui_accept"
+				e.pressed = pressed
+				Input.parse_input_event(e)
+		await arbol().process_frame
+
+
+func soltar() -> void:
+	_pulsando = false
+
+
+## Espera a que `estado.hecho` sea true o a que pasen `frames` fotogramas.
+func esperar(estado: Dictionary, frames := 3000) -> bool:
+	for i in frames:
+		if estado.hecho:
+			return true
+		await arbol().process_frame
+	return false

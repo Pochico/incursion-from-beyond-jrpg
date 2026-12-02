@@ -344,7 +344,7 @@ const PLANS := {
 }
 
 ## Sucesos de guion (StoryBeats): saltan solos cuando se cumplen sus condiciones.
-## Qué pasa en cada uno lo decide WorldScreen._run_beat.
+## Qué pasa en cada uno lo decide WorldIncursions.run_beat.
 const BEATS := {
 	# Primera incursión: desde el día 8, cuando Ren está a solas con uno de su
 	# grupo (hablando con él en un sitio donde no hay nadie más, o al terminar un

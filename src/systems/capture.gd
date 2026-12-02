@@ -16,7 +16,7 @@ extends RefCounted
 ## más acabar el combate y el grupo la deja en la sala de la terminal
 ## (`leave_captive`, flag CAPTIVE_FLAG) hasta la siguiente incursión, en la que
 ## la interrogarán (cue `cautivo_interrogar`). Fuera de la grieta, la escena sale
-## al volver a la calle (WorldScreen._first_capture_scene).
+## al volver a la calle (WorldShops.first_capture_scene).
 
 const ITEM := "capturador"
 const REPAIR_HOME := 3000

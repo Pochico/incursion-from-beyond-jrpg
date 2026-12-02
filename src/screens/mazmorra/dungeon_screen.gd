@@ -112,8 +112,13 @@ var _comment_gen := 0
 var _last_pos := Vector3i(0, 0, -999)    ## (x, y, planta) de la última casilla
 var _remarked := {}                      ## criaturas y paredes falsas ya comentadas
 
+## Partes de la pantalla por tema (src/screens/mazmorra/).
+var cautivo: DungeonCaptive   ## la criatura capturada y las charlas dentro
+var incursion: DungeonRun     ## salir, guardar, extracción y perder lo ganado
 
 func _ready() -> void:
+	cautivo = DungeonCaptive.new(self)
+	incursion = DungeonRun.new(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_map_id = LocationDB.get_location(GameState.location_id).get("dungeon_map", "torre")
 	_rift = not GameState.expedition.is_empty()
@@ -132,10 +137,10 @@ func _ready() -> void:
 		_companion = CharacterDB.COMPANIONS.pick_random()   # con sus habilidades de la ficha
 		_party = [_companion]
 	_next_idle = randi_range(IDLE_STEPS.x, IDLE_STEPS.y)
-	_place_captive()
+	cautivo.place_captive()
 	_explorer.setup(_map, GameState.dungeon_state(_map_id))
 	DungeonLook.apply(_view, _explorer)
-	_mark_run_start()
+	incursion.mark_run_start()
 	_entry = _run_start.duplicate(true)
 	_charges = ItemDB.charges(ItemDB.SCANNER)
 	_was_extraction = _explorer.at_extraction()
@@ -154,7 +159,7 @@ func _ready() -> void:
 func _find_scanner_at_entry() -> void:
 	await get_tree().create_timer(2.0).timeout
 	GameState.add_item(ItemDB.SCANNER)
-	_mark_run_start()
+	incursion.mark_run_start()
 	_entry = _run_start.duplicate(true)
 	_charges = ItemDB.charges(ItemDB.SCANNER)
 	var who: String = _party.pick_random() if not _party.is_empty() else ""
@@ -188,12 +193,12 @@ func _build() -> void:
 	_explorer.level_changed.connect(func(_l: int) -> void:
 		queue_redraw()
 		_on_moved()
-		_first_visit_xp())
+		incursion.first_visit_xp())
 	_explorer.message.connect(_log)
 	_explorer.pulse_finished.connect(_on_pulse_finished)
-	_explorer.save_point_used.connect(func(_c: Vector2i) -> void: _use_save_point())
+	_explorer.save_point_used.connect(func(_c: Vector2i) -> void: incursion.use_save_point())
 	_explorer.elevator_entered.connect(_choose_floor)
-	_explorer.captive_spoken.connect(_talk_to_captive)
+	_explorer.captive_spoken.connect(cautivo.talk_to_captive)
 	_explorer.encounter.connect(_on_encounter)
 	_explorer.item_taken.connect(func(id: String, _n: int) -> void:
 		if id == Capture.ITEM:
@@ -205,7 +210,7 @@ func _build() -> void:
 	_explorer.noticed.connect(func(kind: String) -> void:
 		_comment(kind, 1.6 if kind == "secret_found" else 1.3, kind == "secret_found")
 		if kind == "secret_found":
-			_explore_xp(ProgressionDB.secret_xp(_map.creature_level()), "Pasadizo descubierto"))
+			incursion.explore_xp(ProgressionDB.secret_xp(_map.creature_level()), "Pasadizo descubierto"))
 
 	# Capa sobre el visor: recuadro de lo de delante, registro y clics.
 	_fx = Control.new()
@@ -471,11 +476,11 @@ func _on_command(id: String) -> void:
 		"exit":
 			_clear_options()
 			if _explorer.at_extraction():
-				_add_option("Salir con lo conseguido", _exit.bind(true))
+				_add_option("Salir con lo conseguido", incursion.exit.bind(true))
 				_add_option("Seguir explorando", _clear_options)
 				_log("Zona de extracción segura: te llevas todo lo que has conseguido.")
 			else:
-				_ask_exit()
+				incursion.ask_exit()
 
 
 func _next_look() -> void:
@@ -805,7 +810,7 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 			_log("No estáis para pelear. Os retiráis.")
 		await get_tree().create_timer(2.4).timeout
 		_busy = false
-		_exit(true)
+		incursion.exit(true)
 		return
 	var ally_skills := _companion_skills
 	if CharacterDB.is_enemy(enemy_id) and not GameState.first_creature_fight_done:
@@ -828,10 +833,10 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 	if retreated:   # retirada: fuera, sin perder lo ganado
 		_combat.visible = false
 		_busy = false
-		_exit(true)
+		incursion.exit(true)
 		return
 	if wiped:
-		await _restart_at_entry()
+		await incursion.restart_at_entry()
 		return
 	await SceneRouter.fade_out(0.25)
 	_combat.visible = false
@@ -850,7 +855,7 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 		await _explorer.act("back")
 	queue_redraw()
 	if Capture.pending_scene() != "":
-		await _first_capture_here()   # la criatura habla; se queda en la sala segura
+		await cautivo.first_capture_here()   # la criatura habla; se queda en la sala segura
 	_busy = false
 	_on_moved()
 	if not (won and _explorer.drop_at(cell) != ""):   # que se lea lo que ha soltado
@@ -859,85 +864,6 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 
 # --- La criatura capturada ------------------------------------------------------------------
 
-## Primera captura, aún dentro: la criatura habla desde el capturador y pide
-## clemencia (`primera_captura`). El grupo la deja en la sala de la terminal
-## (punto de guardado) hasta la siguiente incursión y aparece allí con ella.
-func _first_capture_here() -> void:
-	var creature := Capture.pending_scene()
-	await _play_talk(Story.cue("primera_captura"), creature)
-	Capture.scene_done()
-	var spot := _safe_room_spot()
-	if spot.is_empty():
-		return
-	Capture.leave_captive(creature, _map_id, spot.level, spot.cell)
-	_map.floors[spot.level].things[spot.cell] = {"type": DungeonMap.CAPTIVE, "enemy": creature}
-	await SceneRouter.fade_out(0.4)
-	_explorer.relocate(spot.level, spot.stand, spot.facing)
-	await SceneRouter.fade_in(0.4)
-	_log("Dejáis a %s en la sala de la terminal, dentro del capturador. Volveréis a por respuestas." % CharacterDB.display_name(creature))
-
-
-## Conversación dentro de la mazmorra, con el grupo como presentes y la vista detrás oscurecida.
-func _play_talk(entry: Dictionary, npc: String) -> void:
-	GameState.scene_cast = _party.duplicate()
-	_talk_shade.visible = true
-	await _talk.play(entry, npc)
-	_talk_shade.visible = false
-	GameState.scene_cast = []
-
-
-## Sitio en la sala segura (la del punto de guardado; si no hay, la entrada):
-## {level, cell (la criatura), stand (donde se queda el grupo), facing}.
-func _safe_room_spot() -> Dictionary:
-	var anchor := {}
-	for i in _map.floors.size():
-		for c: Vector2i in _map.floors[i].things:
-			if _map.floors[i].things[c].type == DungeonMap.SAVE and (anchor.is_empty() or i == _map.level):
-				anchor = {"level": i, "cell": c}
-	if anchor.is_empty():
-		anchor = {"level": _map.start_level, "cell": _map.start}
-	var keep := _map.level
-	_map.set_level(anchor.level)
-	var found := {}
-	var seen := {anchor.cell: true}
-	var queue: Array = [anchor.cell]
-	while not queue.is_empty() and found.is_empty():
-		var c: Vector2i = queue.pop_front()
-		for d in 4:
-			var n: Vector2i = c + DungeonMap.DIRS[d]
-			if seen.has(n) or not _map.can_cross(c, d):
-				continue
-			seen[n] = true
-			queue.append(n)
-			# La criatura en `n` y el grupo en `c`, mirándola (los dos sitios libres).
-			if not _map.things.has(n) and not _map.is_extraction(n) and not _map.things.has(c) and c != anchor.cell:
-				found = {"level": anchor.level, "cell": n, "stand": c, "facing": d}
-				break
-	_map.set_level(keep)
-	return found
-
-
-## Al entrar: si dejaron aquí a la criatura capturada, sale en su sitio.
-func _place_captive() -> void:
-	var c := Capture.captive_in(_map_id)
-	if c.is_empty() or int(c.level) >= _map.floors.size():
-		return
-	var cell := Vector2i(int(c.cell[0]), int(c.cell[1]))
-	_map.floors[int(c.level)].things[cell] = {"type": DungeonMap.CAPTIVE, "enemy": c.id}
-
-
-## Hablar con la criatura cautiva: el mismo día, espera; en otra incursión, el
-## interrogatorio (`cautivo_interrogar`).
-func _talk_to_captive(creature: String, _cell: Vector2i) -> void:
-	if _busy:
-		return
-	_busy = true
-	var c := Capture.captive_in(_map_id)
-	var later := not c.is_empty() and GameState.day_number() > int(c.get("day", 0))
-	await _play_talk(Story.cue("cautivo_interrogar" if later else "cautivo_espera"), creature)
-	_busy = false
-	_on_moved()
-
 
 ## «Imp», «Imp y Engendro», «Imp, Imp y Engendro».
 static func _group_name(ids: Array) -> String:
@@ -945,113 +871,6 @@ static func _group_name(ids: Array) -> String:
 	if names.size() == 1:
 		return names[0]
 	return ", ".join(names.slice(0, -1)) + " y " + names.back()
-
-
-## EXP por explorar para el grupo (y la parte del resto de compañeros).
-func _explore_xp(amount: int, what: String) -> void:
-	var results := GameState.grant_xp([CharacterDB.PROTAGONIST] + _party, amount)
-	var ups := GameState.level_up_text(results)
-	_refresh_party()
-	await get_tree().create_timer(2.6).timeout
-	if not is_inside_tree():
-		return
-	_log("%s: + %d EXP.%s" % [what, amount, ("  " + ups) if ups != "" else ""])
-
-
-## Primera vez en una planta (en esta partida): EXP por explorar.
-func _first_visit_xp() -> void:
-	var seen: Dictionary = _explorer.state.get_or_add("xp_floors", {})
-	var k := str(_map.level)
-	if seen.has(k) or _map.level == _map.start_level:
-		return
-	seen[k] = true
-	_explore_xp(ProgressionDB.new_floor_xp(_map.creature_level()), "Planta nueva")
-
-
-## Fuera de una zona de extracción: aviso antes de salir.
-func _ask_exit() -> void:
-	_busy = true
-	var ok := await ConfirmPopup.ask(self, "¿Salir de %s?" % _place_name(),
-			EXIT_WARNING, "Salir", "Continuar explorando")
-	_busy = false
-	if ok:
-		_exit(false)
-	else:
-		_log("Sigues explorando. Busca una zona de extracción (círculo cian) o vuelve a la entrada.")
-
-
-## Vuelta a la calle: salir de la mazmorra cuenta como una actividad (pasa la franja).
-## Sin `extracted`, se pierde lo conseguido en la incursión.
-func _exit(extracted: bool) -> void:
-	if _busy:
-		return
-	_busy = true
-	_clear_options()
-	if not extracted:
-		_lose_run()
-	if _rift:
-		# Primera exploración hecha; con el escáner fuera, la fase siguiente (se abre el Pidl).
-		if GameState.item_count(ItemDB.SCANNER) > 0 and not GameState.phase_at_least("escaner"):
-			GameState.set_phase("escaner")
-		elif not GameState.phase_at_least("exploracion_1"):
-			GameState.set_phase("exploracion_1")
-		if Capture.has_device() and GameState.phase_at_least("escaner") and not GameState.phase_at_least("captura"):
-			GameState.set_phase("captura")   # sale de la grieta con el capturador
-		GameState.expedition = []
-	# Sale una franja más tarde (los mensajes de esa franja los anuncia el mundo al volver).
-	if GameState.slot_id() != "noche":
-		GameState.advance_slot()
-	GameState.save_game()
-	SceneRouter.go_to(WORLD_SCREEN)
-
-
-## Lo conseguido hasta ahora queda a salvo: al entrar y en cada punto de guardado.
-func _mark_run_start() -> void:
-	_run_start = {"inventory": GameState.inventory.duplicate(), "money": GameState.money,
-		"taken": _explorer.state.taken.duplicate(), "defeated": _explorer.state.defeated.duplicate()}
-
-
-## Punto de guardado: asegura lo conseguido (ya no se pierde al salir sin
-## extraer) y guarda la partida.
-func _use_save_point() -> void:
-	if _busy:
-		return
-	_mark_run_start()
-	GameState.save_game()
-	_log("Conectas el móvil a la terminal. Partida guardada: lo que llevas ya está a salvo.")
-
-
-## Deshace lo ganado desde que se entró (o desde el último punto de guardado): lo
-## que haya de más en el inventario y el dinero vuelve a lo que había (lo gastado
-## no se recupera) y los objetos cogidos vuelven a la mazmorra. Puertas, palancas,
-## criaturas vencidas y mapa siguen igual, salvo las criaturas que soltaron algo:
-## vuelven, para poder ganarlo otra vez.
-func _lose_run() -> void:
-	var before: Dictionary = _run_start.inventory
-	for id: String in GameState.inventory.keys():
-		GameState.inventory[id] = mini(GameState.inventory[id], before.get(id, 0))
-	GameState.money = mini(GameState.money, _run_start.money)
-	_explorer.restore_items(_run_start.taken)
-	_explorer.restore_drops(_run_start.defeated)
-
-
-## El grupo ha caído: de vuelta a la entrada como al entrar (se pierde todo lo
-## de esta incursión, también lo asegurado en puntos de guardado) y con la vida llena.
-func _restart_at_entry() -> void:
-	await SceneRouter.fade_out(0.25)
-	_run_start = _entry.duplicate(true)
-	_lose_run()
-	_vitals = {}
-	_explorer.setup(_map, GameState.dungeon_state(_map_id))
-	DungeonLook.apply(_view, _explorer)
-	_charges = ItemDB.charges(ItemDB.SCANNER) if GameState.item_count(ItemDB.SCANNER) > 0 else 0
-	_refresh_party()
-	_combat.visible = false
-	await SceneRouter.fade_in(0.25)
-	queue_redraw()
-	_busy = false
-	_log("Os despertáis en la entrada. Todo lo de esta incursión se ha perdido.")
-	_on_moved()
 
 
 # --- Registro -------------------------------------------------------------------------------

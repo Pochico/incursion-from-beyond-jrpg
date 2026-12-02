@@ -1,0 +1,46 @@
+extends Prueba
+## Flujo real del mundo, sin nadie delante: un «dedo» pulsa aceptar cada pocos
+## fotogramas para pasar las conversaciones y elegir la primera opción. Recorre
+## las partes de WorldScreen (tiempo, tiendas, mazmorras, incursiones). Si algo
+## se rompe, Godot escribe un «SCRIPT ERROR» y tests/ejecutar.sh falla.
+
+const PARTIDA := "res://src/data/partidas_prueba/antes_del_capturador.json"
+const MUNDO := "res://src/screens/mundo/world_screen.tscn"
+
+
+func preparar() -> void:
+	cargar_partida(PARTIDA)
+
+
+func prueba_un_dia_y_un_combate() -> void:
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()
+	# Consultas de las partes.
+	ok(w.grieta.has_rift(), "en Colinas con la grieta, «La grieta» está disponible")
+	ok(not w.tiendas.can_repair_here(), "fuera de casa no se repara el capturador")
+	igual(w.tiendas.shop_here(), "", "en Colinas no hay tienda")
+	w._refresh_hints()
+	# Pasar la franja y dormir hasta mañana (con la intro del día siguiente).
+	var dia := GameState.day_number()
+	w.tiempo.pass_time()
+	igual(GameState.slot_id(), "tarde", "una actividad pasa del día a la tarde")
+	var estado := {"hecho": false}
+	var dormir := func() -> void:
+		await w.tiempo.go_to_next_morning("dormir")
+		estado.hecho = true
+	dormir.call()
+	ok(await esperar(estado), "dormir termina (pasando las escenas)")
+	igual(GameState.day_number(), dia + 1, "es el día siguiente")
+	# Un combate en la calle.
+	var pelea := {"hecho": false, "gana": false}
+	var luchar := func() -> void:
+		pelea.gana = await w.incursiones.run_combat("turbina", "kenji")
+		pelea.hecho = true
+	luchar.call()
+	ok(await esperar(pelea), "el combate termina pulsando aceptar")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame

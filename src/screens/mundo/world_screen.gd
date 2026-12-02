@@ -1,3 +1,4 @@
+class_name WorldScreen
 extends Control
 ## Pantalla de juego principal.
 ##
@@ -60,9 +61,22 @@ var _hint_toast: Toast
 var _phone: PhoneOverlay
 var _room_tween: Tween
 var _cast_tween: Tween
+## Partes de la pantalla por tema (cada una en su archivo de src/screens/mundo/).
+var tiempo: WorldTime              ## paso del tiempo, dormir, la mañana y los avisos
+var tiendas: WorldShops            ## tiendas y capturador
+var grieta: WorldDungeons          ## entradas a la grieta y a La Torre
+var entreno: WorldTraining         ## entrenar en el sitio
+var quedadas: WorldOutings         ## quedar para un plan y pedir citas
+var incursiones: WorldIncursions   ## combates e incursiones en la calle
 
 
 func _ready() -> void:
+	tiempo = WorldTime.new(self)
+	tiendas = WorldShops.new(self)
+	grieta = WorldDungeons.new(self)
+	entreno = WorldTraining.new(self)
+	quedadas = WorldOutings.new(self)
+	incursiones = WorldIncursions.new(self)
 	Story.stage = self
 	tree_exiting.connect(func() -> void:
 		if Story.stage == self:
@@ -111,8 +125,8 @@ func _ready() -> void:
 		_enter_explore()
 		_banner.play(LocationDB.display_name(GameState.location_id), "Región · %s" % GameState.region_name)
 		_show_objective(false)
-		_announce_plans()
-		_first_capture_scene()
+		tiempo.announce_plans()
+		tiendas.first_capture_scene()
 	else:
 		_play_intro()
 
@@ -175,194 +189,19 @@ func _refresh_hints() -> void:
 	]
 	if LocationDB.is_dungeon(GameState.location_id):
 		items.append({"id": "dungeon", "key": "E", "label": "Entrar"})
-	if _has_rift():
+	if grieta.has_rift():
 		items.append({"id": "rift", "key": "G", "label": "La grieta"})
 	var activity := Training.available_at(GameState.location_id)
 	if activity != "":
 		items.append({"id": "train", "key": "F", "label": TrainingDB.activity(activity).name})
-	if _shop_here() != "":
-		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if _shop_here() == Merchants.SHOP else "Comprar"})
-	if _can_repair_here():
+	if tiendas.shop_here() != "":
+		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if tiendas.shop_here() == Merchants.SHOP else "Comprar"})
+	if tiendas.can_repair_here():
 		items.append({"id": "repair", "key": "R", "label": "Reparar capturador"})
 	_hint_bar.set_items(items)
 
 
-## En casa, con el capturador descargado (Capture).
-func _can_repair_here() -> bool:
-	return GameState.location_id == LocationDB.HOME and Capture.needs_repair()
-
-
-## Reparar el capturador en casa: dinero y una franja del día.
-func _repair_capturer() -> void:
-	mode = Mode.MENU
-	_set_cast_interactive(false)
-	var ok := await ConfirmPopup.ask(self, "Reparar el capturador",
-			"Te pasas un buen rato con el soldador. Cuesta ¥ %s en piezas y una franja del día." % UIStyle.format_money(Capture.REPAIR_HOME),
-			"Reparar", "Ahora no", UIStyle.LIME)
-	if ok:
-		var problem := Capture.repair_home()
-		if problem != "":
-			Toast.show_in(self, problem, UIStyle.RED, 3.0, 250.0)
-		else:
-			Toast.show_in(self, "Capturador reparado: vuelve a tener carga", UIStyle.LIME, 4.0, 250.0)
-			if GameState.slot_id() != "noche":
-				_pass_time()
-			GameState.save_game()
-			_refresh_hints()
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_update_empty_hint()
-
-
-## Pedirle a `who` que lleve el capturador a reparar: el doble, listo mañana.
-func _ask_repair(who: String) -> void:
-	mode = Mode.MENU
-	var ok := await ConfirmPopup.ask(self, "Que %s lo lleve a arreglar" % CharacterDB.display_name(who),
-			"Cuesta ¥ %s (el doble que en casa), pero no pierdes tiempo. Te lo devuelve mañana por la mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND),
-			"Dárselo", "Ahora no", UIStyle.LIME)
-	if ok:
-		var problem := Capture.ask_repair(who)
-		Toast.show_in(self, problem if problem != "" else "%s se lleva el capturador" % CharacterDB.display_name(who),
-				UIStyle.RED if problem != "" else UIStyle.LIME, 3.5, 250.0)
-		if problem == "":
-			GameState.save_game()
-			_refresh_hints()
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_focus_character(who)
-
-
-## Primera captura: al volver a la calle, la criatura habla desde el capturador.
-func _first_capture_scene() -> void:
-	var creature := Capture.pending_scene()
-	if creature == "" or not Story.has_cue("primera_captura"):
-		return
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	_show_hud(false)
-	Capture.scene_done()
-	await _conversation.play(Story.cue("primera_captura"), creature)
-	GameState.save_game()
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_update_empty_hint()
-
-
-## Colinas desde la fase `grieta` (LocationDB `from_phase` → `rift`).
-func _has_rift() -> bool:
-	return LocationDB.get_location(GameState.location_id).get("rift", false)
-
-
-## «La grieta»: mirarla (cue `grieta_mirar`). Si Ren ha avisado por el móvil a
-## alguien (RiftCall) y decide entrar (flag Pressure.DECIDED en la escena), entra
-## con los avisados: _enter_rift.
-func _look_at_rift() -> void:
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	_fade_cast(false, 0.25)
-	_show_hud(false)
-	GameState.set_flag(Pressure.DECIDED, false)
-	await _conversation.play(Story.cue("grieta_mirar"), "")
-	if GameState.get_flag(Pressure.DECIDED) and await _enter_rift():
-		return
-	_fade_cast(true, 0.25)
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-
-
-## Entrar en la grieta desde Colinas. Normalmente con los que Ren ha avisado por
-## el móvil (RiftCall). `forced` = el día límite: el grupo se planta en casa y se
-## elige equipo allí mismo (TeamPicker, ChapterDB.EXPEDITION), sin «Ahora no».
-func _enter_rift(forced: bool = false) -> bool:
-	var team: Variant = RiftCall.called()
-	if forced:
-		var who: Array = ChapterDB.EXPEDITION.filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
-		team = await TeamPicker.ask(self, who, ChapterDB.EXPEDITION_SIZE, false)
-	if team == null or (team as Array).is_empty():
-		GameState.set_flag(Pressure.DECIDED, false)
-		return false
-	RiftCall.clear()
-	GameState.set_flag(Pressure.DECIDED)
-	GameState.expedition = team
-	GameState.location_id = "plaza"
-	GameState.save_game()
-	SceneRouter.go_to(DUNGEON_SCREEN)
-	return true
-
-
-# --- Tiendas (ShopDB) -------------------------------------------------------------------
-
-## Tienda del sitio ("" si no hay o hay un paso de la historia en curso): la de
-## la ubicación (el Pidl) o Wez y Delta si están ahora (Merchants).
-func _shop_here() -> String:
-	if GameState.story_step != "":
-		return ""
-	if Merchants.here_now():
-		return Merchants.SHOP
-	return LocationDB.get_location(GameState.location_id).get("shop", "")
-
-
-func _open_shop() -> void:
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	var shop := _shop_here()
-	if shop == Merchants.SHOP:
-		# Wez y Delta: la primera vez se presentan; venden armas para el grupo.
-		_show_hud(false)
-		var first: bool = not GameState.get_flag(Merchants.MET)
-		await _conversation.play(Story.cue("wez_delta_presentacion" if first else "wez_delta_vuelven"), "")
-		GameState.set_flag(Merchants.MET)
-		await ShopPanel.open(self, shop, Merchants.carriers())
-		await _conversation.play(Story.cue("wez_delta_despedida"), "")
-		_show_hud(true)
-		_refresh_hints()
-	else:
-		await ShopPanel.open(self, shop)
-	GameState.save_game()
-	queue_redraw()
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-
-
-# --- Entrenamiento (Training) ----------------------------------------------------------
-
-## Hace la actividad del sitio, solo o con `partner`: su escena (la primera vez,
-## la de descubrirla) y lo que sube.
-func _run_training(activity_id: String, partner: String = "") -> void:
-	var a := TrainingDB.activity(activity_id)
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	_empty_hint.visible = false
-	_show_hud(false)
-	var first := not Training.discovered(activity_id)
-	var cue: String = a.cue + ("_descubre" if first else "")
-	Story.companion = partner
-	GameState.scene_cast = [partner] if partner != "" else []
-	_fade_cast(false, 0.25)   # quien entrena con Ren sale en el retrato de la conversación
-	await _conversation.play(Story.cue(cue), partner)
-	GameState.scene_cast = []
-	Story.companion = ""
-	var result := Training.perform(activity_id, partner)
-	var stat: String = TrainingDB.STAT_NAMES[a.stat]
-	if result.first:
-		Toast.show_in(self, "Lo tendrás en cuenta: %s puede subir tu %s (una vez por semana)" % [a.name, stat], UIStyle.VIOLET, 5.0, 250.0)
-	elif result.repeated:
-		Toast.show_in(self, "Esta semana ya has entrenado %s" % stat, UIStyle.VIOLET, 4.0, 250.0)
-	else:
-		var names: Array = result.gained.keys().map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(self, "%s +%d · %s" % [stat, TrainingDB.STAT_GAIN, ", ".join(names)], UIStyle.LIME, 5.0, 250.0)
-	if GameState.slot_id() != "noche":
-		_pass_time()
-	_spawn_cast()
-	_fade_cast(true, 0.25)
-	GameState.save_game()
-	_show_hud(true)
-	_refresh_hints()
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_update_empty_hint()
+# --- Atajos de la barra de teclas ----------------------------------------------------
 
 
 func _on_hint_pressed(id: String) -> void:
@@ -370,15 +209,15 @@ func _on_hint_pressed(id: String) -> void:
 		return
 	match id:
 		"dungeon":
-			_dungeon_entrance()
+			grieta.dungeon_entrance()
 		"rift":
-			_look_at_rift()
+			grieta.look_at_rift()
 		"train":
-			_run_training(Training.available_at(GameState.location_id))
+			entreno.run_training(Training.available_at(GameState.location_id))
 		"shop":
-			_open_shop()
+			tiendas.open_shop()
 		"repair":
-			_repair_capturer()
+			tiendas.repair_capturer()
 		"map":
 			_open_map()
 		"phone":
@@ -413,19 +252,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				SceneRouter.go_to(TITLE_SCREEN)
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_E and LocationDB.is_dungeon(GameState.location_id):
-				_dungeon_entrance()
+				grieta.dungeon_entrance()
 			elif event is InputEventKey and event.pressed and not event.echo \
-					and (event as InputEventKey).physical_keycode == KEY_G and _has_rift():
-				_look_at_rift()
+					and (event as InputEventKey).physical_keycode == KEY_G and grieta.has_rift():
+				grieta.look_at_rift()
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_F and Training.available_at(GameState.location_id) != "":
-				_run_training(Training.available_at(GameState.location_id))
+				entreno.run_training(Training.available_at(GameState.location_id))
 			elif event is InputEventKey and event.pressed and not event.echo \
-					and (event as InputEventKey).physical_keycode == KEY_C and _shop_here() != "":
-				_open_shop()
+					and (event as InputEventKey).physical_keycode == KEY_C and tiendas.shop_here() != "":
+				tiendas.open_shop()
 			elif event is InputEventKey and event.pressed and not event.echo \
-					and (event as InputEventKey).physical_keycode == KEY_R and _can_repair_here():
-				_repair_capturer()
+					and (event as InputEventKey).physical_keycode == KEY_R and tiendas.can_repair_here():
+				tiendas.repair_capturer()
 			elif (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")) \
 					and get_viewport().gui_get_focus_owner() == null:
 				_focus_character(_first_character())
@@ -493,38 +332,14 @@ func _travel(location_id: String) -> void:
 			and not LocationDB.is_dungeon(location_id):
 		var beat := StoryBeats.check("arrive", "", _cast(location_id))
 		if beat != "":
-			await _run_beat(beat, StoryBeats.companion(ChapterDB.BEATS[beat], _cast(location_id)), "")
+			await incursiones.run_beat(beat, StoryBeats.companion(ChapterDB.BEATS[beat], _cast(location_id)), "")
 			return
 	if LocationDB.is_dungeon(location_id):
 		GameState.save_game()
-		await _dungeon_entrance(1.4)
+		await grieta.dungeon_entrance(1.4)
 		return
 	GameState.save_game()
 	mode = Mode.EXPLORE
-	_update_empty_hint()
-
-
-# --- Mazmorras ---------------------------------------------------------------------------
-
-## Escena a la entrada de una mazmorra: Ren decide si entra («Entrar en la torre»)
-## o se lo piensa. Al entrar empieza el modo mazmorra (DungeonScreen).
-func _dungeon_entrance(delay: float = 0.0) -> void:
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	_empty_hint.visible = false
-	if delay > 0.0:
-		await get_tree().create_timer(delay).timeout   # deja ver el cartel de la ubicación
-	_show_hud(false)
-	GameState.set_flag("entrar_mazmorra", false)
-	await _conversation.play(Story.cue("torre_llegada"), "")
-	if GameState.get_flag("entrar_mazmorra"):
-		GameState.set_flag("entrar_mazmorra", false)
-		GameState.save_game()
-		SceneRouter.go_to(DUNGEON_SCREEN)
-		return
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
 	_update_empty_hint()
 
 
@@ -544,9 +359,9 @@ func _play_story_step() -> void:
 			await _conversation.play(Story.cue(scene.cue), scene.get("npc", ""))
 	GameState.story_step = step.next
 	if step.get("advance_time", false):
-		_pass_time()
+		tiempo.pass_time()
 	if step.get("end_day", false):
-		await _go_to_next_morning()
+		await tiempo.go_to_next_morning()
 	else:
 		GameState.save_game()
 		_show_hud(true)
@@ -581,38 +396,20 @@ func _play_plan(plan_id: String) -> void:
 	if cast.size() == 1:
 		var beat := StoryBeats.check("plan_end", cast[0], cast)
 		if beat != "":
-			await _run_beat(beat, cast[0], "")
+			await incursiones.run_beat(beat, cast[0], "")
 	if plan.has("sets_phase"):
 		GameState.set_phase(plan.sets_phase)
 		_backdrop.set_location(GameState.location_id)   # la ubicación puede cambiar con la fase
 		_refresh_hints()
 	if plan.get("advance_time", false) and GameState.slot_id() != "noche":
-		_pass_time()
+		tiempo.pass_time()
 	_spawn_cast()
 	GameState.save_game()
 	_show_hud(true)
 	mode = Mode.EXPLORE
 	_set_cast_interactive(true)
 	_update_empty_hint()
-	_announce_plans()
-
-
-## Invitaciones y mensajes que tocan a esta hora (Invites), plantones de planes
-## aceptados y un aviso con los planes de hoy que siguen en pie.
-func _announce_plans() -> void:
-	var senders := DayCycle.messages()
-	var y := 250.0
-	if not senders.is_empty():
-		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(self, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 6.0, y)
-		y += 62.0
-	var agenda := Invites.agenda()
-	if agenda.is_empty():
-		return
-	Toast.show_in(self, "Planes de hoy (contesta desde el móvil)", UIStyle.VIOLET, 7.0, y)
-	for label in agenda.slice(0, 5):
-		y += 62.0
-		Toast.show_in(self, label, UIStyle.VIOLET, 7.0, y)
+	tiempo.announce_plans()
 
 
 ## Fundido a negro, narración sobre negro y vuelta a la escena.
@@ -649,91 +446,7 @@ func _fade(node: CanvasItem, previous: Tween, on: bool, duration: float) -> Twee
 	return t
 
 
-# --- Paso del tiempo ------------------------------------------------------------------
-
-## Una actividad hecha: pasa a la franja siguiente del día y lo avisa. (De noche
-## no se llama: para eso está dormir.)
-func _pass_time() -> void:
-	var step := DayCycle.pass_slot()
-	if step.new_day:
-		return
-	_backdrop.set_location(GameState.location_id)   # fondo de la nueva franja, si lo hay
-	_spawn_cast()   # quién está aquí depende de la franja (p. ej. Mamá en casa)
-	Toast.show_in(self, "Ahora: %s" % GameState.slot_name(), UIStyle.VIOLET, 3.0, 250.0)
-	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
-	var senders: Array = step.senders
-	if not senders.is_empty():
-		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(self, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 5.0, 312.0)
-
-
-## Ren duerme hasta la mañana siguiente (desde cualquier franja): fundido,
-## `narration` opcional sobre negro, reloj y calendario, y la intro de rutina.
-func _go_to_next_morning(narration: String = "") -> void:
-	var before := _date_info()
-	var from_hour := GameState.slot_hour()
-	await SceneRouter.fade_out(0.8)
-	_fade_room(false)
-	_hud.modulate.a = 0.0
-	if narration != "":
-		await SceneRouter.fade_in(0.2)
-		await _conversation.play(Story.cue(narration), "", false)
-		await SceneRouter.fade_out(0.5)
-	var woke := DayCycle.wake_up()
-	var repaired_by: String = woke.repaired_by
-	_backdrop.set_location(GameState.location_id)
-	_spawn_cast()
-	var transition := DayTransition.new()
-	add_child(transition)
-	await SceneRouter.fade_in(0.3)
-	await transition.play(before, _date_info(), from_hour)
-	await SceneRouter.fade_out(0.4)
-	transition.queue_free()
-	await SceneRouter.fade_in(0.2)
-	await get_tree().create_timer(0.6).timeout
-	await _conversation.play(Story.cue("intro"), "", false)
-	var morning: Dictionary = woke.morning
-	if not morning.is_empty():
-		await SceneRouter.fade_out(0.3)
-		_fade_room(true)
-		await SceneRouter.fade_in(0.4)
-		GameState.scene_cast = [morning.npc]
-		await _conversation.play(Story.cue(morning.cue), morning.npc)
-		GameState.scene_cast = []
-	# El día límite tras la grieta: el grupo se planta en casa y entráis.
-	if woke.forced_rift:
-		await SceneRouter.fade_out(0.3)
-		_fade_room(true)
-		await SceneRouter.fade_in(0.4)
-		GameState.scene_cast = Pressure.TEMPERS.keys().filter(func(w: String) -> bool: return Acquaintance.is_friend(w))
-		await _conversation.play(Story.cue("grieta_ultimatum"), "kenji")
-		GameState.scene_cast = []
-		await _enter_rift(true)
-		return
-	GameState.save_game()
-	_enter_explore()
-	if repaired_by != "":
-		Toast.show_in(self, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
-	await _morning_news()
-	_show_objective(true)
-	_announce_plans()
-
-
-## Siesta: pasa una franja. De noche equivale a dormir hasta la mañana.
-func _nap() -> void:
-	if GameState.slot_id() == "noche":
-		await _go_to_next_morning("siesta")
-		return
-	await _black_scene(Story.cue("siesta"))
-	_pass_time()
-	# Si con la siesta empieza un plan aquí (la cena en casa), se juega ya.
-	var plan_id := ChapterDB.plan_at(GameState.location_id)
-	if plan_id != "":
-		await _play_plan(plan_id)
-
-
-func _date_info() -> Dictionary:
-	return {"weekday": GameState.weekday_long(), "day": int(GameState.date.day), "month": GameState.month_short()}
+# --- Avisos ---------------------------------------------------------------------------
 
 
 func _update_empty_hint() -> void:
@@ -946,29 +659,29 @@ func _on_interaction_closed() -> void:
 
 func _on_action_chosen(id: String, action: String) -> void:
 	if action in ["nap", "sleep"]:
-		await _use_bed(id, action)
+		await tiempo.use_bed(id, action)
 		return
 	if action == "date":
-		_open_date_places(id)
+		quedadas.open_date_places(id)
 		return
 	if action == "plan":
-		_open_plan_activities(id)
+		quedadas.open_plan_activities(id)
 		return
 	if action == "entrenar":
-		await _run_training(Training.available_at(GameState.location_id), id)
+		await entreno.run_training(Training.available_at(GameState.location_id), id)
 		return
 	if action == "reparar":
-		await _ask_repair(id)
+		await tiendas.ask_repair(id)
 		return
 	if action.begins_with(InteractionMenu.PLAN_PREFIX):
-		_open_plan_slots(id, action.trim_prefix(InteractionMenu.PLAN_PREFIX))
+		quedadas.open_plan_slots(id, action.trim_prefix(InteractionMenu.PLAN_PREFIX))
 		return
 	if action.begins_with(InteractionMenu.PLAN_WHEN_PREFIX):
 		var parts := action.trim_prefix(InteractionMenu.PLAN_WHEN_PREFIX).split("|")
-		await _run_ren_invite(id, parts[0], int(parts[1]), parts[2])
+		await quedadas.run_ren_invite(id, parts[0], int(parts[1]), parts[2])
 		return
 	if action.begins_with(InteractionMenu.DATE_PREFIX):
-		await _run_date(id, action.trim_prefix(InteractionMenu.DATE_PREFIX))
+		await quedadas.run_date(id, action.trim_prefix(InteractionMenu.DATE_PREFIX))
 		return
 	mode = Mode.TALK
 	get_viewport().gui_release_focus()
@@ -981,7 +694,7 @@ func _on_action_chosen(id: String, action: String) -> void:
 		await _talk_to_acquaintance(id, action)
 	elif action == "talk" and StoryBeats.check("talk", id, _cast(GameState.location_id)) != "":
 		Social.begin_interaction(id, action, true)
-		await _run_beat(StoryBeats.check("talk", id, _cast(GameState.location_id)), id, action)
+		await incursiones.run_beat(StoryBeats.check("talk", id, _cast(GameState.location_id)), id, action)
 	else:
 		var result := Social.begin_interaction(id, action)
 		if result != Social.OK:
@@ -998,7 +711,7 @@ func _on_action_chosen(id: String, action: String) -> void:
 			if action == "flirt":
 				Romance.on_flirt(id)
 		if action == "fight" and result == Social.OK:
-			var won := await _run_combat(id)
+			var won := await incursiones.run_combat(id)
 			await _conversation.play(Story.pick(id, "luchar_fin", {"resultado": "gana" if won else "pierde"}), id)
 	GameState.save_game()
 	_fade_cast(true, 0.3)
@@ -1023,273 +736,6 @@ func _talk_to_acquaintance(id: String, action: String) -> void:
 		Acquaintance.befriend(id)
 		Toast.show_in(self, "%s ya está en tus contactos" % CharacterDB.display_name(id), UIStyle.LIME, 3.0, 170.0)
 	_spawn_cast()   # su nombre en la etiqueta
-
-
-# --- Citas (Romance) -------------------------------------------------------------------
-
-## «Quedar»: el menú pasa a las actividades que Ren puede proponer (ChapterDB.REN_ACTIVITIES).
-func _open_plan_activities(id: String) -> void:
-	if GameState.story_step != "":
-		Toast.show_in(self, "Ahora no. Objetivo: %s" % ChapterDB.step(GameState.story_step).get("objective", ""), UIStyle.LIME, 3.0, 170.0)
-		mode = Mode.EXPLORE
-		_set_cast_interactive(true)
-		_focus_character(id)
-		return
-	var actions: Array = []
-	for act: String in ChapterDB.REN_ACTIVITIES:
-		var a: Dictionary = ChapterDB.REN_ACTIVITIES[act]
-		if Invites.proposal_slots(act).is_empty():
-			continue
-		actions.append({"id": InteractionMenu.PLAN_PREFIX + act, "label": a.title,
-				"icon": "calendar", "desc": LocationDB.display_name(a.target)})
-	_reopen_menu(id, "¿Qué plan?", actions)
-
-
-## «Quedar» → actividad: ahora, cuándo (lo que queda de hoy o mañana).
-func _open_plan_slots(id: String, activity: String) -> void:
-	var actions: Array = []
-	for s: Dictionary in Invites.proposal_slots(activity):
-		actions.append({"id": "%s%s|%d|%s" % [InteractionMenu.PLAN_WHEN_PREFIX, activity, s.day, s.slot],
-				"label": s.label, "icon": "clock", "desc": ChapterDB.REN_ACTIVITIES[activity].title})
-	_reopen_menu(id, "¿Cuándo?", actions)
-
-
-func _reopen_menu(id: String, title: String, actions: Array) -> void:
-	var sprite: CharacterSprite = _sprites[id]
-	var img := sprite.image_rect()
-	_interaction.open(id, Rect2(sprite.position + img.position, img.size), title, CharacterDB.color(id), actions)
-
-
-## Ren propone el plan en persona: contesta (su `<id>_quedar`) y queda apuntado.
-func _run_ren_invite(id: String, activity: String, day: int, slot: String) -> void:
-	mode = Mode.TALK
-	get_viewport().gui_release_focus()
-	_fade_cast(false, 0.25)
-	_show_hud(false)
-	GameState.record("talk", CharacterDB.PROTAGONIST, id)
-	await _conversation.play(Invites.ren_invite(id, activity, day, slot), id)
-	GameState.save_game()
-	_fade_cast(true, 0.3)
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_focus_character(id)
-
-
-## «Cita»: el menú pasa a los sitios donde se le puede invitar.
-func _open_date_places(id: String) -> void:
-	var why := ""
-	if GameState.story_step != "":
-		why = "Ahora no. Objetivo: %s" % ChapterDB.step(GameState.story_step).get("objective", "")
-	elif GameState.slot_id() == "noche":
-		why = "Es muy tarde para una cita."
-	elif Romance.dated_today():
-		why = "Hoy ya has tenido una cita."
-	if why != "":
-		Toast.show_in(self, why, UIStyle.LIME, 3.0, 170.0)
-		mode = Mode.EXPLORE
-		_set_cast_interactive(true)
-		_focus_character(id)
-		return
-	var actions: Array = []
-	for place in Romance.DATE_PLACES:
-		actions.append({"id": InteractionMenu.DATE_PREFIX + place, "label": LocationDB.display_name(place),
-				"icon": "heart", "desc": "Invitarle a %s." % LocationDB.display_name(place)})
-	var sprite: CharacterSprite = _sprites[id]
-	var img := sprite.image_rect()
-	_interaction.open(id, Rect2(sprite.position + img.position, img.size), "¿Adónde?", CharacterDB.color(id), actions)
-
-
-## Pide la cita: responde según Romance.answer; si acepta, fundido al sitio, la
-## escena de la cita (momento «cita») y pasa la franja.
-func _run_date(id: String, place: String) -> void:
-	mode = Mode.TALK
-	get_viewport().gui_release_focus()
-	_fade_cast(false, 0.25)
-	_show_hud(false)
-	var answer := Romance.answer(id, place)
-	var accepted := answer in ["acepta", "rompe"]
-	if accepted:
-		Romance.start_date(id, place, answer)
-	else:
-		Romance.refused(id, place, answer)
-	await _conversation.play(Story.pick(id, "cita_pide", {"resultado": answer}), id)
-	if accepted:
-		await SceneRouter.fade_out(0.5)
-		GameState.set_location(place)
-		_backdrop.set_location(place)
-		_refresh_hints()
-		_spawn_cast()
-		GameState.scene_cast = [id]
-		await SceneRouter.fade_in(0.5)
-		_banner.play(LocationDB.display_name(place), "Cita con %s" % CharacterDB.display_name(id))
-		await _conversation.play(Story.pick(id, "cita"), id)
-		GameState.scene_cast = []
-		Romance.finish_date(id)
-		_pass_time()
-		_spawn_cast()
-	GameState.save_game()
-	_fade_cast(true, 0.3)
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	if _sprites.has(id):
-		_focus_character(id)
-	_update_empty_hint()
-
-
-## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Si la pareja
-## de Ren le deja, se lo dice.
-func _morning_news() -> void:
-	var news := DayCycle.morning_news()
-	var partner: String = news.dumped_by
-	var why: String = news.why
-	if why == "":
-		return
-	mode = Mode.TALK
-	_show_hud(false)
-	_fade_cast(false)
-	await _conversation.play(Story.pick(partner, "deja_a_ren", {"resultado": why}), partner)
-	_fade_cast(true, 0.3)
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	GameState.save_game()
-
-
-## Siesta o dormir. Durante el guion no se puede (hay un objetivo pendiente).
-func _use_bed(id: String, action: String) -> void:
-	var step := ChapterDB.step(GameState.story_step)
-	if not step.is_empty():
-		Toast.show_in(self, "Ahora no. Objetivo: %s" % step.objective, UIStyle.LIME, 3.0, 170.0)
-		mode = Mode.EXPLORE
-		_set_cast_interactive(true)
-		_focus_character(id)
-		return
-	mode = Mode.TALK
-	get_viewport().gui_release_focus()
-	_show_hud(false)
-	if action == "sleep":
-		await _go_to_next_morning("dormir")
-		return
-	await _nap()
-	GameState.save_game()
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_focus_character(id)
-
-
-## Fundido → combate → fundido. Devuelve si ha ganado el grupo.
-## En el primer combate contra una criatura lucha también un compañero
-## (`ally_hint` o uno al azar) con habilidades al azar de todo el catálogo.
-## `enemies`: un id o una lista (hasta tres). Con `ally_hint` contra criaturas,
-## ese compañero lucha con Ren (con 2 habilidades al azar, provisional hasta que
-## cada uno tenga las suyas).
-func _run_combat(enemies: Variant, ally_hint: String = "", rules: Dictionary = {}) -> bool:
-	mode = Mode.COMBAT
-	var enemy_id: String = enemies[0] if enemies is Array else enemies
-	var ally := ""
-	var ally_skills: Array = []
-	if rules.get("basic_only", false):
-		ally = ally_hint   # la primera incursión: quien estaba con Ren, sin habilidades
-		GameState.first_creature_fight_done = true
-	elif CharacterDB.is_enemy(enemy_id) and (ally_hint != "" or not GameState.first_creature_fight_done):
-		GameState.first_creature_fight_done = true
-		ally = ally_hint if ally_hint != "" else CharacterDB.COMPANIONS.pick_random()
-	await SceneRouter.fade_out(0.25)
-	# Criaturas en la calle: al nivel de Ren (ver ProgressionDB). Las personas, al suyo.
-	var level := ProgressionDB.street_creature_level(GameState.level_of(CharacterDB.PROTAGONIST)) \
-			if CharacterDB.is_enemy(enemy_id) else 0
-	_combat.setup(enemies, ally, ally_skills, {}, level, false, rules)
-	await SceneRouter.fade_in(0.25)
-	_combat.begin()
-	var won: bool = await _combat.finished
-	GameState.record("combat", CharacterDB.PROTAGONIST, enemy_id, {"won": won, "ally": ally},
-			[ally] if ally != "" else [])
-	await SceneRouter.fade_out(0.25)
-	_combat.visible = false
-	await SceneRouter.fade_in(0.25)
-	mode = Mode.TALK
-	return won
-
-
-# --- Incursión ---------------------------------------------------------------------------
-
-## Reproduce el suceso de guion `beat` (ChapterDB.BEATS) con `npc_id`.
-## `action`: lo que Ren iba a hacer con él ("" si salta al acabar un plan).
-func _run_beat(beat: String, npc_id: String, action: String) -> void:
-	StoryBeats.mark_done(beat)
-	match beat:
-		"incursion_1":
-			await _run_incursion(npc_id, action)
-		"incursion_2", "incursion_3":
-			await _run_street_incursion(beat, npc_id)
-
-
-## Primera incursión: la conversación con `npc_id` (si la hay) se corta de golpe,
-## tiembla todo, aparece la criatura de esta partida y hay que combatirla los dos
-## solos, sin habilidades ni objetos. Si ganan, los dos suben un nivel.
-func _run_incursion(npc_id: String, action: String) -> void:
-	var enemy_id := GameState.incursion_enemy
-	_fade_cast(false, 0.25)
-	_show_hud(false)
-	if action != "":
-		await _conversation.play(Story.pick(npc_id, Story.moment_for(action)), npc_id, true, true, INCURSION_CUT_AFTER)
-	await _conversation.play(Story.cue("temblor"), npc_id, true, true)   # tiembla: Story.efecto en el diálogo
-	await _conversation.play(Story.pick(npc_id, "alarma"), npc_id, true, true)
-	await _conversation.play(Story.cue("aparece_" + enemy_id), enemy_id, true)
-	var pair := [CharacterDB.PROTAGONIST, npc_id]
-	var before := pair.map(func(w: String) -> int: return GameState.level_of(w))
-	var won := await _run_combat(enemy_id, npc_id, {"basic_only": true})
-	if won:
-		# Suben un nivel (si la EXP del combate no les ha subido ya).
-		var up: Array[String] = []
-		for i in pair.size():
-			if GameState.level_of(pair[i]) == before[i]:
-				GameState.level_up(pair[i])
-			up.append(CharacterDB.display_name(pair[i]))
-		Toast.show_in(self, "%s suben al nivel %d" % [" y ".join(up), GameState.level_of(npc_id)], UIStyle.LIME, 4.0, 170.0)
-	GameState.incursion_done = true
-	GameState.set_flag("con_incursion_1", npc_id)
-	# Todos los presentes lo han visto: a partir de aquí saben que existen las criaturas.
-	GameState.record("incursion", enemy_id, npc_id, {"won": won}, Social.present(), "incursion_1")
-	GameState.set_flag("conoce_criaturas")
-	GameState.set_flag("lugar_incursion", LocationDB.display_name(GameState.location_id))
-	GameState.set_phase("incursion_1")
-	var result := {"resultado": "gana" if won else "pierde"}
-	await _conversation.play(Story.cue("derrota_%s_%s" % [enemy_id, result.resultado]), npc_id, true, true)
-	await _conversation.play(Story.pick(npc_id, "tras_incursion", result), npc_id)
-	if action != "":
-		_announce_plans()   # el grupo convoca la reunión (tras un plan, ya avisa _play_plan)
-
-
-## Incursiones 2 y 3 (ChapterDB.BEATS): al llegar a un sitio, tiembla todo y
-## aparecen criaturas; Ren lucha con `ally_id` (alguien del grupo que estaba
-## allí). Escenas `<cue>_aparece` y `<cue>_despues` (capitulo1.dialogue); la
-## segunda sabe si ganaron por el flag `incursion_ganada`.
-func _run_street_incursion(beat: String, ally_id: String) -> void:
-	var b: Dictionary = ChapterDB.BEATS[beat]
-	mode = Mode.TALK
-	_set_cast_interactive(false)
-	_empty_hint.visible = false
-	await get_tree().create_timer(1.4).timeout   # deja ver el cartel de la ubicación
-	_fade_cast(false, 0.25)
-	_show_hud(false)
-	await _conversation.play(Story.cue(b.cue + "_aparece"), ally_id, true, true)   # el temblor va en la escena
-	var won := await _run_combat(b.enemies, ally_id)
-	GameState.set_flag("incursion_ganada", won)
-	GameState.set_flag("con_" + beat, ally_id)
-	GameState.set_flag("lugar_" + beat, LocationDB.display_name(GameState.location_id))
-	GameState.record("incursion", b.enemies[0], ally_id, {"won": won}, Social.present(), beat)
-	GameState.set_phase(b.sets_phase)
-	await _conversation.play(Story.cue(b.cue + "_despues"), ally_id)
-	GameState.save_game()
-	_fade_cast(true, 0.3)
-	_show_hud(true)
-	mode = Mode.EXPLORE
-	_set_cast_interactive(true)
-	_update_empty_hint()
-	_announce_plans()
 
 
 # --- Comandos de escena (Story.fondo/entra/sale/efecto, desde los .dialogue) -----------------
