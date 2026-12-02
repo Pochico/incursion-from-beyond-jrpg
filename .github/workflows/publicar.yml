@@ -113,6 +113,26 @@ jobs:
       - id: despliegue
         uses: actions/deploy-pages@v4
 
+  # Pruebas del juego sin ventana (tests/): avisan, no frenan la publicación.
+  pruebas:
+    needs: construir
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: juego }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web
+      - name: Pruebas
+        working-directory: juego
+        run: |
+          ~/godot/godot --headless --import || true
+          ~/godot/godot --headless --import
+          GODOT=~/godot/godot tests/ejecutar.sh
+
   # El editor de diálogos replica el selector de Story: si se separan, avisa
   # (no frena la publicación).
   paridad:

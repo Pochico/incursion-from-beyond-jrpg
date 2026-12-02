@@ -1,7 +1,7 @@
 extends Node
 ## Prueba de paridad del editor de diálogos (lado Godot): evalúa los casos con
 ## el selector real (Story.candidates) y escribe el resultado en JSON.
-##   godot --headless --path . res://src/tools/editor_dialogos/paridad.tscn -- casos.json godot.json
+##   godot --headless --path . res://tests/paridad/paridad.tscn -- casos.json godot.json
 ## Lo lanza tools/editor_dialogos/paridad.sh. Es una escena (no un script -s)
 ## para que los autoloads existan al compilar.
 ## Se usa el código real del juego para tramo, ánimo, dimensiones (Social sobre

@@ -2,7 +2,7 @@ extends Node
 ## Crea la partida de prueba «antes del capturador» (src/data/partidas_prueba/):
 ## fase `escaner`, con el escáner y sin el capturador, en Colinas junto a la
 ## grieta a mediodía, con el grupo a nivel 4. Se abre con F6 (o
-## `godot --headless --path . res://src/tools/partidas_prueba/antes_del_capturador.tscn`).
+## `godot --headless --path . res://tests/partidas_prueba/antes_del_capturador.tscn`).
 ## Si cambia el estado de la partida (GameState), vuelve a generarla.
 
 func _ready() -> void:
