@@ -124,7 +124,7 @@
 		const src = {};
 		const srcPaths = { gameState: "src/autoload/game_state.gd", social: "src/systems/social.gd",
 			story: "src/autoload/story.gd", characterDb: "src/data/character_db.gd",
-			conversation: "src/screens/world/conversation_view.gd" };
+			conversation: "src/screens/conversacion/conversation_view.gd" };
 		await Promise.all(Object.entries(srcPaths).map(async ([k, p]) => {
 			try { src[k] = (await ghFile(p)).text; } catch (e) { src[k] = ""; }
 		}));
