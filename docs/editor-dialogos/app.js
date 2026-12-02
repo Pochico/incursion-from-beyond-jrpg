@@ -123,7 +123,7 @@
 		const dialogueFiles = list.filter((e) => e.type === "file" && e.name.endsWith(".dialogue"));
 		const src = {};
 		const srcPaths = { gameState: "src/autoload/game_state.gd", social: "src/systems/social.gd",
-			story: "src/autoload/story.gd", characterDb: "src/data/character_db.gd",
+			story: "src/autoload/story.gd", characterDb: "src/data/tablas/character_db.gd",
 			conversation: "src/screens/conversacion/conversation_view.gd" };
 		await Promise.all(Object.entries(srcPaths).map(async ([k, p]) => {
 			try { src[k] = (await ghFile(p)).text; } catch (e) { src[k] = ""; }
@@ -142,7 +142,7 @@
 		}));
 		S.profiles = {};
 		try {
-			const chars = await gh("/contents/src/data/characters?ref=" + encodeURIComponent(S.repo.branch));
+			const chars = await gh("/contents/src/data/contenido/personajes?ref=" + encodeURIComponent(S.repo.branch));
 			await Promise.all(chars.filter((e) => e.name.endsWith(".json")).map(async (e) => {
 				try { S.profiles[e.name.slice(0, -5)] = JSON.parse((await ghFile(e.path)).text); } catch (err) { /* ficha ilegible */ }
 			}));
@@ -441,11 +441,11 @@
 	/** Ubicaciones (LocationDB y los nombres del mapa 3D) y fondos que existen. */
 	async function loadPlaces() {
 		try {
-			const src = (await ghFile("src/data/location_db.gd")).text;
+			const src = (await ghFile("src/data/tablas/location_db.gd")).text;
 			const out = [];
 			for (const m of src.matchAll(/^\t"([a-z_]+)": \{\n\t\t"name": "([^"]+)"/gm)) out.push({ id: m[1], name: m[2] });
 			try {
-				const res = await fetch(rawUrl("src/data/mapa3d.json"), { cache: "no-store" });
+				const res = await fetch(rawUrl("src/data/contenido/mapa3d.json"), { cache: "no-store" });
 				const map = await res.json();
 				for (const pl of out) if (map.names && map.names[pl.id]) pl.name = map.names[pl.id];
 			} catch (e) { /* sin nombres del mapa */ }
