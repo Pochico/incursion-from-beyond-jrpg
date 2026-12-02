@@ -1,7 +1,7 @@
 extends Control
 ## Menú de inicio.
 
-const WORLD_SCREEN := "res://src/screens/world/world_screen.tscn"
+const WORLD_SCREEN := "res://src/screens/mundo/world_screen.tscn"
 const TEXTURE_STUDIO := "res://src/tools/texture_studio/texture_studio.tscn"
 const DUNGEON_EDITOR := "res://src/tools/editor_mazmorras/editor_mazmorras.tscn"
 ## Partidas de prueba (para probar un punto de la historia sin jugar hasta él):

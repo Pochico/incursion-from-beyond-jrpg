@@ -41,8 +41,8 @@ extends Control
 ## El compañero comenta de vez en cuando en el registro del visor (DungeonBanter):
 ## al andar, ante una criatura, junto a una pared falsa, al coger algo…
 
-const WORLD_SCREEN := "res://src/screens/world/world_screen.tscn"
-const CONVERSATION := preload("res://src/screens/world/conversation_view.tscn")
+const WORLD_SCREEN := "res://src/screens/mundo/world_screen.tscn"
+const CONVERSATION := preload("res://src/screens/conversacion/conversation_view.tscn")
 const VIEWPORT_RECT := Rect2(10, 96, 1418, 782)
 const COMMAND_Y := 898.0
 const OPTION_ROW := Rect2(30, 990, 1864, 70)

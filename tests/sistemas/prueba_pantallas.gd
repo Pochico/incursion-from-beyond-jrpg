@@ -4,9 +4,9 @@ extends Prueba
 ## y tests/ejecutar.sh falla. Usa la partida de prueba «antes del capturador».
 
 const PARTIDA := "res://src/data/partidas_prueba/antes_del_capturador.json"
-const TITULO := "res://src/screens/title/title_screen.tscn"
-const MUNDO := "res://src/screens/world/world_screen.tscn"
-const MAZMORRA := "res://src/screens/dungeon/dungeon_screen.tscn"
+const TITULO := "res://src/screens/titulo/title_screen.tscn"
+const MUNDO := "res://src/screens/mundo/world_screen.tscn"
+const MAZMORRA := "res://src/screens/mazmorra/dungeon_screen.tscn"
 
 
 func preparar() -> void:

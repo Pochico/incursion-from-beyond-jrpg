@@ -21,8 +21,8 @@ extends Control
 
 enum Mode { INTRO, EXPLORE, MAP, MENU, TALK, TRAVEL, COMBAT, PHONE }
 
-const TITLE_SCREEN := "res://src/screens/title/title_screen.tscn"
-const DUNGEON_SCREEN := "res://src/screens/dungeon/dungeon_screen.tscn"
+const TITLE_SCREEN := "res://src/screens/titulo/title_screen.tscn"
+const DUNGEON_SCREEN := "res://src/screens/mazmorra/dungeon_screen.tscn"
 ## Color del contorno de los objetos examinables.
 const PROP_COLOR := UIStyle.LIME
 ## Intensidad del contorno de los objetos en reposo (en exploración).

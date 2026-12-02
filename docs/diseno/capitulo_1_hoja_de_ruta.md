@@ -402,7 +402,7 @@ incursión ya existían para los cuatro.
 | Presión | Datos en `capitulo1.gd` (mensajes por día desde la grieta) + `Story.days_since(flag)` para los diálogos | Impaciencia o miedo de cada uno |
 | Tienda | `src/data/shop_db.gd` + `src/ui/components/shop_panel.gd` | El Pidl |
 | Captura | `ItemDB` `capturador` + `GameState.capture_ready`, `GameState.captured`; comando en `CombatView` | Dispositivo de captura |
-| Cinemáticas | `src/screens/world/cutscene_player.gd` (si hace falta más que `_black_scene` y `_quake`) | La grieta |
+| Cinemáticas | `src/screens/mundo/cutscene_player.gd` (si hace falta más que `_black_scene` y `_quake`) | La grieta |
 | Mazmorra del capítulo | `src/data/mazmorras/<mapa>.json` | Escáner, capturador y jefe como «cosas» del mapa; `DungeonMap` ya admite objetos, cajas y jefe |
 
 Reglas para no perder el control con el tamaño:

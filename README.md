@@ -268,7 +268,7 @@ Dibuja mapas del dungeon crawler sobre un plano por casillas y los convierte en 
 - **Probar mapa [P]**: recorre el mapa en primera persona desde el inicio. W/S avanzar y retroceder, A/D girar 90°, Q/E paso lateral, Espacio abre o cierra la puerta de delante, Esc vuelve al editor. Al chocar con un enemigo (o pulsar Espacio delante) empieza el combate de verdad; si ganas, desaparece. Al entrar en una escalera cambias de planta; en un ascensor, vas a la siguiente planta del hueco (en el juego se elige).
 - **Cmd/Ctrl+Z** deshace (cada trazo es un paso), **Cmd/Ctrl+Shift+Z** rehace y **Cmd/Ctrl+S** guarda en `src/data/mazmorras/<nombre>.json`. Hay un mapa de ejemplo (`ejemplo`): pasillo en L, puerta, sala con un Oni y escalera a una segunda planta con un pasillo y otro enemigo.
 
-### Modo mazmorra en el juego (`src/screens/dungeon/`)
+### Modo mazmorra en el juego (`src/screens/mazmorra/`)
 
 - Al viajar a **La Torre** sale una escena con dos opciones: **«Entrar en la torre»** o **«Pensarlo mejor»** (cue `torre_llegada` en `general.dialogue`). Si te lo piensas, sigues en la Torre y puedes volver a intentarlo con **«Entrar» [E]** en la barra de abajo.
 - Al entrar empieza el **modo mazmorra** (`DungeonScreen`) con la interfaz del combate: cabecera, visor grande con la vista 3D, automapa en el hueco del minimapa, fichas del grupo, comandos (**Usar, Habilidades, Objetos, Escáner, Mapa, Vista, Salir**) y barra de descripción y registro. En pantallas más anchas que 16:9 (móviles) el visor se estira y la columna derecha se pega al borde (también en el combate). El automapa grande se cierra con la **✕** de su esquina.

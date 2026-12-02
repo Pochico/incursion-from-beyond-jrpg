@@ -21,7 +21,7 @@ extends Control
 ## textura elegida; «Volver» regresa con el mapa como estaba. También abriendo
 ## esta escena y pulsando F6.
 
-const TITLE_SCREEN := "res://src/screens/title/title_screen.tscn"
+const TITLE_SCREEN := "res://src/screens/titulo/title_screen.tscn"
 const SIDEBAR_W := 560.0
 const PREVIEW_H := 260.0
 const UNDO_MAX := 30

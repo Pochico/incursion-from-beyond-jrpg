@@ -1,9 +1,9 @@
 [gd_scene load_steps=9 format=3]
 
-[ext_resource type="Script" path="res://src/screens/title/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://src/screens/titulo/title_screen.gd" id="1_title"]
 [ext_resource type="Shader" path="res://src/ui/shaders/background.gdshader" id="2_bg"]
-[ext_resource type="Script" path="res://src/screens/title/title_decor.gd" id="3_decor"]
-[ext_resource type="Script" path="res://src/screens/title/title_logo.gd" id="5_logo"]
+[ext_resource type="Script" path="res://src/screens/titulo/title_decor.gd" id="3_decor"]
+[ext_resource type="Script" path="res://src/screens/titulo/title_logo.gd" id="5_logo"]
 [ext_resource type="Script" path="res://src/ui/components/slant_button.gd" id="6_btn"]
 [ext_resource type="Script" path="res://src/ui/components/info_bar.gd" id="7_info"]
 

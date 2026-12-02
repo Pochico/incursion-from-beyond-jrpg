@@ -1,15 +1,15 @@
 [gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://src/screens/world/world_screen.gd" id="1_world"]
-[ext_resource type="PackedScene" path="res://src/screens/world/conversation_view.tscn" id="conv_scene"]
-[ext_resource type="Script" path="res://src/screens/world/location_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://src/screens/mundo/world_screen.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://src/screens/conversacion/conversation_view.tscn" id="conv_scene"]
+[ext_resource type="Script" path="res://src/screens/mundo/location_backdrop.gd" id="2_backdrop"]
 [ext_resource type="Script" path="res://src/ui/components/region_header.gd" id="3_region"]
 [ext_resource type="Script" path="res://src/ui/components/date_header.gd" id="4_date"]
 [ext_resource type="Script" path="res://src/ui/components/hint_bar.gd" id="5_hints"]
-[ext_resource type="Script" path="res://src/screens/world/location_banner.gd" id="6_banner"]
-[ext_resource type="Script" path="res://src/screens/world/interaction_menu.gd" id="10_menu"]
-[ext_resource type="Script" path="res://src/screens/world/map_overlay.gd" id="11_map"]
-[ext_resource type="Script" path="res://src/screens/world/combat/combat_view.gd" id="12_combat"]
+[ext_resource type="Script" path="res://src/screens/mundo/location_banner.gd" id="6_banner"]
+[ext_resource type="Script" path="res://src/screens/mundo/interaction_menu.gd" id="10_menu"]
+[ext_resource type="Script" path="res://src/screens/mapa/map_overlay.gd" id="11_map"]
+[ext_resource type="Script" path="res://src/screens/combate/combat_view.gd" id="12_combat"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_hint"]
 font_size = 28
