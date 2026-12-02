@@ -37,9 +37,9 @@ extends RefCounted
 ##    (`elevator_stops`), aunque no sean contiguas. La puerta de la cabina puede
 ##    pedir tarjeta como cualquier otra.
 ##
-## Se guarda en JSON: src/data/mazmorras/<id>.json.
+## Se guarda en JSON: src/data/contenido/mazmorras/<id>.json.
 
-const DIR := "res://src/data/mazmorras"
+const DIR := "res://src/data/contenido/mazmorras"
 const VERSION := 2
 
 ## Norte, este, sur, oeste (en el plano: arriba, derecha, abajo, izquierda).

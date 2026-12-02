@@ -95,7 +95,7 @@ func run_incursion(npc_id: String, action: String) -> void:
 
 ## Incursiones 2 y 3 (ChapterDB.BEATS): al llegar a un sitio, tiembla todo y
 ## aparecen criaturas; Ren lucha con `ally_id` (alguien del grupo que estaba
-## allí). Escenas `<cue>_aparece` y `<cue>_despues` (capitulo1.dialogue); la
+## allí). Escenas `<cue>_aparece` y `<cue>_despues` (capitulo1_incursiones.dialogue); la
 ## segunda sabe si ganaron por el flag `incursion_ganada`.
 func run_street_incursion(beat: String, ally_id: String) -> void:
 	var b: Dictionary = ChapterDB.BEATS[beat]

@@ -7,7 +7,7 @@ Nada de esto son valores definitivos: los números se ajustan jugando.
 
 | Fuente | Qué guarda | Dónde |
 |---|---|---|
-| **Ficha** | Quién es: rasgos, valores, gustos, miedos, forma de hablar, reacciones, relaciones iniciales, combate. No cambia. | `src/data/characters/<id>.json` |
+| **Ficha** | Quién es: rasgos, valores, gustos, miedos, forma de hablar, reacciones, relaciones iniciales, combate. No cambia. | `src/data/contenido/personajes/<id>.json` |
 | **Estado de partida** | Cómo está ahora: relaciones, ánimo, cansancio, PV, inventario. | `GameState` → `user://partida.json` |
 | **Registro de acontecimientos** | Qué ha pasado, cuándo, dónde y quién lo sabe. | `EventLog` (`src/systems/event_log.gd`) |
 

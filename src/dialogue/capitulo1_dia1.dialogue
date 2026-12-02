@@ -1,0 +1,227 @@
+# CAPÍTULO 1 · Día 1 (lunes): instituto, Westfield Parquesur y vuelta a casa.
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
+#
+# La profesora aún no tiene nombre ni diseño: habla como «Profesora», sin retrato.
+# Matemáticas II es la única asignatura en la que juntan las dos clases, por eso
+# Kenji (y Yuna, su novia, de su misma clase) están en el aula con Ren, Rika y Shiori.
+
+~ dia1_despertar
+Lunes, siete y veinte.
+La alarma suena por tercera vez. La apagas sin abrir los ojos.
+Ren: Ay no...
+Mamá: ¡Ren! ¡Que son y veinte! ¡Que llegas tarde!
+Ren: Ya voooooy...
+Mamá: Te he dejado el desayuno en la mesa. ¡Y abrígate, que hace frío! Yo ya me voy a trabajar.
+$> Story.text("kenji", "¿Vienes hoy o te doy por muerto? Te espero en mates.")
+El móvil vibra encima de la mesilla. Es Kenji.
+Ren: Pero si le voy a ver ahora, qué manía tiene.
+=> END
+
+# --- Instituto ------------------------------------------------------------------------
+
+~ dia1_clase
+Aula de 2.º B. Faltan unos minutos para Matemáticas II, la única asignatura en la que juntan las dos clases.
+Kenji: ¡Ren! ¡My brodel! Desde el viernes sin contestar un mensaje, loco. ¿Qué tal el finde?
+- Bien. Sin más, no hay mucha novedad [#reservado]
+	Kenji: «Sin más». Vamos que regular...
+- De super puta madre, socio. [#bromista, #desenfadado]
+	Kenji: Uhhh ¿y eso? ¿Hiciste algo en especial?
+	- Sí, bueno. Más o menos. [#reservado]
+		Kenji: ¿Qué fue? Cuenta, cuenta.
+	- Pues sí la verdad. Tuve una cita con {persona}. [#persona, #afecto>=15, #entre=shiori|rika|yuna|madre_kenji, #atrevido, #franco]
+		if Story.persona == "yuna"
+			$> Story.set_flag("dia1_cita_yuna")
+			Kenji: ...
+			Kenji: ¿Con Yuna? ¿Con MI Yuna? [#cara=enfado]
+			Kenji: Tío, eso no se dice ni en broma. Que me da algo.
+			- Es broma, hombre. Relaja. [#conciliador]
+				Kenji: Ya sé que es broma. Pero me ha dado un vuelco el corazón igual. Estas cosas no, loco.
+				$> Story.change("kenji", "confianza", -1)
+			- Pregúntale a ella, a ver qué te dice. [#provocador]
+				Kenji: Pues mira, se lo pienso preguntar. Y como me diga que sí, te reto a duelo. A Tekken. [#cara=enfado]
+				$> Story.change("kenji", "confianza", -2)
+				$> Story.change("kenji", "resentimiento", 2)
+		elif Story.persona == "madre_kenji"
+			$> Story.set_flag("dia1_cita_madre_kenji")
+			Kenji: ¿Con mi madre? JAJAJAJA.
+			Kenji: Tío, que te ponga un táper de croquetas en la mano no es una cita. Es mi madre siendo mi madre.
+			Kenji: Ay, no puedo. Se lo pienso contar. Le va a encantar, que siempre dice que eres su otro hijo.
+		else
+			Kenji: ¡¿Qué me dices?! [#cara=sorpresa]
+			if Story.persona == "rika"
+				$> Story.set_flag("dia1_cita_rika")
+				Kenji: ¿Rika? ¿La de tu clase? ¿La que te pide los deberes todos los lunes?
+				Kenji: No me lo creo, loco. Tú no eres capaz de hablar con ella sin mirar al suelo.
+				- Pues créetelo. [#decidido]
+					Kenji: Vale, vale. Cuando llegue se lo pregunto. Como me mientas, te enteras.
+				- Bueno... cita, cita, tampoco. [#dubitativo]
+					Kenji: Eso ya me cuadra más. Ya me lo contará ella, que seguro que tiene otra versión.
+			elif Story.persona == "shiori"
+				$> Story.set_flag("dia1_cita_shiori")
+				Kenji: ¿Shiori? ¿La que habla como un diccionario?
+				Kenji: Ren, tú y yo nos conocemos desde los seis años. Eso no te lo crees ni tú.
+				Kenji: ¿Qué hicisteis, leer en silencio en la biblioteca? Porque eso no cuenta como cita.
+- Meh, un poco mierdolo, pero no terrible. [#franco]
+	Kenji: ¿Y eso? ¿Ha pasado algo?
+	- No, simplemente un poco rollo. [#evasivo]
+		Kenji: Bueno, mientras solo sea eso...
+Kenji: Yo el sábado estuve grabando hasta las tantas. Me salió una base que flipas. Luego te la paso.
+Kenji: Y el domingo, comida familiar. Mi abuela me preguntó tres veces si tengo novia. Tres.
+- ¿Y qué le dijiste? ¿Le hablaste ya de Yuna? [#curioso]
+	Kenji: Mi madre se me adelantó. Estaba exultante hablando de su nuera
+Alguien llega por detrás y abraza a Kenji por la espalda, con la barbilla apoyada en su hombro.
+Yuna: Buenos días, amor.
+Kenji: ¡Hola cariño! Ya pensaba que no venías.¿Me ayudas con matemáticas?
+Yuna: Obvio. ¿Hoy has desayunado algo o otra vez nada?
+Kenji: Un Chocopolvo, pero con eso ya cuenta.
+Yuna: ¿Pero cómo va a contar un Chocopolvo a tu edad? Toma anda, te he guardado media napolitana. [#cara=enfado]
+Kenji: ¿Lo ves, Ren? Por esto me voy a casar con ella.
+Yuna: Hola, Ren. Este no ha parado en todo el finde con que no le contestabas.
+- Kenji no exageres,que si me escribes 90 veces tampoco voy a contestar a todas. [#franco, #bromista, #alude=kenji]
+	Yuna: ¿Ves? Te dije que igual te estabas pasando de insistente...
+	Kenji: Cómo no voy a insistir, si acaba de salir el GTA viladrau. Tiene unas gráficas muy potentes. [#cara=sorpresa]
+- ¿Me echa más de menos que a ti? [#bromista, #provocador]
+	Yuna: Pues casi suspende. Ha mirado el móvil cuarenta veces.
+- Mucho lío, perdona. [#independiente, #desenfadado]
+	Yuna: Nada, sólo que menuda rayada llevaba.
+if Story.flag("dia1_cita_yuna")
+	Kenji: Amor. Que sepas que Ren va diciendo por ahí que el finde tuvisteis una cita.
+	Yuna: Aww ¿estás celoso?
+	Yuna: Pero no, no tuvimos ninguna cita. Estuve con mates, por si se te ha olvidado que había deberes.
+	Kenji: No se me ha olvidado. Espera, ¿cuántos ejercicios eran? He hecho 4, creo.
+	Yuna: Eran 13.
+	$> Story.change("yuna", "afecto", -2)
+Rika: ¡Buenos días, chicos! Uy, ya están los tortolitos dando envidia a primera hora.
+Kenji: Envidia sana, Rika. Envidia sana.
+Yuna: Buenos días, Rika.
+if Story.flag("dia1_cita_rika")
+	Kenji: Oye, Rika. Dice Ren que el finde tuvisteis una cita.
+	Rika: A ver, a ver. En ningún momento se habló de que eso fuese una cita.
+	Rika: Fui a estudiar a su casa porque sé que se le da bien explicar. Ahora a todo le llaman una cita.
+	Kenji: Ya... ¿Y por qué no me avisasteis?
+	Rika: Así que eso vas diciendo, ¿eh? ¿Es lo que querrías?
+	- Y si fuese así ¿qué dirías? [#atrevido, #coqueto]
+		Rika: Eh, eh, echa el freno magdaleno. Somos amigos. Lo dices de coña, ¿no?
+		$> Story.change("rika", "atraccion", 2)
+	- Sólo estuvimos estudiando, ¿te hubieses venido? [#evasivo, #alude=kenji]
+		Rika: Eso, nunca te vienes a estudiar. Igual así no te perdías tantas cosas.
+		if Story.present("kenji")
+			Kenji: Cómo os gusta quedar para estudiar...
+Rika: Ren, ¿hiciste los ejercicios del viernes? Dime que sí y que me los dejas.
+- Sí, toma. [#cariñoso]
+	Rika: ¡Te quiero! Bueno, quiero tus ejercicios, pero ya me entiendes.
+- No los hice. [#franco]
+	Rika: ¿Tú tampoco? Pues ya somos dos. Tres, que Kenji seguro que tampoco.
+	Kenji: Me ofende que lo des por hecho. Aunque aciertas.
+- Pídeselos a Shiori. [#bromista]
+	Rika: ¿A Shiori? No me los va a dejar...
+Shiori: Buenos días. Los ejercicios del viernes estaban en el libro, Rika.
+Rika: El problema no es encontrarlos, el problema es hacerlos yo sola... Qué pereza [#cara=sorpresa]
+Shiori: Yo no te los voy a hacer, que si no no aprendes.
+if Story.flag("dia1_cita_shiori")
+	Kenji: Shiori, una pregunta rápida. ¿Es verdad que el finde tuviste una cita con Ren?
+	Shiori: No.
+	Shiori: El sábado estuve en la biblioteca.
+	Rika: Uy, qué frío ha hecho de repente. ¿Y por qué lo dice Ren, entonces?
+	Shiori: Pregúntaselo a él.
+Se abre la puerta. Entra la profesora con una pila de fotocopias y el café a medio terminar.
+Profesora: Buenos días. Sentaos, que hoy empezamos tema nuevo.
+Profesora: Toca aprender a derivar. Id abriendo los libros por la página ciento doce.
+Kenji: (En voz baja.) Qué coñazo, tío...
+Shiori: Espabila, Kenji. Que al final no llegas a selectividad. [#cara=enfado]
+Kenji: ¿Así me animas? Qué solo estoy...¡QUÉ SOLO! [#cara=sorpresa]
+Yuna: (Bajito.) Venga, osito, que tú puedes. Luego te lo explico yo.
+Profesora: ¿Algún comentario que queráis compartir con la clase?
+Kenji: No, no. Me callo, me callo... [#cara=sorpresa]
+=> END
+
+~ dia1_clase_fundido
+Cincuenta minutos de límites y pendientes más tarde...
+Kenji dibuja en el margen. Rika mira el reloj cada dos minutos. Shiori solo presta atención.
+Suena el timbre.
+=> END
+
+~ dia1_clase_salida
+Profesora: Para mañana, del uno al quince. Y no copiéis, que se nota.
+Rika: ¡Por fin! Oye, ¿hacemos algo esta tarde? Necesito despejarme después de esto.
+Kenji: ¿Vamos a las camas? Me apetece un huevo.
+Yuna: Me apunto. Así te grabo, osito.
+Rika: ¡Sí! Camas elásticas. Ren, tú vienes.
+- Vale, me apunto. [#decidido]
+	Kenji: ¡Ese es mi Ren!
+- No sé... Estoy cansado. [#dubitativo]
+	Kenji: Siempre dices eso y luego eres el que más salta. Vienes.
+	Rika: Va, que sin ti no tiene gracia.
+- Solo si no grabáis vídeos. [#bromista]
+	Rika: No prometo nada.
+Shiori: Yo también voy. Alguien tendrá que llamar a la ambulancia cuando Kenji intente un mortal.
+Kenji: Voy a hacer un mortal. Y va a ser precioso.
+Rika: ¡Pues quedamos allí después de clase! ¡No lleguéis tarde!
+=> END
+
+# --- Westfield Parquesur --------------------------------------------------------------
+
+~ dia1_camas
+Westfield Parquesur. Lugar de sueños e ilusiones. Un centro comercial con camas elásticas, y los best friendos del grupo. El rumano y el chinomoro.
+Kenji: Atención, público. Lo que vais a ver a continuación no lo intentéis en casa. Esto va por ti, mi amor.
+Yuna: Te estoy grabando, cielo. Sin presión.
+Kenji intenta un mortal pero se va de morros a la madera y se come la caja de los zapatos.
+Shiori: Lo he grabado. Para la posteridad.
+Yuna: ¿Pero qué haces Kenji? ¿Estás bien?
+Kenji: Ossstia terrible... [#cara=sorpresa]
+Rika: ¡Ren, salta conmigo! ¡A la de tres!
+- (Saltar con todas tus fuerzas.) [#decidido, #desenfadado]
+	Saltas tan alto que, durante un segundo, no piensas en nada. Te acuerdas de tu padre lanzándote a la piscina de pequeño. Por una vez, el recuerdo te hace sonreír.
+	Rika: ¡Espera, para! Para, para. Que se me sale una teta. [#cara=sorpresa]
+- (Saltar sin muchas ganas.) [#reservado]
+	Rika: Vamos hombre ¡Dale con ganas!
+	Al tercer salto se te escapa la risa. Aquí es imposible hacerse el serio.
+Shiori: Kenji, Ren salta más alto que tú.
+Kenji: Porque a mí me pesa LA PO...
+Shiori: Qué tonto eres, macho.
+if Story.flag("dia1_cita_madre_kenji")
+	Kenji: Le he contado a mi madre lo de vuestra «cita».
+	Kenji: Me ha mandado tres corazones y un «ay, mi niño».
+	Yuna: A ver si tú al final no vas a ser su favorito...
+=> END
+
+~ dia1_camas_fundido
+Una hora después, nadie siente las piernas.
+Según salen beben de la manguera que llena el agua de los barquitos de choque y se paran un rato a hablar con el chinomoro, que al parecer se ha comprado un móvil nuevo, y ya está preguntando qué tal es y si debería cambiarlo de nuevo
+=> END
+
+~ dia1_despedida
+Al salir ya está anocheciendo. El aparcamiento empieza a encender sus farolas.
+Rika: Me duele todo. Mañana no me levanto.
+Shiori: ¿Vienes a primera o no?
+Rika: Sí hija sí, pero no será por voluntad propia...
+Un coche se para junto a la acera y baja la ventanilla.
+Madre de Kenji: ¡Venga Kenji! Yuna, sube tú también que te acercamos. ¡Ren, mi niño! ¿Te llevo a ti también?
+Ren: No hace falta, gracias. Voy andando, que está aquí al lado.
+Madre de Kenji: Pues dale recuerdos a tu madre. ¡Y abrígate!
+Kenji: Bueno, mañana nos olemos en clase.
+- Por desgracia. [#bromista]
+	Kenji: Tu cara sí que es una desgracia. Venga anda, hasta mañana. [#cara=sorpresa]
+- Al final me lo he pasado bien y todo. [#cariñoso, #franco]
+	Kenji: Claro, si es que eres tonto, sabes que te lo pasas bien pero luego no quieres venirte.
+	Kenji: A la próxima en vez de hacerte el remolón te vienes directamente, bobo.
+Cada uno se va a su casa.
+=> END
+
+# --- Casa -----------------------------------------------------------------------------
+
+~ dia1_casa
+Mamá: ¿Ren? ¿Ya estás aquí, cariño? ¿Has cenado?
+Ren: Algo en Parquesur. Buah... Estoy hecho polvo.
+Mamá: Pues a la cama, que mañana hay clase. ¿Qué tal con los chicos?
+Ren: Muy bien. Hemos estado todos en las camas elásticas.
+Mamá: Te sigues juntando con... Cómo se llamaba esta chica...
+Ren: ¿Quién, Yuna?
+Mamá: Yuna era la novia de Kenji, ¿no? Digo la otra, la rubita está que iba a tu clase, tan mona.
+Ren: ¿Rika? Sí, claro.¿Por?
+Mamá: Con lo mal que os llevabais al principio en el cole, y lo bien que os lleváis ahora. Me alegro de que lo hayas pasado bien. Ahora a la cama.
+$> Story.text("kenji", "El vídeo del mortal ya está en el grupo. Ni se te ocurra silenciarlo.")
+Al pasar por la entrada, le das un toquecito a la foto de tu padre. Costumbre.
+Ren: Buenas noches.
+Te dejas caer en la cama con la ropa puesta.
+=> END

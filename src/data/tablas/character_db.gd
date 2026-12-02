@@ -23,7 +23,7 @@ extends RefCounted
 ## `faces` = retratos alternativos por gesto (ver ConversationView.FACES): el
 ## de `portrait` es el normal. Si falta un gesto, se usa el normal.
 ##
-## Ficha de personalidad: `src/data/characters/<id>.json` (ver
+## Ficha de personalidad: `src/data/contenido/personajes/<id>.json` (ver
 ## docs/diseno/personajes_y_relaciones.md). Si la ficha trae `combat`, sustituye
 ## al de esta tabla.
 
@@ -66,14 +66,14 @@ const ALL := {
 		"portrait": "res://assets/characters/kenji.png",
 		"faces": {"enfado": "res://assets/characters/kenji_enfado.png", "sorpresa": "res://assets/characters/kenji_sorpresa.png"},
 		"scene": {"height": 740.0},
-		# Combate y personalidad: src/data/characters/kenji.json
+		# Combate y personalidad: src/data/contenido/personajes/kenji.json
 	},
 	"shiori": {
 		"name": "Shiori", "color": Color("b46bff"),
 		"portrait": "res://assets/characters/shiori.png",
 		"faces": {"enfado": "res://assets/characters/shiori_enfado.png", "sorpresa": "res://assets/characters/shiori_sorpresa.png"},
 		"scene": {"height": 660.0},
-		# Combate y personalidad: src/data/characters/shiori.json
+		# Combate y personalidad: src/data/contenido/personajes/shiori.json
 	},
 	"akane": {
 		"name": "Akane", "color": Color("ff3d5a"),
@@ -81,16 +81,16 @@ const ALL := {
 		"portrait": "res://assets/characters/akane.png",
 		"faces": {"enfado": "res://assets/characters/akane_enfado.png", "sorpresa": "res://assets/characters/akane_sorpresa.png"},
 		"scene": {"height": 770.0},
-		# Combate y personalidad: src/data/characters/akane.json
+		# Combate y personalidad: src/data/contenido/personajes/akane.json
 	},
 	"rika": {
 		"name": "Rika", "color": Color("ff7ad9"),
 		"portrait": "res://assets/characters/rika.png",
 		"faces": {"enfado": "res://assets/characters/rika_enfado.png", "sorpresa": "res://assets/characters/rika_sorpresa.png"},
 		"scene": {"height": 780.0},
-		# Combate y personalidad: src/data/characters/rika.json
+		# Combate y personalidad: src/data/contenido/personajes/rika.json
 	},
-	# Novia de Kenji, de su misma clase. Personalidad: src/data/characters/yuna.json
+	# Novia de Kenji, de su misma clase. Personalidad: src/data/contenido/personajes/yuna.json
 	"yuna": {
 		"name": "Yuna", "color": Color("c58cf0"),
 		"portrait": "res://assets/characters/yuna.png",
@@ -304,7 +304,7 @@ const CONTACTS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "ma
 const RELATIONS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "madre_ren", "madre_kenji"]
 
 
-const PROFILE_DIR := "res://src/data/characters/"
+const PROFILE_DIR := "res://src/data/contenido/personajes/"
 
 static var _profiles := {}     ## id -> ficha (Dictionary vacío si no tiene)
 static var _merged := {}       ## id -> datos de ALL con el combate de la ficha

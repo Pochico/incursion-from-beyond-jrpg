@@ -7,7 +7,7 @@ const DUNGEON_EDITOR := "res://src/tools/editor_mazmorras/editor_mazmorras.tscn"
 ## Partidas de prueba (para probar un punto de la historia sin jugar hasta él):
 ## un botón por cada .json, con su campo «titulo». Al pulsarlo pasa a ser la
 ## partida guardada y se carga.
-const TEST_SAVES_DIR := "res://src/data/partidas_prueba/"
+const TEST_SAVES_DIR := "res://src/data/contenido/partidas_prueba/"
 
 @onready var _logo: Control = %Logo
 @onready var _menu: VBoxContainer = %Menu

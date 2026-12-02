@@ -1,0 +1,331 @@
+# CAPÍTULO 1 · Días 2 y 3 (martes y miércoles): planes que no son obligatorios, la
+# reunión del grupo en las Cloacas tras la primera incursión y el rato a solas con Kenji.
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
+
+# =====================================================================================
+# PLANES (no obligatorios). Cada uno se juega al llegar a su sitio en su franja.
+# Ver ChapterDB.PLANS. Pueden pasar antes o después de la primera incursión.
+# =====================================================================================
+
+# --- Día 2: clase de Matemáticas II ------------------------------------------------
+
+~ dia2_clase
+Aula de 2.º B. La profesora todavía no ha llegado. Huele a café de máquina y a goma de borrar.
+Rika: ¡Ren! ¡Corre que casi ha tocado! Dime que has hecho del uno al doce, que se me han olvidado...
+- Los tengo, toma corre que no llegas. [#cariñoso]
+	Rika: Te haría un altar. Pequeñito, pero con velas.
+	$> Story.change("rika", "afecto", 1)
+- He hecho cuatro, pero no estoy seguro de que estén bien, de hecho empecé el 5 y no lo terminé porque no sé si lo estaba haciendo bien [#franco, #bromista]
+	Rika: Cuatro más que yo, con tenerlo me vale, ya lo corregiré.
+- ¿Qué ejercicios? [#evasivo]
+	Rika: Bueno, al menos no soy la única...
+Shiori: Del uno al quince, no al doce. Sólo tenéis que prestar un poco de atención en clase y por la tarde tardaríais nada.
+Shiori: El único con un poco de excusa es Ren por lo de su padre, que entiendo que le cueste más concentrarse, pero entre tú y Kenji...
+Rika: Es que es un rollo, no juzgues tanto...
+Shiori: Perdona, perdona. A tu ritmo.
+if Story.phase("incursion_1")
+	Kenji: (Entrando con Yuna.) Buenos días, mi gente. ¿Habéis visto el grupo? Hay vídeos nuevos de lo de {{Story.incursion_place()}}.
+	Kenji: En uno se me ve a mí corriendo. Corro fatal, tío. Parezco un pato con prisa.
+	Yuna: Corres muy bien, osito. Lo importante es que corrías hacia el lado correcto.
+	Shiori: Hacia el lado contrario, querrás decir.
+	Rika: ¿Podemos no hablar de eso antes de mates? Ya tengo bastante con las derivadas.
+else
+	Kenji: (Entrando con Yuna.) Buenos días, mi gente. Traigo noticias. Anoche terminé la base. LA base.
+	Yuna: Y me despertaste a las cuatro para ponérmela por audio.
+	Kenji: Era importante, amor.
+	Yuna: Podía haberlo escuchado por la mañana, la cosa es que ¿¿para qué me llamas a esas horas?? [#cara=enfado]
+Profesora: Buenos días. Toca corregir los ejercicios en la pizarra. ¿Algún voluntario?
+Nadie se mueve. Rika encuentra algo fascinante en su estuche. Kenji, en el techo.
+Profesora: Muy bien. Pues elijo yo. A ver... Ren.
+- (Salir a la pizarra con decisión.) [#decidido]
+	Escribes la derivada. Te sale a la primera. Hasta tú te sorprendes.
+	Profesora: Muy bien ¿Ves como cuando quieres...?
+	Rika: (Bajito.) ¡Toma ya!
+	$> Story.change("rika", "respeto", 2)
+	$> Story.change("shiori", "respeto", 1)
+- (Pedir que salga Kenji, que lo estaba deseando.) [#bromista, #provocador, #alude=kenji]
+	Kenji: ¿Yo? Tío. ¿Por qué me haces esto?
+	Kenji sale. Tarda cuatro minutos y la mitad de la clase le sopla. Al final, aciertan entre todos.
+	Yuna: (Aplaudiendo sola.) Muy bien, osito.
+	$> Story.change("kenji", "afecto", -1)
+- No lo he hecho, lo siento. [#franco]
+	Profesora: Por lo menos eres sincero. Shiori, ¿puedes?
+	Shiori: Puedo.
+	Shiori lo resuelve en treinta segundos y vuelve a su sitio sin mirar a nadie.
+Profesora: Para mañana, del dieciséis al treinta. Y repasad anda, que mañana...
+Kenji: ¿Un examen?
+Profesora: Mañana lo sabréis.
+=> END
+
+~ dia2_clase_fundido
+La clase pasa despacio. Llueve.
+Kenji se duerme dos veces. Yuna le despierta las dos.
+=> END
+
+# --- Día 2: charla de leyendas urbanas (Shiori) ---------------------------------------
+
+~ dia2_charla
+Egaleo, sala pequeña. Doce sillas ocupadas, un proyector que zumba y un ponente con jersey de rombos.
+Shiori está en primera fila, con el cuaderno abierto. Al verte, mueve la mochila de la silla de al lado. Sin decir nada.
+Ponente: ...y así es como una historia de bar acaba siendo una leyenda de barrio. Nadie sabe quién la contó primero.
+Ponente: Las leyendas urbanas no son mentiras, ¿eh? Son lo que una ciudad cuenta de sí misma cuando nadie la escucha.
+Shiori: Me gusta esa frase. La voy a robar.
+- ¿Por qué me has invitado? [#curioso, #franco]
+	Shiori: No te he invitado. Te he informado. Has venido tú.
+	Shiori: ...Pero me alegro. Es más fácil escuchar cosas raras al lado de alguien que no se ríe.
+	$> Story.change("shiori", "confianza", 2)
+- Esto es más interesante de lo que pensaba. [#curioso, #idealista]
+	Shiori: Lo sé. Casi todo lo es, si te fijas lo suficiente.
+	$> Story.change("shiori", "respeto", 2)
+- Me estoy durmiendo un poco. [#franco, #bromista]
+	Shiori: Duerme en silencio, por favor. El señor de atrás ronca y ya tengo bastante.
+	$> Story.change("shiori", "afecto", -1)
+Al terminar, Shiori levanta la mano y le hace al ponente tres preguntas seguidas. El ponente contesta a dos.
+Shiori: Gracias por venir, Ren. No hace falta que se lo cuentes a nadie.
+=> END
+
+# --- Día 2: Bowls (Kenji, Yuna y Akane) -----------------------------------------------
+
+~ dia2_bowls
+Bowls. Las rampas de hormigón están todavía húmedas. Kenji ha traído un altavoz del tamaño de una tostadora.
+Kenji: ¡Ren! ¡Socio! Ya estamos todos. Bueno, todos los importantes.
+Yuna: Apuntado. Hola, Ren. Hay bocadillos de tortilla. Si no comes, se los come él y luego le duele la tripa.
+Kenji: Eso era una vez.
+Yuna: Eran tres.
+Al fondo, una chica con una chupa llena de chapas baja la rampa grande sin frenar.
+Akane: (Parando de golpe a vuestro lado.) Anda. El del bajo y la novia del del bajo.
+Kenji: ¡Akane! ¿Patinas?
+Akane: No. Estoy haciendo la compra. Claro que patino.
+Kenji: Ren, esta es Akane. Curra en las recres de Parquesur, en el turno de noche.
+$> Story.introduce("akane")
+Akane: Ya. Te he visto alguna vez por allí. Mirando, nunca jugando.
+- ¿Me enseñas? [#curioso, #atrevido]
+	Akane: Te enseño a caerte. Lo demás viene solo.
+	Te caes cuatro veces. A la quinta, bajas la rampa pequeña de pie. Akane asiente una vez. Viniendo de ella, es una ovación.
+	$> Story.change("akane", "respeto", 2)
+- Yo miro, que se me da mejor. [#reservado, #bromista]
+	Akane: Típico.
+	Akane: Pues mira bien.
+	Baja la rampa grande de espaldas. Kenji grita como si fuera un gol.
+- Kenji va a intentar el mortal otra vez. [#bromista, #provocador, #alude=kenji]
+	Kenji: No es mala idea, ¿eh?
+	Yuna: Es malísima idea. Siéntate, osito.
+	Akane: Déjale. Yo llamo a la ambulancia. Tengo el número de memoria.
+Yuna se sienta a tu lado en el bordillo mientras Kenji y Akane discuten sobre una canción.
+Yuna: ¿Sabes? Kenji está contentísimo. Dice que vuelves a ser el de antes. El de antes de lo de tu padre.
+- Estoy mejor, sí. Ya tocaba. [#franco]
+	Yuna: Se nota. Te ríes más.
+- No hacía falta que se preocupara. [#reservado, #independiente]
+	Yuna: Ya. Pero es Kenji. Se preocupa por las plantas de su madre. Imagínate por ti.
+- Gracias por cuidarle tanto. [#cariñoso]
+	Yuna: ...Nadie me había dicho eso nunca. Gracias a ti.
+	$> Story.change("yuna", "afecto", 3)
+if Story.phase("incursion_1")
+	Akane: (Mirando hacia la ciudad.) ¿Lo notáis? Desde lo de {{Story.incursion_place()}}, el barrio suena distinto. Como un amplificador encendido sin nada enchufado.
+	Kenji: Lo noto. Lo noto todo el rato.
+else
+	Kenji: (Subiendo el volumen.) ¡Esta base la grabé anoche! Escuchad el final. Ahí. ¿Lo oís? Por debajo.
+	Akane: ...Eso no es tu bajo.
+	Kenji: No. No lo es.
+Anochece. Las farolas del parque se encienden de una en una, como si alguien las contara.
+=> END
+
+# --- Día 3: clase con examen sorpresa ------------------------------------------------
+
+~ dia3_clase
+Aula de 2.º B. La profesora entra con un taco de folios grapados. No sonríe.
+Shiori: Te lo dije.
+Rika: Ay no, por favor. No me ha dado tiempo a estudiar... [#cara=sorpresa]
+Kenji: Ren, ¿tú te lo sabes? Ponte detrás y me lo chivas, por fa. [#cara=sorpresa]
+Yuna: Kenji.
+Kenji: Es que no me sé nada... [#cara=sorpresa]
+Profesora: Tranquilos. No cuenta para nota. Es para ver cómo vais. Cuarenta minutos.
+- (Concentrarte y hacerlo lo mejor que puedas.) [#decidido]
+	Las derivadas salen solas. Hasta la última. Te sorprende lo fácil que es concentrarse cuando el móvil está en la mochila.
+	$> Story.change("shiori", "respeto", 1)
+- (Pasarle una pista a Rika cuando nadie mira.) [#cariñoso, #atrevido, #alude=rika]
+	Rika lee tu papelito, abre mucho los ojos y te hace un corazón con las manos debajo de la mesa.
+	Shiori lo ha visto. No dice nada. Solo levanta una ceja.
+	$> Story.change("rika", "afecto", 2)
+	$> Story.change("shiori", "respeto", -1)
+- (Dejarlo a medias y mirar por la ventana.) [#desenfadado, #reservado]
+	Miras por la ventana. Llueve. Cuando vuelves al examen, quedan diez minutos.
+if Story.phase("reunion")
+	Al recoger, Shiori te pasa una nota doblada. «Esta tarde, Cloacas. Tengo algo». Kenji lee por encima de tu hombro y asiente.
+elif Story.phase("incursion_1")
+	Al salir, Rika te coge del brazo.
+	Rika: Oye. ¿Tú has vuelto a ver algo? Desde lo de {{Story.incursion_place()}}. Lo que sea.
+	Ren: Todavía no.
+	Rika: «Todavía». Qué palabra más fea.
+else
+	Al salir, Kenji te pone un casco. Es la base de anoche.
+	Kenji: Escucha el final. Escúchalo.
+	Shiori: (Asomándose.) Suena bien.
+Profesora: Las notas el lunes. Y no, Kenji, no hay recuperación de un examen que no cuenta.
+=> END
+
+# --- Día 3: vóley en Colinas (Rika, Yuna y Kenji) ------------------------------------
+
+~ dia3_voley
+Colinas. Una red atada entre dos árboles, una pelota medio deshinchada y un perro que no es de nadie y quiere jugar.
+Rika: ¡Por fin! Equipos. Ren conmigo. Kenji y Yuna juntos, que si no lloran.
+Kenji: No lloramos. Nos echamos de menos, que es distinto.
+Yuna: Yo no juego. Yo arbitro. Y soy muy estricta.
+Rika: Yuna, eres la persona menos estricta del universo.
+Yuna: Kenji, punto para nosotros.
+Kenji: ¡Gracias, amor!
+- (Jugar en serio.) [#decidido, #provocador]
+	Rika saca, tú rematas, Kenji se tira al suelo y no llega. El perro sí llega. Se lleva la pelota.
+	Rika: ¡Somos invencibles! ¡Choca!
+	$> Story.change("rika", "afecto", 2)
+- (Jugar mal a propósito para que Kenji gane un punto.) [#cariñoso, #conciliador, #alude=kenji]
+	Kenji: ¡Punto! ¿Lo has visto, Yuna? ¡Punto limpio!
+	Rika: (Bajito.) Te he visto, ¿eh? Eres un blando. ...Me gusta.
+	$> Story.change("kenji", "afecto", 2)
+- (Ponerte de árbitro con Yuna.) [#reservado, #bromista]
+	Yuna: Bienvenido al comité. Regla número uno, Kenji siempre tiene razón. Regla número dos, ver regla uno.
+	$> Story.change("yuna", "afecto", 2)
+Después, os sentáis en la hierba. Rika comparte unas patatas. El perro se queda con la mitad.
+Rika: Oye, Ren. ¿Puedo preguntarte una cosa en serio? Solo una, que luego me pongo nerviosa.
+Rika: ¿Cómo lo llevas? Lo de tu padre, digo. Nunca te lo he preguntado y me sabe mal.
+- Mejor. Ahora me acuerdo de él y me río más de lo que lloro. [#franco]
+	Rika: ...Jo. Eso es muy bonito. Seguro que era un cachondo, como tú.
+	$> Story.change("rika", "confianza", 3)
+- Depende del día. Hoy, bien. [#dubitativo]
+	Rika: Pues apunto «bien». Y vóley los miércoles, que es obligatorio. Lo digo yo.
+- Prefiero no hablar de eso. [#reservado]
+	Rika: Vale. Lo pillo. Pero si un día quieres, yo escucho. Se me da fatal callarme, pero escuchar sí.
+if Story.phase("incursion_1")
+	Kenji: ¿Os habéis fijado? Desde lo del otro día hay la mitad de gente por la calle.
+	Yuna: Normal. Yo tampoco saldría si no fuera por vosotros.
+	Rika: Vale, ya está. Plan cancelado. Nos vamos a casa.
+=> END
+
+# --- Día 3: recreativas (Akane) -----------------------------------------------------
+
+~ dia3_recreativas
+Recreativas de Parquesur. Luces, ruido, olor a palomitas recalentadas. Akane está detrás del mostrador con los auriculares al cuello.
+Akane: Has venido. Toma. La primera va por mí. Como dije.
+Te da una ficha con la mano manchada de rotulador.
+Akane: ¿Qué quieres? ¿Coches, lucha o la de baile? La de baile no, que está rota.
+- La de baile. [#atrevido, #curioso]
+	Akane: Te he dicho que está rota.
+	Ren: Por eso.
+	Akane: ...Vale. Me gustas más de lo que pensaba.
+	Metes la ficha. La flecha de la izquierda no va. Haces tres mil puntos y Akane se ríe de ti cinco minutos seguidos.
+	$> Story.change("akane", "confianza", 2)
+- Lucha. Contra ti. [#provocador, #decidido]
+	Akane: Ja. Vale. Elige personaje y despídete.
+	Te gana tres veces seguidas. A la cuarta, casi. Akane sonríe sin querer.
+	Akane: Casi. Eso no lo dice mucha gente.
+	$> Story.change("akane", "respeto", 2)
+- Coches, que son tranquilos. [#reservado]
+	Akane: Tranquilos dice. Esa máquina tiene el volante suelto desde 2015. Suerte.
+	Acabas en la cuneta en todas las curvas. Akane te mira desde el mostrador como quien mira un documental de animales.
+Más tarde, Akane cierra la caja y se sienta en el taburete de al lado.
+Akane: Esta noche toco con la banda en un garito de Zarzaquemada. Es una mierda de sitio. Suena fatal. Me encanta.
+Akane: No te estoy invitando. Solo te lo digo.
+- Igual me paso. [#desenfadado]
+	Akane: Igual. Ya. Todos dicen «igual».
+- Me encantaría oírte tocar. [#cariñoso, #franco]
+	Akane: ...No digas eso tan alto, que la gente se piensa cosas.
+	$> Story.change("akane", "afecto", 2)
+if Story.phase("incursion_1")
+	Akane: Y otra cosa. Desde lo de {{Story.incursion_place()}} he cambiado el cierre. Ya no cierro sola. Mi jefe se queda conmigo.
+	Akane: No se lo digas a nadie. Tengo una reputación.
+=> END
+
+# --- Reunión en las Cloacas (tras la primera incursión) -------------------------------
+
+~ reunion_cloacas
+Las Cloacas. El canal baja en escalones y la cascada tapa cualquier otro ruido. Huele a humedad.
+Alguien ha bajado unas sillas plegables y una lámpara de camping.
+if Story.is_friend("akane")
+	Akane está apoyada en la pared, un poco apartada. Kenji le ha escrito y ha venido.
+Kenji: Vale. Ya estamos todos.
+Rika: ¿Y por qué aquí? Huele fatal.
+Kenji: Porque aquí no nos oye nadie. Y lo que nos tienen que contar no se cuenta en un bar.
+Yuna: (Repartiendo zumos.) Hay de piña y de melocotón.
+{{Story.incursion_with_name()}}: Cuéntalo tú, Ren. Yo todavía no me lo creo.
+$> Story.tell("kenji", "incursion_1")
+$> Story.tell("yuna", "incursion_1")
+$> Story.tell("rika", "incursion_1")
+$> Story.tell("shiori", "incursion_1")
+if Story.is_friend("akane")
+	$> Story.tell("akane", "incursion_1")
+- (Contarlo tal cual.) [#franco]
+	Les cuentas el temblor, el aire rasgándose y la criatura. Cómo le plantasteis cara los dos.
+	Nadie te interrumpe.
+	$> Story.change("shiori", "confianza", 2)
+- (Quitarle hierro.) [#bromista, #protector]
+	Ren: Un bicho feo. Le dimos un par de hostias y se fue.
+	Rika: ¿Un par de hostias? ¿A un bicho?
+	$> Story.change("rika", "afecto", 1)
+- (No sabes ni cómo contarlo.) [#reservado]
+	Ren: No sé ni por dónde empezar.
+	{{Story.incursion_with_name()}}: Por el principio. Yo te ayudo.
+if Story.incursion_with() != "rika"
+	Rika: A ver, a ver. ¿Un {{Story.enemy_name()}}? ¿Aquí? ¿En Leganés? [#cara=sorpresa]
+if Story.incursion_with() != "kenji"
+	Kenji: Tío, te quiero, pero eso suena a que ibais fumadísimos.
+if Story.incursion_with() != "shiori"
+	Shiori: ¿A qué hora fue? ¿Cuánto duró? ¿Lo vio alguien más?
+	Ren: No había nadie más. Solo nosotros.
+if Story.incursion_with() != "yuna"
+	Yuna: ¿Pero estáis bien? ¿Os hizo algo?
+{{Story.incursion_with_name()}}: Yo lo vi. Estaba ahí, a dos metros. No me lo estoy inventando.
+Se hace un silencio. Solo se oye la cascada.
+Shiori: No ha salido en ninguna noticia. Lo he mirado todo esta mañana.
+Rika: Pues yo no quiero creérmelo. Lo siento.
+Yuna: Yo sí. Ren no se inventa estas cosas.
+Kenji: Ni Ren ni nadie de aquí.
+- Si vuelve a pasar, estamos juntos. Nadie se queda solo. [#protector, #decidido, #proteger_a_otros=si]
+	Kenji: Eso. Nadie solo.
+	$> Story.change("kenji", "confianza", 2)
+	$> Story.change("rika", "confianza", 2)
+	$> Story.change("yuna", "confianza", 2)
+- Quiero saber qué era. [#curioso, #criaturas=acoger]
+	Shiori: Yo también. A partir de hoy lo apunto todo.
+	$> Story.change("shiori", "respeto", 2)
+- Lo que sea, que no vuelva. [#decidido, #criaturas=rechazar]
+	Rika: Eso. Que no vuelva.
+	$> Story.change("rika", "respeto", 1)
+- No sé si estoy preparado para esto. [#franco, #dubitativo]
+	Rika: Nadie lo está, Ren.
+	$> Story.change("rika", "afecto", 2)
+Shiori: Propongo una cosa. Seguimos con lo de siempre. Clase, casa, lo normal. Pero si alguien ve algo raro, lo pone en el grupo.
+Yuna: Y de noche nadie va solo por ahí.
+Kenji: Hecho.
+if Story.is_friend("akane")
+	Akane: Yo trabajo de noche.
+	Kenji: Pues nos escribes cuando salgas.
+	Akane: Vale.
+Rika: ¿Y ya está? ¿Nos vamos a casa como si nada?
+Shiori: Como si nada no. Atentos.
+=> END
+
+~ reunion_cloacas_fin
+Subís la escalera de hierro uno detrás de otro. Arriba la calle está igual que siempre.
+En el móvil, el grupo cambia de nombre\: «Cloacas FC». Lo ha puesto Kenji.
+=> END
+
+# --- A solas con Kenji (si la primera incursión no ha saltado antes) -------------------
+# Plan `kenji_a_solas` (desde el día 10). Al terminar salta la incursión (ChapterDB.BEATS).
+
+~ kenji_a_solas
+Bowls, a última hora. No queda nadie en las rampas. Kenji está sentado en el bordillo con el altavoz en las rodillas.
+Kenji: ¡Socio! Siéntate, siéntate. Esto lo tienes que oír con calma.
+Kenji: Tres noches con ella. Mi madre ya me ha amenazado con quitarme el enchufe.
+- Dale. [#decidido]
+- ¿Es la del final raro? [#curioso]
+	Kenji: Esa parte la he quitado. Me daba mal rollo.
+Kenji le da al play. Es buena. Más que buena.
+Kenji: ¿Y? Sé sincero.
+- Es lo mejor que has hecho. [#cariñoso, #franco]
+	Kenji: ¿Sí? ¿De verdad? No me lo digas por decir, loco.
+	$> Story.change("kenji", "afecto", 2)
+- Le sobra el último minuto. [#franco]
+	Kenji: Ya... Lo sabía. Lo sabía y no lo quería quitar.
+	$> Story.change("kenji", "respeto", 2)
+Kenji: Se la voy a mandar a mi padre. Cuando esté terminada del todo.
+=> END

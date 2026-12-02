@@ -90,9 +90,10 @@ Detalle en la sección 4.
   herramientas (escáner, capturador) y comandos de combate (Analizar, Capturar).
   Se guardan con la partida.
 - [x] **Conocidos** (`Acquaintance`): ver fase 1.
-- [ ] **Separar el guion por capítulos** (cuando haga falta: antes de añadir los planes de la fase 3): `src/data/chapters/capitulo1.gd` con
-  `STEPS`, `PLANS`, `MORNINGS`, `MESSAGES` y `BEATS`; `ChapterDB` queda como
-  fachada. Hoy `chapter_db.gd` ya tiene 433 líneas y va a triplicarse.
+- [x] **Separar el guion por capítulos**: hecho en la reorganización del 2 de
+  diciembre. `src/data/capitulo1/` (`pasos.gd`, `planes.gd`, `sucesos.gd`,
+  `mensajes.gd`) y `ChapterDB` (`src/data/tablas/chapter_db.gd`) como fachada;
+  las escenas, en `src/dialogue/capitulo1_*.dialogue`.
 - [ ] **Grupo fijo** (en la fase 6): habilidades de cada compañero conocidas (no al azar) y
   grupo de hasta 4 (`Battle` hoy admite Ren + 1).
 
@@ -175,7 +176,7 @@ incursión ya existían para los cuatro.
 
 > **Hecho**: plan `investigacion_colinas` (Shiori lo propone por mensaje al día
 > siguiente de la incursión 3; no caduca), escenas `investigacion_colinas`,
-> `grieta_aparece`, `grieta_asomarse` y `grieta_fin` en `capitulo1.dialogue`
+> `grieta_aparece`, `grieta_asomarse` y `grieta_fin` en `capitulo1_*.dialogue`
 > con la puesta en escena en comandos `Story.efecto`; fase `grieta` al acabar.
 > Colinas cambia con la fase (`LocationDB` `from_phase`: descripción, fondo
 > `plaza_grieta[_franja]` si existe, `rift`) y tiene «La grieta» (tecla G, cue
@@ -315,7 +316,7 @@ incursión ya existían para los cuatro.
   > fijos. Venden 2 tablas de madera, 1 bate viejo, 1 tubería oxidada y 1
   > pistola de airsoft (la más cara; la tabla, la más barata), sin reponer
   > (`ShopDB` `wez_delta`, `GameState.shop_stock`). Se presentan la primera vez
-  > (`capitulo1.dialogue`, `wez_delta_*`). Falta su imagen.
+  > (`capitulo1_*.dialogue`, `wez_delta_*`). Falta su imagen.
 - **El Pidl** > **Hecho**: chocopolvos, pochicolas, tiritas y pilas, con precios
   para poder comprar pero no ir cargado; máximo 7 de cada cosa en el inventario
   (`ItemDB.MAX_STACK`). `ShopPanel` es la pantalla de compra de las dos tiendas.
@@ -345,13 +346,13 @@ incursión ya existían para los cuatro.
 > casa (tecla R, ¥3.000 y una franja) o pidiéndoselo a alguien del grupo desde
 > su menú («Arreglar capturador», ¥6.000, listo a la mañana siguiente; aún no
 > por el móvil). Capturadas en `GameState.captured`. La **primera captura**
-> deja pendiente la escena `primera_captura` (`capitulo1.dialogue`): en la
+> deja pendiente la escena `primera_captura` (`capitulo1_*.dialogue`): en la
 > grieta sale nada más acabar el combate. La criatura habla desde el
 > capturador y pide que no la maten; el grupo la deja en la sala de la terminal
 > (punto de guardado de la planta 2) mientras piensa qué hacer, y allí se queda
 > (`criatura_cautiva`). [DEFINIDO] por el usuario: en la **siguiente
 > incursión** la interrogan (cue `cautivo_interrogar`, por escribir).
-> Partida de prueba justo antes: `src/data/partidas_prueba/antes_del_capturador.json`.
+> Partida de prueba justo antes: `src/data/contenido/partidas_prueba/antes_del_capturador.json`.
 
 - **Dispositivo**: objeto en la mazmorra (antes del jefe). Una captura por
   incursión; después queda descargado y hay que repararlo antes de volver a
@@ -391,19 +392,19 @@ incursión ya existían para los cuatro.
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | Fases del capítulo | `GameState.PHASES` | `rutina → incursion_1 → reunion → incursion_2 → incursion_3 → grieta → exploracion_1 → escaner → captura → jefe_1`. ✅ Hecho |
-| Guion por capítulos | `src/data/chapters/capitulo1.gd` + fachada `ChapterDB` | Pasos, planes, mañanas, mensajes y sucesos de cada capítulo en su archivo |
+| Guion por capítulos | `src/data/capitulo1/*.gd` + fachada `ChapterDB` (hecho) | Pasos, planes, mañanas, mensajes y sucesos de cada capítulo en su archivo |
 | Sucesos de guion | `src/systems/story_beats.gd` (`StoryBeats`) | Comprueba condiciones de los `BEATS` y devuelve qué suceso toca; `world_screen` lo reproduce. Un suceso se hace una vez (`GameState.beats_done`) |
 | Desbloqueos | `GameState.unlocks` + `GameState.unlock(id)`, `is_unlocked(id)` | Ubicaciones (`LocationDB` mira `requires`), herramientas y comandos de combate |
 | Grupo | `GameState.party` (hasta 4) + `GameState.skills` (por personaje) | Sustituye al compañero al azar de `DungeonScreen` y a las habilidades al azar. EXP de los que no van y de los caídos |
 | Conocidos | `GameState.acquaintance` (desconocido / presentado / amigo) | Nombre genérico, charlas escuetas, y quién sale en el móvil |
 | Combate | `Battle`: varios aliados, `rules` {`basic_only`, `no_items`, `no_analyze`, `retreat_at`}; `CombatView` oculta o bloquea comandos según `rules` | Primera pelea básica, retirada forzada |
 | Niveles | `GameState.level_up(id)` (o EXP justa) | La subida de nivel de la incursión 1 |
-| Entrenamiento | `src/systems/training.gd` + `src/data/training_db.gd`; `GameState.stat_bonus`, `GameState.trained` (semana → estadísticas) | Subir estadísticas una vez por semana |
+| Entrenamiento | `src/systems/training.gd` + `src/data/tablas/training_db.gd`; `GameState.stat_bonus`, `GameState.trained` (semana → estadísticas) | Subir estadísticas una vez por semana |
 | Presión | Datos en `capitulo1.gd` (mensajes por día desde la grieta) + `Story.days_since(flag)` para los diálogos | Impaciencia o miedo de cada uno |
-| Tienda | `src/data/shop_db.gd` + `src/ui/components/shop_panel.gd` | El Pidl |
+| Tienda | `src/data/tablas/shop_db.gd` + `src/ui/components/shop_panel.gd` | El Pidl |
 | Captura | `ItemDB` `capturador` + `GameState.capture_ready`, `GameState.captured`; comando en `CombatView` | Dispositivo de captura |
 | Cinemáticas | `src/screens/mundo/cutscene_player.gd` (si hace falta más que `_black_scene` y `_quake`) | La grieta |
-| Mazmorra del capítulo | `src/data/mazmorras/<mapa>.json` | Escáner, capturador y jefe como «cosas» del mapa; `DungeonMap` ya admite objetos, cajas y jefe |
+| Mazmorra del capítulo | `src/data/contenido/mazmorras/<mapa>.json` | Escáner, capturador y jefe como «cosas» del mapa; `DungeonMap` ya admite objetos, cajas y jefe |
 
 Reglas para no perder el control con el tamaño:
 

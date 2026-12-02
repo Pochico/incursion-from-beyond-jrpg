@@ -4,7 +4,7 @@ extends Prueba
 ## las partes de WorldScreen (tiempo, tiendas, mazmorras, incursiones). Si algo
 ## se rompe, Godot escribe un «SCRIPT ERROR» y tests/ejecutar.sh falla.
 
-const PARTIDA := "res://src/data/partidas_prueba/antes_del_capturador.json"
+const PARTIDA := "res://src/data/contenido/partidas_prueba/antes_del_capturador.json"
 const MUNDO := "res://src/screens/mundo/world_screen.tscn"
 
 

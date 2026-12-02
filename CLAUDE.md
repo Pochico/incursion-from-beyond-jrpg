@@ -13,12 +13,15 @@ este bloqueo y propón seguir por aquí. Cuando esté resuelto (y el usuario lo 
 por bueno), borra esta sección.
 
 - **Hecho** (2 de diciembre): pasos 1-3 del plan. Pruebas en `tests/`, el juego
-  web de pruebas fuera del historial (lo exporta la publicación),
+  web de pruebas fuera del repositorio (lo exporta la publicación; falta
+  quitarlo del historial con `tools/git/limpiar_historial.sh --subir` desde el Mac),
   `docs/arquitectura.md`, `DayCycle`, `StoryRules`, pantallas en carpetas por
   tema y `WorldScreen`/`DungeonScreen` partidas en partes.
-- **Falta**: paso 4 (separar tablas y contenido en `src/data/`, partir
-  `chapter_db.gd` y `capitulo1.dialogue`) y paso 5 (carpetas de `assets/` en
-  español y por tipo). Esperan a que el usuario dé por bueno lo hecho.
+- **Hecho** (paso 4): `src/data/` en `tablas/`, `capitulo1/` y `contenido/`;
+  `chapter_db.gd` partido en `src/data/capitulo1/` (ChapterDB sigue siendo la
+  puerta de entrada); `capitulo1.dialogue` partido en `capitulo1_*.dialogue`.
+- **Falta**: paso 5 (carpetas de `assets/` en español y por tipo). El usuario
+  prefiere hacer todas las fases y dejar la limpieza del historial para el final.
 - **Apuntado para después del bloqueo**: que plantar a la misma persona varias
   veces reste cada vez más (que se acumule).
 
@@ -56,7 +59,7 @@ trabajar».
 - **Sin presagios ni misterio inventado** (decisión del usuario): en el mundo real no hay señales, interferencias, luces que parpadean, voces en los cascos, máquinas que escriben solas, sueños raros ni pisos de más. Lo único que anuncia a un monstruo es que aparece (pum, monstruo). Las criaturas no sueltan frases enigmáticas («aquí oyen», «las luces rojas nos obligan») ni lore: son lo que son (las de la grieta, máquinas de un mundo de máquinas). Del trasfondo solo vale lo que da el guion del usuario (un dios que va arrasando dimensiones y sus habitantes huyen de unas a otras); lo demás lo mete el usuario. Las leyendas de Shiori son solo leyendas.
 - **Nombres** de personajes y secundarios: japoneses (Haruto, el abuelo Tetsuo, Mio, Natsuki, la señora Fumiko…), aunque la ciudad y los sitios son de Leganés.
 - **Indicadores con valor**: `Story.flag` es verdad para `true`, números ≠ 0 y textos no vacíos (Bonds guarda ids: `celoso_kenji` = "yuna"; `Story.flag_name(id)` da el nombre). Contadores en diálogos: `$> Story.add("hugo_disfrute", 2)` e `if Story.count("hugo_disfrute") >= 4`; `Story.clear_flag`, `Story.partner_name`. Variantes al azar con `%` (respuestas del móvil `<id>_movil_plan`). Escenas de confianza `<id>_confianza_1/2/3` (segunda charla del día y umbral de afecto; ver «Escenas de confianza» en `personajes_y_relaciones.md`).
-- **Partidas de prueba**: `src/data/partidas_prueba/*.json` (una partida guardada con `titulo`); el título muestra un botón por cada una. Se generan con escenas de `src/tools/partidas_prueba/` que montan el estado con las funciones del juego (`set_phase` en su día, `grant_xp`...): si cambia `GameState`, regéneralas.
+- **Partidas de prueba**: `src/data/contenido/partidas_prueba/*.json` (una partida guardada con `titulo`); el título muestra un botón por cada una. Se generan con escenas de `src/tools/partidas_prueba/` que montan el estado con las funciones del juego (`set_phase` en su día, `grant_xp`...): si cambia `GameState`, regéneralas.
 - **Ren**: perdió a su padre hace tiempo y lo está superando. Es alegre, bromista y algo sarcástico; el padre sale poco y con cariño (la foto de la entrada, la gorra del Lega), sin dramatizar. Los demás **no** le tratan de ermitaño ni insisten en «sacarle de casa».
 
 ## Dónde va cada cosa
@@ -70,8 +73,8 @@ actualízalo allí.
 |---|---|---|
 | `src/autoload/` | `App`, `GameState` (estado, guardado en `user://partida.json`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. |
 | `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `Battle`, `Capture`, `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
-| `src/data/` | Tablas `*_db.gd` (balance **provisional**, centralizado aquí), fichas `characters/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json` | Datos, no lógica de juego. |
-| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `capitulo1` + `mazmorra` | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
+| `src/data/` | `tablas/` (las `*_db.gd`: balance **provisional**, centralizado aquí; `ChapterDB` es la puerta de entrada del guion), `capitulo1/` (pasos, planes, sucesos y mensajes del capítulo 1, que expone `ChapterDB`) y `contenido/` (fichas `personajes/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json`) | Datos, no lógica de juego. Los editores web leen y guardan en estas rutas. |
+| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`dia1`, `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
 | `src/screens/` | `titulo`, `mundo` (con sus partes `mundo_*.gd`), `mazmorra` (con `mazmorra_*.gd`), `combate`, `conversacion`, `movil`, `mapa` | En `mundo`, fondo, objetos y personajes van en `Backdrop`; se muestran u ocultan con `_fade_room` / `_fade_cast`, nunca tocando `modulate` a mano. |
 | `src/ui/` | `UIStyle` (paleta, fuentes, dibujo), `UIIcons`, `components/`, `shaders/` | Reutilizar componentes y `UIStyle` antes de crear estilos nuevos. |
 | `src/dungeon/` | Motor 3D de las mazmorras (mapa, construcción, exploración, texturas, modelos) | Compartido por el juego y el editor de mazmorras. |
@@ -79,7 +82,7 @@ actualízalo allí.
 | `src/tools/` | Herramientas en Godot: `texture_studio`, `editor_relieve`, `editor_mapa` y `editor_mazmorras` (en su rama) | Se abren con F6 o desde el menú de inicio (solo desde el editor). |
 | `tests/` | Pruebas sin ventana (`tests/ejecutar.sh`), paridad del editor y generadores de partidas de prueba | Ver «Cómo probar los cambios». |
 | `tools/` | Scripts externos (Python, Node, git…) | Tiene `.gdignore`. No poner escenas aquí. |
-| `assets/` | Fuentes, retratos, fondos, texturas, modelos, música, mapa, móvil | Medidas de texturas en `src/data/texture_formats.gd`. |
+| `assets/` | Fuentes, retratos, fondos, texturas, modelos, música, mapa, móvil | Medidas de texturas en `src/data/tablas/texture_formats.gd`. |
 | `docs/` | Diseño, arquitectura, referencias de UI, capturas, portada de Pages | Tiene `.gdignore`. |
 
 ## Documentos de diseño (`docs/diseno/`)
@@ -174,9 +177,12 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   (`GODOT_ANDROID_KEYSTORE_RELEASE_*`), nunca claves en el repo.
 - **El juego web de pruebas no está en el repositorio**: lo exporta la
   publicación (`publicar.yml`, desde la rama `pruebas-movil`, preset «Web») en
-  `/pruebas/web/` de Pages en cada publicación. Se quitó del historial el 2 de
+  `/pruebas/web/` de Pages en cada publicación. Salió del repositorio el 2 de
   diciembre de 2026 (pesaba ~85 MB por exportación): **no vuelvas a subir
-  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`.
+  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`. Para quitarlo
+  también del historial: `tools/git/limpiar_historial.sh --subir`, desde el Mac
+  del usuario (reescribe todas las ramas y etiquetas; desde Claude Code en la
+  nube GitHub no deja forzar la subida).
 - **La APK no se sube al repositorio** (ni a la rama ni a `main`): se genera y
   se le pasa al usuario directamente (el usuario pidió borrar del historial la
   que se subió).

@@ -15,7 +15,7 @@ extends RefCounted
 ## `cast_phase` = el `cast` solo aparece desde esa fase de la historia;
 ## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
 ## Mazmorras (`dungeon`: al llegar se
-## pregunta si entrar; `dungeon_map` = mapa de src/data/mazmorras/;
+## pregunta si entrar; `dungeon_map` = mapa de src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
 ## `shop` = tienda del sitio (ShopDB; acción «Comprar», tecla C). `unlock_phase` =
 ## no sale en el mapa hasta esa fase de la historia (el Pidl, con el escáner).

@@ -1,0 +1,222 @@
+# CAPÍTULO 1 · La grieta: investigar Colinas, mirarla, avisar al grupo, el día límite,
+# Wez y Delta (fase 7) y la criatura capturada (fase 8).
+# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
+
+# --- La grieta (fase 4; plan investigacion_colinas de ChapterDB.PLANS) ------------------
+# Al día siguiente de la incursión 3, Shiori cita al grupo en Colinas. Encuentran
+# la grieta, Ren y Kenji se asoman y salen corriendo. Después, la fase es «grieta».
+# La puesta en escena (negro, temblor, destello) va en los comandos Story.efecto.
+
+~ investigacion_colinas
+# titulo: Buscar en Colinas
+Colinas. Pasadas las pistas de vóley, el césped sube hasta una fila de pinos. Detrás ya no hay farolas.
+Shiori: Aquí. Las dos marcas dan aquí.
+Kenji: Aquí no hay nada, loco. Hierba y una papelera.
+Rika: ¿Y si nos vamos? Lo digo en serio.
+Yuna: Kenji, no te separes.
+if Story.is_friend("akane")
+	Akane: Callaos un momento.
+Shiori: Mirad el suelo.
+Hay barro. El mismo barro oscuro de la otra vez, con la hierba aplastada en círculo.
+Ren: Va hacia los pinos.
+- (Ir delante.) [#decidido, #protector]
+	Ren: Quedaos detrás de mí.
+	Kenji: Ni de broma te dejo ir solo.
+- Esperad aquí. Miro yo y vuelvo. [#prudente]
+	Shiori: No. Vamos todos o no va nadie.
+- ¿Tú qué dices, Shiori? [#reservado]
+	Shiori: Que si nos damos la vuelta ahora, mañana estamos igual.
+Echáis a andar hacia los pinos.
+=> END
+
+~ grieta_aparece
+# titulo: La grieta
+$> Story.efecto("negro")
+Entre los dos pinos, el aire hace un ruido. Como una tela que se rasga muy despacio.
+$> Story.efecto("temblor")
+$> Story.efecto("vuelve")
+Ahí está. Una raja en el aire, de arriba abajo, más alta que una persona. Por dentro se ve metal y luz roja.
+Rika: ¿Qué es eso? ¿Eso qué es?
+Kenji: No me jodas.
+Yuna: Kenji. Kenji, vámonos.
+Shiori: No la toquéis. Nadie la toque.
+if Story.is_friend("akane")
+	Akane: Vale. Esto no me gusta.
+Del otro lado sale aire caliente. Huele a aceite quemado.
+Kenji: Yo me asomo. Un segundo y salgo.
+- Voy contigo. [#decidido]
+	Kenji: Eso, my brodel. Los dos.
+- Echa el freno, magdaleno. [#prudente, #bromista]
+	Kenji: Si no miramos, no sabemos qué hay.
+	Kenji: Un segundo, Ren. Uno.
+	Ren: Pues voy contigo.
+=> END
+
+~ grieta_asomarse
+# titulo: Asomarse a la grieta
+Pasáis los dos. Detrás, Shiori os agarra de la mochila.
+$> Story.efecto("destello")
+$> Story.efecto("negro")
+Del otro lado no hay pinos. Hay un pasillo de metal que no acaba. Se oye maquinaria.
+Al fondo, algo grande se mueve.
+Kenji: Ren... ¿eso se está moviendo?
+Al fondo se encienden una docena de ojos rojos. Son máquinas. Y todas os apuntan.
+Ren: Fuera. ¡Fuera!
+$> Story.efecto("temblor")
+$> Story.efecto("vuelve")
+Caéis de espaldas en la hierba. La grieta sigue ahí, quieta, como si no hubiera pasado nada.
+Rika: ¿Qué habéis visto? ¿Qué había?
+Kenji: No lo sé. No lo sé, tía.
+Shiori: Vale. Nos vamos. Ya.
+Yuna le coge la mano a Kenji y no se la suelta.
+=> END
+
+~ grieta_fin
+# titulo: Vuelta a casa tras la grieta
+Nadie habla en todo el camino de vuelta.
+En el grupo, Shiori escribe lo único que dice nadie esa noche.
+$> Story.text("shiori", "Nadie vuelve allí solo. Mañana lo hablamos.")
+$> Story.set_flag("grieta_vista")
+=> END
+
+~ grieta_mirar
+# titulo: Mirar la grieta
+La grieta sigue entre los dos pinos. Dentro sigue sonando la maquinaria.
+Sale aire caliente. Huele a aceite quemado.
+if Story.rift_called()
+	Llegan {{Story.rift_team()}}.
+	- Todavía no. [#prudente]
+		Ren: Todavía no.
+	- Entrar. [#decidido]
+		Ren: Vale. Se acabó esperar.
+		$> Story.set_flag("grieta_entrar")
+else
+	Para entrar, avisa antes por el móvil a quien quieras que venga.
+=> END
+
+~ grieta_aviso
+# titulo: Avisar para entrar en la grieta (por el móvil)
+Ren: Estoy en la grieta. ¿Te vienes?
+{{Story.speaker}}: Voy para allá.
+=> END
+
+~ grieta_aviso_kenji
+# titulo: Avisar a Kenji para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Kenji: Obvio. Voy para allá, socio.
+=> END
+
+~ grieta_aviso_rika
+# titulo: Avisar a Rika para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Rika: Voy. No entres sin mí.
+=> END
+
+~ grieta_aviso_yuna
+# titulo: Avisar a Yuna para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Yuna: Vale. Espérame fuera.
+=> END
+
+~ grieta_aviso_shiori
+# titulo: Avisar a Shiori para entrar en la grieta
+Ren: Estoy en la grieta. ¿Te vienes?
+Shiori: Voy. Diez minutos.
+=> END
+
+~ grieta_ultimatum
+# titulo: El grupo se planta en casa
+Llaman al timbre a las nueve y cuarto. Tres veces seguidas.
+Kenji: Buenos días, socio. Una semana. Ni un día más.
+Yuna: Le he dicho que esperara a las diez. No ha querido.
+Rika: Yo no he dormido. Así que me da igual la hora.
+if Story.is_friend("akane")
+	Akane: Si no entráis vosotros, entro yo.
+Shiori: Hemos hablado. Si lo seguimos dejando, cualquier día entra alguien que no sabe lo que hay. Mejor nosotros.
+- Vale. Vamos. [#decidido]
+	Kenji: Eso, my brodel.
+- ¿Y si nos esperamos un poco más? [#prudente]
+	Kenji: Ren. Una semana.
+	Shiori: No es una votación. Bueno, sí lo era. Y has perdido.
+	Ren: Vale. Vale. Vamos.
+Rika: Voy a coger una linterna.
+=> END
+
+# --- Wez y Delta (fase 7): a veces, en el túnel de Leganés Norte (Merchants) --------
+
+~ wez_delta_presentacion
+# titulo: Wez y Delta (primera vez)
+Al fondo del túnel hay dos tíos sentados en unas cajas, con una lona llena de trastos.
+Wez: Eh, eh, tranqui. Que no mordemos.
+Delta: Nosotros no.
+Wez: Yo soy Wez. Este es Delta. Vendemos cosas para que no te coman.
+Delta: Barato no es. Pero sale más caro no llevar nada.
+=> END
+
+~ wez_delta_vuelven
+# titulo: Wez y Delta vuelven a estar
+Al fondo del túnel, Wez y Delta, con su lona.
+Wez: ¡Mira quién sigue vivo!
+Delta: Pasa, pasa.
+=> END
+
+~ wez_delta_despedida
+# titulo: Wez y Delta se despiden
+Delta: Cuidadito por ahí.
+Wez: Y si no estamos, no nos busques. Ya aparecemos nosotros.
+=> END
+
+~ primera_captura
+# titulo: Primera captura: la criatura habla y pide que no la maten (en la grieta)
+El capturador se cierra con un chasquido. La cápsula vibra en la mano de Ren y se queda caliente.
+Dentro, algo se mueve. Y luego habla.
+{{Story.speaker}}: ...Espera. Espera, por favor.
+Ren: ...¿Eso ha hablado?
+if Story.present("kenji")
+	Kenji: No me jodas. No me jodas, loco. HABLA.
+if Story.present("rika")
+	Rika: Vale. Una cosa que habla. Genial. Me encanta mi vida.
+if Story.present("shiori")
+	Shiori: Lo apunto. Primera criatura que habla.
+if Story.present("yuna")
+	Yuna: (Se pone detrás de Ren.) Que no salga. Que no salga de ahí, por favor.
+{{Story.speaker}}: No me matéis.
+- ¿Qué eres? [#curioso]
+	{{Story.speaker}}: Lo que veis. Nada más.
+- Has intentado matarnos. [#franco]
+	{{Story.speaker}}: Y vosotros a mí. No pido que me perdonéis. Pido que no me matéis.
+- Tranquilo. No te vamos a hacer nada. [#cariñoso, #criaturas=acoger]
+	{{Story.speaker}}: ...Gracias.
+{{Story.speaker}}: No sé mucho. Pero lo que sé, os lo puedo contar.
+if Story.present("shiori")
+	Shiori: Si sabe cosas, nos sirve más entero que roto.
+if Story.present("kenji")
+	Kenji: ¿Y qué hacemos con él? ¿Nos lo llevamos a casa? Ni de broma.
+if Story.present("rika")
+	Rika: A mi casa no entra. Ni en cápsula ni sin cápsula.
+if Story.present("yuna")
+	Yuna: Ni a la mía. Haruto lo abriría en cinco minutos.
+- Lo dejamos en la sala de la terminal. Allí está seguro. [#prudente, #decidido]
+	Ren: Lo dejamos en la sala de la terminal. Cerrado. La próxima vez que vengamos, hablamos con él.
+- No me fío. Pero tampoco lo voy a romper. [#franco]
+	Ren: No me fío de él. Pero romperlo tampoco. Se queda en la sala de la terminal y ya veremos.
+{{Story.speaker}}: Esperaré. No me voy a ir a ningún sitio. No puedo.
+Bajáis hasta la sala de la terminal. Dejáis el capturador en el suelo, pegado a la pared.
+=> END
+
+~ cautivo_espera
+# titulo: La criatura capturada espera (misma incursión)
+La criatura se gira hacia vosotros.
+{{Story.speaker}}: Sigo aquí. Volved otro día y os cuento lo que sé.
+if Story.present("kenji")
+	Kenji: Qué mal rollo da que te hable una pelota.
+=> END
+
+~ cautivo_interrogar
+# titulo: Interrogar a la criatura capturada (siguiente incursión; provisional)
+La criatura sigue donde la dejasteis.
+{{Story.speaker}}: Habéis vuelto. Pensaba que no.
+Ren: Te dijimos que volveríamos. Ahora te toca hablar.
+{{Story.speaker}}: Preguntad.
+(El interrogatorio está por escribir.)
+=> END

@@ -1,5 +1,5 @@
 extends Node
-## Crea la partida de prueba «antes del capturador» (src/data/partidas_prueba/):
+## Crea la partida de prueba «antes del capturador» (src/data/contenido/partidas_prueba/):
 ## fase `escaner`, con el escáner y sin el capturador, en Colinas junto a la
 ## grieta a mediodía, con el grupo a nivel 4. Se abre con F6 (o
 ## `godot --headless --path . res://tests/partidas_prueba/antes_del_capturador.tscn`).
@@ -38,7 +38,7 @@ func _ready() -> void:
 	GameState.save_game()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
 	data["titulo"] = "Antes del capturador"
-	var out := FileAccess.open("res://src/data/partidas_prueba/antes_del_capturador.json", FileAccess.WRITE)
+	var out := FileAccess.open("res://src/data/contenido/partidas_prueba/antes_del_capturador.json", FileAccess.WRITE)
 	out.store_string(JSON.stringify(data, "\t"))
 	out.close()
 	print("día ", GameState.day_number(), " fase ", GameState.phase, " niveles ", GameState.levels, " capturador ", Capture.has_device())

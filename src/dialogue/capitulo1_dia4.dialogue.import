@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://faygkmxucga8"
+path="res://.godot/imported/capitulo1_dia4.dialogue-f53bb35b7dab8b891a00c12b9df1bfbf.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_dia4.dialogue"
+dest_files=["res://.godot/imported/capitulo1_dia4.dialogue-f53bb35b7dab8b891a00c12b9df1bfbf.tres"]
+
+[params]
+
+defaults=true

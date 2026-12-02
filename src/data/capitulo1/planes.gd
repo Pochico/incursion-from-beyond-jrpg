@@ -1,63 +1,8 @@
-class_name ChapterDB
+class_name Chapter1Plans
 extends RefCounted
-## Guion del capítulo 1: los pasos del primer día y los planes de los siguientes.
-##
-## Cada paso tiene un objetivo (se avisa con un toast), un destino y las escenas
-## que se reproducen al llegar. Mientras hay un paso activo
-## (`GameState.story_step`), solo se puede viajar al destino, no aparecen
-## personajes sueltos por el mapa y no hay combates.
-##
-## Escenas: {cue, npc} = conversación con `npc` a la derecha (y quien hable se
-## turna en ese retrato); {cue, black = true} = narración sobre negro.
-## `cast` = quién está en la escena: son los que reaccionan a las opciones de Ren.
-## `advance_time` = al terminar pasa a la franja siguiente del día (es una actividad).
-## `end_day` = al terminar, Ren se duerme y empieza el día siguiente.
-
-## Cue con el que despierta Ren el primer día (en vez de la intro de rutina).
-const START_CUE := "dia1_despertar"
-const FIRST_STEP := "dia1_instituto"
-
-const STEPS := {
-	"dia1_instituto": {
-		"objective": "Ve al instituto",
-		"target": "instituto",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
-		"scenes": [
-			{"cue": "dia1_clase", "npc": "kenji"},
-			{"cue": "dia1_clase_fundido", "black": true},
-			{"cue": "dia1_clase_salida", "npc": "rika"},
-		],
-		"next": "dia1_parquesur",
-		"advance_time": true,   # clase: mañana → día
-	},
-	"dia1_parquesur": {
-		"objective": "Ve a Westfield Parquesur con el grupo",
-		"target": "galeria",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
-		"scenes": [
-			{"cue": "dia1_camas", "npc": "kenji"},
-			{"cue": "dia1_camas_fundido", "black": true},
-			{"cue": "dia1_despedida", "npc": "kenji"},
-		],
-		"next": "dia1_casa",
-		"advance_time": true,   # camas elásticas: día → tarde
-	},
-	"dia1_casa": {
-		"objective": "Vuelve a casa",
-		"target": "casa",
-		"cast": ["madre_ren"],
-		"scenes": [
-			{"cue": "dia1_casa", "npc": ""},
-		],
-		"next": "",
-		"end_day": true,
-	},
-}
-
-
-static func step(id: String) -> Dictionary:
-	return STEPS.get(id, {})
-
+## Planes del capítulo 1: los que propone alguien (PLANS) y los que puede proponer Ren (REN_ACTIVITIES, REN_MISSED_TEXT). Ver ChapterDB e Invites.
+## Lo lee ChapterDB (src/data/tablas/chapter_db.gd), que es la puerta de entrada: usa
+## ChapterDB.PLANS y sus funciones, no esta clase directamente.
 
 # --- Planes (no obligatorios) ------------------------------------------------------------
 #
@@ -82,14 +27,6 @@ static func step(id: String) -> Dictionary:
 #   cast                  quién está en la escena (reaccionan a las opciones)
 #   advance_time          al terminar pasa a la franja siguiente (es una actividad)
 #   sets_phase            al terminar, la historia avanza a esa fase
-
-## La grieta (fase 6): quién puede entrar con Ren (los que ya conoce; Akane no) y
-## cuántos como mucho (el grupo es de 4 contando a Ren). Mapa en
-## src/data/mazmorras/<RIFT_MAP>.json; mientras no exista se usa RIFT_FALLBACK_MAP.
-const EXPEDITION: Array[String] = ["rika", "yuna", "kenji", "shiori"]
-const EXPEDITION_SIZE := 3
-const RIFT_MAP := "grieta"
-const RIFT_FALLBACK_MAP := "torre"
 
 const PLANS := {
 	# --- Día 2 (martes) ---
@@ -343,38 +280,6 @@ const PLANS := {
 	},
 }
 
-## Sucesos de guion (StoryBeats): saltan solos cuando se cumplen sus condiciones.
-## Qué pasa en cada uno lo decide WorldIncursions.run_beat.
-const BEATS := {
-	# Primera incursión: desde el día 8, cuando Ren está a solas con uno de su
-	# grupo (hablando con él en un sitio donde no hay nadie más, o al terminar un
-	# plan con él solo). Si el día 10 aún no ha pasado, Kenji le cita a solas.
-	"incursion_1": {
-		"phase": "rutina", "before_phase": "incursion_1", "min_day": 8,
-		"on": ["talk", "plan_end"], "alone": true,
-		"with": ["kenji", "rika", "shiori", "yuna"],
-	},
-	# Segunda y tercera: en la calle, al llegar a un sitio con alguien del grupo,
-	# al menos un día después de la anterior. Criaturas provisionales (el usuario
-	# decidirá cuáles salen). Escenas: <cue>_aparece y <cue>_despues.
-	"incursion_2": {
-		"phase": "reunion", "before_phase": "incursion_2", "days_after_phase": 1,
-		"on": ["arrive"], "with": ["kenji", "rika", "shiori", "yuna"],
-		"enemies": ["engendro"], "cue": "incursion_2", "sets_phase": "incursion_2",
-	},
-	"incursion_3": {
-		"phase": "incursion_2", "before_phase": "incursion_3", "days_after_phase": 1,
-		"on": ["arrive"], "with": ["kenji", "rika", "shiori", "yuna"],
-		"enemies": ["imp", "imp"], "cue": "incursion_3", "sets_phase": "incursion_3",
-	},
-}
-
-## Escena extra de la mañana de algunos días, después del despertar (`intro`).
-const MORNINGS := {
-	4: {"cue": "dia4_desayuno", "npc": "madre_ren"},
-	6: {"cue": "dia6_desayuno", "npc": "madre_ren"},
-	7: {"cue": "dia7_desayuno", "npc": "madre_ren"},
-}
 
 ## Planes que propone Ren (Invites.ren_invite): a quién quiera, desde su menú
 ## («Quedar») o desde el móvil («Proponer plan»). `slots`: cuándo se puede.
@@ -389,6 +294,7 @@ const REN_ACTIVITIES := {
 	"biblioteca": {"title": "Estudiar en la biblioteca", "target": "campus", "slots": ["manana", "dia", "tarde"]},
 }
 
+
 ## Lo que escribe cada uno si Ren le propone un plan, dice que sí y Ren no
 ## aparece (%s = el plan, en minúscula).
 const REN_MISSED_TEXT := {
@@ -399,119 +305,3 @@ const REN_MISSED_TEXT := {
 	"yuna": "He ido a %s, como dijiste. No estabas. ¿Va todo bien?",
 	"madre_ren": "Cariño, ¿no íbamos a %s? Estoy aquí esperándote. Escríbeme, que me preocupo.",
 }
-
-## Mensajes sueltos que llegan un día a una franja (una vez). `if` / `unless`:
-## solo si ese flag está (o no está) puesto.
-const MESSAGES := [
-	{"day": 4, "slot": "dia", "from": "madre_ren",
-		"text": "¿Has comido? Y no me digas que un Chocopolvo, que la madre de Kenji ya me ha contado lo de su hijo."},
-	{"day": 4, "slot": "tarde", "from": "madre_ren", "if": "plan_si:cena_mama",
-		"text": "Si llegas antes que yo, pela tres patatas. Tres, Ren. No una y media."},
-	{"day": 4, "slot": "tarde", "from": "madre_ren", "unless": "plan_si:cena_mama",
-		"text": "Pásalo bien esta noche, cariño. Yo me pongo la serie de los médicos y me quedo frita en el sofá. Lo normal."},
-	{"day": 5, "slot": "manana", "from": "madre_ren",
-		"text": "Turno de mañana. Te he dejado dinero en la entrada para el finde. Para el finde, Ren, no para hoy."},
-	{"day": 5, "slot": "noche", "from": "akane",
-		"text": "El batería ha vuelto con su novia. Otra vez. Mañana me toca ir a Fuenlabrada. Odio Fuenlabrada. Solo quería decírselo a alguien."},
-	{"day": 6, "slot": "noche", "from": "kenji",
-		"text": "Tío. Mi padre me ha escrito. Ha escuchado las canciones. Dice que la tercera le ha gustado. LA TERCERA, REN."},
-	{"day": 7, "slot": "tarde", "from": "rika",
-		"text": "Domingo de bajón. ¿Por qué los domingos por la tarde son tan tristes? Mándame un meme o algo, cielo."},
-	# Tras la grieta (fase 5): `phase_day` = días después de encontrarla. Presión del grupo.
-	{"phase": "grieta", "phase_day": 1, "slot": "manana", "from": "shiori",
-		"text": "He apuntado todo lo que vimos. Si alguien se acuerda de algo más, que me lo diga. Lo que sea."},
-	{"phase": "grieta", "phase_day": 2, "slot": "tarde", "from": "kenji",
-		"text": "¿Y si entramos ya? Con palos, linternas y lo que sea. Lo digo en serio, loco."},
-	{"phase": "grieta", "phase_day": 3, "slot": "noche", "from": "rika",
-		"text": "No puedo dormir. Cada vez que cierro los ojos veo esos ojos rojos. ¿Tú duermes?"},
-	{"phase": "grieta", "phase_day": 4, "slot": "dia", "from": "akane",
-		"text": "Estoy harta de esperar. O entramos o lo dejo. Bueno, no lo dejo. Pero entramos."},
-	{"phase": "grieta", "phase_day": 5, "slot": "tarde", "from": "yuna",
-		"text": "Kenji quiere entrar ya. Yo no sé. Ren, ¿tú qué piensas? Dímelo a mí, no al grupo."},
-	{"phase": "grieta", "phase_day": 6, "slot": "noche", "from": "shiori",
-		"text": "Mañana se cumple una semana. Kenji y Akane van a ir sí o sí. Mejor ir juntos y preparados. Descansa."},
-]
-
-const PLAN_DONE := "plan_hecho:"
-const PLAN_INVITED := "plan_invitado:"
-
-
-static func plan(id: String) -> Dictionary:
-	if id.begins_with(Invites.REN_PREFIX):
-		return Invites.ren_plan(id)
-	return PLANS.get(id, {})
-
-
-## Todos los planes: los del guion y los que ha propuesto Ren.
-static func all_ids() -> Array[String]:
-	var out: Array[String] = []
-	out.assign(PLANS.keys())
-	for id: String in GameState.ren_plans:
-		out.append(id)
-	return out
-
-
-## ¿Se puede hacer hoy el plan `id`? (día, fase y que no esté hecho; la franja aparte)
-static func plan_available(id: String) -> bool:
-	var p := plan(id)
-	if p.is_empty() or GameState.get_flag(PLAN_DONE + id) or GameState.story_step != "":
-		return false
-	if p.has("day") and GameState.day_number() != int(p.day):
-		return false
-	if p.has("phase") and not GameState.phase_at_least(p.phase):
-		return false
-	if p.has("before_phase") and GameState.phase_at_least(p.before_phase):
-		return false
-	if p.get("ren", false) and p.cast.is_empty():
-		return false   # plan de Ren al que nadie ha dicho que sí
-	if p.has("invite") and not Acquaintance.is_friend(p.invite.from):
-		return false   # quien no tiene el número de Ren no le invita
-	if p.has("min_day") and GameState.day_number() < int(p.min_day):
-		return false
-	if p.has("days_after_phase"):
-		var since: int = int(GameState.get_flag(GameState.PHASE_DAY + p.phase, 0))
-		if GameState.day_number() - since < int(p.days_after_phase):
-			return false
-	return true
-
-
-static func plan_in_slot(id: String, slot: String) -> bool:
-	var slots: Array = plan(id).get("slots", [])
-	return slot in slots if not slots.is_empty() else slot != "noche"
-
-
-## Planes que quedan hoy (aún se puede llegar a su franja).
-static func plans_today() -> Array[String]:
-	var out: Array[String] = []
-	for id: String in all_ids():
-		if not plan_available(id):
-			continue
-		var slots: Array = plan(id).get("slots", [])
-		var later := slots.is_empty()
-		for s: String in slots:
-			if GameState.TIME_SLOTS.map(func(t: Dictionary) -> String: return t.id).find(s) >= GameState.time_slot:
-				later = true
-		if later:
-			out.append(id)
-	return out
-
-
-## Plan que empieza al llegar ahora a `location_id` ("" si no hay).
-static func plan_at(location_id: String) -> String:
-	for id: String in all_ids():
-		if plan(id).target == location_id and plan_available(id) and plan_in_slot(id, GameState.slot_id()):
-			return id
-	return ""
-
-
-## «Bowls (tarde)»: para el aviso de planes del día.
-static func plan_label(id: String) -> String:
-	var p := plan(id)
-	var slots: Array = p.get("slots", [])
-	var names: Array = slots.map(func(s: String) -> String:
-		for t: Dictionary in GameState.TIME_SLOTS:
-			if t.id == s:
-				return String(t.name).to_lower()
-		return s)
-	var where := LocationDB.display_name(p.target)
-	return "%s · %s%s" % [p.title, where, (" (%s)" % ", ".join(names)) if not names.is_empty() else ""]

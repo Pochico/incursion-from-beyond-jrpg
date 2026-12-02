@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://d4hciqvh81224"
+path="res://.godot/imported/capitulo1_grieta.dialogue-3ef41a11212afe4471b866c078c38f09.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_grieta.dialogue"
+dest_files=["res://.godot/imported/capitulo1_grieta.dialogue-3ef41a11212afe4471b866c078c38f09.tres"]
+
+[params]
+
+defaults=true

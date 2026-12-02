@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cuh1baplkrdb3"
+path="res://.godot/imported/capitulo1_incursiones.dialogue-8ad52d444c39b9d20dd524f47c0f0790.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_incursiones.dialogue"
+dest_files=["res://.godot/imported/capitulo1_incursiones.dialogue-8ad52d444c39b9d20dd524f47c0f0790.tres"]
+
+[params]
+
+defaults=true
