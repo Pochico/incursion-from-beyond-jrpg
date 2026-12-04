@@ -64,7 +64,7 @@ var _cast_tween: Tween
 ## Partes de la pantalla por tema (cada una en su archivo de src/screens/mundo/).
 var tiempo: WorldTime              ## paso del tiempo, dormir, la mañana y los avisos
 var tiendas: WorldShops            ## tiendas y capturador
-var grieta: WorldDungeons          ## entradas a la grieta y a La Torre
+var grieta: WorldDungeons          ## la grieta de Colinas: mirarla y entrar
 var entreno: WorldTraining         ## entrenar en el sitio
 var quedadas: WorldOutings         ## quedar para un plan y pedir citas
 var incursiones: WorldIncursions   ## combates e incursiones en la calle
@@ -187,8 +187,6 @@ func _refresh_hints() -> void:
 		{"id": "phone", "key": "T", "label": "Terminal"},
 		{"id": "map", "key": "M", "label": "Mapa"},
 	]
-	if LocationDB.is_dungeon(GameState.location_id):
-		items.append({"id": "dungeon", "key": "E", "label": "Entrar"})
 	if grieta.has_rift():
 		items.append({"id": "rift", "key": "G", "label": "La grieta"})
 	var activity := Training.available_at(GameState.location_id)
@@ -208,8 +206,6 @@ func _on_hint_pressed(id: String) -> void:
 	if mode != Mode.EXPLORE:
 		return
 	match id:
-		"dungeon":
-			grieta.dungeon_entrance()
 		"rift":
 			grieta.look_at_rift()
 		"train":
@@ -250,9 +246,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_open_phone()
 			elif event.is_action_pressed("ui_cancel"):
 				SceneRouter.go_to(TITLE_SCREEN)
-			elif event is InputEventKey and event.pressed and not event.echo \
-					and (event as InputEventKey).physical_keycode == KEY_E and LocationDB.is_dungeon(GameState.location_id):
-				grieta.dungeon_entrance()
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_G and grieta.has_rift():
 				grieta.look_at_rift()
@@ -334,10 +327,6 @@ func _travel(location_id: String) -> void:
 		if beat != "":
 			await incursiones.run_beat(beat, StoryBeats.companion(ChapterDB.BEATS[beat], _cast(location_id)), "")
 			return
-	if LocationDB.is_dungeon(location_id):
-		GameState.save_game()
-		await grieta.dungeon_entrance(1.4)
-		return
 	GameState.save_game()
 	mode = Mode.EXPLORE
 	_update_empty_hint()
@@ -391,6 +380,7 @@ func _play_plan(plan_id: String) -> void:
 	var cast: Array = GameState.scene_cast
 	GameState.scene_cast = []
 	GameState.set_flag(ChapterDB.PLAN_DONE + plan_id)
+	GameState.set_flag(ChapterDB.PLAN_DAY + plan_id, GameState.day_number())
 	GameState.record("plan", CharacterDB.PROTAGONIST, plan_id, {}, cast)
 	# A solas con alguien al acabar el plan: puede saltar un suceso (la incursión).
 	if cast.size() == 1:

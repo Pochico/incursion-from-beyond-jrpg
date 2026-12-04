@@ -50,7 +50,6 @@ func prueba_escenas_de_los_datos() -> void:
 ## imágenes que aún no existen y tienen plan B en el código.
 const PUEDEN_FALTAR := [
 	"res://src/tools/editor_mazmorras/editor_mazmorras.tscn",   # rama herramientas/editor-mazmorras
-	"res://assets/backgrounds/grieta_combate.png",              # pendiente: fondo del combate en la grieta
 ]
 
 

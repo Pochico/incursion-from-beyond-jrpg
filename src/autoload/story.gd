@@ -381,6 +381,12 @@ func conflict_title(plan_id: String) -> String:
 	return lower_first(ChapterDB.plan(c[0]).title) if not c.is_empty() else ""
 
 
+
+## Veces que Ren ha dejado plantado a `who` (para reproches que van a más):
+## if Story.stood_up("kenji") >= 3
+func stood_up(who: String) -> int:
+	return Invites.stood_up(who)
+
 func said_yes(plan_id: String) -> bool:
 	return Invites.said_yes(plan_id)
 

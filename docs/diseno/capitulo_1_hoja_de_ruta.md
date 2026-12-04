@@ -157,7 +157,7 @@ Hecho: reunión reescrita (los que no estaban no se lo creen, quien estaba lo
 confirma, se calman; Akane solo si es amiga; Cloacas `friends_only`); sucesos
 `incursion_2` (Engendro) e `incursion_3` (dos Imps) al llegar a un sitio con
 alguien del grupo, un día después como mínimo; pistas `pista_barro` y
-`pista_colinas`; charlas de después de la reunión sin «entrar en La Torre».
+`pista_colinas`; charlas de después de la reunión.
 Yuna tiene datos de combate. Las escenas de alarma y de después de la primera
 incursión ya existían para los cuatro.
 
@@ -186,8 +186,8 @@ incursión ya existían para los cuatro.
   como el día 1) que junta las pistas y apunta a un sitio apartado del barrio.
 - **La grieta está en Colinas** [DEFINIDO] (la ubicación `plaza`, que el editor
   del mapa ya llama «Colinas»). No es una ubicación nueva: desde la fase
-  `grieta`, Colinas tiene la entrada a la mazmorra (como hoy La Torre:
-  `LocationDB` `dungeon`/`dungeon_map`, pero dependiendo de la fase) y un fondo
+  `grieta`, Colinas tiene la entrada a la mazmorra (`LocationDB`
+  `dungeon_map`, dependiendo de la fase) y un fondo
   propio con la grieta (imagen del usuario). Los planes de vóley de Colinas
   siguen funcionando.
 - **Cinemática**: una secuencia de escenas sobre negro, fondos y temblor
@@ -426,8 +426,8 @@ Tomadas por el usuario (26-11-2026):
 
 - **Escáner**: hace las dos cosas, *Analizar* y el pulso; sustituye al resonador.
 - **Grieta**: en Colinas (`plaza`).
-- **Mazmorra**: mapa de La Torre como el mundo de la grieta (propuesta sin
-  objeción; confirmar al llegar a la fase 6).
+- **Mazmorra**: la grieta es la única mazmorra (`grieta.json`). La Torre se quitó
+  del juego y del mapa a petición del usuario: no hay ninguna torre.
 - **Akane**: desconocida hasta que Ren habla con ella. Dos compañeros de
   instituto nuevos en las imágenes, sin interacción al principio (imágenes del
   usuario).

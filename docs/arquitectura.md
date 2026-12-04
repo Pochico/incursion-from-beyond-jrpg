@@ -55,7 +55,7 @@ mensajes de esa franja los anuncia el mundo al volver (`WorldTime.announce_plans
 | Pantalla | Archivo | Partes |
 |---|---|---|
 | Título | `src/screens/titulo/title_screen.gd` | — (botones de las partidas de prueba) |
-| Mundo | `src/screens/mundo/world_screen.gd` (`WorldScreen`): escena, HUD, entrada, mapa y viajes, guion y planes, personajes del escenario, comandos de escena | `tiempo` (`WorldTime`), `tiendas` (`WorldShops`: tiendas y capturador), `grieta` (`WorldDungeons`: la grieta y La Torre), `entreno` (`WorldTraining`), `quedadas` (`WorldOutings`: quedar y citas), `incursiones` (`WorldIncursions`: combates y sucesos de guion) |
+| Mundo | `src/screens/mundo/world_screen.gd` (`WorldScreen`): escena, HUD, entrada, mapa y viajes, guion y planes, personajes del escenario, comandos de escena | `tiempo` (`WorldTime`), `tiendas` (`WorldShops`: tiendas y capturador), `grieta` (`WorldDungeons`: la grieta de Colinas), `entreno` (`WorldTraining`), `quedadas` (`WorldOutings`: quedar y citas), `incursiones` (`WorldIncursions`: combates y sucesos de guion) |
 | Mazmorra | `src/screens/mazmorra/dungeon_screen.gd` (`DungeonScreen`): construcción, exploración, combate, registro, dibujo | `cautivo` (`DungeonCaptive`: la criatura capturada y las charlas dentro), `incursion` (`DungeonRun`: salir, guardar, extracción, perder lo ganado) |
 | Combate | `src/screens/combate/combat_view.gd` (`CombatView`) | tarjetas, rivales, estados, efectos (mismo directorio). La usan el mundo y la mazmorra. |
 | Conversación | `src/screens/conversacion/conversation_view.tscn` (`ConversationView`) | La instancian el mundo y la mazmorra. |

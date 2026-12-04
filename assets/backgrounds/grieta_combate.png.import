@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yb6dp4xs7fco"
-path="res://.godot/imported/panel_1.niveles.png-8e5dba8d631d0f60e9b2120ec1427091.ctex"
+uid="uid://cxqhtocooympb"
+path="res://.godot/imported/grieta_combate.png-d2560658b886e1d8287807caea4e014e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/torre/pared/relieve/panel_1.niveles.png"
-dest_files=["res://.godot/imported/panel_1.niveles.png-8e5dba8d631d0f60e9b2120ec1427091.ctex"]
+source_file="res://assets/backgrounds/grieta_combate.png"
+dest_files=["res://.godot/imported/grieta_combate.png-d2560658b886e1d8287807caea4e014e.ctex"]
 
 [params]
 

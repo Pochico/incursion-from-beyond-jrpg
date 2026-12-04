@@ -41,7 +41,7 @@ var levels: Dictionary = {}
 ## Atributos entrenados con actividades: id -> {atributo: puntos} (fase de preparación).
 var stat_bonus: Dictionary = {}
 ## Quiénes entran con Ren en la grieta (elegidos antes de entrar; ChapterDB.EXPEDITION).
-## Vacío = mazmorra con un compañero al azar (La Torre).
+## Vacío = mazmorra con un compañero al azar (sin expedición).
 var expedition: Array = []
 ## Arma que lleva cada uno: id de personaje -> id de objeto (ItemDB `weapon`).
 ## El arma deja de contar en el inventario mientras la lleva alguien.

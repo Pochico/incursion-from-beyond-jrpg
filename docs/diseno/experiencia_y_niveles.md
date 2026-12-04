@@ -82,7 +82,7 @@ Ejemplos:
 | Situación | EXP |
 |---|---|
 | Criatura N1, grupo N1 | 30 |
-| Criatura N3, grupo N1 (planta 1 de La Torre) | 65 |
+| Criatura N3, grupo N1 (planta 1 de una mazmorra) | 65 |
 | Criatura N1, grupo N5 (volver a lo fácil) | 12 |
 | Jefe N7, grupo N5 | 176 |
 | Duelo N1 | 15 |

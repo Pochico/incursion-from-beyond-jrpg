@@ -1,6 +1,6 @@
 class_name WorldDungeons
 extends RefCounted
-## Entradas a las mazmorras desde el mundo: la grieta de Colinas (mirarla, entrar con los avisados o el día límite) y la entrada de La Torre.
+## La grieta de Colinas desde el mundo: mirarla y entrar con los avisados o el día límite.
 ## Parte de WorldScreen (src/screens/mundo/world_screen.gd), que la crea y le da
 ## acceso a su escena (`world`): fundidos, conversación, personajes y modo.
 
@@ -52,25 +52,3 @@ func enter_rift(forced: bool = false) -> bool:
 	GameState.save_game()
 	SceneRouter.go_to(world.DUNGEON_SCREEN)
 	return true
-
-
-## Escena a la entrada de una mazmorra: Ren decide si entra («Entrar en la torre»)
-## o se lo piensa. Al entrar empieza el modo mazmorra (DungeonScreen).
-func dungeon_entrance(delay: float = 0.0) -> void:
-	world.mode = WorldScreen.Mode.TALK
-	world._set_cast_interactive(false)
-	world._empty_hint.visible = false
-	if delay > 0.0:
-		await world.get_tree().create_timer(delay).timeout   # deja ver el cartel de la ubicación
-	world._show_hud(false)
-	GameState.set_flag("entrar_mazmorra", false)
-	await world._conversation.play(Story.cue("torre_llegada"), "")
-	if GameState.get_flag("entrar_mazmorra"):
-		GameState.set_flag("entrar_mazmorra", false)
-		GameState.save_game()
-		SceneRouter.go_to(world.DUNGEON_SCREEN)
-		return
-	world._show_hud(true)
-	world.mode = WorldScreen.Mode.EXPLORE
-	world._set_cast_interactive(true)
-	world._update_empty_hint()

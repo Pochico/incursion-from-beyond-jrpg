@@ -2,22 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cssm7l4kmykec"
-path.s3tc="res://.godot/imported/salida.png-320b12be6d1a3804e995acc32ab5793e.s3tc.ctex"
-path.etc2="res://.godot/imported/salida.png-320b12be6d1a3804e995acc32ab5793e.etc2.ctex"
+uid="uid://yb6dp4xs7fco"
+path="res://.godot/imported/panel_1.niveles.png-cb89aca5d387537e279d7e312d1f3e49.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/torre/suelo/salida.png"
-dest_files=["res://.godot/imported/salida.png-320b12be6d1a3804e995acc32ab5793e.s3tc.ctex", "res://.godot/imported/salida.png-320b12be6d1a3804e995acc32ab5793e.etc2.ctex"]
+source_file="res://assets/textures/grieta/pared/relieve/panel_1.niveles.png"
+dest_files=["res://.godot/imported/panel_1.niveles.png-cb89aca5d387537e279d7e312d1f3e49.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -25,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

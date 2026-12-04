@@ -99,15 +99,15 @@ const ALL := {
 		"weapon": {"skill": "arma_disparo", "range": "ranged"},
 		"icon": "antenna",
 	},
-	"tarjeta_torre": {
+	"tarjeta_acceso": {
 		"name": "Tarjeta de acceso",
-		"desc": "Tarjeta magnética con el logo de la Torre medio borrado. Abre alguna puerta de dentro.",
+		"desc": "Tarjeta magnética gastada, con un número de serie medio borrado. Abre alguna puerta de dentro.",
 		"icon": "lock",
 		"image": "res://assets/items/tarjeta.png",
 	},
 	"tarjeta_roja": {
 		"name": "Tarjeta de acceso roja",
-		"desc": "Tarjeta con una franja roja y un triángulo. La llevaba encima una criatura de lo alto de la Torre. Abre una puerta de las plantas de arriba.",
+		"desc": "Tarjeta con una franja roja y un triángulo. La llevaba encima una de las criaturas de arriba. Abre una puerta de las plantas de arriba.",
 		"icon": "lock",
 		"image": "res://assets/items/tarjeta.png",
 	},

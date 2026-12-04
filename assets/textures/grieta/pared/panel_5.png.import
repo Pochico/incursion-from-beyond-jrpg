@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5vi5px41h6fs"
-path.s3tc="res://.godot/imported/panel_4.png-30184e37596f4bb9d50000663f1576a7.s3tc.ctex"
-path.etc2="res://.godot/imported/panel_4.png-30184e37596f4bb9d50000663f1576a7.etc2.ctex"
+uid="uid://brfxmg7pgbqh0"
+path.s3tc="res://.godot/imported/panel_5.png-086ff60bcced5386a5a1ded2c8281877.s3tc.ctex"
+path.etc2="res://.godot/imported/panel_5.png-086ff60bcced5386a5a1ded2c8281877.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/torre/pared/panel_4.png"
-dest_files=["res://.godot/imported/panel_4.png-30184e37596f4bb9d50000663f1576a7.s3tc.ctex", "res://.godot/imported/panel_4.png-30184e37596f4bb9d50000663f1576a7.etc2.ctex"]
+source_file="res://assets/textures/grieta/pared/panel_5.png"
+dest_files=["res://.godot/imported/panel_5.png-086ff60bcced5386a5a1ded2c8281877.s3tc.ctex", "res://.godot/imported/panel_5.png-086ff60bcced5386a5a1ded2c8281877.etc2.ctex"]
 
 [params]
 

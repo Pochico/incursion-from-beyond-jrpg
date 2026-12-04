@@ -8,7 +8,7 @@
 
 ~ mazmorra_kenji_entrar
 % Kenji: Vale, tío, entramos. Si esto fuera un disco, sería la intro rara que nadie entiende.
-% Kenji: La Torre… Siempre pensé que aquí dentro habría oficinas aburridas, no esto.
+% Kenji: Siempre pensé que dentro de la grieta habría humo y ya. No pasillos de metal.
 % Kenji: Tú delante, que yo pongo la banda sonora mental.
 => END
 
@@ -75,7 +75,7 @@
 => END
 
 ~ mazmorra_shiori_entrar
-% Shiori: Según las leyendas del barrio, nadie que entra en la Torre sale igual. Comprobémoslo.
+% Shiori: Lo apunto todo. Si no lo apunto, luego nadie se lo cree.
 % Shiori: Toma nota de los giros. No pienso perderme aquí dentro.
 % Shiori: Interesante. Por dentro es más grande de lo que debería.
 => END
@@ -152,7 +152,7 @@
 % Akane: ¿Esto es lo que haces en tu tiempo libre? Joder, y yo pensando que eras aburrido.
 % Akane: Este pasillo me recuerda al almacén de las recreativas. Pero con menos ratas. Creo.
 % Akane: Como vuelvas a girar sin avisar, te empujo.
-% Akane: Ni una máquina de refrescos en toda la torre. Vaya mierda de sitio.
+% Akane: Tanta máquina y ni una de refrescos. Vaya mierda de sitio.
 % Akane: ¿Oyes eso? No. Pues mejor.
 % Akane: Estoy pensando una canción sobre este sitio. Se va a llamar «Pasillo de mierda».
 => END

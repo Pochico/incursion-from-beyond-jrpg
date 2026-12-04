@@ -102,10 +102,6 @@ func _draw_procedural(w: float, h: float) -> void:
 	# Cielo
 	_vgradient(Rect2(0, 0, w, horizon + 40), sky_top, sky_bottom)
 
-	# Torre con anillo luminoso
-	if _loc.get("tower", false):
-		_draw_tower(w * rng.randf_range(0.55, 0.7), horizon, h, sky_top, sky_bottom)
-
 	# Rascacielos lejanos (dos capas)
 	_skyline(rng, w, horizon, 90.0, 360.0, sky_bottom.lerp(sky_top, 0.45), 0.12, sky_bottom)
 	_skyline(rng, w, horizon, 50.0, 220.0, sky_bottom.lerp(sky_top, 0.7), 0.2, sky_bottom)
@@ -192,24 +188,6 @@ func _skyline(rng: RandomNumberGenerator, w: float, base: float, min_h: float, m
 			draw_line(Vector2(x + bw * 0.5, base - bh), Vector2(x + bw * 0.5, base - bh - 40), color, 2.0)
 		x += bw + rng.randf_range(-10, 16)
 
-
-func _draw_tower(x: float, horizon: float, h: float, sky_top: Color, sky_bottom: Color) -> void:
-	var top := h * 0.06
-	var col := sky_bottom.lerp(sky_top, 0.55)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(x - 70, horizon), Vector2(x - 40, top + 40), Vector2(x - 10, top),
-		Vector2(x + 10, top), Vector2(x + 40, top + 40), Vector2(x + 70, horizon),
-	]), col)
-	# Franjas de luz verticales
-	for k in 3:
-		draw_line(Vector2(x - 20 + k * 20, top + 60), Vector2(x - 26 + k * 26, horizon),
-				Color(UIStyle.LIME, 0.35), 3.0)
-	# Anillo (elipse) luminoso
-	draw_set_transform(Vector2(x, top + 170), 0.0, Vector2(1.0, 0.16))
-	for i in 4:
-		draw_arc(Vector2.ZERO, 260.0 + i * 2.0, 0, TAU, 96, Color(Color("8ff7ff"), 0.5 - i * 0.1), 6.0 - i, true)
-	draw_arc(Vector2.ZERO, 262.0, 0, TAU, 96, Color(Color("8ff7ff"), 0.12), 26.0, true)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _side_building(rng: RandomNumberGenerator, rect: Rect2, sky_top: Color, left: bool) -> void:
