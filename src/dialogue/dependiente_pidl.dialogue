@@ -1,0 +1,15 @@
+# El dependiente del Pidl (CharacterDB `dependiente_pidl`). Solo «Hablar».
+
+~ dependiente_pidl_hablar
+# cuando: hablar, una vez
+Dependiente: ¡Buenas! ¿Qué te pongo, chaval? Bueno, aquí te lo pones tú, que esto es un súper.
+Ren: Vengo a mirar.
+Dependiente: Mira, mira. Mirar es gratis. Lo de pasar por caja, ya no.
+=> END
+
+~ dependiente_pidl_hablar_otra
+# cuando: hablar
+%Dependiente: Las Pochicolas, en la nevera del fondo. Las frías, abajo del todo.
+%Dependiente: Si buscas pilas, al lado de la caja. Se las lleva todo el mundo, no sé qué hacéis con ellas.
+%Dependiente: ¡Otra vez por aquí! Tú eres de los buenos clientes. Bueno, de los que vuelven.
+=> END

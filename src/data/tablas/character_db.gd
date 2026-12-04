@@ -111,16 +111,34 @@ const ALL := {
 		"face": Rect2(450, 140, 430, 430),
 		"scene": {"height": 780.0},
 	},
-	# Aún sin nombre ni diseño: habla sin retrato.
+	# La profesora de la clase de Ren (aún sin nombre).
 	"profesora": {
 		"name": "Profesora", "color": Color("e9dcc0"),
+		"portrait": "res://assets/characters/profesora.png",
+		"face": Rect2(220, 80, 420, 420),
+		"scene": {"height": 780.0},
 	},
-	# Wez y Delta: venden armas en el túnel (Merchants). Sin retrato hasta que haya imagen.
+	# El dependiente del Pidl: está en la tienda (`cast` del Pidl en LocationDB).
+	"dependiente_pidl": {
+		"name": "Dependiente", "color": Color("8fd16a"),
+		"portrait": "res://assets/characters/dependiente_pidl.png",
+		"face": Rect2(290, 190, 360, 360),
+		"scene": {"height": 760.0},
+		"talk_only": true,   # en el menú solo «Hablar»
+	},
+	# Wez y Delta: venden armas en el túnel (Merchants).
 	"wez": {
 		"name": "Wez", "color": Color("ffb347"),
+		"portrait": "res://assets/characters/wez.png",
+		"face": Rect2(300, 190, 380, 380),
+		"scene": {"height": 780.0},
 	},
+	# Delta lleva máscara de gas; su retrato es de medio cuerpo (1199×1312).
 	"delta": {
 		"name": "Delta", "color": Color("7fd8c4"),
+		"portrait": "res://assets/characters/delta.png",
+		"face": Rect2(450, 260, 420, 420),
+		"scene": {"height": 700.0},
 	},
 	# --- Enemigos ---------------------------------------------------------------
 	"tiranosaurio": {

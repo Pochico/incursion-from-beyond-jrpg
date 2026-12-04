@@ -57,6 +57,7 @@ const ALL := {
 	"pidl": {
 		"name": "Pidl", "desc": "El supermercado del barrio. Chocopolvos, Pochicola, tiritas y pilas.",
 		"on_map": true, "pos": Vector2(0.56, 0.38), "safe": true, "shop": "pidl", "unlock_phase": "escaner",
+		"cast": ["dependiente_pidl"],
 		"sky_top": Color("10131f"), "sky_bottom": Color("3f6a7a"),
 	},
 	"estacion": {
