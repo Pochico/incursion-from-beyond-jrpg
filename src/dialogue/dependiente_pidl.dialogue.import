@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://50lfuvyuq2ni"
+path="res://.godot/imported/dependiente_pidl.dialogue-faacdd13adf32fa8e0647a04167032c2.tres"
+
+[deps]
+
+source_file="res://src/dialogue/dependiente_pidl.dialogue"
+dest_files=["res://.godot/imported/dependiente_pidl.dialogue-faacdd13adf32fa8e0647a04167032c2.tres"]
+
+[params]
+
+defaults=true
