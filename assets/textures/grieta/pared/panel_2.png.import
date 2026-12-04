@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yb6dp4xs7fco"
-path="res://.godot/imported/panel_1.niveles.png-8e5dba8d631d0f60e9b2120ec1427091.ctex"
+uid="uid://soalu86efcwa"
+path.s3tc="res://.godot/imported/panel_2.png-0685340e9e3e58f3b05d6e51a8741c4e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/textures/torre/pared/relieve/panel_1.niveles.png"
-dest_files=["res://.godot/imported/panel_1.niveles.png-8e5dba8d631d0f60e9b2120ec1427091.ctex"]
+source_file="res://assets/textures/grieta/pared/panel_2.png"
+dest_files=["res://.godot/imported/panel_2.png-0685340e9e3e58f3b05d6e51a8741c4e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m5fn8yc4g0no"
-path.s3tc="res://.godot/imported/panel_8.png-5a80f73fb5ac9ffa1ec2e722331d9af5.s3tc.ctex"
+uid="uid://cssm7l4kmykec"
+path.s3tc="res://.godot/imported/salida.png-41f747dbf92594a6b148fcdca0ac7fab.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/textures/torre/pared/panel_8.png"
-dest_files=["res://.godot/imported/panel_8.png-5a80f73fb5ac9ffa1ec2e722331d9af5.s3tc.ctex"]
+source_file="res://assets/textures/grieta/suelo/salida.png"
+dest_files=["res://.godot/imported/salida.png-41f747dbf92594a6b148fcdca0ac7fab.s3tc.ctex"]
 
 [params]
 

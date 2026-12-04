@@ -34,15 +34,16 @@ static func step(id: String) -> Dictionary:
 
 ## La grieta (fase 6): quién puede entrar con Ren (los que ya conoce; Akane no) y
 ## cuántos como mucho (el grupo es de 4 contando a Ren). Mapa en
-## src/data/contenido/mazmorras/<RIFT_MAP>.json; mientras no exista se usa RIFT_FALLBACK_MAP.
+## src/data/contenido/mazmorras/<RIFT_MAP>.json.
 const EXPEDITION: Array[String] = ["rika", "yuna", "kenji", "shiori"]
 const EXPEDITION_SIZE := 3
 const RIFT_MAP := "grieta"
-const RIFT_FALLBACK_MAP := "torre"
 
 
 const PLAN_DONE := "plan_hecho:"
 const PLAN_INVITED := "plan_invitado:"
+## Día en que se hizo un plan (lo pone WorldScreen._play_plan): para `after_plan`.
+const PLAN_DAY := "plan_dia:"
 
 
 static func plan(id: String) -> Dictionary:
@@ -77,6 +78,12 @@ static func plan_available(id: String) -> bool:
 		return false   # quien no tiene el número de Ren no le invita
 	if p.has("min_day") and GameState.day_number() < int(p.min_day):
 		return false
+	# Solo después de haber hecho otro plan (y no el mismo día: hay que dormir entre medias).
+	if p.has("after_plan"):
+		if not GameState.get_flag(PLAN_DONE + p.after_plan):
+			return false
+		if int(GameState.get_flag(PLAN_DAY + p.after_plan, 0)) >= GameState.day_number():
+			return false
 	if p.has("days_after_phase"):
 		var since: int = int(GameState.get_flag(GameState.PHASE_DAY + p.phase, 0))
 		if GameState.day_number() - since < int(p.days_after_phase):

@@ -2,21 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dewj7vnq0sfj0"
-path.s3tc="res://.godot/imported/panel_7.png-5777ffee3f65e8d86ecf50093e438241.s3tc.ctex"
+uid="uid://cxqhtocooympb"
+path="res://.godot/imported/grieta_combate.png-d2560658b886e1d8287807caea4e014e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/torre/pared/panel_7.png"
-dest_files=["res://.godot/imported/panel_7.png-5777ffee3f65e8d86ecf50093e438241.s3tc.ctex"]
+source_file="res://assets/backgrounds/grieta_combate.png"
+dest_files=["res://.godot/imported/grieta_combate.png-d2560658b886e1d8287807caea4e014e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -24,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

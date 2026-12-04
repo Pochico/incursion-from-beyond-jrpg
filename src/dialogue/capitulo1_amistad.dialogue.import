@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://1dy7mqhcfa5p"
+path="res://.godot/imported/capitulo1_amistad.dialogue-b8c8d50bf9224319e0b2e66a4d33146b.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_amistad.dialogue"
+dest_files=["res://.godot/imported/capitulo1_amistad.dialogue-b8c8d50bf9224319e0b2e66a4d33146b.tres"]
+
+[params]
+
+defaults=true

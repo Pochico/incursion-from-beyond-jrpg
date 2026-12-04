@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"id": "grieta",
-	"theme": "torre",
+	"theme": "grieta",
 	"start": {
 		"x": 3,
 		"y": 5,
@@ -949,7 +949,7 @@
 					"type": "door",
 					"door": {
 						"open": false,
-						"requires": "tarjeta_torre"
+						"requires": "tarjeta_acceso"
 					}
 				},
 				"7,1,W": {
@@ -3208,7 +3208,7 @@
 				},
 				"22,-24": {
 					"type": "item",
-					"item": "tarjeta_torre",
+					"item": "tarjeta_acceso",
 					"count": 1
 				},
 				"20,-2": {

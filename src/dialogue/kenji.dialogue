@@ -692,9 +692,9 @@ if Story.went_instead("parque_kenji") != ""
 	$> Story.change("kenji", "confianza", -1)
 => END
 
-~ kenji_hablar_tras_parque
-# cuando: hablar, flag plan_hecho:parque_kenji, una vez, no hoy >= 2
-Kenji: Oye. Lo del parque. Lo de mi padre.
+~ kenji_hablar_tras_pipas
+# cuando: hablar, flag plan_hecho:pipas_kenji, una vez, no hoy >= 2
+Kenji: Oye. Lo de las pipas. Lo de mi padre.
 Kenji: Anoche subí tres canciones. Le mandé el enlace. Me ha contestado con un pulgar. Un pulgar, Ren.
 Kenji: ...Pero las ha escuchado. Pone «visto».
 - Eso es un principio. [#idealista]

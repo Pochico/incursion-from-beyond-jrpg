@@ -9,7 +9,7 @@ extends Control
 ##    Espacio para usarlo.
 ##  - Columna derecha: automapa (en el hueco del minimapa) y fichas del grupo:
 ##    Ren y los que ha elegido para la grieta (GameState.expedition, hasta 3) o,
-##    en La Torre, un compañero al azar (CharacterDB.COMPANIONS). Clic en una
+##    sin expedición, un compañero al azar (CharacterDB.COMPANIONS). Clic en una
 ##    ficha (o Tab) abre su pantalla de estado.
 ##  - Fila de comandos: Usar, Habilidades, Objetos, Mapa, Salir.
 ##  - Fila de opciones + descripción / registro.
@@ -29,8 +29,8 @@ extends Control
 ## pulso gasta una y las baterías (que traen las cajas) dan más. Al coger una caja
 ## se ofrece abrirla ya o guardarla (se abre luego desde Objetos o el móvil).
 ##
-## La grieta (fase 6, GameState.expedition no vacío): el mapa es ChapterDB.RIFT_MAP
-## (mientras no exista, RIFT_FALLBACK_MAP). Retirada forzada en combate y antes
+## La grieta (fase 6, GameState.expedition no vacío): el mapa es ChapterDB.RIFT_MAP.
+## Retirada forzada en combate y antes
 ## de empezar uno (Battle.should_retreat): se sale sin perder nada. Hasta tener
 ## el escáner se entra con lo puesto: sin objetos que curen. El escáner está en
 ## el mapa; si no lo traen de la primera, en la segunda lo encuentra alguien en
@@ -120,10 +120,8 @@ func _ready() -> void:
 	cautivo = DungeonCaptive.new(self)
 	incursion = DungeonRun.new(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_map_id = LocationDB.get_location(GameState.location_id).get("dungeon_map", "torre")
+	_map_id = LocationDB.get_location(GameState.location_id).get("dungeon_map", ChapterDB.RIFT_MAP)
 	_rift = not GameState.expedition.is_empty()
-	if _map_id == ChapterDB.RIFT_MAP and not FileAccess.file_exists(DungeonMap.path_for(_map_id)):
-		_map_id = ChapterDB.RIFT_FALLBACK_MAP   # provisional, hasta que exista el mapa de la grieta
 	_map = DungeonMap.load_map(_map_id)
 	_build()
 	resized.connect(_layout)
@@ -636,7 +634,7 @@ func _close_lift_menu() -> void:
 	_set_info(COMMANDS[0].desc)
 
 
-## Nombre de la mazmorra: la grieta o el sitio (La Torre).
+## Nombre de la mazmorra: la grieta o el sitio.
 func _place_name() -> String:
 	return "la grieta" if _rift else LocationDB.display_name(GameState.location_id)
 

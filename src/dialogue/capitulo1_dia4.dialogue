@@ -81,31 +81,57 @@ Suena el timbre.
 ~ dia4_hemeroteca
 Hemeroteca de la uni. Ves a Shiori sentada, rebuscando entre papeles y periódicos antiguos. No te veo hasta que estás prácticamente en su mesa.
 Shiori: Has venido. Ven siéntate.
-Shiori: Mira esto. «El Comarcal», marzo de 1987. Página doce.
-En la foto, La Torre recién terminada, todavía con andamios.
-Ren: Ni se parece.
-Shiori: Eso no es lo importante. Mira quién firma la foto.
-Debajo, en letra pequeña\: «Foto\: T. Kurosawa».
-Ren: ¿Kurosawa? ¿Como tú?
-Shiori: Mi abuelo. Tetsuo. Trabajó cuarenta años en la estación de Zarzaquemada. Todas las leyendas que sé me las contó él.
-Shiori: Ahora vive en una residencia. Tiene alzhéimer. Hay días que me llama por el nombre de mi madre.
-Shiori: Por eso lo apunto todo. Si yo no me acuerdo de sus historias, no se acuerda nadie. Y entonces es como si no hubieran pasado.
-- Lo siento mucho, Shiori. [#empático]
-	Shiori: Gracias. No hace falta que pongas esa cara. Él está tranquilo. Se ríe mucho. Más que antes, incluso.
-	$> Story.change("shiori", "confianza", 2)
-- Yo también me apunto cosas de mi padre. Para no perderlas. [#franco, #cariñoso]
-	Shiori: ...¿Sí?
-	Ren: Cómo se reía. Que cantaba fatal en el coche. Que me decía «campeón» aunque perdiera.
-	Shiori: Eso es exactamente lo que hago yo. No sabía que alguien más lo hacía.
-	$> Story.change("shiori", "confianza", 4)
+Tiene delante una pila de tomos encuadernados, un termo de té escondido debajo de la mesa y la libreta abierta por una página llena de flechas.
+Ren: ¿Qué buscas?
+Shiori: Un cocodrilo.
+Ren: ...¿Perdona?
+Shiori: «El Comarcal», agosto de 1993. Unos vecinos dijeron que habían visto un cocodrilo en el arroyo Butarque. Salió en el periódico. Con foto y todo.
+Pasa unas páginas. Ahí está. Una foto borrosa de algo verde entre las cañas. Podría ser un cocodrilo. Podría ser un neumático.
+- Eso es un neumático. [#franco, #bromista]
+	Shiori: Eso dijo también el ayuntamiento. Pero un neumático no sale en tres números seguidos.
+	$> Story.change("shiori", "respeto", 1)
+- Qué fuerte. ¿Y lo encontraron? [#curioso]
+	Shiori: No. Por eso me gusta.
+	$> Story.change("shiori", "afecto", 1)
+- ¿Para esto me has hecho venir? [#sarcástico]
+	Shiori: Sí. ¿Para qué iba a ser?
+	Shiori: (Te mira por encima de las gafas.) Siéntate. Te va a gustar. Aunque no quieras.
+Te sientas. Shiori te pasa un tomo sin preguntar.
+Shiori: Tú miras septiembre. Yo octubre. Si ves la palabra «cocodrilo», «caimán» o «reptil», me avisas. Si ves «lagarto», también. La gente no distingue.
+Durante un buen rato solo se oye pasar páginas. Encuentras anuncios de un videoclub de Zarza, una discoteca que ya no existe y una foto del Lega subiendo de categoría.
+Ren: Oye, aquí sale un señor que dice que su iguana se escapó en agosto. Se llamaba Paco.
+Shiori deja de pasar páginas. Muy despacio.
+Shiori: Déjame ver.
+Lo lee dos veces. Luego cierra los ojos un segundo.
+Shiori: Paco.
+Ren: Paco.
+Shiori: Treinta años de leyenda y era una iguana que se llamaba Paco.
+- Lo siento por la leyenda. [#empático, #bromista]
+	Shiori: No lo sientas. Es mejor así. Ahora es una leyenda con final.
 	$> Story.change("shiori", "afecto", 2)
-- ¿Y si le preguntamos a él por la foto? [#curioso, #decidido]
-	Shiori: Lo he pensado. Los domingos está más lúcido. ...¿Vendrías conmigo?
-	Ren: Claro.
-	Shiori: Vale. Pero no le hables de dinosaurios. Se emociona y no hay quien le pare.
-	$> Story.set_flag("shiori_visita_abuelo")
-	$> Story.change("shiori", "respeto", 3)
-Shiori: Gracias por venir, Ren. De verdad. Es la primera vez que le enseño esto a alguien.
+- Pues yo me quedo con el cocodrilo. [#idealista]
+	Shiori: ...Yo también, la verdad. Lo apunto como «probablemente Paco». Que quede la duda.
+	$> Story.change("shiori", "confianza", 2)
+Shiori lo apunta en la libreta. Tiene un sistema\: una V para las verdades, una M para las mentiras y una estrella para las mentiras bonitas.
+Ren: ¿Y Paco qué lleva?
+Shiori: Las tres cosas.
+La bibliotecaria pasa por detrás y mira el termo. Shiori le sonríe como si no hubiera visto un termo en su vida. La bibliotecaria se va.
+Shiori: Aquí no se puede comer ni beber. Llevo cuatro años bebiendo té aquí. Es nuestro secreto. El de ella y el mío. Ella lo sabe y yo sé que lo sabe.
+- ¿Y por qué te gustan tanto estas cosas? [#curioso]
+	Shiori: Porque alguien las vivió. Aunque sea mentira, alguien se la creyó lo bastante como para contarla.
+	Shiori: Me gusta saber qué se creía la gente. Dice mucho de un barrio.
+	$> Story.change("shiori", "respeto", 2)
+- ¿Me das un poco de té? [#atrevido]
+	Shiori: (Duda. Te sirve en la tapa del termo.) Es de jazmín. Si dices que sabe a jabón, no vuelves a venir.
+	Ren: Sabe a... jazmín.
+	Shiori: Buena respuesta.
+	$> Story.change("shiori", "afecto", 2)
+Shiori: Lo del cocodrilo me lo contaba mi abuelo cuando era pequeña. Juraba que lo vio él. Con sus propios ojos.
+Ren: ¿Y lo vio?
+Shiori: Mentía fatal. Pero lo contaba muy bien.
+Recoge los tomos, uno encima de otro, en el mismo orden en que estaban.
+Shiori: Gracias por venir, Ren. Ha sido... productivo. Y entretenido. Las dos cosas. No suele pasar.
+Shiori: Hay un tomo de los setenta que todavía no he mirado. Otro día.
 => END
 
 # --- Comer en Westlake con Yuna (mediodía) -----------------------------------------
@@ -115,40 +141,45 @@ Westlake. La tarima de madera, el agua quieta y los patos de siempre pidiendo pa
 Yuna ha traído una tartera con tortilla y dos tenedores. Uno es de Hello Kitty.
 Yuna: El de Hello Kitty es el tuyo. No es negociable.
 Ren: Me parece justo.
+Os sentáis en el borde de la tarima, con los pies colgando sobre el agua. Yuna parte la tortilla en cuadraditos perfectos. Todos iguales.
+- ¿Los has medido? [#bromista]
+	Yuna: A ojo. Años de práctica.
+- Qué buena pinta. [#cariñoso]
+	Yuna: Es de anoche. Está fría. Pero fría está mejor, eso lo sabe todo el mundo.
+	$> Story.change("yuna", "afecto", 1)
 Yuna: Quería hablar contigo de Kenji. No es nada malo. Bueno, no lo sé.
-Yuna: Duerme fatal. Se pasa las noches grabando y luego en clase parece un zombi. Y se ríe muchísimo. Cuando Kenji se ríe tanto es que algo le preocupa.
-- ¿Te ha contado qué le pasa? [#curioso]
-	Yuna: Que no le sale una base. A mí me lo cuenta en broma. A ti te lo cuenta en serio, ¿verdad?
-- Le echaré un ojo. Te lo prometo. [#protector]
+Yuna: Duerme fatal. Se pasa las noches grabando y luego en clase parece un zombi. El martes se durmió encima del estuche. Tiene la marca de la cremallera en la cara todavía.
+Ren: La vi. Le dije que era un tatuaje.
+Yuna: Y se lo creyó. Se lo enseñó a medio instituto.
+- Le diré que duerma más. Aunque no me hará caso. [#pragmático]
+	Yuna: A ti más que a mí. A mí me pone ojitos y se le pasa.
+- Le echaré un ojo. [#protector]
 	Yuna: Gracias. Sabía que dirías eso.
 	$> Story.change("yuna", "confianza", 2)
-Yuna: Bueno. Ya está. Ya he soltado lo de Kenji. Ahora come, que se enfría. Bueno, la tortilla está fría ya. Es de anoche.
-- Oye, ¿y tú qué? Siempre estás pendiente de todos. [#empático, #curioso]
-	Yuna: ¿Yo?
-	Yuna: ...Mis padres tienen un bar en Zarza. Trabajan todo el día. Por las tardes cuido de mi hermano, Haruto. Tiene siete años y la energía de un dinosaurio.
-	Yuna: Le hago los deberes con él, la cena, el baño. Luego estudio yo. Luego Kenji me manda audios de nueve minutos.
-	Yuna: No me quejo, ¿eh? Pero a veces estoy muy cansada. Y como no grito, nadie se da cuenta.
-	- Yo me he dado cuenta. [#cariñoso]
-		Yuna: (Se queda callada un rato. Luego te roba un trozo de tortilla de tu lado.) Gracias, Ren.
-		$> Story.change("yuna", "confianza", 4)
-		$> Story.change("yuna", "afecto", 2)
-	- Pues un día te cuido yo a Haruto y descansas. [#protector, #decidido]
-		Yuna: ¿Tú? ¿Sabes lo que es un niño de siete años con un dinosaurio de plástico?
-		Ren: He sido amigo de Kenji toda la vida. Estoy entrenado.
-		Yuna: (Se ríe de verdad.) Vale. Te tomo la palabra.
-		$> Story.set_flag("ren_cuida_hugo")
-		$> Story.change("yuna", "afecto", 3)
-- Esta tortilla está buenísima. [#desenfadado]
-	Yuna: Es de mi abuela. La receta, digo. Ella siempre lleva una mandarina de sobra en el bolso. Por si acaso. Me lo pegó.
-	$> Story.change("yuna", "afecto", 1)
-Yuna: Quiero ser enfermera. No lo sabe casi nadie. Kenji sí. Y ahora tú.
-Yuna: Kenji me contó lo de tu padre. Hace tiempo. Lo pasó muy mal por ti, ¿sabes? Pero te veo bien. Te veo... tú.
-- Estoy bien. Ya lo llevo mejor. [#franco]
-	Yuna: Se nota. Me alegro mucho.
-- Kenji es un exagerado. [#bromista]
-	Yuna: Lo es. Pero en esto no exageraba.
-Un pato se acerca demasiado a la tartera. Yuna le mira fijamente. El pato se va.
-Yuna: Tengo un don.
+Un pato se acerca. Mira la tortilla. Mira a Yuna. Yuna le mira a él. El pato se lo piensa mejor.
+Ren: ¿Cómo has hecho eso?
+Yuna: Taekwondo. Te enseñan a mirar así desde cinturón amarillo.
+Yuna: Este sábado tengo combate. Una de Getafe que me ganó el año pasado. Esta vez no.
+- ¿Vas a ganar? [#curioso]
+	Yuna: Voy a ganar. Lo digo para que se cumpla.
+	$> Story.change("yuna", "respeto", 1)
+- Iré a animarte. Con pancarta. [#cariñoso, #bromista]
+	Yuna: Si traes pancarta, me desconcentro y pierdo. Ven sin pancarta.
+	Yuna: ...O con una pequeña.
+	$> Story.change("yuna", "afecto", 2)
+Yuna: ¿Y tú qué? Siempre estás de broma. Nunca sé si te pasa algo o no.
+- No me pasa nada. Soy así de majo. [#bromista]
+	Yuna: Ya. Eso dice Kenji de sí mismo. Y luego se duerme en el estuche.
+- Pues ahora mismo, que me encanta esta tortilla. [#franco]
+	Yuna: Eso es verdad. Se te nota. Te has comido la mitad de mis cuadraditos.
+	Te miras el tenedor de Hello Kitty. Culpable.
+Yuna: Tengo un hermano pequeño, ¿sabes? Haruto. Siete años. Le encantan los dinosaurios. Es lo único de lo que habla.
+Yuna: Si le conoces, lo primero que te va a preguntar es si sabes cuál es el más rápido. Prepárate.
+Ren: ¿El velocirraptor?
+Yuna: (Niega despacio.) Suspendido. Estudia.
+Recogéis la tartera. Yuna sacude las migas al agua y los patos se pelean por ellas como si fuera el último día.
+Yuna: Gracias por venir. A veces me apetece comer con alguien que no me cuente un tema nuevo cada cinco minutos.
+Yuna: Lo digo con cariño. A Kenji le quiero. Pero tiene muchos temas.
 => END
 
 # --- Parque sin móvil con Kenji (tarde) --------------------------------------------
@@ -165,30 +196,39 @@ Kenji: Ya está. Ahora somos libres. Y un poco vulnerables, no te voy a mentir.
 	$> Story.change("kenji", "afecto", 2)
 - (Sentarte en el banco con él.) [#reservado]
 	Kenji: Vale, modo abuelos. También me vale.
-Os columpiáis un rato sin decir nada. Como antes.
-Kenji: Oye, Ren. ¿Te puedo contar una cosa? Una de verdad, no de las mías.
-Kenji: El vinilo ese que tengo, el de la voz de mujer. Era de mi padre. Se lo dejó cuando se fue a Alemania. Yo tenía diez años.
-Kenji: Iba a ser un año. Luego dos. Ahora llama por mi cumpleaños y en Navidad. Y siempre me pregunta si sigo «con lo de la música».
-Kenji: Hago canciones para que algún día las oiga y piense «hostia, mi hijo». Qué tontería, ¿eh?
-- No es ninguna tontería. [#cariñoso, #franco]
-	Kenji: ...Gracias, tío.
-	$> Story.change("kenji", "confianza", 3)
-- Pues que se entere. Súbelas a todas partes. [#decidido, #idealista]
-	Kenji: ¿Tú crees? ...Igual sí. Igual que se entere hasta en Stuttgart.
-	$> Story.change("kenji", "respeto", 2)
-- Si no le gustan, es que no tiene oído. [#bromista, #protector]
-	Kenji: Jajaja. Eso es verdad. Mi padre no distingue un bajo de una lavadora.
+	Kenji: Mira esos dos. Están discutiendo por una pelota. Así éramos tú y yo. Bueno, así sigo siendo yo.
+Kenji: ¿Te acuerdas del tobogán? Tercero. Yo bajando de cabeza para impresionar a Natsuki, la de la otra clase.
+Ren: Y te partiste el brazo.
+Kenji: Y me firmó la escayola. Con un corazón. Mereció la pena.
+Ren: Te firmó «que te mejores». Y el corazón lo pintaste tú.
+Kenji: ...Eso no lo puedes demostrar.
+- Lo tengo en una foto. [#bromista, #provocador]
+	Kenji: ¡¿Qué?! ¡Bórrala! ...No, no la borres. Pásamela. Es historia.
+	$> Story.change("kenji", "afecto", 1)
+- Fue un corazón muy bonito, eso sí. [#cariñoso]
+	Kenji: Gracias. Tenía talento ya entonces.
+Os columpiáis un rato sin decir nada. Como antes. Kenji va marcando el ritmo con el pie en la arena.
+Kenji: ¿Sabes qué echo de menos? Aburrirme. Antes nos aburríamos un montón y nos inventábamos cosas. Ahora miro el móvil y ya.
+Kenji: Hoy me aburro contigo. A propósito. Es un plan.
+- Pues inventemos algo. Como antes. [#idealista, #decidido]
+	Kenji: ¡Eso! Concurso de quién llega más lejos saltando del columpio. Sin romperse nada esta vez.
+	Saltáis los dos. Kenji llega más lejos. Lo celebra como un gol en el Butarque.
 	$> Story.change("kenji", "afecto", 2)
-Kenji: Tú perdiste al tuyo y yo tengo al mío y no lo tengo. No es lo mismo, ya lo sé. Pero a veces pienso que por eso nos entendemos.
-- Mi padre te quería mucho, ¿sabes? Decía que eras un liante. [#franco, #cariñoso]
-	Kenji: ¿Un liante? ...Viniendo de él es un piropo. Me llevaba al fútbol con vosotros. Me compraba pipas sin sal porque sabía que las con sal me hacían llagas.
-	Kenji: Le echo de menos yo también, tío.
+- Esto no es aburrirse. Esto es estar a gusto. [#franco, #empático]
+	Kenji: ...Hostia. Qué bien dicho. Me lo apunto para una canción.
 	$> Story.change("kenji", "confianza", 2)
-	$> Story.change("kenji", "afecto", 2)
-- Nos entendemos porque eres el único que aguanta mis chistes. [#bromista]
-	Kenji: Eso también. Es un trabajo duro. Nadie me lo agradece.
-Kenji: Bueno. Ya está. Suficiente profundidad por hoy. ¿Echamos una carrera hasta la fuente?
-Kenji: El que pierda... sujeta la bolsa de los móviles.
+En el quiosco de la entrada compráis dos polos de limón. Kenji paga refunfuñando, aunque haya ganado él el salto.
+Kenji: Oye, ¿tú ya sabes qué vas a hacer el año que viene? ¿Lo de estudiar y eso?
+- Más o menos. No sé. Algo. [#franco]
+	Kenji: «Más o menos, no sé, algo». Me encanta. Es lo más tú que has dicho en tu vida.
+- ¿Y tú? ¿Sigues con lo de la música en serio? [#curioso]
+	Kenji: En serio serio. Quiero tocar en las fiestas de Leganés. En el escenario grande, no en el de los críos.
+	Kenji: Y luego en todos lados. Pero primero en las fiestas. Que me vea mi madre desde la primera fila.
+	$> Story.change("kenji", "respeto", 1)
+Kenji se queda mirando el tobogán un rato. Parece que va a decir algo. No lo dice.
+Kenji: Un día te cuento una cosa. De verdad, no de las mías.
+Kenji: Hoy no. Hoy polo de limón.
+Kenji: Bueno. ¿Echamos una carrera hasta la fuente? El que pierda... sujeta la bolsa de los móviles.
 => END
 
 # --- Tarde de tiendas con Rika (tarde) -----------------------------------------------
@@ -213,24 +253,47 @@ Rika sale del probador con el primero. Es verde. Muy verde.
 Rika sale con el segundo. Negro, sencillo. Le queda bien. Lo sabe, y por una vez no lo dice.
 Rika: Este, ¿no? Este.
 Ren: Este.
-Mientras paga, Rika no para de mirar el móvil. Le ha llegado un audio. Lo escucha y pone una cara que no le habías visto nunca.
-Rika: Es mi madre. Que mi hermana ha sacado un diez en no sé qué de Medicina. Otra vez.
-Rika: Mei es la lista. Yo soy... la mona. La que se hace las uñas. En casa lo dicen en broma, ¿eh? Pero lo dicen mucho.
-- Tú no eres solo la mona. [#cariñoso, #protector]
-	Rika: ¿Ah, no? ¿Y qué soy?
-	Ren: La que se da cuenta de todo y hace como que no. La que hace reír a la gente cuando no puede.
-	Rika: ...Vale. Para. Que se me corre el rímel y es nuevo.
-	$> Story.change("rika", "afecto", 4)
-- ¿Y a ti qué te gustaría hacer? [#curioso]
-	Rika: Montar un salón de uñas. Uno bonito, con luces y música. Los domingos voy a la residencia y les hago las uñas a mi abuela y a sus amigas. Me esperan en fila.
-	Rika: Una señora de noventa años me dijo el otro día que le había alegrado la semana. Con unas uñas, Ren.
-	Ren: Pues eso no lo hace cualquiera.
-	Rika: No. No lo hace cualquiera.
-	$> Story.change("rika", "confianza", 3)
-- Ser la lista está sobrevalorado. [#bromista]
-	Rika: ¿Verdad? Mírate a ti. Sacas buenas notas y vas con la sudadera del revés.
+Rika: Bien. Decidido. Me encanta cuando alguien decide por mí y luego puedo decir que lo elegí yo.
+Paga, sale de la tienda y te engancha del brazo como si fuerais a desfilar.
+Rika: Ahora viene la parte buena. Mirar a la gente.
+Os sentáis en un banco frente a las escaleras mecánicas. Rika va puntuando a todo el que pasa. Del uno al diez. En voz baja. Más o menos.
+Rika: Ese, un siete. La chaqueta es un nueve, pero los zapatos le quitan dos.
+Rika: Esa, un diez. No sé quién es, pero quiero ser ella.
+Rika: Tú, un seis. Con la sudadera de hoy, un cinco y medio.
+- ¡Oye! Esta sudadera es de las buenas. [#bromista]
+	Rika: Es de las buenas. Tiene una mancha de Pochicola desde el lunes, cielo.
 	Te miras. Es verdad.
-Rika: Bueno. Gracias por venir, cielo. Te debo una. Una de verdad, no un bubble tea.
+	$> Story.change("rika", "afecto", 1)
+- ¿Un seis? ¿Qué me falta para el diez? [#curioso, #coqueto]
+	Rika: (Te mira de arriba abajo, muy en serio.) Un corte de pelo, unas zapatillas que no sean esas y que no te peines con la mano.
+	Rika: ...Bueno, eso último te queda bien. Un siete.
+	$> Story.change("rika", "atraccion", 1)
+Pasáis por una tienda de complementos. Rika te pone un gorro de pescador en la cabeza sin preguntar.
+Rika: ¡Ay, no! Quítatelo. No. Déjatelo. Foto.
+Se pone a tu lado y hace una foto con el móvil. Sale ella perfecta y tú con cara de no saber dónde mirar.
+Rika: Esta va a mi carpeta de fotos buenas.
+Ren: Salgo fatal.
+Rika: Por eso es buena.
+- (Ponerle a ella un gorro todavía peor.) [#bromista, #atrevido]
+	Le encasquetas uno de flores con orejas de oso. Rika no se lo quita. Se mira al espejo. Hace pose.
+	Rika: Lo peor es que me queda bien. Es mi maldición.
+	$> Story.change("rika", "afecto", 2)
+- (Comprarle el gorro de pescador.) [#cariñoso, #impulsivo]
+	Rika: ¿Para ti?
+	Ren: Para el recuerdo.
+	Rika: (Se ríe.) Eres rarísimo. Me encanta.
+	$> Story.change("rika", "afecto", 2)
+	$> Story.change("rika", "confianza", 1)
+Rika se mira las uñas mientras bajáis por las escaleras. Hoy las lleva con estrellitas.
+- ¿Te las haces tú? [#curioso]
+	Rika: Claro. Llevo desde los doce. La primera vez me pinté hasta los nudillos.
+	Rika: Ahora tengo pulso de cirujana. Mi hermana dice que es lo único para lo que tengo pulso.
+	Lo dice riéndose. Pero se ríe un segundo menos de lo normal.
+- Las estrellitas te pegan. [#cariñoso]
+	Rika: ¿Verdad? Me pegan. Lo sé. Pero me gusta que me lo digan.
+	$> Story.change("rika", "afecto", 1)
+Rika: Bueno. Gracias por venir, cielo. Has sido un asesor de moda horrible y un acompañante buenísimo.
+Rika: Te debo una. Un bubble tea, mínimo. Ya te diré cuándo.
 => END
 
 # --- Concierto de Akane (noche) ---------------------------------------------------
@@ -250,17 +313,39 @@ Akane: Has venido.
 	$> Story.change("akane", "atraccion", 2)
 - Suena mejor en directo que en tu móvil. [#franco]
 	Akane: Todo suena mejor en directo. Menos el batería.
-Akane: ¿Sabes por qué trabajo de noche en las recres? Para pagar el local de ensayo. Y para ayudar en casa.
-Akane: Vivo con mi abuela. La que nunca se equivoca. Mi madre se fue cuando yo tenía doce. Manda una postal cada año. Con un gato distinto.
-Akane: No lo cuento por dar pena, ¿eh? Mi abuela es la mejor persona del mundo. Pero tocar es lo único que hago en el que no pienso en nada.
-Akane: Oye. ¿Es verdad lo de tu padre? Kenji lo dijo una vez sin querer.
-- Sí. Hace ya tiempo. Ahora estoy bien. [#franco]
-	Akane: Ya. Se te ve. Tienes cara de alguien que ha salido de algo. No sé explicarlo.
-	$> Story.change("akane", "confianza", 3)
-- Sí. Le habrías caído bien. Odiaba a los baterías. [#bromista, #franco]
-	Akane: Ja. Un hombre sabio.
-	Akane: (Te mira un momento más de la cuenta.) Me caes bien, Ren. No se lo digas a nadie.
-	$> Story.change("akane", "confianza", 3)
+Desde dentro, el batería grita algo sobre unos platillos. Akane ni se gira.
+Akane: Ese es Daichi. Toca muy fuerte y muy mal. Pero tiene furgoneta. En una banda, la furgoneta es la mitad del talento.
+- ¿Y la otra mitad? [#curioso]
+	Akane: La otra mitad soy yo. Obviamente.
+	$> Story.change("akane", "respeto", 1)
+- ¿Cuánto tiempo lleváis? [#curioso]
+	Akane: Dos años. Hemos tocado once veces. Ocho aquí, dos en un cumpleaños y una en una boda. La boda no la cuento.
+	Ren: ¿Qué pasó en la boda?
+	Akane: Que no la cuento.
+	$> Story.change("akane", "afecto", 1)
+Akane saca una servilleta arrugada del bolsillo. Es la lista de canciones, escrita a boli. Hay una tachada.
+Ren: ¿Y esta?
+Akane: Esa no la hemos tocado. Todavía no está.
+Ren: ¿De qué va?
+Akane: De que todavía no está.
+- ¿Qué música escuchas tú cuando no tocas? [#curioso]
+	Akane: Punk viejo. Del de antes de que nacieras. Y luego cosas que no te voy a decir.
+	Ren: ¿Como cuáles?
+	Akane: (Bebe de la lata.) La banda sonora de un videojuego de granjas. Si se lo cuentas a alguien, te mato.
+	$> Story.change("akane", "confianza", 2)
+- Yo escucho lo que me pasa Kenji. Más o menos todo. [#bromista]
+	Akane: Pobre. Eso explica muchas cosas de ti.
+	$> Story.change("akane", "afecto", 1)
+Pasa un tren por encima y tiembla la acera. Akane espera a que se vaya para seguir hablando, como si fuera lo más normal del mundo.
+Akane: Mañana curro en las recres. Toda la noche. Así que esta noche no duermo y mañana tampoco. Esto es la vida del artista.
+Ren: Suena horrible.
+Akane: Es horrible. Me encanta.
+- ¿Te ayudo a recoger los trastos? [#protector, #pragmático]
+	Akane: No hace falta. ...Bueno, el amplificador pesa como un muerto. Coge de ese lado.
+	Cargáis el amplificador hasta la furgoneta de Daichi. Daichi te da las gracias con un gesto muy serio, como si le hubieras salvado la vida.
+	$> Story.change("akane", "confianza", 2)
+- La próxima vez traigo a Kenji. Y a todos. [#cariñoso, #decidido]
+	Akane: No. Bueno. Si quieres. Pero que Kenji no grite «¡otra!». Lo hace en todos los conciertos. Le he visto.
 	$> Story.change("akane", "afecto", 2)
 Akane: Venga. Te acompaño a la parada. No porque me preocupe. Porque me pilla de camino.
 => END

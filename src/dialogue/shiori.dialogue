@@ -638,9 +638,9 @@ if Story.went_instead("hemeroteca_shiori") != ""
 	$> Story.change("shiori", "confianza", -1)
 => END
 
-~ shiori_hablar_tras_hemeroteca
-# cuando: hablar, flag plan_hecho:hemeroteca_shiori, una vez, no hoy >= 2
-Shiori: Ayer fui a ver a mi abuelo. Le enseñé la foto de La Torre.
+~ shiori_hablar_tras_fotos
+# cuando: hablar, flag plan_hecho:fotos_shiori, una vez, no hoy >= 2
+Shiori: Ayer fui a ver a mi abuelo. Le enseñé la foto de la estación.
 Shiori: Se acordó de que la hizo él. A la primera. Hacía meses que no se acordaba de nada así.
 - ¿Y qué te contó? [#curioso]
 	Shiori: Que la hizo desde el andén, con una cámara prestada. Y que nadie se la quiso comprar. Lo he apuntado tal cual.

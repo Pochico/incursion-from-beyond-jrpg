@@ -2,8 +2,8 @@ class_name LocationDB
 extends RefCounted
 ## Catálogo de ubicaciones.
 ##
-## `pos` es la posición normalizada en el mapa; `sky_*`, `trees`, `water` y
-## `tower` alimentan el fondo provisional generado por código.
+## `pos` es la posición normalizada en el mapa; `sky_*`, `trees` y `water`
+## alimentan el fondo provisional generado por código.
 ## `props` = objetos examinables encajados sobre el fondo, en orden de dibujo.
 ## Su posición y tamaño se ajustan a mano en la escena `layout` (ver RoomLayout).
 ## `cast` = personajes que pueden estar en la ubicación. `capacity` = cuántos
@@ -14,8 +14,8 @@ extends RefCounted
 ## guion (`ChapterDB.BEATS`), que no saltan en los lugares seguros (`safe`) ni en casa.
 ## `cast_phase` = el `cast` solo aparece desde esa fase de la historia;
 ## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
-## Mazmorras (`dungeon`: al llegar se
-## pregunta si entrar; `dungeon_map` = mapa de src/data/contenido/mazmorras/;
+## Mazmorras (hoy solo la grieta de Colinas: `dungeon_map` = mapa de
+## src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
 ## `shop` = tienda del sitio (ShopDB; acción «Comprar», tecla C). `unlock_phase` =
 ## no sale en el mapa hasta esa fase de la historia (el Pidl, con el escáner).
@@ -52,7 +52,7 @@ const ALL := {
 		"from_phase": {"grieta": {"desc": "Pasadas las pistas, entre dos pinos, el aire está rajado.",
 				"backdrop": "plaza_grieta", "rift": true, "dungeon_map": "grieta",
 				"battle_background": "res://assets/backgrounds/grieta_combate.png"}},
-		"sky_top": Color("15112a"), "sky_bottom": Color("7a64b4"), "trees": true, "tower": true,
+		"sky_top": Color("15112a"), "sky_bottom": Color("7a64b4"), "trees": true,
 	},
 	"pidl": {
 		"name": "Pidl", "desc": "El supermercado del barrio. Chocopolvos, Pochicola, tiritas y pilas.",
@@ -62,7 +62,7 @@ const ALL := {
 	"estacion": {
 		"name": "Estación de Zarzaquemada", "desc": "Cercanías y metro.",
 		"on_map": true, "pos": Vector2(0.24, 0.30),
-		"sky_top": Color("0f1424"), "sky_bottom": Color("4f6a9a"), "tower": true,
+		"sky_top": Color("0f1424"), "sky_bottom": Color("4f6a9a"),
 	},
 	"instituto": {
 		"name": "Instituto", "desc": "Donde estudian Ren, Rika y Shiori. Fuera de horario, el aula se queda vacía.",
@@ -98,12 +98,6 @@ const ALL := {
 		"cast": ["kenji", "shiori", "rika", "akane", "yuna"],
 		"layout": "res://src/rooms/lago_layout.tscn",
 		"sky_top": Color("1f4f9a"), "sky_bottom": Color("8fc4e8"), "trees": true, "water": true,
-	},
-	"torre": {
-		"name": "La Torre", "desc": "Mazmorra. El acceso al Corredor de la Torre está aquí.",
-		"on_map": true, "pos": Vector2(0.86, 0.48), "dungeon": true, "dungeon_map": "torre",
-		"battle_background": "res://assets/backgrounds/torre_mazmorra.png",
-		"sky_top": Color("08060f"), "sky_bottom": Color("4a2a6e"), "tower": true,
 	},
 }
 

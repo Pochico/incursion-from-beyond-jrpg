@@ -287,14 +287,14 @@ Mamá: Oye, esta noche hay capítulo nuevo de la serie de los médicos. ¿Te hac
 ~ dia7_abuelo
 Residencia de la Ribera. Un jardín con bancos verdes que da al río. Shiori empuja una silla de ruedas por el camino de grava.
 En la silla, un hombre pequeño con boina y una sonrisa enorme. El abuelo Tetsuo.
-Shiori: Abuelo, este es Ren. El de la foto de La Torre. Bueno, no sale en la foto. Es el que la ha visto conmigo.
+Shiori: Abuelo, este es Ren. El de la foto de la estación. Bueno, no sale en la foto. Es el que la ha visto conmigo.
 El abuelo te da la mano. Aprieta fuerte. Te pregunta si eres el novio de Shiori.
 Shiori: ¡Abuelo!
 if Story.flag("shiori_visita_abuelo")
 	Shiori: (A ti, colorada.) Te dije que no le hablaras de dinosaurios. No te dije nada de esto. Error mío.
 Al rato, el abuelo empieza a hablar de la estación. De los trenes de antes. De la noche que nevó tanto que se quedaron todos a dormir en el andén.
 Shiori lo apunta todo. Con el boli bueno.
-- (Preguntarle por la foto de La Torre.) [#curioso]
+- (Preguntarle por la foto de la estación.) [#curioso]
 	El abuelo se acuerda. La hizo desde el andén, con una cámara que le prestó un compañero. Dice que nadie se la quiso comprar.
 	Luego te pregunta si quieres un caramelo. Tiene uno de menta en el bolsillo desde hace semanas.
 	$> Story.change("shiori", "confianza", 2)

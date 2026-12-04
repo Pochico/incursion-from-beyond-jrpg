@@ -687,8 +687,8 @@ if Story.went_instead("tiendas_rika") != ""
 	$> Story.change("rika", "confianza", -1)
 => END
 
-~ rika_hablar_tras_tiendas
-# cuando: hablar, flag plan_hecho:tiendas_rika, una vez, no hoy >= 2
+~ rika_hablar_tras_bubbletea
+# cuando: hablar, flag plan_hecho:bubbletea_rika, una vez, no hoy >= 2
 Rika: ¿Sabes qué? Le conté a mi madre lo del salón de uñas. Lo de verdad, no en broma.
 Rika: No dijo nada durante un rato. Y luego me preguntó cuánto cuesta un local.
 Rika: No es un sí. Pero no es un «Rika, no digas tonterías». Es nuevo.

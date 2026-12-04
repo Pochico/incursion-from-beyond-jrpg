@@ -14,6 +14,8 @@ extends RefCounted
 #   phase / before_phase  solo desde esa fase / antes de esa fase
 #   min_day               solo desde ese día (los planes sin `day`)
 #   days_after_phase      solo al menos N días después de empezar `phase`
+#   after_plan            solo si ya se hizo ese plan, y desde el día siguiente
+#                         (los segundos momentos con cada personaje van tras el primero)
 #   Un plan con `invite` de alguien que aún no es amigo de Ren (Acquaintance) no sale.
 #   invite                quién lo propone y cómo (ver Invites):
 #                           from, text  mensaje que lo propone
@@ -188,7 +190,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"hugo_yuna": {
-		"title": "Cuidar de Haruto con Yuna", "day": 6, "slots": ["dia"], "target": "plaza",
+		"title": "Cuidar de Haruto con Yuna", "day": 6, "after_plan": "bar_yuna", "slots": ["dia"], "target": "plaza",
 		"cast": ["yuna"],
 		"scenes": [{"cue": "dia6_hugo", "npc": "yuna"}],
 		"invite": {"from": "yuna", "text": "¿Sigue en pie lo de Haruto? Estaremos a mediodía en los columpios de Colinas. Trae paciencia. Mucha."},
@@ -215,7 +217,7 @@ const PLANS := {
 		"missed_text": "La fiesta ha estado bien. He bailado con Akane. AKANE, Ren. Te lo has perdido."},
 	# --- Día 7 (domingo) ---
 	"abuelo_shiori": {
-		"title": "Visitar al abuelo de Shiori", "day": 7, "slots": ["manana"], "target": "parque",
+		"title": "Visitar al abuelo de Shiori", "day": 7, "after_plan": "fotos_shiori", "slots": ["manana"], "target": "parque",
 		"cast": ["shiori", "rika"],
 		"scenes": [{"cue": "dia7_abuelo", "npc": "shiori"}],
 		"invite": {"from": "shiori", "text": "Los domingos mi abuelo está más lúcido. Voy a la residencia de la Ribera a las once. Si vienes, le sacamos al jardín."},
@@ -223,7 +225,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"cocido_akane": {
-		"title": "Cocido en casa de la abuela de Akane", "day": 7, "slots": ["dia"], "target": "estacion",
+		"title": "Cocido en casa de la abuela de Akane", "day": 7, "after_plan": "turno_akane", "slots": ["dia"], "target": "estacion",
 		"cast": ["akane"],
 		"scenes": [{"cue": "dia7_cocido", "npc": "akane"}],
 		"invite": {"from": "akane", "text": "Mi abuela hace cocido. Encima de la estación, el tercero. A la una. No traigas postre, que se ofende."},
@@ -238,6 +240,48 @@ const PLANS := {
 			"text": "Esta noche, serie de médicos y manta. Tú pones las palomitas.",
 			"text_late": "Esta noche serie de médicos y manta, ¿te apuntas? Tú pones las palomitas."},
 		"missed_text": "He visto el capítulo sola. Se ha muerto uno. No te digo cuál.",
+	},
+	# --- Segundos momentos con cada uno (capitulo1_amistad.dialogue) ---
+	# Desde el viernes y al menos un día después del primero (el del jueves). Sin
+	# día fijo: si Ren dice que sí, el plan sigue en pie hasta que vaya.
+	"fotos_shiori": {
+		"title": "La foto del abuelo de Shiori", "min_day": 5, "after_plan": "hemeroteca_shiori",
+		"slots": ["dia"], "target": "campus",
+		"cast": ["shiori"],
+		"scenes": [{"cue": "shiori_fotos_abuelo", "npc": "shiori"}],
+		"invite": {"from": "shiori", "text": "He mirado el tomo de los setenta. No hay cocodrilos. Hay otra cosa. A mediodía, hemeroteca. Misma mesa."},
+		"advance_time": true,
+	},
+	"bar_yuna": {
+		"title": "Comer en el bar de los padres de Yuna", "min_day": 5, "after_plan": "lago_yuna",
+		"slots": ["dia"], "target": "estacion",
+		"cast": ["yuna"],
+		"scenes": [{"cue": "yuna_bar", "npc": "yuna"}],
+		"invite": {"from": "yuna", "text": "Hoy me toca echar una mano en el bar de mis padres, en Zarza. Ven a comer, que hay croquetas. Invita la casa. Bueno, invito yo, que soy la casa."},
+		"advance_time": true,
+	},
+	"pipas_kenji": {
+		"title": "Pipas en Colinas con Kenji", "min_day": 5, "after_plan": "parque_kenji",
+		"slots": ["tarde"], "target": "plaza",
+		"cast": ["kenji"],
+		"scenes": [{"cue": "kenji_pipas", "npc": "kenji"}],
+		"invite": {"from": "kenji", "text": "Socio. Esta tarde, el muro de detrás de las pistas de Colinas. Llevo pipas. Las tuyas con sal, ya lo sé."},
+		"advance_time": true,
+	},
+	"bubbletea_rika": {
+		"title": "Bubble tea con Rika", "min_day": 5, "after_plan": "tiendas_rika",
+		"slots": ["dia", "tarde"], "target": "galeria",
+		"cast": ["rika"],
+		"scenes": [{"cue": "rika_bubbletea", "npc": "rika"}],
+		"invite": {"from": "rika", "text": "Te debo un bubble tea y Rika paga sus deudas. Parquesur, el puesto de la planta baja. Ya he elegido el tuyo."},
+		"advance_time": true,
+	},
+	"turno_akane": {
+		"title": "Hacer compañía a Akane en las recres", "min_day": 5, "after_plan": "concierto_akane",
+		"slots": ["noche"], "target": "galeria",
+		"cast": ["akane"],
+		"scenes": [{"cue": "akane_turno", "npc": "akane"}],
+		"invite": {"from": "akane", "text": "Esta noche curro en las recres de Parquesur. Es un muermo. Si te aburres, pásate. Si no, también."},
 	},
 	# --- Si la primera incursión no ha saltado (ver BEATS) ---
 	"kenji_a_solas": {

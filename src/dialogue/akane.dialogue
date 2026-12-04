@@ -684,11 +684,11 @@ if Story.went_instead("concierto_akane") != ""
 	$> Story.change("akane", "confianza", -2)
 => END
 
-~ akane_hablar_tras_concierto
-# cuando: hablar, flag plan_hecho:concierto_akane, una vez, no hoy >= 2
+~ akane_hablar_tras_turno
+# cuando: hablar, flag plan_hecho:turno_akane, una vez, no hoy >= 2
 Akane: Mi abuela quiere conocerte.
-Akane: Le dije que vino «un amigo» al concierto. Me miró y dijo: «Tú no tienes amigos, tú tienes gente que aguantas».
-Akane: Así que ahora quiere ver al que aguanto. El domingo hace cocido. No es una invitación. Es...
+Akane: Le dije que vino «un amigo» a hacerme compañía al curro. Me miró y dijo: «Tú no tienes amigos, tú tienes gente que aguantas».
+Akane: Así que ahora quiere ver al que aguanto. Los domingos hace cocido. No es una invitación. Es...
 - Información. Ya lo sé. [#bromista]
 	Akane: (Casi sonríe.) Eres idiota.
 	$> Story.change("akane", "afecto", 2)

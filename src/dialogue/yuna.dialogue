@@ -507,7 +507,7 @@ Yuna: Quería hablar contigo de una cosa. Ya da igual.
 Yuna: Ayer Haruto me preguntó quién era «el del tenedor de Hello Kitty». Le enseñé una foto tuya.
 Yuna: Dice que tienes cara de saber hacer volcanes con bicarbonato. Es lo mejor que puede decir de alguien.
 if Story.flag("ren_cuida_hugo")
-	Yuna: Te espera el sábado. Con el dinosaurio. Avisado estás.
+	Yuna: Te espera en los columpios. Con el dinosaurio. Avisado estás.
 => END
 
 # --- Planes que propone Ren (Invites.ren_invite) -----------------------------------

@@ -4,23 +4,6 @@ Contexto para Claude (Claude Code en local o en la nube). Léelo entero antes de
 trabajar. **Mantenlo al día**: no se puede subir nada al repositorio sin
 actualizarlo (ver «Regla de contexto antes de subir»).
 
-## 📌 Pendientes del usuario: recuérdaselos en CADA respuesta
-
-**Al final de cada respuesta al usuario (en cualquier sesión: la nube o su Mac),
-recuérdale en una o dos líneas lo que sigue pendiente de esta lista.** Cuando
-algo esté hecho (compruébalo, no lo supongas), bórralo de la lista; si la lista
-se queda vacía, borra esta sección.
-
-1. **Borrar la rama sobrante `prueba-forzar`** (la dejó una prueba de Claude; desde
-   la nube no se pueden borrar ramas): `git push origin --delete prueba-forzar`.
-   Comprobar: `git ls-remote origin prueba-forzar` no devuelve nada.
-2. **Limpiar del historial el juego web de pruebas** (~53 MB), desde el Mac:
-   `brew install git-filter-repo` (una vez), `git pull`,
-   `tools/git/limpiar_historial.sh --subir` y poner al día cada copia local
-   (`git fetch origin --prune --force --tags && git checkout main && git reset --hard origin/main`).
-   Hacerlo después de borrar `prueba-forzar`. Tras la limpieza, cualquier otra
-   copia (también la de la nube) tiene que ponerse al día antes de subir nada.
-
 ## Qué es
 
 JRPG híbrido con novela visual y dungeon crawler, ambientado en un Leganés
@@ -29,7 +12,8 @@ cotidiano y ligeramente futurista atravesado por entidades de cinco naturalezas
 *Shin Megami Tensei*, *Digimon*, cyberpunk; exploración tipo *Dragon Ruins*.
 Protagonista: **Ren**. Capítulo 1 jugable, mundo libre por ubicaciones, combate
 por turnos, móvil («Terminal»), relaciones, mapa 3D de la ciudad y modo
-mazmorra en La Torre.
+mazmorra en la grieta de Colinas. **No hay ninguna torre** (ni en el mapa ni en
+los diálogos): el usuario la quitó; no la vuelvas a meter.
 
 El **README.md** describe con detalle todo lo jugable, las herramientas y la
 estructura: es la referencia de «qué hay». Este archivo es la de «cómo
@@ -70,7 +54,7 @@ actualízalo allí.
 | `src/autoload/` | `App`, `GameState` (estado, guardado en `user://partida.json`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. |
 | `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `Battle`, `Capture`, `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
 | `src/data/` | `tablas/` (las `*_db.gd`: balance **provisional**, centralizado aquí; `ChapterDB` es la puerta de entrada del guion), `capitulo1/` (pasos, planes, sucesos y mensajes del capítulo 1, que expone `ChapterDB`) y `contenido/` (fichas `personajes/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json`) | Datos, no lógica de juego. Los editores web leen y guardan en estas rutas. |
-| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`dia1`, `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
+| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`dia1`, `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `amistad`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
 | `src/screens/` | `titulo`, `mundo` (con sus partes `mundo_*.gd`), `mazmorra` (con `mazmorra_*.gd`), `combate`, `conversacion`, `movil`, `mapa` | En `mundo`, fondo, objetos y personajes van en `Backdrop`; se muestran u ocultan con `_fade_room` / `_fade_cast`, nunca tocando `modulate` a mano. |
 | `src/ui/` | `UIStyle` (paleta, fuentes, dibujo), `UIIcons`, `components/`, `shaders/` | Reutilizar componentes y `UIStyle` antes de crear estilos nuevos. |
 | `src/dungeon/` | Motor 3D de las mazmorras (mapa, construcción, exploración, texturas, modelos) | Compartido por el juego y el editor de mazmorras. |
@@ -175,10 +159,8 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   publicación (`publicar.yml`, desde la rama `pruebas-movil`, preset «Web») en
   `/pruebas/web/` de Pages en cada publicación. Salió del repositorio el 2 de
   diciembre de 2026 (pesaba ~85 MB por exportación): **no vuelvas a subir
-  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`. Para quitarlo
-  también del historial: `tools/git/limpiar_historial.sh --subir`, desde el Mac
-  del usuario (reescribe todas las ramas y etiquetas; desde Claude Code en la
-  nube GitHub no deja forzar la subida).
+  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`. Ya se quitó
+  también del historial (`tools/git/limpiar_historial.sh`, desde el Mac).
 - **La APK no se sube al repositorio** (ni a la rama ni a `main`): se genera y
   se le pasa al usuario directamente (el usuario pidió borrar del historial la
   que se subió). **Para generarla: `tools/apk/generar.sh [destino.apk] [--subir-rama]`**:
@@ -242,9 +224,10 @@ desactives los hooks para saltarte la regla.
 Hecho: editor de diálogos web (también móvil), capítulo 1 (día guiado, días 2-4 y fin de semana 5-7 con planes opcionales; Ren también propone planes a quien quiera (*Quedar* / *Proponer plan*); planes opcionales en `ChapterDB.PLANS`: se proponen en persona o por mensaje, se contestan, se juegan al llegar al sitio en su franja y, si dices que sí y no vas, te lo reprochan; el jueves coinciden planes y hay que elegir, con desayuno y cena con Mamá, que desde ese día está en casa por la mañana y por la noche; fases `rutina` → `incursion_1` → `reunion` tras la reunión en las Cloacas, y después `incursion_2` … `jefe_1`, ya declaradas pero sin contenido (ver `capitulo_1_hoja_de_ruta.md`); `flag dia_N` en las reglas; `GameState.scene_cast` = presentes en un plan), mundo libre, conversaciones con reglas,
 relaciones y ánimo, móvil, combate en grupo con 61 habilidades (las de inicio `bas_*`, ver «3.b» de `habilidades_1.md`; 12 del escuadrón, `esc_*`) (tiers, escalado
 por nivel, estados y compatibilidades; todos en nivel 1), criaturas y
-recompensas, guardado automático, mapa 3D con luz por franjas, mazmorra de La
-Torre (cinco plantas de 260-300 casillas, encuentros de 1 a 3 criaturas por tiers con un Oni en la planta 2 y el Tiranosaurio de jefe en la 4, muros con grosor, palancas, puertas con tarjeta, paredes
-secretas, compañero con comentarios),
+recompensas, guardado automático, mapa 3D con luz por franjas, mazmorra de la
+grieta (muros con grosor, palancas, puertas con tarjeta, ascensor, paredes
+secretas, compañeros con comentarios), dos momentos con cada personaje (uno ligero el jueves y otro
+más hondo después, `after_plan`, en `capitulo1_amistad.dialogue`),
 editores de mazmorras, relieve, mapa y Estudio de texturas.
 
 Pendiente: el resto del capítulo 1, por fases en `docs/diseno/capitulo_1_hoja_de_ruta.md`; opciones, misiones y criaturas del móvil, asimilación y naturalezas
