@@ -1,0 +1,45 @@
+# Subir modelos a la carpeta de modelos (releases) desde donde no se puede usar la
+# API de subida (Claude Code en la nube): se empuja una rama
+# `subir-modelos/<lo-que-sea>` con los .glb en la carpeta `subir/`, con su nombre
+# final (enemigo-…, objeto-…, personaje-…, escenario-…, otro-…). Esta acción los
+# adjunta a la release que toca (por el prefijo), ordena la carpeta y BORRA la
+# rama: los modelos no quedan en el historial de main.
+name: "Modelos: subir desde una rama"
+on:
+  push:
+    branches: ["subir-modelos/**"]
+permissions:
+  contents: write
+concurrency:
+  group: modelos
+  cancel-in-progress: false
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Adjuntar a su carpeta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          shopt -s nullglob
+          for f in subir/*; do
+            name=$(basename "$f")
+            case "$name" in
+              enemigo-*) tag=modelos-enemigos ;;
+              objeto-*) tag=modelos-objetos ;;
+              personaje-*) tag=modelos-personajes ;;
+              escenario-*) tag=modelos-escenarios ;;
+              *) tag=modelos-otros ;;
+            esac
+            gh release upload "$tag" "$f" --repo "$GITHUB_REPOSITORY" --clobber
+            echo "subido $tag/$name"
+          done
+      - name: Ordenar la carpeta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/modelos/carpeta.py --sin-juego
+      - name: Borrar la rama
+        if: always()
+        run: git push origin --delete "$GITHUB_REF_NAME"

@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(git push origin subir-modelos/*)",
+      "Bash(git push -u origin subir-modelos/*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

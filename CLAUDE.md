@@ -143,6 +143,7 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   en su rama): sin Estudio de texturas ni relieve; con barra táctil (Borrar =
   clic derecho, Mover plano, zoom, Deshacer) y cruceta al probar.
 - Antes de trabajar en `main`, `git pull`: los guardados desde el móvil son commits en `main`.
+- **Carpeta de modelos** (releases `modelos-enemigos`, `-objetos`, `-personajes`, `-escenarios`, `-otros`; `tools/modelos/carpeta.py`): desde la nube no se pueden adjuntar archivos por la API. Se crea una rama `subir-modelos/<algo>` desde `main` con los `.glb` en `subir/` y su nombre final (`enemigo-<naturaleza>-<nombre>.glb`…) y se empuja (`git push origin subir-modelos/<algo>`, permitido sin preguntar en `.claude/settings.json` a petición del usuario); la acción `modelos_subir.yml` los adjunta, ordena la carpeta y borra la rama. Nunca los subas a `main`.
 
 ## Exportar (APK y web) y rama `pruebas-movil`
 
