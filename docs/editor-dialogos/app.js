@@ -343,17 +343,22 @@
 	const momentLabel = (m) => MOMENT_LABEL[m] || (m.charAt(0).toUpperCase() + m.slice(1).replace(/_/g, " "));
 	const WORDS = {
 		incursion: "incursión", reunion: "reunión", movil: "móvil", despues: "después", presentacion: "presentación",
-		mama: "Mamá", dia: "día", primera: "primera vez", clase: "clase", fundido: "fundido", examinar: "examinar", rutina: "rutina",
+		mama: "Mamá", dia: "día", vuelta: "vuelta a clase ·", cuernos: "cuernos", lio: "lío", primera: "primera vez", clase: "clase", fundido: "fundido", examinar: "examinar", rutina: "rutina",
 	};
 
-	/** Nombre legible a partir del interno: «dia1_clase» → «Día 1 · clase». */
+	/** Los cues de la historia «diaN_*» son de antes de la semana de la vuelta a
+	 * clase (días 1–7, cues «vuelta_*»): el día de verdad es N + 7. */
+	const STORY_DAY_OFFSET = 7;
+	const storyDay = (n) => Number(n) + STORY_DAY_OFFSET;
+
+	/** Nombre legible a partir del interno: «dia1_clase» → «Día 8 · clase». */
 	function humanize(name, file) {
 		let s = name;
 		if (charInfo(file) && s.startsWith(file + "_")) s = s.slice(file.length + 1);
 		const out = [];
 		for (const part of s.split("_")) {
 			const d = part.match(/^dia(\d+)$/);
-			if (d) { out.push("Día " + d[1] + " ·"); continue; }
+			if (d) { out.push("Día " + storyDay(d[1]) + " ·"); continue; }
 			out.push(WORDS[part] || part);
 		}
 		const t = out.join(" ").replace(/ ·$/, "");
@@ -384,7 +389,8 @@
 			return "Charlas";
 		}
 		const d = c.name.match(/^dia(\d+)/);
-		if (d) return "Día " + d[1];
+		if (d) return "Día " + storyDay(d[1]);
+		if (/^vuelta_/.test(c.name)) return "Vuelta a clase (días 1–7)";
 		if (/incursion|reunion|temblor|aparece|derrota/.test(c.name)) return "Incursiones";
 		if (c.file === "mazmorra") return "Mazmorra";
 		if (c.file === S.cfg.general) return "Generales";
@@ -1061,8 +1067,11 @@
 			.replace(/Story\.tier\("([^"]+)"\)\s*==\s*"([^"]+)"/g, (a, w, m) => "relación de " + charName(w) + " = " + m)
 			.replace(/Story\.knows\("([^"]+)",\s*"([^"]+)"\)/g, (a, w, e) => charName(w) + " sabe «" + e + "»")
 			.replace(/Story\.flag\("([^"]+)"\)/g, (a, f) => "indicador «" + f + "»")
-			.replace(/not\s+Story\.is_friend\("([^"]+)"\)/g, (a, w) => "Ren aún no es amigo de " + charName(w))
-			.replace(/Story\.is_friend\("([^"]+)"\)/g, (a, w) => "Ren ya es amigo de " + charName(w))
+			.replace(/not\s+Story\.is_friend\("([^"]+)"\)/g, (a, w) => "Ren aún no tiene el número de " + charName(w))
+			.replace(/Story\.is_friend\("([^"]+)"\)/g, (a, w) => "Ren ya tiene el número de " + charName(w))
+			.replace(/Story\.feud_of\("([^"]+)"\)/g, (a, w) => "con quién está peleado " + charName(w))
+			.replace(/not\s+Story\.know_each_other\("([^"]+)",\s*"([^"]+)"\)/g, (a, x, y) => charName(x) + " y " + charName(y) + " no se conocen")
+			.replace(/Story\.know_each_other\("([^"]+)",\s*"([^"]+)"\)/g, (a, x, y) => charName(x) + " y " + charName(y) + " se conocen")
 			.replace(/Story\.incursion_with\(\)\s*(==|!=)\s*"([^"]+)"/g, (a, op, w) => charName(w) + (op === "==" ? "" : " no") + " estaba con Ren en la incursión");
 	}
 
