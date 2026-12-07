@@ -38,4 +38,7 @@ func prueba_ranuras() -> void:
 	GameState.new_game()
 	ok(GameState.load_game(slot), "carga la ranura")
 	igual(GameState.money, 4321, "con lo guardado")
-	igual(GameState.latest_slot() > 0, true, "hay una ranura más reciente")
+	# Las pruebas guardan en la 99, fuera de las ranuras del título: no se puede
+	# contar con que haya otra partida (en la nube no hay ninguna).
+	var ultima := GameState.latest_slot()
+	ok(ultima == 0 or (ultima <= GameState.SLOTS and GameState.has_save(ultima)), "la más reciente es una ranura con partida (o ninguna)")
