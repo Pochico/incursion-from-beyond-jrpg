@@ -106,6 +106,7 @@
 			},
 			"pragmático": {},
 			"idealista": {},
+			"cortante": {"default": {"afecto": -1}, "triste": {"afecto": -2}},
 			"curioso": {}
 		},
 		"stances": {

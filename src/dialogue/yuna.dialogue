@@ -69,7 +69,7 @@ Kenji: ...Ren, ¿fue bien?
 => END
 
 ~ yuna_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Yuna: Tengo el vídeo del mortal de Kenji desde dos ángulos. Lo he visto doce veces. Es lo más bonito que he visto en mi vida.
 Yuna: No se lo digas. Se lo cree demasiado.
 - ¿Me lo pasas? [#bromista]
@@ -80,7 +80,7 @@ Yuna: No se lo digas. Se lo cree demasiado.
 => END
 
 ~ yuna_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Yuna: Kenji no ha dormido. Ha estado grabando hasta las cuatro. Hoy en clase se ha dormido encima del examen.
 Yuna: La profesora le ha despertado con mucha delicadeza. Y le ha puesto un cero, también con mucha delicadeza.
 - Hablaré con él. [#protector]
@@ -520,6 +520,8 @@ if Story.plan_reply() == "si"
 		Yuna: Ah, que viene {{Story.other_guests("yuna")}}. Perfecto.
 elif Story.plan_reply() == "ocupado"
 	Yuna: No puedo, tengo {{Story.other_plan_title()}}. Lo siento. De verdad.
+elif Story.plan_reply() == "pelea"
+	Yuna: Si va {{Story.feud_name()}}, mejor no. Lo siento.
 elif Story.plan_reply() == "ya"
 	Yuna: Ya me lo dijiste, Ren. Ahí estaré.
 else

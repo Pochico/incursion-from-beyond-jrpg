@@ -11,6 +11,10 @@ extends Control
 ##    con su detalle (potencia, objetivo, recarga) y estados alterados.
 ##  - Historia: quién es.
 ##
+## Ficha de criatura (`open_card`, app «Criaturas» del móvil): lo que no se ha
+## descubierto (Bestiary) sale como «???»; si está capturada, se ve todo y el
+## marco es dorado.
+##
 ## Ratón: todo es clicable; pasar por encima de una habilidad muestra su detalle.
 ## Teclado: ↑/↓ habilidad, ←/→ pestaña, AvPág/RePág cambia de miembro, Esc o Tab cierra.
 
@@ -37,6 +41,7 @@ const SKILL_STEP := 56.0
 const SKILL_ROWS := 4
 const DETAIL_BOX := Rect2(1094, 398, 486, 236)
 const PM_COLOR := Color("27b4f5")
+const GOLD := Color("f2c14e")   ## criatura capturada (ficha de criatura)
 const STATS := [
 	["FUE", "Fuerza", "swords"], ["TEC", "Técnica", "antenna"], ["INT", "Inteligencia", "sparkle"],
 	["VOL", "Voluntad", "heart"], ["RES", "Resistencia", "shield"], ["AGI", "Agilidad", "run"],
@@ -50,6 +55,7 @@ var _skill := 0
 var _entries: Array[Dictionary] = []
 var _hover := ""             ## zona bajo el ratón ("tab0", "close", "thumb1", "skill2", "status:curse"...)
 var _status_rects := {}      ## status_id -> Rect2 de su píldora (coordenadas del panel)
+var _card := false           ## ficha de criatura (open_card): oculta lo que no se sabe
 
 var _panel: Control
 var _art_clip: Control
@@ -97,8 +103,19 @@ func _ready() -> void:
 
 ## Abre la pantalla con el miembro `who` ("player"/"ally") del combate en curso.
 func open(battle: Battle, who: String) -> void:
+	_card = false
+	_show(battle, who, battle.party)
+
+
+## Ficha de la criatura `who` (un rival de `battle`), con solo lo que se sabe de ella.
+func open_card(battle: Battle, who: String) -> void:
+	_card = true
+	_show(battle, who, [who])
+
+
+func _show(battle: Battle, who: String, members: Array) -> void:
 	_battle = battle
-	_party.assign(battle.party)
+	_party.assign(members)
 	_index = maxi(_party.find(who), 0)
 	_tab = 0
 	_load_member()
@@ -124,6 +141,15 @@ func _fighter() -> Dictionary:
 	return _battle.fighter(_party[_index])
 
 
+## ¿Se ve esta pieza (Bestiary)? Fuera de la ficha de criatura, todo.
+func _known(piece: String) -> bool:
+	return not _card or Bestiary.knows(_fighter().id, piece)
+
+
+func _captured() -> bool:
+	return _card and Bestiary.is_captured(_fighter().id)
+
+
 func _load_member() -> void:
 	var f := _fighter()
 	_skill = 0
@@ -137,6 +163,10 @@ func _load_member() -> void:
 	})
 	for id: String in f.skills:
 		var sk := SkillDB.get_skill(id)
+		if not _known("skill:" + id):
+			_entries.append({"name": "???", "icon": "lock", "cost": -1, "power": "?", "target": "?", "cd": 0,
+				"desc": "Sin descubrir. Escanéala en combate para ir sabiendo más, o captúrala para saberlo todo."})
+			continue
 		var tier: String = (" (tier %d)" % sk.tier) if sk.get("tier", 0) > 0 else ""
 		_entries.append({
 			"name": sk.name, "icon": sk.get("icon", "sparkle"),
@@ -270,7 +300,11 @@ func _draw_panel() -> void:
 	var p := _panel
 	var frame := UIStyle.chamfer_rect(Rect2(Vector2.ZERO, PANEL.size), [CUT, 0.0, CUT, 0.0])
 	p.draw_colored_polygon(frame, Color(UIStyle.INK.lightened(0.04), 0.98))
-	UIStyle.draw_outline(p, frame, UIStyle.LINE, 2.0)
+	if _battle != null and _captured():
+		UIStyle.draw_outline(p, UIStyle.chamfer_rect(Rect2(Vector2.ZERO, PANEL.size).grow(6), [CUT, 0.0, CUT, 0.0]), Color(GOLD, 0.5), 2.0)
+		UIStyle.draw_outline(p, frame, GOLD, 4.0)
+	else:
+		UIStyle.draw_outline(p, frame, UIStyle.LINE, 2.0)
 	# Marcas «////» arriba a la izquierda y abajo a la derecha.
 	UIStyle.draw_stripes(p, Vector2(34, 30), 4, Vector2(16, 14), 5, Color(UIStyle.WHITE, 0.55))
 	p.draw_line(Vector2(120, 22), Vector2(260, 22), Color(UIStyle.WHITE, 0.4), 6.0)
@@ -303,8 +337,11 @@ func _draw_front(c: Control) -> void:
 	if _tab == 0:
 		_draw_stats(c, f)
 		_draw_skills(c)
-		_draw_statuses(c, f)
-		_draw_status_tooltip(c, f)
+		if _card:
+			_draw_discovery(c, f)
+		else:
+			_draw_statuses(c, f)
+			_draw_status_tooltip(c, f)
 	else:
 		_status_rects.clear()
 		_draw_story(c, f)
@@ -363,8 +400,8 @@ func _draw_tabs(c: Control) -> void:
 
 
 func _draw_nature_tag(c: Control, f: Dictionary) -> void:
-	var nature: String = f.nature
-	var label: String = SkillDB.NATURE_NAMES.get(nature, "Sin naturaleza")
+	var nature: String = f.nature if _known("nature") else ""
+	var label: String = SkillDB.NATURE_NAMES.get(nature, "Sin naturaleza") if _known("nature") else "???"
 	var col := SkillDB.nature_color(nature) if nature != "" else UIStyle.GRAY
 	var r := Rect2(1250, 88, 330, 50)
 	var shape := PackedVector2Array([r.position + Vector2(40, 0), Vector2(r.end.x, r.position.y),
@@ -383,13 +420,15 @@ func _draw_stats(c: Control, f: Dictionary) -> void:
 	c.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(c, shape, UIStyle.LINE, 1.5)
 	# PV / PM.
-	var bars := [["PV", f.pv, f.pv_max, UIStyle.LIME, "heart"], ["PM", f.pm, f.pm_max, PM_COLOR, "sparkle"]]
+	var bars := [["PV", f.pv, f.pv_max, UIStyle.LIME, "heart", "pv"], ["PM", f.pm, f.pm_max, PM_COLOR, "sparkle", "pm"]]
 	for i in 2:
 		var y := b.position.y + 46 + i * 56
 		var bar: Array = bars[i]
 		UIIcons.draw_named(c, bar[4], Vector2(b.position.x + 36, y - 6), 26, UIStyle.WHITE)
 		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), bar[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
-		var value := "%d / %d" % [bar[1], bar[2]]
+		if not _known(bar[5]):
+			bar[1] = 0
+		var value := ("%d / %d" % [bar[1], bar[2]]) if _known(bar[5]) else "??? / ???"
 		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), value, HORIZONTAL_ALIGNMENT_RIGHT, 334, 24, UIStyle.WHITE)
 		var track := Rect2(b.position.x + 66, y + 10, 334, 9)
 		c.draw_rect(track, Color(UIStyle.WHITE, 0.15))
@@ -403,7 +442,8 @@ func _draw_stats(c: Control, f: Dictionary) -> void:
 			var y := b.position.y + 40 + row * 40
 			UIIcons.draw_named(c, stat[2], Vector2(x + 14, y - 8), 22, UIStyle.WHITE)
 			c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x + 40, y), stat[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
-			c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 40, y), str(int(f.stats.get(stat[0], 0))), HORIZONTAL_ALIGNMENT_RIGHT, 220, 24, UIStyle.WHITE)
+			var stat_text := str(int(f.stats.get(stat[0], 0))) if _known("stat:" + stat[0]) else "??"
+			c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 40, y), stat_text, HORIZONTAL_ALIGNMENT_RIGHT, 220, 24, UIStyle.WHITE)
 			# Entrenada esta semana (Training): marca lima junto al valor.
 			if f.get("id", "") == CharacterDB.PROTAGONIST and Training.trained_this_week(stat[0]):
 				c.draw_colored_polygon(PackedVector2Array([Vector2(x + 232, y - 2), Vector2(x + 246, y - 2), Vector2(x + 239, y - 16)]), UIStyle.LIME)
@@ -432,7 +472,7 @@ func _draw_skills(c: Control) -> void:
 		UIIcons.draw_named(c, e.icon, r.position + Vector2(36, 24), 26, col)
 		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(70, 33), e.name, HORIZONTAL_ALIGNMENT_LEFT, 300, 25, col)
 		c.draw_string(UIStyle.FONT_REGULAR, r.position + Vector2(r.size.x - 86, 31), "PM", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col)
-		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(r.size.x - 70, 33), str(e.cost), HORIZONTAL_ALIGNMENT_RIGHT, 52, 25, col)
+		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(r.size.x - 70, 33), str(e.cost) if e.cost >= 0 else "?", HORIZONTAL_ALIGNMENT_RIGHT, 52, 25, col)
 	if _entries.size() > SKILL_ROWS:
 		c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(SKILL_X, SKILL_Y + SKILL_ROWS * SKILL_STEP + 4),
 				"+%d más" % (_entries.size() - SKILL_ROWS), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.GRAY)
@@ -465,6 +505,39 @@ func _draw_detail(c: Control) -> void:
 	x = _draw_pair(c, Vector2(x + 24, y), "Objetivo:", e.target)
 	if e.cd > 0:
 		_draw_pair(c, Vector2(x + 24, y), "Recarga:", str(e.cd))
+
+
+## Ficha de criatura: en vez de los estados, si está capturada (sello dorado) y
+## cuánto se sabe de ella.
+func _draw_discovery(c: Control, f: Dictionary) -> void:
+	_status_rects.clear()
+	var captured := _captured()
+	_section_title(c, Vector2(630, 692), "Registro", 1580)
+	var r := Rect2(600, 718, 300, 46)
+	var shape := UIStyle.chamfer_rect(r, [0.0, 0.0, 12.0, 0.0])
+	var col := GOLD if captured else UIStyle.LIME
+	c.draw_colored_polygon(shape, Color(col, 0.22) if captured else Color(UIStyle.INK, 0.9))
+	UIStyle.draw_outline(c, shape, col, 2.0)
+	if captured:
+		_star(c, r.position + Vector2(34, 23), 14, GOLD)
+	else:
+		UIIcons.sparkle(c, r.position + Vector2(34, 23), 22, col)
+	c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(60, 31), "Capturada" if captured else "Derrotada",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
+	var all := Bestiary.pieces(f.id).size()
+	var known := all - Bestiary.unknown(f.id).size()
+	var line := "Lo sabes todo." if known >= all else "Descubierto: %d de %d. El escáner en combate descubre más." % [known, all]
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.end.x + 30, r.position.y + 31), line, HORIZONTAL_ALIGNMENT_LEFT,
+			PANEL.size.x - r.end.x - 70, 21, Color(UIStyle.WHITE, 0.85))
+
+
+## Estrella de cinco puntas (sello de capturada).
+func _star(c: Control, center: Vector2, radius: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a := -PI / 2 + i * PI / 5
+		pts.append(center + Vector2(cos(a), sin(a)) * (radius if i % 2 == 0 else radius * 0.45))
+	c.draw_colored_polygon(pts, col)
 
 
 ## Dibuja «Etiqueta: valor» y devuelve la x final.
@@ -550,10 +623,10 @@ func _draw_story(c: Control, f: Dictionary) -> void:
 	var data := CharacterDB.get_character(f.id)
 	var bio: String = data.get("bio", CharacterDB.profile(f.id).get("identity", {}).get("role", ""))
 	if bio == "":
-		bio = "Todavía no sabes mucho de esta persona."
+		bio = "Todavía no sabes mucho de esta criatura." if CharacterDB.is_enemy(f.id) else "Todavía no sabes mucho de esta persona."
 	c.draw_multiline_string(UIStyle.FONT_REGULAR, Vector2(624, 300), bio, HORIZONTAL_ALIGNMENT_LEFT, 920, 26, -1,
 			Color(UIStyle.WHITE, 0.92))
-	var nature: String = SkillDB.NATURE_NAMES.get(f.nature, "—")
+	var nature: String = SkillDB.NATURE_NAMES.get(f.nature, "—") if _known("nature") else "???"
 	_draw_pair(c, Vector2(624, 560), "Naturaleza:", nature)
 	_draw_pair(c, Vector2(624, 606), "Nivel:", str(f.level))
 	if f.id in GameState.levelled_ids():

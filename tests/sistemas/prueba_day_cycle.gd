@@ -17,7 +17,8 @@ func prueba_un_dia_entero() -> void:
 
 
 func prueba_plantones_al_pasar_la_franja() -> void:
-	GameState.advance_days(4 - GameState.day_number())   # día 4: comer en Westlake con Yuna
+	Acquaintance.befriend("yuna")   # Ren la conoce el día 8
+	GameState.advance_days(11 - GameState.day_number())   # día 11: comer en Westlake con Yuna
 	Invites.answer("lago_yuna", "si")
 	GameState.time_slot = 1   # de día
 	var paso := DayCycle.pass_slot()   # a la tarde: el plan ha pasado sin ir

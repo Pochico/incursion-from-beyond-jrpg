@@ -7,11 +7,15 @@ extends Control
 ##  - Visor grande: la vista 3D (DungeonExplorer). Lo que hay justo delante y se
 ##    puede usar (puerta, palanca, objeto, criatura) se recuadra; clic encima o
 ##    Espacio para usarlo.
-##  - Columna derecha: automapa (en el hueco del minimapa) y fichas del grupo:
-##    Ren y los que ha elegido para la grieta (GameState.expedition, hasta 3) o,
-##    sin expedición, un compañero al azar (CharacterDB.COMPANIONS). Clic en una
-##    ficha (o Tab) abre su pantalla de estado.
-##  - Fila de comandos: Usar, Habilidades, Objetos, Mapa, Salir.
+##  - Columna derecha: automapa (en el hueco del minimapa) y fichas de los que
+##    luchan. El equipo (Team) es Ren, los que ha elegido para la grieta
+##    (GameState.expedition, hasta 3) o, sin expedición, un compañero al azar
+##    (CharacterDB.COMPANIONS), y las criaturas capturadas que se ha traído
+##    (GameState.expedition_creatures). Luchan Ren y tres (`_active`); el resto
+##    espera y se cambia con «Equipo», nunca en combate. Antes de cada combate,
+##    alguno puede no querer pelear (Team.wants_to_fight). Clic en una ficha (o
+##    Tab) abre su pantalla de estado.
+##  - Fila de comandos: Usar, Habilidades, Objetos, Escáner, Equipo, Mapa, Vista, Salir.
 ##  - Fila de opciones + descripción / registro.
 ##
 ## El mapa es `dungeon_map` de la ubicación actual (LocationDB). El progreso
@@ -54,7 +58,8 @@ const COMMANDS := [
 	{"id": "use", "label": "Usar", "icon": "sparkle", "desc": "Usar lo que hay justo delante: abrir, coger, accionar o luchar."},
 	{"id": "skills", "label": "Habilidades", "icon": "heart", "desc": "Habilidades que sirven fuera del combate: curar o recuperar PM."},
 	{"id": "items", "label": "Objetos", "icon": "flask", "desc": "Lo que llevas encima. Los que curan se usan sobre quien elijas; el escáner lanza un pulso que delata paredes secretas.  [F]"},
-	{"id": "pulse", "label": "Escáner", "icon": "alert", "desc": "Lanza un pulso que delata paredes secretas. Gasta una carga.  [F]"},
+	{"id": "pulse", "label": "Escáner", "icon": "alert", "desc": "Lanza un pulso que delata paredes secretas; con una criatura delante, la escanea. Gasta una carga.  [F]"},
+	{"id": "team", "label": "Equipo", "icon": "swords", "desc": "Quién lucha y quién espera. Luchan Ren y tres más; los cambios, solo fuera del combate."},
 	{"id": "map", "label": "Mapa", "icon": "calendar", "desc": "Automapa de la planta: lo que ya has recorrido.  [M]"},
 	{"id": "look", "label": "Vista", "icon": "play", "desc": "Cambia el estilo visual: normal, PS2 o PS1.  [V]"},
 	{"id": "exit", "label": "Salir", "icon": "run", "desc": "Volver a la calle. Desde una zona de extracción (círculo cian) te llevas lo conseguido."},
@@ -87,7 +92,8 @@ var _status: StatusPanel
 # Grupo: Ren y el compañero de esta visita.
 var _companion := ""            ## quien habla en el registro (uno del grupo)
 var _companion_skills: Array = []
-var _party: Array = []          ## compañeros de Ren en esta incursión (ids)
+var _party: Array = []          ## compañeros de Ren en esta incursión (ids: personas y criaturas)
+var _active: Array = []         ## los de `_party` que luchan (hasta TeamDB.MAX_FIGHTERS - 1)
 var _rift := false              ## incursión en la grieta (con equipo elegido)
 var _entry: Dictionary = {}     ## lo que había al entrar (perder vuelve aquí)
 var _party_battle: Battle    ## PV/PM del grupo fuera del combate, fichas y pantalla de estado
@@ -134,6 +140,10 @@ func _ready() -> void:
 	else:
 		_companion = CharacterDB.COMPANIONS.pick_random()   # con sus habilidades de la ficha
 		_party = [_companion]
+	for c: String in GameState.expedition_creatures:
+		if _party.size() < TeamDB.MAX_TEAM - 1 and not c in _party:
+			_party.append(c)
+	_active = Team.default_active(_party)
 	_next_idle = randi_range(IDLE_STEPS.x, IDLE_STEPS.y)
 	cautivo.place_captive()
 	_explorer.setup(_map, GameState.dungeon_state(_map_id))
@@ -145,8 +155,10 @@ func _ready() -> void:
 	_refresh_party()
 	_set_info(COMMANDS[0].desc)
 	var names: Array = _party.map(func(w: String) -> String: return CharacterDB.display_name(w))
-	_log("Entras en %s%s." % [_place_name(),
-			(" con " + _group_name(_party)) if not names.is_empty() else " a solas"])
+	_log("Entras en %s%s.%s" % [_place_name(),
+			(" con " + _group_name(_party)) if not names.is_empty() else " a solas",
+			"".join(Team.entry_notes.map(func(n: String) -> String: return " " + n))])
+	Team.entry_notes.clear()
 	if _rift and GameState.phase_at_least("exploracion_1") and GameState.item_count(ItemDB.SCANNER) <= 0:
 		_find_scanner_at_entry()
 	else:
@@ -160,7 +172,7 @@ func _find_scanner_at_entry() -> void:
 	incursion.mark_run_start()
 	_entry = _run_start.duplicate(true)
 	_charges = ItemDB.charges(ItemDB.SCANNER)
-	var who: String = _party.pick_random() if not _party.is_empty() else ""
+	var who: String = _people().pick_random() if not _people().is_empty() else ""
 	var line := DungeonBanter.line(who, "scanner") if who != "" else ""
 	if line != "":
 		_companion = who
@@ -308,7 +320,7 @@ func _refresh_party() -> void:
 		for who in _party_battle.party:
 			var f := _party_battle.fighter(who)
 			old_max[f.id] = [f.pv_max, f.pm_max]
-	_party_battle = Battle.new(CharacterDB.PROTAGONIST, "imp", _party, _companion_skills)
+	_party_battle = Battle.new(CharacterDB.PROTAGONIST, "imp", _active, _companion_skills)
 	# Al subir de nivel, lo que crecen PV y PM máximos se suma a los actuales.
 	for who in _party_battle.party:
 		var f := _party_battle.fighter(who)
@@ -316,8 +328,69 @@ func _refresh_party() -> void:
 			_vitals[f.id].pv += maxi(f.pv_max - old_max[f.id][0], 0)
 			_vitals[f.id].pm += maxi(f.pm_max - old_max[f.id][1], 0)
 	_party_battle.set_party_vitals(_vitals, 1)
-	_vitals = _party_battle.party_vitals()
+	_vitals.merge(_party_battle.party_vitals(), true)   # los que esperan conservan lo suyo
 	_update_cards()
+
+
+## Las personas del equipo (sin las criaturas): hablan, comentan y suben de nivel.
+func _people() -> Array:
+	return _party.filter(func(w: String) -> bool: return not CharacterDB.is_enemy(w))
+
+
+## «Equipo»: quién lucha y quién espera. Elegir a uno que lucha lo deja esperando
+## (si hay alguien para entrar, se elige quién); elegir a uno que espera lo mete
+## (si ya luchan todos, se elige a quién sustituye).
+func _show_team() -> void:
+	_clear_options()
+	if _party.is_empty():
+		_log("Vas a solas: no hay a quién cambiar.")
+		return
+	_log_team()
+	for who: String in _party:
+		var fighting := who in _active
+		_add_option("%s · %s" % [CharacterDB.display_name(who), "lucha" if fighting else "espera"], _pick_member.bind(who))
+
+
+func _pick_member(who: String) -> void:
+	_clear_options()
+	var bench := _party.filter(func(w: String) -> bool: return not w in _active)
+	if who in _active:
+		if bench.is_empty():
+			_active.erase(who)
+			_after_team_change()
+			return
+		_log("¿Quién entra por %s?" % CharacterDB.display_name(who))
+		for b: String in bench:
+			_add_option(CharacterDB.display_name(b), _swap.bind(who, b))
+		_add_option("Nadie", func() -> void:
+			_active.erase(who)
+			_after_team_change())
+	elif _active.size() < TeamDB.MAX_FIGHTERS - 1:
+		_active.append(who)
+		_after_team_change()
+	else:
+		_log("¿Por quién entra %s?" % CharacterDB.display_name(who))
+		for a: String in _active:
+			_add_option(CharacterDB.display_name(a), _swap.bind(a, who))
+
+
+func _swap(out: String, inn: String) -> void:
+	if not out in _active or inn in _active:
+		return
+	_active[_active.find(out)] = inn
+	_after_team_change()
+
+
+func _after_team_change() -> void:
+	_clear_options()
+	_refresh_party()
+	_log_team()
+
+
+func _log_team() -> void:
+	var bench := _party.filter(func(w: String) -> bool: return not w in _active)
+	_log("Luchan: %s.%s" % [_group_name([CharacterDB.PROTAGONIST] + _active),
+			(" Esperan: %s." % _group_name(bench)) if not bench.is_empty() else ""])
 
 
 func _update_cards() -> void:
@@ -467,6 +540,8 @@ func _on_command(id: String) -> void:
 			_show_items()
 		"map":
 			_toggle_map()
+		"team":
+			_show_team()
 		"pulse":
 			_use_resonator()
 		"look":
@@ -604,7 +679,7 @@ func _show_items() -> void:
 ## Arma del inventario: a quién del grupo se le da (la que llevaba vuelve al inventario).
 func _choose_weapon_carrier(item_id: String) -> void:
 	_clear_options()
-	for who: String in [CharacterDB.PROTAGONIST] + _party:
+	for who: String in [CharacterDB.PROTAGONIST] + _people():
 		var current := GameState.weapon_of(who)
 		_add_option("%s%s" % [CharacterDB.display_name(who), (" (deja %s)" % ItemDB.display_name(current).to_lower()) if current != "" else ""],
 			func() -> void:
@@ -649,12 +724,15 @@ func _combat_rules() -> Dictionary:
 	return {"retreat": true, "no_restore": _bare()} if _rift else {}
 
 
-## Escáner: pulso que hace brillar las paredes secretas a 5 casillas o menos.
+## Escáner: pulso que hace brillar las paredes secretas a 5 casillas o menos; con
+## una criatura justo delante, la escanea (descubre una cosa suya, Bestiary).
 func _use_resonator() -> void:
-	if GameState.item_count(ItemDB.SCANNER) <= 0:
-		return
 	_clear_options()
+	if GameState.item_count(ItemDB.SCANNER) <= 0:
+		_log("No llevas escáner.")
+		return
 	if _explorer.is_pulsing():
+		_log("El pulso todavía está recorriendo los pasillos.")
 		return
 	if _charges <= 0:
 		_log("El escáner está sin carga. Hace falta una batería (las traen las cajas).")
@@ -662,6 +740,15 @@ func _use_resonator() -> void:
 			_add_option("Poner una batería  ×%d" % GameState.item_count("bateria"), _use_battery.bind("bateria"))
 		return
 	_charges -= 1
+	# Con una criatura delante, el escáner la analiza a ella (una cosa al azar, Bestiary).
+	if _target.get("kind", "") == "enemy":
+		var foe: String = _target.enemy
+		var piece := Bestiary.scan(foe)
+		var f := Battle.new(CharacterDB.PROTAGONIST, foe, "", [], _map.creature_level()).fighter(Battle.ENEMY)
+		_log("Escaneas a %s: %s. (Queda%s %d carga%s)" % [CharacterDB.display_name(foe),
+				Bestiary.describe(f, piece) if piece != "" else "ya no queda nada por saber",
+				"" if _charges == 1 else "n", _charges, "" if _charges == 1 else "s"])
+		return
 	_log("Activas el escáner. Un pulso rosado recorre los pasillos… (quedan %d carga%s)" % [_charges, "" if _charges == 1 else "s"])
 	_explorer.pulse()
 
@@ -799,7 +886,7 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 	_clear_options()
 	# En la grieta, si el grupo ya va muy tocado, ni se pelea: alguien dice de irse.
 	if _rift and _party_battle.should_retreat():
-		var who: String = _party.pick_random() if not _party.is_empty() else CharacterDB.PROTAGONIST
+		var who: String = _people().pick_random() if not _people().is_empty() else CharacterDB.PROTAGONIST
 		var line := DungeonBanter.line(who, "retreat")
 		_companion = who
 		if line != "":
@@ -813,21 +900,27 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 	var ally_skills := _companion_skills
 	if CharacterDB.is_enemy(enemy_id) and not GameState.first_creature_fight_done:
 		GameState.first_creature_fight_done = true
+	# Alguno puede no querer pelear esta vez (Team): se queda atrás este combate.
+	var fight := Team.roll_fight(_active)
+	var fighters: Array = fight.ok
+	if not fight.no.is_empty():
+		_log("%s no quiere%s pelear esta vez." % [Team.names(fight.no), "n" if fight.no.size() > 1 else ""])
+		await get_tree().create_timer(1.6).timeout
 	await SceneRouter.fade_out(0.25)
 	# Un encuentro puede ser un grupo (`group`: los que acompañan al líder) y el jefe (`boss`).
 	var th := _map.thing(cell)
 	var ids: Array = [enemy_id] + th.get("group", [])
-	_combat.setup(ids, _party, ally_skills, _vitals, _map.creature_level(), th.get("boss", false), _combat_rules())
+	_combat.setup(ids, fighters, ally_skills, _vitals, _map.creature_level(), th.get("boss", false), _combat_rules())
 	await SceneRouter.fade_in(0.25)
 	_combat.begin()
 	var won: bool = await _combat.finished
 	var retreated := _combat.retreated()
 	var wiped := not won and not retreated and _combat.party_down()
 	# Los PV y PM siguen así en la incursión (quien cayó, con 1 PV).
-	_vitals = _combat.party_vitals()
+	_vitals.merge(_combat.party_vitals(), true)
 	_refresh_party()
-	GameState.record("combat", CharacterDB.PROTAGONIST, enemy_id, {"won": won, "ally": ",".join(_party), "dungeon": _map_id},
-			_party.duplicate())
+	GameState.record("combat", CharacterDB.PROTAGONIST, enemy_id, {"won": won, "ally": ",".join(fighters), "dungeon": _map_id},
+			_people())
 	if retreated:   # retirada: fuera, sin perder lo ganado
 		_combat.visible = false
 		_busy = false
@@ -890,9 +983,9 @@ func _say(text: String) -> void:
 ## `delay` s para que antes se lea lo que ha pasado. Sin `force`, no comenta si
 ## lo ha hecho hace menos de COMMENT_GAP pasos.
 func _comment(event: String, delay: float, force := false) -> void:
-	if _party.is_empty() or (not force and _steps - _last_comment < COMMENT_GAP):
+	if _people().is_empty() or (not force and _steps - _last_comment < COMMENT_GAP):
 		return
-	_companion = _party.pick_random()
+	_companion = _people().pick_random()
 	var text := DungeonBanter.line(_companion, event)
 	if text == "":
 		return
@@ -986,7 +1079,7 @@ func _draw_info() -> void:
 	var div_x := 960.0
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	if _options.get_child_count() == 0 and not App.is_touch():
-		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), "[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Equipo  [V] Vista",
+		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), "[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado  [V] Vista",
 				HORIZONTAL_ALIGNMENT_LEFT, div_x - 50, 19, Color(UIStyle.WHITE, 0.6))
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
 	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), _info_text, HORIZONTAL_ALIGNMENT_LEFT,

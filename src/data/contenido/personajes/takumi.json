@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "takumi",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "hombre",
+		"generation": "joven",
+		"attracted_to": ["mujer"],
+		"tagline": "Rapea sobre las bases de Kenji",
+		"role": "Rapea sobre las bases de Kenji en el estudio de un colega. Chulo, gracioso y con mucha cara."
+	},
+
+	"traits": {
+		"extroversion": 80,
+		"humor": 80,
+		"impulsividad": 75,
+		"empatia": 40,
+		"orgullo": 75,
+		"paciencia": 30,
+		"sensibilidad": 35,
+		"franqueza": 70,
+		"curiosidad": 45
+	},
+	"likes": ["el rap", "las zapatillas", "que le escuchen"],
+	"dislikes": ["que le corten", "la gente estirada"],
+	"likes_in_people": {"humor": 2, "extroversion": 1, "franqueza": -1},
+
+	"mood": {
+		"weights": {"alegre": 40, "tranquilo": 15, "curioso": 10, "irritado": 20, "ansioso": 8, "triste": 7},
+		"initial": {"id": "alegre", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 2},
+			"desenfadado": {"afecto": 1},
+			"cariñoso": {"afecto": 2, "confianza": 1},
+			"franco": {"respeto": 1, "confianza": 1},
+			"cortante": {"default": {"afecto": -2, "resentimiento": 1}, "irritado": {"afecto": -3, "resentimiento": 3}},
+			"sarcástico": {"default": {"afecto": 1}, "triste": {"afecto": -2, "resentimiento": 2}},
+			"provocador": {"default": {"respeto": 2}, "irritado": {"resentimiento": 4}},
+			"reservado": {"afecto": -2},
+			"dominante": {"afecto": -2, "resentimiento": 3},
+			"curioso": {"afecto": 1}
+		}
+	},
+
+	"relationships": {
+		"kenji": {"afecto": 50, "confianza": 35, "respeto": 40}
+	}
+}

@@ -393,7 +393,7 @@ Akane: ...Y tú cuídate. No hagas el idiota.
 => END
 
 ~ akane_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Akane: Anoche cerré a las dos. A las dos y cinco, el del traje llamando a la persiana. Quería una última partida.
 - ¿Y le abriste? [#curioso]
 	Akane: Una partida. Una. No soy de piedra.
@@ -403,12 +403,12 @@ Akane: Esta tarde igual me paso por Bowls. A patinar. No a veros a vosotros. A p
 => END
 
 ~ akane_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Akane: ¿Te has fijado en que las palomas de Parquesur ya no entran al centro? Antes estaban por todas partes. Ahora se quedan fuera. Mirando.
 - Los animales notan cosas. [#idealista, #curioso]
 	Akane: Eso dice mi abuela. Y mi abuela no se equivoca nunca. Es lo peor que tiene.
-- Será por el frío. [#pragmático]
-	Akane: Ya. El frío. En el centro comercial con calefacción. Muy lógico todo.
+- Será por el calor. [#pragmático]
+	Akane: Ya. El calor. En el centro comercial con el aire a tope. Muy lógico todo.
 Akane: Esta tarde estoy en las recres. Pásate si quieres. O no. Me da igual. Pásate.
 => END
 
@@ -421,7 +421,7 @@ Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrad
 - Me la guardas otro día. [#desenfadado]
 	Akane: Ya veremos. Depende de lo que tardes.
 	$> Story.change("akane", "afecto", -1)
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_3, #evasivo]
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_10, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
@@ -619,7 +619,7 @@ else
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
 
 ~ akane_hablar_invita_concierto
-# cuando: hablar, flag por_proponer:concierto_akane, flag dia_4, una vez
+# cuando: hablar, flag por_proponer:concierto_akane, flag dia_11, una vez
 Akane: Eh. Esta noche tocamos en el garito de debajo de la estación de Zarzaquemada. A las diez.
 Akane: No te estoy invitando. Te estoy informando.
 - Allí estaré. [#decidido, #cariñoso]
@@ -708,6 +708,8 @@ if Story.plan_reply() == "si"
 	Akane: No pongas esa cara. He dicho vale, no te he pedido matrimonio.
 elif Story.plan_reply() == "ocupado"
 	Akane: No puedo. Tengo {{Story.other_plan_title()}}. Otro día. Si eso.
+elif Story.plan_reply() == "pelea"
+	Akane: ¿Va {{Story.feud_name()}}? Paso. No me apetece fingir.
 elif Story.plan_reply() == "ya"
 	Akane: Ya me lo has dicho. No soy tonta.
 else

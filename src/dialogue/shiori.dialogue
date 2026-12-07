@@ -31,7 +31,7 @@ Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 %
 	Shiori: ¿Sabías que el reloj de la estación de Zarzaquemada estuvo parado once años? Nadie lo arregló hasta que salió en el periódico.
 	- ¿Cómo sabes eso? [#curioso]
-		Shiori: Hemeroteca. Es el sitio más infravalorado de la ciudad. Hay calefacción y nadie habla.
+		Shiori: Hemeroteca. Es el sitio más infravalorado de la ciudad. Hay aire acondicionado y nadie habla.
 	- Muy de Leganés. [#pragmático]
 		Shiori: Eso mismo decía el periódico. Con más faltas de ortografía.
 %
@@ -330,7 +330,7 @@ Shiori: Hay más de los que debería. Mañana te enseño lo que he encontrado.
 => END
 
 ~ shiori_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Shiori: Ayer saltaste más alto que Kenji. Él dice que fue el viento. Dentro de un recinto cerrado. Lo he apuntado como «dato».
 - ¿Por qué apuntas esas cosas? [#curioso]
 	Shiori: Porque si no las apunto se olvidan. Y luego nadie se acuerda de que fueron verdad.
@@ -340,7 +340,7 @@ Shiori: Hoy a mediodía hay una charla en Egaleo. Por si te interesa. Que segura
 => END
 
 ~ shiori_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Shiori: Anoche estuve hasta las dos en la estación con mi padre. Contando trenes. Para el trabajo de estadística.
 Shiori: Ciento doce. Mi padre se durmió en el banco.
 - Suena divertido. [#curioso, #idealista]
@@ -362,7 +362,7 @@ Shiori: No lo digo por nada. Es un dato.
 	Shiori: No hace falta prometer. Pero lo apunto.
 - No me apetecía. [#franco]
 	Shiori: Es una respuesta honesta. Me gustan más que las excusas.
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_2, #evasivo]
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_9, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
@@ -561,7 +561,7 @@ else
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
 
 ~ shiori_hablar_invita_hemeroteca
-# cuando: hablar, flag por_proponer:hemeroteca_shiori, flag dia_4, una vez
+# cuando: hablar, flag por_proponer:hemeroteca_shiori, flag dia_11, una vez
 Shiori: Ren. A mediodía estoy en la hemeroteca del campus. He encontrado algo y quiero que lo veas tú.
 - Allí estaré. [#curioso, #decidido]
 	$> Story.plan_answer("hemeroteca_shiori", "si")
@@ -658,6 +658,8 @@ if Story.plan_reply() == "si"
 	Shiori: Quiero decir que me parece bien. Lo apunto.
 elif Story.plan_reply() == "ocupado"
 	Shiori: No puedo. Ya he quedado para {{Story.other_plan_title()}}. Pero gracias por preguntar. No me lo preguntan mucho.
+elif Story.plan_reply() == "pelea"
+	Shiori: Si va {{Story.feud_name()}}, no voy. No es negociable.
 elif Story.plan_reply() == "ya"
 	Shiori: Ya me lo propusiste. Lo tengo apuntado. Dos veces, ahora.
 else

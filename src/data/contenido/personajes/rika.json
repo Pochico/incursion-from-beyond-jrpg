@@ -6,6 +6,7 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
+		"attracted_to": ["hombre", "mujer"],
 		"tagline": "Compañera de clase",
 		"role": "Compañera de clase de Ren y Shiori. Gyaru extrovertida, va de despreocupada pero se fija en todo."
 	},
@@ -29,6 +30,7 @@
 	"likes": ["moda y accesorios", "música bailable", "planes improvisados", "detalles personales"],
 	"dislikes": ["burlas humillantes", "que la controlen", "mentiras descaradas", "que la ignoren"],
 	"fears": ["perder a gente importante", "quedarse indefensa", "las criaturas"],
+	"likes_in_people": {"humor": 2, "extroversion": 1, "franqueza": 1},
 	"speech": {
 		"register": "coloquial de España",
 		"style": "juguetona y directa; llama «cielo» a la gente",
@@ -71,6 +73,7 @@
 			"testarudo": {"afecto": -1},
 			"empático": {"afecto": 2, "confianza": 2},
 			"idealista": {"afecto": 1},
+			"cortante": {"default": {"afecto": -2, "resentimiento": 1}, "irritado": {"afecto": -3, "resentimiento": 4}},
 			"curioso": {"afecto": 1}
 		},
 		"stances": {
@@ -97,6 +100,7 @@
 	},
 
 	"relationships": {
+		"nanami": {"afecto": 60, "confianza": 45, "respeto": 30},
 		"ren": {"afecto": 20, "confianza": 10, "respeto": 5},
 		"shiori": {"afecto": 10, "confianza": 5, "respeto": 25},
 		"kenji": {"afecto": 15, "confianza": 5, "respeto": 0},

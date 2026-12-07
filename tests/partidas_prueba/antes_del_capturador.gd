@@ -11,12 +11,16 @@ func _ready() -> void:
 	GameState.story_step = ""
 	GameState.intro_done = true
 	# Fases en su día (los sucesos «N días después» leen fase_dia:<fase>).
-	var timeline := [[8, "incursion_1"], [9, "reunion"], [10, "incursion_2"], [11, "incursion_3"],
-			[12, "grieta"], [14, "exploracion_1"], [15, "escaner"]]
+	# (Días desde la vuelta a clase: el 8 Ren conoce a Yuna; Rika y Shiori, el 4.)
+	GameState.acquaintance["yuna"] = Acquaintance.FRIEND
+	NpcLife.meet("yuna", "rika")
+	NpcLife.meet("yuna", "shiori")
+	var timeline := [[15, "incursion_1"], [16, "reunion"], [17, "incursion_2"], [18, "incursion_3"],
+			[19, "grieta"], [21, "exploracion_1"], [22, "escaner"]]
 	for step in timeline:
 		GameState.advance_days(int(step[0]) - GameState.day_number())
 		GameState.set_phase(step[1])
-	GameState.advance_days(1)   # día 16: el siguiente a tener el escáner
+	GameState.advance_days(1)   # día 23: el siguiente a tener el escáner
 	for f in ["suceso:incursion_1", "suceso:incursion_2", "suceso:incursion_3",
 			"plan_hecho:reunion_cloacas", "plan_hecho:investigacion_colinas", "grieta_entrar"]:
 		GameState.set_flag(f)
@@ -35,8 +39,10 @@ func _ready() -> void:
 	GameState.set_location("plaza")
 	GameState.time_slot = 1
 	GameState.add_message("shiori", "shiori", "Con el escáner podemos volver a la grieta. Avísame cuando estés allí.")
+	GameState.save_slot = 99   # ranura aparte: las del jugador no se tocan
 	GameState.save_game()
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.save_path()))
+	GameState.delete_slot(99)
 	data["titulo"] = "Antes del capturador"
 	var out := FileAccess.open("res://src/data/contenido/partidas_prueba/antes_del_capturador.json", FileAccess.WRITE)
 	out.store_string(JSON.stringify(data, "\t"))

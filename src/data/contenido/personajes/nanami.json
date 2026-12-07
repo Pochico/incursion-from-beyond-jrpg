@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "nanami",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "mujer",
+		"generation": "joven",
+		"attracted_to": ["hombre", "mujer"],
+		"tagline": "Amiga de Rika · tienda de Parquesur",
+		"role": "Trabaja los findes en una tienda de ropa de Parquesur. Amiga de Rika desde la ESO. Cotilla, divertida y un poco liante."
+	},
+
+	"traits": {
+		"extroversion": 85,
+		"humor": 75,
+		"impulsividad": 70,
+		"empatia": 50,
+		"orgullo": 55,
+		"paciencia": 35,
+		"sensibilidad": 50,
+		"franqueza": 60,
+		"curiosidad": 65
+	},
+	"likes": ["moda", "cotilleos", "planes improvisados"],
+	"dislikes": ["la gente sosa", "que la dejen en visto"],
+	"likes_in_people": {"extroversion": 2, "humor": 1, "orgullo": -1},
+
+	"mood": {
+		"weights": {"alegre": 40, "tranquilo": 15, "curioso": 15, "irritado": 12, "ansioso": 10, "triste": 8},
+		"initial": {"id": "alegre", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 2},
+			"desenfadado": {"afecto": 1},
+			"cariñoso": {"afecto": 2, "confianza": 1},
+			"franco": {"respeto": 1, "confianza": 1},
+			"cortante": {"default": {"afecto": -2, "resentimiento": 1}, "irritado": {"afecto": -3, "resentimiento": 3}},
+			"sarcástico": {"afecto": 2},
+			"provocador": {"default": {"respeto": 1}, "irritado": {"resentimiento": 3}},
+			"reservado": {"afecto": -2},
+			"dominante": {"afecto": -2, "resentimiento": 3},
+			"curioso": {"afecto": 1}
+		}
+	},
+
+	"relationships": {
+		"rika": {"afecto": 60, "confianza": 40, "respeto": 30}
+	}
+}

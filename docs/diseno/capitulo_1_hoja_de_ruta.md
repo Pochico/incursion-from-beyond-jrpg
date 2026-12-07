@@ -47,13 +47,15 @@ combates salvo que el usuario lo pida.
 
 ## 2. Calendario [PROPUESTA]
 
-La partida empieza el **lunes 16 de noviembre de 2026** (`GameState.START_DATE`).
+La partida empieza el **lunes 7 de septiembre de 2026** (`GameState.START_DATE`), la vuelta a clase tras el verano. [DEFINIDO por el usuario: septiembre; la semana que antes era la primera pasa a los días 8–14 (14–20 de septiembre). Yuna sale con Kenji desde el verano, es nueva en el instituto ese curso y Ren no la conoce hasta el día 8, en el que Kenji les presenta.]
 
 | Días | Fechas | Qué pasa | Fase al terminar |
 |---|---|---|---|
-| 1 | lun 16 | Día guiado (ya hecho) | `rutina` |
-| 2–7 | mar 17 – dom 22 | Días normales con planes (ya hechos). Akane es una desconocida hasta que Ren habla con ella; dos compañeros de instituto nuevos salen en las imágenes | `rutina` |
-| 8–9 | lun 23 – mar 24 | Primera ocasión a solas con alguien → **incursión 1**. Si el martes por la noche no ha pasado, un plan a solas la provoca | `incursion_1` |
+| 1 | lun 7 sep | Día con guion de la vuelta a clase (`vuelta_*`): Rika, Shiori, la tutora; Kenji cuenta que sale con Yuna | `rutina` |
+| 2–7 | mar 8 – dom 13 | Planes opcionales de la vuelta a clase (libros, biblioteca, bases de Kenji, Historia, Colinas, comida con Mamá, recreativas). Yuna aún no sale; el jueves Rika y Shiori la conocen en la optativa (sin Ren) | `rutina` |
+| 8 | lun 14 | Día guiado de antes (`dia1_*`): Kenji presenta a Yuna | `rutina` |
+| 9–14 | mar 15 – dom 20 | Días normales con planes (ya hechos). Akane es una desconocida hasta que Ren habla con ella; dos compañeros de instituto nuevos salen en las imágenes | `rutina` |
+| 15–16 | lun 21 – mar 22 | Primera ocasión a solas con alguien → **incursión 1**. Si el martes por la noche no ha pasado, un plan a solas la provoca | `incursion_1` |
 | día siguiente | | **Reunión en las Cloacas** (ya existe; se reescribe un poco): no se lo creen | `reunion` |
 | +1 a +2 días | | **Incursión 2** | `incursion_2` |
 | +1 a +2 días | | **Incursión 3** | `incursion_3` |

@@ -8,6 +8,9 @@ extends Control
 ##   # Array con los elegidos (sin Ren), o null si se cancela.
 ##
 ## Sin `can_cancel` (el día límite) no hay «Ahora no» ni se cierra con Esc.
+## `texts` cambia los textos: {title, note (con %d de límite, elegidos y límite), cancel,
+## ren (false: sin la línea de Ren)}
+## (p. ej. para elegir criaturas, Team).
 
 signal answered(team: Variant)
 
@@ -15,6 +18,9 @@ const PANEL_SIZE := Vector2(1040, 560)
 const ROW_H := 72.0
 
 var title := "Elegir equipo"
+var note := "Ren y hasta %d más. Elegidos: %d/%d."
+var cancel_text := "Ahora no"
+var show_ren := true
 var candidates: Array = []
 var limit := 3
 var can_cancel := true
@@ -24,8 +30,12 @@ var _panel := Rect2()
 var _accept: SlantButton
 
 
-static func ask(parent: Control, who: Array, max_people: int, cancellable: bool = true) -> Variant:
+static func ask(parent: Control, who: Array, max_people: int, cancellable: bool = true, texts: Dictionary = {}) -> Variant:
 	var p := TeamPicker.new()
+	p.title = texts.get("title", p.title)
+	p.note = texts.get("note", p.note)
+	p.cancel_text = texts.get("cancel", p.cancel_text)
+	p.show_ren = texts.get("ren", true)
 	p.candidates = who
 	p.limit = max_people
 	p.can_cancel = cancellable
@@ -59,7 +69,7 @@ func _build() -> void:
 	_accept.size = Vector2(w, 64)
 	_accept.custom_minimum_size = _accept.size
 	if can_cancel:
-		var cancel := _button("Ahora no", false)
+		var cancel := _button(cancel_text, false)
 		cancel.position = Vector2(_panel.end.x - 60 - w, _panel.end.y - 104)
 		cancel.size = Vector2(w, 64)
 		cancel.custom_minimum_size = cancel.size
@@ -121,7 +131,8 @@ func _draw() -> void:
 	for i in 3:
 		var sx := _panel.end.x - 110 + i * 16
 		draw_line(Vector2(sx, p.y + 70), Vector2(sx + 14, p.y + 46), Color(UIStyle.LIME, 0.9), 3.0, true)
-	var line := "Ren y hasta %d más. Elegidos: %d/%d." % [limit, _picked.size(), limit]
+	var line := note % [limit, _picked.size(), limit]
 	draw_string(UIStyle.FONT_REGULAR, p + Vector2(52, 140), line, HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 104, 25, Color(UIStyle.WHITE, 0.9))
-	draw_string(UIStyle.FONT_SEMIBOLD, p + Vector2(60, 186), "%s  ·  Nv %d  ·  siempre va" % [CharacterDB.display_name(CharacterDB.PROTAGONIST),
+	if show_ren:
+		draw_string(UIStyle.FONT_SEMIBOLD, p + Vector2(60, 186), "%s  ·  Nv %d  ·  siempre va" % [CharacterDB.display_name(CharacterDB.PROTAGONIST),
 			GameState.level_of(CharacterDB.PROTAGONIST)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.LIME)

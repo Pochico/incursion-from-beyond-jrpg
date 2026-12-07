@@ -6,6 +6,7 @@
 		"nature": "biological",
 		"gender": "hombre",
 		"generation": "joven",
+		"attracted_to": ["mujer"],
 		"tagline": "Mejor amigo · otra clase",
 		"role": "Mejor amigo de Ren desde siempre, de otra clase. Músico: graba bases de noche y toca el bajo. Bromista y cálido; lleva peor de lo que aparenta que no le tomen en serio. Sale con Yuna."
 	},
@@ -30,6 +31,7 @@
 	"likes": ["música y vinilos", "café de cafetera italiana", "videojuegos de lucha", "que le escuchen de verdad", "comer gratis"],
 	"dislikes": ["que no le tomen en serio", "que le den largas", "las discusiones entre amigos", "el silencio incómodo"],
 	"fears": ["que no le salga nunca un tema bueno", "que sus amigos se alejen"],
+	"likes_in_people": {"humor": 2, "empatia": 1, "orgullo": -1},
 	"speech": {
 		"register": "coloquial de España",
 		"style": "bromista y cercano; llama «tío» a Ren; mete metáforas de música y tecnología",
@@ -70,6 +72,7 @@
 			"testarudo": {"afecto": -1},
 			"empático": {"afecto": 2, "confianza": 2},
 			"idealista": {"afecto": 1},
+			"cortante": {"default": {"afecto": -2}, "triste": {"afecto": -3, "resentimiento": 2}},
 			"curioso": {"afecto": 2, "confianza": 1}
 		},
 		"stances": {
@@ -96,6 +99,7 @@
 	},
 
 	"relationships": {
+		"takumi": {"afecto": 50, "confianza": 40, "respeto": 35},
 		"ren": {"afecto": 70, "confianza": 65, "respeto": 35},
 		"rika": {"afecto": 15, "confianza": 5, "respeto": 5},
 		"shiori": {"afecto": 10, "confianza": 5, "respeto": 15},

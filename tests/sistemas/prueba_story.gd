@@ -22,6 +22,7 @@ func prueba_indicadores_con_valor() -> void:
 func prueba_primera_charla_y_celos() -> void:
 	igual(Story.pick("kenji", "hablar").get("cue", ""), "kenji_hablar_primera", "la primera charla con Kenji")
 	Story.mark_seen("kenji_hablar_primera")
+	Acquaintance.befriend("yuna")   # Ren la conoce el día 8
 	GameState.set_flag("celoso_kenji", "yuna")
 	igual(Story.pick("kenji", "hablar").get("cue", ""), "kenji_hablar_celoso", "Kenji celoso cuenta lo de Yuna")
 	igual(Story.flag_name("celoso_kenji"), "Yuna", "nombre de quien guarda el indicador")

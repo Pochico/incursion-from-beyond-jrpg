@@ -6,28 +6,29 @@ extends RefCounted
 
 ## Escena extra de la mañana de algunos días, después del despertar (`intro`).
 const MORNINGS := {
-	4: {"cue": "dia4_desayuno", "npc": "madre_ren"},
-	6: {"cue": "dia6_desayuno", "npc": "madre_ren"},
-	7: {"cue": "dia7_desayuno", "npc": "madre_ren"},
+	11: {"cue": "dia4_desayuno", "npc": "madre_ren"},
+	13: {"cue": "dia6_desayuno", "npc": "madre_ren"},
+	14: {"cue": "dia7_desayuno", "npc": "madre_ren"},
 }
 
 
 ## Mensajes sueltos que llegan un día a una franja (una vez). `if` / `unless`:
-## solo si ese flag está (o no está) puesto.
+## solo si ese flag está (o no está) puesto. Lo ya entregado se guarda por posición
+## en la lista: los nuevos, siempre al final.
 const MESSAGES := [
-	{"day": 4, "slot": "dia", "from": "madre_ren",
+	{"day": 11, "slot": "dia", "from": "madre_ren",
 		"text": "¿Has comido? Y no me digas que un Chocopolvo, que la madre de Kenji ya me ha contado lo de su hijo."},
-	{"day": 4, "slot": "tarde", "from": "madre_ren", "if": "plan_si:cena_mama",
+	{"day": 11, "slot": "tarde", "from": "madre_ren", "if": "plan_si:cena_mama",
 		"text": "Si llegas antes que yo, pela tres patatas. Tres, Ren. No una y media."},
-	{"day": 4, "slot": "tarde", "from": "madre_ren", "unless": "plan_si:cena_mama",
+	{"day": 11, "slot": "tarde", "from": "madre_ren", "unless": "plan_si:cena_mama",
 		"text": "Pásalo bien esta noche, cariño. Yo me pongo la serie de los médicos y me quedo frita en el sofá. Lo normal."},
-	{"day": 5, "slot": "manana", "from": "madre_ren",
+	{"day": 12, "slot": "manana", "from": "madre_ren",
 		"text": "Turno de mañana. Te he dejado dinero en la entrada para el finde. Para el finde, Ren, no para hoy."},
-	{"day": 5, "slot": "noche", "from": "akane",
+	{"day": 12, "slot": "noche", "from": "akane",
 		"text": "El batería ha vuelto con su novia. Otra vez. Mañana me toca ir a Fuenlabrada. Odio Fuenlabrada. Solo quería decírselo a alguien."},
-	{"day": 6, "slot": "noche", "from": "kenji",
+	{"day": 13, "slot": "noche", "from": "kenji",
 		"text": "Tío. Mi padre me ha escrito. Ha escuchado las canciones. Dice que la tercera le ha gustado. LA TERCERA, REN."},
-	{"day": 7, "slot": "tarde", "from": "rika",
+	{"day": 14, "slot": "tarde", "from": "rika",
 		"text": "Domingo de bajón. ¿Por qué los domingos por la tarde son tan tristes? Mándame un meme o algo, cielo."},
 	# Tras la grieta (fase 5): `phase_day` = días después de encontrarla. Presión del grupo.
 	{"phase": "grieta", "phase_day": 1, "slot": "manana", "from": "shiori",
@@ -42,4 +43,9 @@ const MESSAGES := [
 		"text": "Kenji quiere entrar ya. Yo no sé. Ren, ¿tú qué piensas? Dímelo a mí, no al grupo."},
 	{"phase": "grieta", "phase_day": 6, "slot": "noche", "from": "shiori",
 		"text": "Mañana se cumple una semana. Kenji y Akane van a ir sí o sí. Mejor ir juntos y preparados. Descansa."},
+	# Semana de la vuelta a clase (días 1 a 7).
+	{"day": 4, "slot": "noche", "from": "madre_ren",
+		"text": "Turno de noche. En el congelador hay croquetas de la madre de Kenji. Las buenas, no las de bolsa."},
+	{"day": 7, "slot": "noche", "from": "kenji",
+		"text": "Mañana en mates juntan las clases. Por fin te presento a Yuna, loco."},
 ]

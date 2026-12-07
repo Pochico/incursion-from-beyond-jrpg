@@ -21,7 +21,9 @@ extends Control
 ## En versiones de depuración, tocar a alguien en Relaciones abre `DebugRelations`
 ## (barras para editar en directo sus relaciones y su ánimo).
 ##  - Ajustes: «Salir al menú principal» (`quit_requested`; WorldScreen pregunta y guarda).
-## Misiones y Criaturas aún no tienen contenido (`app_unavailable`).
+##  - Criaturas: las derrotadas o capturadas (Bestiary); al elegir una se abre su
+##    ficha (StatusPanel.open_card) con lo que se sabe de ella.
+## Misiones aún no tiene contenido (`app_unavailable`).
 ##
 ## Ratón: clic en apps, filas, «<» y botones; rueda para desplazar; clic fuera cierra.
 ## Teclado: flechas, Enter; Esc vuelve atrás (o cierra en el inicio); T cierra.
@@ -46,9 +48,9 @@ const APPS := [
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones",
-	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes"}
+	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
-const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear", "settings"]
+const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear", "settings", "creatures"]
 ## Opciones de Ajustes: id → texto y explicación.
 const SETTINGS := {
 	"salir": {"label": "Salir al menú principal", "desc": "Se guarda la partida antes de salir."},
@@ -95,6 +97,7 @@ var _propose := ""           ## «Proponer plan»: "" | "actividad" | id de la a
 var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
 var _debug: DebugRelations
+var _card: StatusPanel        ## ficha de una criatura (app Criaturas)
 
 
 func _ready() -> void:
@@ -120,6 +123,9 @@ func _ready() -> void:
 	timer.autostart = true
 	timer.timeout.connect(_redraw)
 	add_child(timer)
+	_card = StatusPanel.new()
+	_card.closed.connect(_redraw)
+	add_child(_card)
 	_debug = DebugRelations.new()
 	_debug.closed.connect(_redraw)
 	add_child(_debug)
@@ -202,6 +208,8 @@ func _rows() -> Array:
 			return [CharacterDB.PROTAGONIST] + Acquaintance.friends(CharacterDB.COMPANIONS)
 		"settings":
 			return SETTINGS.keys()
+		"creatures":
+			return Bestiary.all().filter(Bestiary.is_listed)
 	return []
 
 
@@ -220,6 +228,10 @@ func _activate_row(i: int) -> void:
 			_selected = mini(i, _rows().size() - 1)
 			_keep_visible()
 			_redraw()
+	elif _screen == "inventory" and rows[i] == ItemDB.SCANNER:
+		notice.emit("El escáner se usa en las mazmorras (pulso, [F]) y en combate (Analizar).")
+	elif _screen == "creatures":
+		_card.open_card(Battle.new(CharacterDB.PROTAGONIST, rows[i]), Battle.ENEMY)
 	elif _screen == "settings" and rows[i] == "salir":
 		quit_requested.emit()
 	elif _screen == "relations" and DebugRelations.enabled():
@@ -355,7 +367,7 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 # --- Entrada ----------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	if not visible or _debug.visible:
+	if not visible or _debug.visible or _card.visible:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
@@ -653,7 +665,8 @@ func _draw_app(c: Control, i: int) -> void:
 func _draw_list(c: Control) -> void:
 	var rows := _rows()
 	if rows.is_empty():
-		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" else "No hay nada."
+		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" \
+				else "Aún no has derrotado a ninguna criatura." if _screen == "creatures" else "No hay nada."
 		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), msg,
 				HORIZONTAL_ALIGNMENT_CENTER, LIST_W, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
@@ -676,6 +689,8 @@ func _draw_list(c: Control) -> void:
 				_draw_relation_row(c, r, rows[i], selected)
 			"settings":
 				_draw_setting_row(c, r, rows[i], selected)
+			"creatures":
+				_draw_creature_row(c, r, rows[i], selected)
 	# Indicadores de que hay más filas.
 	if _scroll > 0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
@@ -748,6 +763,22 @@ func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 			HORIZONTAL_ALIGNMENT_RIGHT, 70, 24, UIStyle.WHITE)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Criatura: cara, nombre y si está capturada (en dorado) o cuánto se sabe.
+func _draw_creature_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	var box := _icon_box(c, r)
+	_draw_face(c, box, id)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 240)
+	var all := Bestiary.pieces(id).size()
+	var known := all - Bestiary.unknown(id).size()
+	if Bestiary.is_captured(id):
+		UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [12.0, 12.0, 12.0, 12.0]), StatusPanel.GOLD, 3.0)
+		_star(c, Vector2(r.end.x - 40, r.get_center().y), 16, StatusPanel.GOLD)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			"Capturada" if Bestiary.is_captured(id) else "Derrotada · %d/%d descubierto" % [known, all],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, StatusPanel.GOLD if Bestiary.is_captured(id) else Color(UIStyle.WHITE, 0.8))
 
 
 func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:

@@ -11,7 +11,7 @@ const MAZMORRA := "res://src/screens/mazmorra/dungeon_screen.tscn"
 
 func preparar() -> void:
 	var datos := FileAccess.get_file_as_string(PARTIDA)
-	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(GameState.save_path(), FileAccess.WRITE)
 	f.store_string(datos)
 	f.close()
 	GameState.load_game()

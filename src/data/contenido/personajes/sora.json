@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "sora",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "hombre",
+		"generation": "joven",
+		"attracted_to": ["mujer", "hombre"],
+		"tagline": "Club de lectura de Egaleo",
+		"role": "Universitario del club de lectura de la biblioteca de Egaleo. Tranquilo, amable y un pelín pedante."
+	},
+
+	"traits": {
+		"extroversion": 35,
+		"humor": 45,
+		"impulsividad": 25,
+		"empatia": 70,
+		"orgullo": 50,
+		"paciencia": 75,
+		"sensibilidad": 60,
+		"franqueza": 55,
+		"curiosidad": 85
+	},
+	"likes": ["libros viejos", "historia de Madrid", "el silencio"],
+	"dislikes": ["el ruido", "las prisas", "la gente que no escucha"],
+	"likes_in_people": {"curiosidad": 2, "empatia": 1, "impulsividad": -1},
+
+	"mood": {
+		"weights": {"alegre": 20, "tranquilo": 45, "curioso": 20, "irritado": 5, "ansioso": 5, "triste": 5},
+		"initial": {"id": "tranquilo", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 1},
+			"desenfadado": {"afecto": 1},
+			"cariñoso": {"afecto": 2, "confianza": 1},
+			"franco": {"respeto": 1, "confianza": 1},
+			"cortante": {"afecto": -3, "resentimiento": 2},
+			"sarcástico": {"default": {"afecto": 1}, "triste": {"afecto": -2, "resentimiento": 2}},
+			"provocador": {"default": {"respeto": 1}, "irritado": {"resentimiento": 3}},
+			"reservado": {"afecto": -1},
+			"dominante": {"afecto": -2, "resentimiento": 3},
+			"curioso": {"afecto": 3, "respeto": 1}
+		}
+	},
+
+	"relationships": {
+		"shiori": {"afecto": 35, "confianza": 30, "respeto": 45}
+	}
+}

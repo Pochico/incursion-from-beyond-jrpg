@@ -402,6 +402,22 @@ func plan_title(plan_id: String = "") -> String:
 	return lower_first(ChapterDB.plan(id).get("title", ""))
 
 
+## Con quién está peleado quien ha dicho «pelea» a un plan de Ren (su nombre).
+func feud_name() -> String:
+	return CharacterDB.display_name(Invites.feud_with)
+
+
+## Con quién está peleado `who` ahora ("" si con nadie; el último si son varios).
+func feud_of(who: String) -> String:
+	var list := NpcLife.feuds_of(who)
+	return CharacterDB.display_name(list.back()) if not list.is_empty() else ""
+
+
+## ¿Se conocen `a` y `b`? (los demás también conocen a gente sin Ren, NpcLife)
+func know_each_other(a: String, b: String) -> bool:
+	return NpcLife.knows(a, b)
+
+
 func other_plan_title() -> String:
 	return lower_first(ChapterDB.plan(Invites.other_plan).get("title", ""))
 
@@ -418,7 +434,8 @@ func lower_first(text: String) -> String:
 
 
 ## Planes que propone Ren (Invites.ren_invite), en `<id>_quedar` y `<id>_quedada`:
-##   if Story.plan_reply() == "si"  ("si" | "no" | "ocupado" | "ya")
+##   if Story.plan_reply() == "si"  ("si" | "no" | "ocupado" | "ya" | "pelea": va alguien
+##   con quien está peleado, Story.feud_name())
 ##   ¿Te vienes a {{Story.plan_title()}} {{Story.plan_when()}}?
 func plan_when() -> String:
 	var p := ChapterDB.plan(Invites.current_plan)

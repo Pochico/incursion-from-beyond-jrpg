@@ -62,6 +62,8 @@ const SLOT_PHRASES := {"manana": "por la mañana", "dia": "a mediodía", "tarde"
 static var current_plan := ""
 static var current_reply := ""
 static var other_plan := ""
+## Con quién está peleado el invitado que dice «pelea» (NpcLife), para el diálogo.
+static var feud_with := ""
 ## Plan propuesto al que nadie ha dicho que sí (no se guarda; solo para el diálogo).
 static var _draft_plan := {}
 const DRAFT := "ren:borrador"
@@ -286,15 +288,22 @@ static func ren_invite(who: String, activity: String, day: int, slot: String) ->
 			id = pid
 	var guests: Dictionary = GameState.ren_plans[id].guests if id != "" else {}
 	other_plan = ""
+	feud_with = ""
+	for g: String in guests:
+		if guests[g] == "si" and NpcLife.feuding(who, g):
+			feud_with = g
 	if guests.get(who, "") == "si":
 		current_reply = "ya"
 	else:
 		other_plan = busy_with(who, day, slot, id)
 		if other_plan != "":
 			current_reply = "ocupado"
+		elif feud_with != "":
+			current_reply = "pelea"   # va alguien con quien está peleado
 		elif _accepts(who, ChapterDB.REN_ACTIVITIES[activity].target):
 			current_reply = "si"
 			Social.change(who, CharacterDB.PROTAGONIST, ACCEPT_GAIN, 1.0, "plan_aceptado")
+			NpcLife.leave(who, day, slot)   # si había quedado con otros a esa hora, va con Ren
 		else:
 			current_reply = "no"
 		# El plan solo se crea cuando alguien dice que sí.

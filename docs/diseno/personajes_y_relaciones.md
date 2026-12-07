@@ -231,7 +231,7 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 - **Estado.** `GameState.partners` (id → id, en los dos sentidos) se guarda en la partida. Las citas quedan en el registro como `date` y las rupturas como `breakup`.
 
 **[PENDIENTE]**:
-- Las escenas de los planes de los días 2 y 3 todavía dan por hecho que Kenji y Yuna salen juntos.
+- Las escenas de los planes de los días 9 y 10 todavía dan por hecho que Kenji y Yuna salen juntos.
 - No hay celos entre otros personajes del grupo.
 
 ## Mentiras y secretos
@@ -294,6 +294,17 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 - **Rupturas**: quien siente por Ren casi lo mismo que por su pareja (los umbrales de `Romance.BREAK_*`) la deja «por_ren», como cuando acepta una cita con Ren (Kenji y Yuna tienen sus escenas de siempre). Si el afecto entre ellos cae por debajo de 40, deja quien quiere menos, «celos» o «desgaste» (`Romance.break_up` con otro motivo: los dos tocados, sin culpar a Ren).
 - **Lo nuevo**: `pareja_nueva:<id>` y `ruptura_nueva:<id>` (valen el id del otro) y alguien del grupo que no está implicado se lo cuenta a Ren por el móvil.
 - **Diálogos**: en cada ficha, `<id>_hablar_celoso`, `<id>_hablar_pareja_nueva` y `<id>_hablar_ruptura_nueva` (reglas `flag celoso_<id>` / `flag pareja_nueva:<id>` / `flag ruptura_nueva:<id>`, una vez); además `yuna_hablar_kenji_celoso` y `kenji_hablar_yuna_celosa`. En el texto, `{{Story.flag_name("celoso_kenji")}}` da el nombre del otro y `Story.partner_name(id)` el de la pareja.
+
+## La vida de los demás sin Ren
+
+[PROPUESTA] con valores provisionales (`LifeDB`), pedida por el usuario: que hagan planes sin Ren, conozcan a gente que él no conoce y forjen relaciones entre ellos según cómo habla cada uno. Lógica en `src/systems/npc_life.gd`; detalle técnico en «La vida de los demás sin Ren» de `docs/arquitectura.md`.
+
+- **Fichas**: `identity.attracted_to` (a quién le atrae: `hombre`/`mujer`; Rika, Yuna y Akane, los dos; Kenji, mujeres; Shiori, hombres [provisional, a decidir por el usuario]), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
+- **Amigos de fuera del grupo** (no salen por el mapa ni Ren los conoce): Daichi (batería de Akane), Nanami (amiga de Rika), Sora (club de lectura de Shiori), Takumi (rapea con Kenji) y Hana (taekwondo con Yuna). Tienen ficha completa y pueden hacerse amigos, pelearse o salir con alguien del grupo.
+- **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si alguien les atrae y ya se quieren, chispa.
+- **Peleas**: con mucho resentimiento o afecto negativo dejan de coincidir en los sitios y en los planes (también en los de Ren) hasta que se les pasa.
+- **Líneas con estilo en los diálogos**: `Shiori: Pues léelo. [#cortante, #alude=rika]` hace reaccionar a los presentes hacia Shiori (a Rika del todo).
+- **Rupturas «por_otra»**: quien se cuelga de otra persona casi tanto como de su pareja la deja (Yuna por Akane, por ejemplo).
 
 ## Escenas de confianza
 

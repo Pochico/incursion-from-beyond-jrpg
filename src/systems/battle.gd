@@ -41,7 +41,7 @@ extends RefCounted
 ##   {type: "random", target}                         — actúa al azar
 ##   {type: "wait", target}                           — no puede hacer nada
 ##   {type: "defend", target}
-##   {type: "analyze"}
+##   {type: "analyze", [target]}                   — escáner sobre `target` (sin él: todos los rivales)
 ##   {type: "surrender", target}
 ##   {type: "cooldown", target, skill, count}         — Pausa: menos espera en `count` habilidades
 ##   {type: "retreat", target}                        — el grupo se retira (ver should_retreat)
@@ -524,10 +524,11 @@ func defend(who: String) -> Array:
 	return events + _end_turn(who)
 
 
-## No consume el turno.
-func analyze() -> Array:
+## Escáner sobre el rival `target` (lo que descubre lo decide la vista con
+## Bestiary). No consume el turno.
+func analyze(target: String = "") -> Array:
 	analyzed = true
-	return [{"type": "analyze"}]
+	return [{"type": "analyze", "target": target}]
 
 
 func surrender() -> Array:

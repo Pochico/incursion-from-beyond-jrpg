@@ -8,7 +8,7 @@ extends RefCounted
 ##   TEMA dice qué verdad se tapa (ver `truth_events`):
 ##     cita        las citas de Ren con otra persona que el engañado no sabe
 ##     ayer        dónde estuvo Ren ayer (fuera de casa)
-##     dia_N       dónde estuvo Ren el día N (dia_2 = martes)
+##     dia_N       dónde estuvo Ren el día N (dia_9 = el segundo martes)
 ##   Lo que sabe cada personaje sale del registro de acontecimientos (quién lo
 ##   presenció o a quién se lo contaron).
 ## - Testigos: los presentes que saben la verdad. Si alguno siente más por el
@@ -209,7 +209,7 @@ static func _keep_secret(target: String, ids: Array, lied: bool, accomplices: Ar
 
 
 static func _day_of(date: Dictionary) -> int:
-	var start := GameState.START_DATE
+	var start := GameState.start_date
 	var a := Time.get_unix_time_from_datetime_dict({"year": start.year, "month": start.month, "day": start.day, "hour": 12})
 	var b := Time.get_unix_time_from_datetime_dict({"year": date.year, "month": date.month, "day": date.day, "hour": 12})
 	return roundi((b - a) / 86400.0) + 1

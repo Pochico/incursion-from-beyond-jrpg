@@ -69,7 +69,8 @@ func go_to_next_morning(narration: String = "") -> void:
 	transition.queue_free()
 	await SceneRouter.fade_in(0.2)
 	await world.get_tree().create_timer(0.6).timeout
-	await world._conversation.play(Story.cue("intro"), "", false)
+	# Los días con guion (ChapterDB.GUIDED_DAYS) empiezan con su propio despertar.
+	await world._conversation.play(Story.cue(woke.guided if woke.guided != "" else "intro"), "", false)
 	var morning: Dictionary = woke.morning
 	if not morning.is_empty():
 		await SceneRouter.fade_out(0.3)

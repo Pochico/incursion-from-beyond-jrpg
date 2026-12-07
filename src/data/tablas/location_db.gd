@@ -14,6 +14,9 @@ extends RefCounted
 ## guion (`ChapterDB.BEATS`), que no saltan en los lugares seguros (`safe`) ni en casa.
 ## `cast_phase` = el `cast` solo aparece desde esa fase de la historia;
 ## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
+## Además (ver `cast`): quien ha quedado con otros sin Ren (NpcLife) está en el
+## sitio del plan y no en el suyo; dos peleados no coinciden; y quien tiene
+## `from_day` en CharacterDB no sale antes de ese día.
 ## Mazmorras (hoy solo la grieta de Colinas: `dungeon_map` = mapa de
 ## src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
@@ -35,8 +38,8 @@ const ALL := {
 	"casa": {
 		"name": "Casa", "desc": "Tu habitación. Mamá entra y sale según el turno.",
 		"on_map": true, "pos": Vector2(0.08, 0.52),
-		# Mamá está en casa por la mañana y por la noche desde el jueves (día 4).
-		"cast": ["madre_ren"], "cast_when": {"madre_ren": {"slots": ["manana", "noche"], "from_day": 4}},
+		# Mamá está en casa por la mañana y por la noche desde el segundo jueves (día 11).
+		"cast": ["madre_ren"], "cast_when": {"madre_ren": {"slots": ["manana", "noche"], "from_day": 11}},
 		"layout": "res://src/rooms/casa_layout.tscn",
 		"props": [
 			{"id": "pantalla", "name": "Pantalla", "texture": "res://assets/props/pantalla.png"},
@@ -180,23 +183,46 @@ static func cast(id: String) -> Array:
 	var all: Array = loc.get("cast", []).filter(func(c: String) -> bool:
 		if friends_only and not Acquaintance.is_friend(c):
 			return false
+		# Quien está en un plan con otros (NpcLife) está allí, no aquí.
+		if not NpcLife.outing_now(c).is_empty():
+			return false
 		if not when.has(c):
 			return true
 		var w: Dictionary = when[c]
 		return GameState.day_number() >= int(w.get("from_day", 0)) and GameState.slot_id() in w.get("slots", [GameState.slot_id()]))
-	var limit := capacity(id)
-	if all.size() <= limit:
-		return all.duplicate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%s|%d" % [id, str(GameState.date), GameState.time_slot])
-	var picked := all.duplicate()
-	for i in range(picked.size() - 1, 0, -1):
+	# Los que han quedado aquí entre ellos (NpcLife) van primero y siempre están.
+	var fixed: Array = NpcLife.here_now(id).filter(func(c: String) -> bool:
+		return not (friends_only and not Acquaintance.is_friend(c)))
+	all = all.filter(func(c: String) -> bool: return not c in fixed)
+	_shuffle(all, rng)
+	var out: Array = []
+	for c: String in fixed + all:
+		if out.size() >= capacity(id) and not c in fixed:
+			break
+		# Personajes que aún no salen (CharacterDB `from_day`: Yuna hasta que Ren la conoce).
+		if GameState.day_number() < int(CharacterDB.get_character(c).get("from_day", 0)):
+			continue
+		# Dos peleados no están en el mismo sitio: se queda el primero.
+		if NpcLife.feuds_with_any(c, out):
+			continue
+		out.append(c)
+	# En el orden de la ubicación (los de los planes, al final).
+	var order: Array = loc.get("cast", [])
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var ia := order.find(a)
+		var ib := order.find(b)
+		return (ia if ia >= 0 else 99) < (ib if ib >= 0 else 99))
+	return out
+
+
+static func _shuffle(list: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(list.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
-		var tmp = picked[i]
-		picked[i] = picked[j]
-		picked[j] = tmp
-	picked = picked.slice(0, limit)
-	return all.filter(func(c: String) -> bool: return c in picked)
+		var tmp: Variant = list[i]
+		list[i] = list[j]
+		list[j] = tmp
 
 
 static func is_dungeon(id: String) -> bool:

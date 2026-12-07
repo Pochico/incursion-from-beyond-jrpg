@@ -12,7 +12,7 @@ func _init(screen: DungeonScreen) -> void:
 
 ## EXP por explorar para el grupo (y la parte del resto de compañeros).
 func explore_xp(amount: int, what: String) -> void:
-	var results := GameState.grant_xp([CharacterDB.PROTAGONIST] + world._party, amount)
+	var results := GameState.grant_xp([CharacterDB.PROTAGONIST] + world._people(), amount)
 	var ups := GameState.level_up_text(results)
 	world._refresh_party()
 	await world.get_tree().create_timer(2.6).timeout
@@ -61,6 +61,7 @@ func exit(extracted: bool) -> void:
 		if Capture.has_device() and GameState.phase_at_least("escaner") and not GameState.phase_at_least("captura"):
 			GameState.set_phase("captura")   # sale de la grieta con el capturador
 		GameState.expedition = []
+	GameState.expedition_creatures = []
 	# Sale una franja más tarde (los mensajes de esa franja los anuncia el mundo al volver).
 	if GameState.slot_id() != "noche":
 		GameState.advance_slot()

@@ -1,10 +1,11 @@
 extends Prueba
 ## Invitaciones a planes: contestar y plantar.
 
-const PLAN := "lago_yuna"   # día 4, de día, lo propone Yuna por mensaje
+const PLAN := "lago_yuna"   # día 11, de día, lo propone Yuna por mensaje
 
 
 func _al_dia(dia: int, franja: int) -> void:
+	Acquaintance.befriend("yuna")   # Ren la conoce el día 8
 	GameState.advance_days(dia - GameState.day_number())
 	GameState.time_slot = franja
 
@@ -19,7 +20,7 @@ func prueba_decir_que_si() -> void:
 
 func prueba_plantar_tiene_reproche() -> void:
 	Invites.answer(PLAN, "si")
-	_al_dia(4, GameState.TIME_SLOTS.size() - 1)   # de noche: el plan ya pasó
+	_al_dia(11, GameState.TIME_SLOTS.size() - 1)   # de noche: el plan ya pasó
 	var antes := Social.value("yuna", "ren", "confianza")
 	var quienes := Invites.check_missed()
 	ok("yuna" in quienes, "Yuna escribe por el plantón")
@@ -30,7 +31,7 @@ func prueba_plantar_tiene_reproche() -> void:
 
 func prueba_decir_que_no_no_es_plantar() -> void:
 	Invites.answer(PLAN, "no")
-	_al_dia(4, GameState.TIME_SLOTS.size() - 1)
+	_al_dia(11, GameState.TIME_SLOTS.size() - 1)
 	igual(Invites.check_missed().size(), 0, "si dijiste que no, no hay plantón")
 
 

@@ -36,7 +36,7 @@ const COMMANDS := [
 	{"id": "skill", "label": "Habilidad", "icon": "sparkle", "desc": "Técnicas de quien actúa. Gastan PM."},
 	{"id": "item", "label": "Objeto", "icon": "flask", "desc": "Usar un objeto del inventario."},
 	{"id": "defend", "label": "Defender", "icon": "shield", "desc": "Cubrirte para reducir el próximo golpe."},
-	{"id": "analyze", "label": "Analizar", "icon": "antenna", "desc": "Estudiar al rival. No gasta el turno."},
+	{"id": "analyze", "label": "Analizar", "icon": "antenna", "desc": "Escanear a un rival: descubre algo suyo al azar. No gasta el turno (uno por turno)."},
 	{"id": "capture", "label": "Capturar", "icon": "sparkle", "desc": "Encerrar a una criatura en el capturador. Gasta su carga, salga bien o mal."},
 	{"id": "flee", "label": "Huir", "icon": "run", "desc": "Abandonar el combate."},
 ]
@@ -50,6 +50,7 @@ var _enemy_id := ""
 ## Reglas de este combate (setup): `basic_only` = solo Atacar, Defender y Huir
 ## (la primera incursión).
 var rules: Dictionary = {}
+var _scanned := false         ## el que tiene el turno ya ha usado el escáner
 var _pending_item := ""       ## objeto elegido mientras se escoge sobre quién usarlo
 var _pending_action := ""     ## acción elegida mientras se escoge a qué rival va
 var _target_foe := ""         ## rival enmarcado mientras se elige (State.TARGET)
@@ -233,6 +234,7 @@ const DEFAULT_ENEMY_SIZE := Vector2(560, 600)
 func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], vitals: Dictionary = {},
 		enemy_level: int = 0, boss: bool = false, combat_rules: Dictionary = {}) -> void:
 	rules = combat_rules
+	_scanned = false
 	var ids: Array = enemy_ids if enemy_ids is Array else [enemy_ids]
 	_enemy_id = ids[0]
 	_battle = Battle.new(CharacterDB.PROTAGONIST, ids, ally_ids, ally_skills, enemy_level, boss)
@@ -326,7 +328,7 @@ func _layout_foes(reset: bool = true) -> void:
 		plate.setup(f)
 		plate.size = Vector2(plate_w, 120)
 		plate.position = Vector2(26 + i * (plate_w + 16), 22)
-		plate.analyzed = false
+		plate.analyzed = Bestiary.knows(f.id, "pv") if CharacterDB.is_enemy(f.id) else false
 		plate.statuses = []
 		plate.modulate = Color.WHITE
 		plate.tag = "JEFE" if f.boss else "RIVAL"
@@ -492,8 +494,16 @@ func _options_for(command_id: String) -> Array:
 			return [{"label": "Guardia", "icon": "shield", "action": "defend",
 				"desc": "Te cubres: el próximo golpe del rival te hará la mitad de daño."}]
 		"analyze":
-			return [{"label": "Escanear", "icon": "antenna", "action": "analyze",
-				"desc": "Revela los PV y el ataque del rival. No gasta el turno."}]
+			var opts := []
+			for who in _battle.alive_foes():
+				var f := _battle.fighter(who)
+				var left := Bestiary.unknown(f.id).size() if CharacterDB.is_enemy(f.id) else (0 if _plate_of(who).analyzed else 1)
+				opts.append({"label": "Escanear: %s" % f.name, "icon": "antenna", "action": "analyze@" + who,
+					"disabled": _scanned or left == 0,
+					"desc": "Ya has usado el escáner este turno." if _scanned
+						else ("Ya lo sabes todo de %s." % f.name) if left == 0
+						else "Descubre algo de %s al azar (PV, PM, naturaleza, un atributo o una habilidad). No gasta el turno." % f.name})
+			return opts
 		"capture":
 			var opts := []
 			for who in _battle.alive_foes():
@@ -825,7 +835,8 @@ func _run_action(action: String) -> void:
 		"defend":
 			events = _battle.defend(_actor)
 		"analyze":
-			events = _battle.analyze()
+			_scanned = true
+			events = _battle.analyze(target)
 			uses_turn = false
 		"capture":
 			Capture.spend()
@@ -849,6 +860,7 @@ func _run_action(action: String) -> void:
 
 ## Le toca al siguiente del grupo en pie; si no queda nadie, al rival.
 func _advance() -> void:
+	_scanned = false
 	var next := _next_actor(_actor)
 	if next != "":
 		_actor = next
@@ -976,18 +988,21 @@ func _play_events(events: Array) -> void:
 				_log("%s se pone en guardia." % _fighter_name(ev.target))
 				await get_tree().create_timer(0.6).timeout
 			"analyze":
+				# Una pieza al azar de cada uno (Bestiary); a una persona, sus PV.
+				var whos: Array = [ev.target] if ev.get("target", "") != "" else _battle.alive_foes()
 				var parts: Array[String] = []
-				for who in _battle.foes:
-					_plate_of(who).analyzed = true
+				for who: String in whos:
 					var e := _battle.fighter(who)
-					var text := "%s (nivel %d, tier %d): %d / %d PV" % [e.name, e.level, e.tier, e.pv, e.pv_max]
-					if e.nature != "":
-						text += ", %s" % SkillDB.NATURE_NAMES.get(e.nature, e.nature).to_lower()
-					if not e.skills.is_empty():
-						text += ", %s" % ", ".join(e.skills.map(SkillDB.display_name))
-					parts.append(text)
-				_log("Analizas: " + ". ".join(parts) + ".")
-				await get_tree().create_timer(0.8 + 0.4 * (_battle.foes.size() - 1)).timeout
+					if not CharacterDB.is_enemy(e.id):
+						_plate_of(who).analyzed = true
+						parts.append("%s: %d / %d PV" % [e.name, e.pv, e.pv_max])
+						continue
+					var piece := Bestiary.scan(e.id)
+					_plate_of(who).analyzed = Bestiary.knows(e.id, "pv")
+					parts.append(("%s: %s" % [e.name, Bestiary.describe(e, piece)]) if piece != ""
+							else "%s: ya no queda nada por saber" % e.name)
+				_log("Escáner. " + ". ".join(parts) + ".")
+				await get_tree().create_timer(0.9 + 0.4 * (whos.size() - 1)).timeout
 			"capture":
 				await _anim_capture(ev)
 			"surrender":
@@ -1273,6 +1288,16 @@ func _show_result() -> void:
 			var f := _battle.fighter(_battle.party[i])
 			f.level = GameState.level_of(f.id)
 			_cards[i].setup(f.id, i + 1, f)
+	if won:
+		# Criaturas derrotadas por primera vez: salen en el móvil (Bestiary).
+		var fresh: Array[String] = []
+		for who in _battle.foes:
+			var id: String = _battle.fighter(who).id
+			if CharacterDB.is_enemy(id) and not Bestiary.is_defeated(id):
+				Bestiary.on_defeated(id)
+				fresh.append(CharacterDB.display_name(id))
+		if not fresh.is_empty():
+			gains.append("Nueva en Criaturas: %s" % ", ".join(fresh))
 	_result_sub = "   ·   ".join(gains)
 	if won:
 		var visible_foes := _battle.foes.filter(func(w: String) -> bool: return _sprite(w).modulate.a > 0.0)

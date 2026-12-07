@@ -9,7 +9,9 @@ extends Control
 ##   await conversation.play(Story.pick("kenji", "hablar"), "kenji")
 ## Las etiquetas de las opciones son los estilos de Ren ([#franco, #bromista]) y,
 ## con «=», posturas ([#criaturas=acoger]). Cada personaje presente reacciona por
-## detrás (Social.on_choice); no se muestra nada.
+## detrás (Social.on_choice); no se muestra nada. Las líneas de los demás también
+## pueden llevar estilos (`Kenji: Pues vale. [#cortante]`): los presentes
+## reaccionan hacia quien habla (Social.on_line).
 ##
 ## Si habla alguien que no está en el retrato de la derecha (escenas con varios
 ## personajes), su retrato pasa a ocupar ese lugar.
@@ -124,6 +126,7 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 		var choices := _choices_from(line)
 		_show_line({"who": _speaker_id(line.character), "text": line.text.replace(PERSON_PLACEHOLDER, Story.persona_name()),
 				"choices": choices, "face": line.get_tag_value(FACE_TAG)})
+		_line_reactions(line)
 		shown += 1
 		if stop_after > 0 and shown >= stop_after and choices.is_empty():
 			if _state == State.TYPING:
@@ -206,6 +209,23 @@ func _choices_from(line: DialogueLine) -> Array:
 			choice["lie"] = lie   # [#miente=tema]: ver Lies
 		out.append(choice)
 	return out
+
+
+## Lo que dice otro personaje también sienta bien o mal a los demás presentes:
+## `Kenji: Pues vale. [#cortante]` o `[#bromista, #alude=rika]` (ver Social.on_line).
+## Las etiquetas con «=» (cara, alude…) no son estilos.
+func _line_reactions(line: DialogueLine) -> void:
+	var who := _speaker_id(line.character)
+	if who == CharacterDB.NARRATOR or who == CharacterDB.PROTAGONIST or line.tags.is_empty():
+		return
+	var styles: Array[String] = []
+	var mentions: Array[String] = []
+	for tag: String in line.tags:
+		if tag.begins_with(Social.MENTION_TAG + "="):
+			mentions.append_array(tag.get_slice("=", 1).split("|", false))
+		elif not "=" in tag:
+			styles.append(tag)
+	_react(Social.on_line(who, styles, Social.present(), mentions))
 
 
 func _speaker_id(character_name: String) -> String:

@@ -1,6 +1,6 @@
 class_name ChapterDB
 extends RefCounted
-## Guion del capítulo 1: los pasos del primer día y los planes de los siguientes.
+## Guion del capítulo 1: los pasos de los días con guion y los planes de los demás.
 ##
 ## Cada paso tiene un objetivo (se avisa con un toast), un destino y las escenas
 ## que se reproducen al llegar. Mientras hay un paso activo
@@ -13,9 +13,16 @@ extends RefCounted
 ## `advance_time` = al terminar pasa a la franja siguiente del día (es una actividad).
 ## `end_day` = al terminar, Ren se duerme y empieza el día siguiente.
 
-## Cue con el que despierta Ren el primer día (en vez de la intro de rutina).
-const START_CUE := "dia1_despertar"
-const FIRST_STEP := "dia1_instituto"
+## Días con guion (pasos obligatorios): Ren despierta con su propia escena (en vez
+## de la intro de rutina) y empieza el paso `step`. El 1 es la vuelta a clase tras el
+## verano (lunes 7 de septiembre); el 8, el lunes siguiente, en el que Kenji le
+## presenta a Yuna (los cues `dia1_*` son de ese día: se llaman así de antes).
+const GUIDED_DAYS := {
+	1: {"cue": "vuelta_despertar", "step": "vuelta_instituto"},
+	8: {"cue": "dia1_despertar", "step": "dia1_instituto"},
+}
+const START_CUE: String = GUIDED_DAYS[1].cue
+const FIRST_STEP: String = GUIDED_DAYS[1].step
 
 ## Los datos del capítulo viven en src/data/capitulo1/ (un archivo por tema);
 ## aquí se exponen con los nombres de siempre.

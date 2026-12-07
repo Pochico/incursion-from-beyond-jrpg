@@ -74,7 +74,7 @@ else
 => END
 
 ~ madre_ren_hablar_invita_cena
-# cuando: hablar, flag por_proponer:cena_mama, flag dia_4, una vez
+# cuando: hablar, flag por_proponer:cena_mama, flag dia_11, una vez
 Mamá: Oye, esta noche cenamos juntos, ¿vale? Hago la tortilla de papá.
 - Hecho. [#cariñoso]
 	$> Story.plan_answer("cena_mama", "si")

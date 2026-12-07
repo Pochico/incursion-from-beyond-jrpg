@@ -376,7 +376,7 @@ Rika: Escríbeme más a menudo, ¿vale? Me ayuda.
 => END
 
 ~ rika_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Rika: Ren, me duelen partes del cuerpo que no sabía que tenía. Las camas elásticas son un deporte de riesgo.
 - Fue divertido, ¿no? [#desenfadado]
 	Rika: Divertidísimo. Lo repetiría mañana. Pero hoy no me pidas que suba escaleras.
@@ -386,7 +386,7 @@ Rika: Por cierto, Kenji dice que el que más alto saltó fue él. Mentira. Fuist
 => END
 
 ~ rika_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Rika: Miércoles. Mitad de la semana. Desde aquí ya se ve el viernes si entrecierras los ojos.
 Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches sin pegar ojo. Mi vecino ha empezado a tocar la batería.
 - Yo también duermo fatal. [#franco]
@@ -406,7 +406,7 @@ Rika: El miércoles jugamos dos contra dos. Yuna arbitró. Kenji ganó. ¿Sabes 
 	Rika: Vale, te perdono. Pero el próximo miércoles eres mío. Bueno, de mi equipo. Ya me entiendes.
 - Kenji siempre gana. [#bromista, #alude=kenji]
 	Rika: Kenji NUNCA gana. Por eso duele.
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_3, #evasivo]
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_10, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
@@ -709,6 +709,8 @@ if Story.plan_reply() == "si"
 		Rika: ¿Viene {{Story.other_guests("rika")}}? Pues me arreglo un poco menos. O más. Ya veré.
 elif Story.plan_reply() == "ocupado"
 	Rika: Jo, no puedo, cielo. Ya he quedado para {{Story.other_plan_title()}}. Pero me lo vuelves a pedir, ¿eh?
+elif Story.plan_reply() == "pelea"
+	Rika: ¿Con {{Story.feud_name()}}? Ni de coña, cielo. Otro día.
 elif Story.plan_reply() == "ya"
 	Rika: Que sí, que ya me lo dijiste. Me lo he apuntado en la mano. Con boli.
 else
@@ -751,7 +753,7 @@ if Story.other_plan_title() != ""
 => END
 
 ~ rika_hablar_invita_fiesta
-# cuando: hablar, flag por_proponer:fiesta_rika, flag dia_6, una vez
+# cuando: hablar, flag por_proponer:fiesta_rika, flag dia_13, una vez
 Rika: ¡Ren! Esta noche, fiesta en la terraza de Westlake. Una de mi grupo. Vienes.
 - Vale, voy. [#desenfadado]
 	$> Story.plan_answer("fiesta_rika", "si")

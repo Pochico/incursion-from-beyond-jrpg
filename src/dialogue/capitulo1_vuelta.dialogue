@@ -1,0 +1,296 @@
+# CAPÍTULO 1 · Semana de la vuelta a clase (días 1 a 7, del lunes 7 al domingo 13 de
+# septiembre): primer día de 2.º de Bachillerato y planes de la primera semana.
+# El orden, los objetivos y los planes están en src/data/capitulo1/ (ChapterDB).
+#
+# Yuna todavía no sale: es nueva en el instituto, está en 2.º A con Kenji y Ren la
+# conoce el lunes siguiente (dia1_clase), cuando juntan las clases en Matemáticas II.
+# Rika y Shiori la conocen antes, el jueves, en la optativa (LifeDB.FIXED).
+#
+# Las líneas de los demás pueden llevar estilos ([#cortante], [#bromista]...): los
+# presentes reaccionan hacia quien habla (Social.on_line). Con [#alude=rika], Rika
+# se da por aludida del todo.
+
+~ vuelta_despertar
+Lunes, siete de septiembre. Siete y cuarto.
+Primer día de 2.º de Bachillerato. La alarma suena y la apagas a la primera.
+Mamá: ¡Ren! ¿Estás despierto? ¡Que hoy empiezas!
+Ren: Que sííí...
+Mamá: Te he dejado el desayuno en la mesa. Y llévate agua, que hoy aprieta el calor. Yo ya me voy, que entro a las ocho.
+Mamá: ¡Y pórtate bien el primer día!
+Ren: Que ya no voy a primaria, mamá.
+Mamá: ¡Por eso mismo!
+$> Story.text("kenji", "Último año, loco. Nos vemos a la salida, que en mi clase hay novedades.")
+El móvil vibra. Es Kenji.
+Ren: ¿Novedades? ¿Qué novedades?
+=> END
+
+# --- Instituto ------------------------------------------------------------------------
+
+~ vuelta_clase
+Aula de 2.º B. Primer día y ya huele a goma de borrar. Media clase está morena y la otra media tiene cara de no haber dormido.
+Rika: ¡Ren! ¡Cielo! Ven aquí, que te he guardado sitio.
+Rika: ¿Qué tal el verano? Yo he estado tres semanas en el pueblo de mi abuela. Tres. Sin cobertura.
+- Bien. Tranquilo, sin hacer mucho. [#reservado]
+	Rika: ¿Tranquilo? Tú siempre estás tranquilo. Quiero detalles.
+- De lujo. Piscina y siesta todos los días. [#desenfadado, #bromista]
+	Rika: Qué envidia. Yo, gallinas y mosquitos.
+	$> Story.change("rika", "afecto", 1)
+- Se me ha hecho cortísimo. [#franco]
+	Rika: ¿Verdad? Parpadeas y ya es septiembre.
+Shiori: Buenos días.
+Shiori se sienta delante, saca un libro y lo abre por la mitad.
+Rika: ¿Ya estás leyendo? Si no ha empezado ni la clase.
+Shiori: Por eso. Cuando empiece, ya no puedo. [#cortante, #alude=rika]
+Rika: Vale, vale. Perdona por hablar. [#sarcástico, #alude=shiori]
+- ¿Qué lees? [#curioso, #conciliador]
+	Shiori: Leyendas de Madrid. Una recopilación de 1974. La encontré en el rastro.
+	Shiori: Hay una de Leganés. Luego te la cuento, si quieres.
+	$> Story.change("shiori", "afecto", 1)
+- Déjala, Rika. Es el primer día. [#conciliador, #alude=rika]
+	Rika: Si no he dicho nada...
+- (No meterte.) [#prudente]
+	Rika suspira y se pone a hacerse una trenza.
+Profesora: Buenos días. Sentaos, por favor.
+Profesora: Soy vuestra tutora este año. Os aviso ya, segundo de Bachillerato se pasa volando y en junio tenéis la selectividad.
+Rika: (Bajito.) Ya empezamos...
+Profesora: Esta semana los horarios están todavía sin cuadrar. Matemáticas II con 2.º A empieza el lunes que viene.
+Kenji está en 2.º A. Por lo menos tendréis una clase juntos.
+=> END
+
+~ vuelta_clase_fundido
+Presentaciones, horarios y una lista de libros que no se acaba nunca. Seis horas de lo mismo.
+A las dos y media suena el timbre.
+=> END
+
+~ vuelta_salida
+Puerta del instituto. Kenji te está esperando con la mochila colgada de un hombro.
+Kenji: ¡Ren! ¡My brodel! ¿Qué tal tu clase? La mía es un zoo.
+- Lo de siempre. [#reservado]
+	Kenji: Pues en la mía hay novedades, loco. De las gordas.
+- Tranquila. La tuya seguro que peor. [#bromista]
+	Kenji: Peor no. Mejor. Mucho mejor.
+Ren: ¿Qué novedades?
+Kenji: ¿Te acuerdas de que en agosto te dije que estaba conociendo a alguien?
+Kenji: Pues ya es oficial. Estoy saliendo con Yuna.
+- ¡No me jodas! ¡Enhorabuena, socio! [#cariñoso, #desenfadado]
+	Kenji: ¡Gracias, loco! Todavía no me lo creo.
+	$> Story.change("kenji", "afecto", 2)
+- ¿Y quién es Yuna? [#curioso]
+	Kenji: Pues mi novia, tío. Atiende.
+- Ya era hora de que alguien te aguantase. [#bromista, #provocador]
+	Kenji: Oye, que yo soy muy fácil de aguantar.
+Kenji: La conocí en las fiestas de Butarque. Y lo mejor es que se ha cambiado a nuestro insti. Está en mi clase.
+Kenji: Hoy se ha ido antes, que tenía que llevar papeles a secretaría. Pero te la presento, ¿eh?
+Kenji: Hace taekwondo desde pequeña. Esta semana va a entrenar todas las tardes.
+Rika: (Saliendo.) ¡Chao, chicos! Mañana más.
+Kenji: Me voy, que mi madre ha hecho lentejas y si llego tarde no me espera.
+Kenji: Mañana te paso lo que grabé este verano. Te va a flipar.
+=> END
+
+# --- Casa -----------------------------------------------------------------------------
+
+~ vuelta_casa
+Mamá: ¿Ren? ¿Qué tal el primer día?
+Ren: Bien. Lo de siempre. Horarios y libros.
+Mamá: ¿Y la lista de libros? Pásamela, que este año los compro de segunda mano. El año pasado me dejé un dineral.
+- Te la mando por el móvil. [#cariñoso]
+	Mamá: Gracias, cariño.
+- Ya me encargo yo. Voy con Rika a Parquesur. [#independiente]
+	Mamá: Uy, qué mayor. Pues te doy el dinero. Y me traes el tique.
+Ren: Kenji tiene novia. Yuna, se llama. Está en su clase.
+Mamá: ¿Kenji? ¡Qué me dices! Su madre no me ha contado nada. Mañana la llamo.
+Mamá: Bueno, a dormir, que mañana hay clase.
+La gorra del Lega de tu padre sigue colgada en el perchero de la entrada. La pones recta al pasar.
+Ren: Buenas noches.
+=> END
+
+# =====================================================================================
+# PLANES (no obligatorios), días 2 a 7. Ver ChapterDB.PLANS (`vuelta_*`).
+# =====================================================================================
+
+# --- Día 2: libros con Rika -----------------------------------------------------------
+
+~ vuelta_libros
+Westfield Parquesur. La librería de la segunda planta tiene una cola que da la vuelta.
+Rika: Madre mía. Ha venido todo Leganés.
+Rika: Tengo la lista en el móvil. Filosofía, Historia, Lengua... y Matemáticas II, el más caro, cómo no.
+- Pues a la cola. No queda otra. [#decidido]
+	Rika: Vale. Pero si tardamos más de media hora me voy a ver tiendas y tú me guardas el sitio.
+- Primero tiendas, luego libros. [#impulsivo, #desenfadado]
+	Rika: ¡Eso! Por fin alguien que me entiende.
+	$> Story.change("rika", "afecto", 2)
+- Los de Mates los podemos pillar de segunda mano. [#prudente]
+	Rika: ¿Ves? Para esto te traigo.
+	$> Story.change("rika", "respeto", 1)
+Rika: Por cierto, mi amiga Nanami trabaja aquí al lado, en una tienda de ropa. Te la tengo que presentar algún día.
+Rika: Es la que más cotillea de todo Leganés. Se entera de todo antes que nadie.
+- ¿Y eso es bueno? [#curioso]
+	Rika: Depende de para quién. Para mí, sí.
+- Entonces mejor no contarle nada. [#prudente, #bromista]
+	Rika: Ya le he hablado de ti. Lo siento.
+Una hora después salís con dos bolsas que pesan un montón.
+Rika: Mañana me duelen los brazos. Lo sé.
+=> END
+
+# --- Día 3: carnet de la biblioteca con Shiori ----------------------------------------
+
+~ vuelta_biblioteca
+Biblioteca de Egaleo, en el campus. Fuera hacen treinta grados. Dentro, el aire acondicionado está a tope.
+Shiori: Llegas a tiempo. Es en ese mostrador.
+Shiori: Necesitas el DNI y una foto. ¿Has traído foto?
+- Sí, aquí la tengo. [#decidido]
+	Shiori: Bien. Así no perdemos tiempo.
+- ¿Foto? Nadie me dijo nada de una foto. [#franco]
+	Shiori: Lo ponía en la web. Te la hacen aquí, pero cuesta dos euros.
+Shiori: Los martes y los jueves hay club de lectura en la sala del fondo. Yo voy desde junio.
+Shiori: Lo lleva un chico de la universidad, Sora. Sabe muchísimo de historia de Madrid.
+- ¿Y qué leéis? [#curioso]
+	Shiori: Ahora, cuentos populares. Leyendas, sobre todo.
+	Shiori: Si te interesa, puedes venir un día. No hace falta hablar.
+	$> Story.change("shiori", "afecto", 2)
+- Suena a deberes extra. [#bromista]
+	Shiori: Es leer porque quieres. No tiene nada que ver. [#cortante]
+	$> Story.change("shiori", "afecto", -1)
+- A lo mejor me paso algún día. [#prudente]
+	Shiori: Vale. Avísame antes.
+Te dan el carnet. En la foto sales con los ojos medio cerrados.
+Shiori: Se te reconoce.
+=> END
+
+# --- Día 3: lo que grabó Kenji en verano ----------------------------------------------
+
+~ vuelta_bases
+Parque de la Ribera. Kenji está sentado en el respaldo de un banco con el altavoz en las rodillas.
+Kenji: ¡Por fin! Siéntate, que esto hay que escucharlo bien.
+Suena una base lenta, con un bajo que se te mete en el pecho.
+Kenji: ¿Qué? ¿Qué te parece?
+- Brutal. En serio. [#cariñoso, #franco]
+	Kenji: ¿A que sí? Llevo todo el verano con ella.
+	$> Story.change("kenji", "afecto", 2)
+- Está bien, pero el bajo tapa un poco lo demás. [#franco]
+	Kenji: ¿Tú crees? Puede ser. Lo miro esta noche.
+	$> Story.change("kenji", "respeto", 2)
+- Suena a la de siempre. [#cortante]
+	Kenji: ...
+	Kenji: Vale. Gracias, loco.
+	$> Story.change("kenji", "afecto", -2)
+Kenji: Encima de esta va a rapear Takumi, un colega del estudio. Rapea que flipas, aunque es un chulo.
+Kenji: Y Yuna dice que es la mejor que he hecho. Ella escucha mucha música, ¿eh? Sabe de esto.
+- ¿Cuándo me la presentas? [#curioso]
+	Kenji: Esta semana no puede, que tiene taekwondo todas las tardes. Tiene una competición en octubre.
+	Kenji: El lunes, en mates, ya coincidís. Te va a caer genial.
+- Se te cae la baba, socio. [#bromista]
+	Kenji: Que se me caiga. Me da igual.
+Kenji: ¿Otra? Tengo once más.
+Ren: Venga.
+=> END
+
+# --- Día 4: Historia a primera hora ----------------------------------------------------
+
+~ vuelta_historia
+Aula de 2.º B. Primera hora, Historia. El profesor todavía no ha llegado.
+Rika llega corriendo y se deja caer en la silla de al lado.
+Rika: Llego. Llego. He llegado.
+Shiori: Has llegado tarde. Dos minutos. [#cortante, #alude=rika]
+Rika: Pero el profe no ha llegado, así que no cuenta. [#desenfadado]
+Shiori: Cuenta igual. Lo que pasa es que no te pillan. [#franco]
+Rika: Hija, qué intensa estás esta semana. [#provocador, #alude=shiori]
+Shiori: No estoy intensa. Digo lo que hay.
+- Venga, que es jueves. Paz. [#conciliador]
+	Rika: Paz. Pero que empiece ella.
+	Shiori: Yo no he empezado nada.
+	$> Story.change("rika", "afecto", 1)
+	$> Story.change("shiori", "afecto", 1)
+- Shiori tiene razón, Rika. [#franco, #alude=rika]
+	Rika: ¿Tú también? Genial. [#cara=enfado]
+	$> Story.change("rika", "afecto", -2)
+	$> Story.change("shiori", "respeto", 2)
+- Si el profe no ha llegado, no cuenta. [#bromista, #alude=shiori]
+	Shiori: Vale. Lo que digáis.
+	$> Story.change("shiori", "afecto", -1)
+	$> Story.change("rika", "afecto", 2)
+Entra el profesor de Historia con un montón de fotocopias.
+Rika: (Bajito.) Fotocopias el primer jueves. Esto va a ser largo.
+=> END
+
+# --- Día 5: pipas en Colinas -----------------------------------------------------------
+
+~ vuelta_colinas
+Colinas. El sol de septiembre todavía pega fuerte. Kenji ha traído dos bolsas de pipas y una Pochicola de dos litros.
+Kenji: ¡Viernes, mi gente! Primera semana superada.
+Rika: Superada a medias. Yo ya llevo dos deberes sin hacer.
+Shiori: Tres. Hoy había de Lengua.
+Rika: Gracias, Shiori. Muy útil. [#sarcástico, #alude=shiori]
+Kenji: Bueno, bueno, que es viernes. [#conciliador]
+Rika: Por cierto, Kenji. Ayer conocimos a tu novia. En Psicología, la optativa.
+Kenji: ¿A Yuna? ¿Y qué tal? ¿A que es un amor?
+Shiori: Es simpática. Habla poco. Eso me gusta. [#franco]
+Rika: Es monísima. No sé qué hace contigo. [#bromista, #alude=kenji]
+Kenji: Eso me pregunto yo todos los días.
+Kenji: Ren, el lunes en mates te la presento, que ya juntan las clases.
+- Tengo ganas de conocerla. [#cariñoso]
+	Kenji: Te va a caer genial. Seguro.
+- Más le vale aguantarte. [#bromista]
+	Kenji: Me aguanta perfectamente.
+Kenji: ¿Y el finde qué? ¿Algún plan?
+- Mañana como con mi madre, que libra. [#franco]
+	Kenji: Plan familiar. Dale un beso de mi parte.
+- Ni idea todavía. [#desenfadado]
+	Kenji: Pues ya saldrá algo. Siempre sale algo.
+Las pipas se acaban antes que la tarde. Os quedáis un rato más, hasta que el sol se va por detrás de los bloques.
+=> END
+
+# --- Día 6: comida con Mamá --------------------------------------------------------------
+
+~ vuelta_comida
+Casa. Huele a macarrones con chorizo desde la escalera.
+Mamá: ¡Justo a tiempo! Siéntate, que se enfría.
+Mamá: Bueno, cuéntame. ¿Qué tal la primera semana? Y no me digas «bien».
+- Bien. [#bromista]
+	Mamá: Ren...
+	Ren: Vale, vale. Bastante bien. Los profes parecen majos.
+- Mucho agobio. Todos hablan de la selectividad. [#franco]
+	Mamá: Normal. Pero tú poco a poco, ¿eh? Un día detrás de otro.
+	$> Story.change("madre_ren", "confianza", 2)
+- Kenji está todo el día hablando de su novia. [#desenfadado]
+	Mamá: ¡Ay, la novia! Ya me lo ha contado su madre. Dice que es un encanto.
+Mamá: Tu padre decía que segundo de Bachillerato fue su peor año. Y luego se pasaba el día contando batallitas de ese año.
+- ¿Qué batallitas? [#curioso]
+	Mamá: Que se escapaba a ver al Lega en vez de estudiar. Y luego aprobaba todo. No sé cómo.
+	Mamá: Tú estudia, ¿eh?
+	$> Story.change("madre_ren", "afecto", 2)
+- (Sonreír.) [#cariñoso]
+	Mamá sonríe también y te sirve más macarrones sin preguntar.
+Mamá: ¿Y esta tarde qué haces?
+- Nada. Sofá. [#desenfadado]
+	Mamá: Pues sofá. Hoy te lo has ganado.
+- A lo mejor salgo un rato. [#independiente]
+	Mamá: Vale. Pero llévate las llaves, que yo esta noche me acuesto pronto.
+=> END
+
+# --- Día 7: recreativas con Kenji y Rika ----------------------------------------------
+
+~ vuelta_recreativas
+Recreativas de Parquesur. Luces, ruido y olor a palomitas.
+Rika: ¡Ahí está! El de baile. Kenji, prepárate.
+Kenji: Rika, te lo digo con cariño. Te voy a destrozar. [#provocador, #alude=rika]
+Detrás del mostrador hay una chica con chupa de cuero cambiando monedas sin levantar la vista.
+Rika: (Bajito.) Esa es la de la otra clase, ¿no? La de la banda.
+Kenji: Sí. Es maja. A su manera.
+Te suena de vista. Nada más.
+Rika y Kenji se suben a la máquina. Kenji falla las tres primeras flechas.
+- ¡Vamos, Rika! [#desenfadado, #alude=rika]
+	Rika: ¡Gracias, cielo!
+	Kenji: Traidor.
+	$> Story.change("rika", "afecto", 1)
+	$> Story.change("kenji", "afecto", -1)
+- ¡Vamos, Kenji, que tú puedes! [#cariñoso, #alude=kenji]
+	Kenji: ¡Eso! ¡Alguien que cree en mí!
+	$> Story.change("kenji", "afecto", 1)
+- (Grabarlo para el grupo.) [#bromista]
+	Kenji: Como subas eso, te mato.
+Rika gana por cuatrocientos puntos.
+Rika: ¡Toma! ¿Lo habéis visto? ¡Lo habéis visto! [#provocador, #alude=kenji]
+Kenji: Ha sido la máquina. Tenía la flecha de la izquierda pillada. [#testarudo]
+Rika: Claro. La máquina.
+=> END

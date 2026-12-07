@@ -18,12 +18,18 @@ extends RefCounted
 ##   Si el afecto entre ellos cae mucho, lo dejan por celos o por desgaste.
 ## - Parejas nuevas: dos personajes sin pareja que se quieren y se atraen pueden
 ##   empezar a salir.
+## - Por otra persona: quien sale con alguien y se ha colgado de otro (que conoce,
+##   le atrae y siente casi lo mismo que por su pareja) deja a su pareja («por_otra»).
+## Solo entre gente que se conoce (NpcLife) y según a quién le atrae cada uno
+## (`identity.attracted_to` de la ficha). Entran también los amigos de sus amigos
+## que Ren no conoce (LifeDB.OFFSCREEN).
 ## Lo nuevo queda en `pareja_nueva:<id>` / `ruptura_nueva:<id>` (vale el id del
 ## otro) hasta que Ren hable con ellos, y alguien se lo cuenta por el móvil.
 
 const PROTAGONIST := "ren"
-## Quién entra en el juego de relaciones (los de la edad de Ren).
-const CAST: Array[String] = ["kenji", "yuna", "rika", "shiori", "akane"]
+## Quién entra en el juego de relaciones (los de la edad de Ren). Los rumbos son solo
+## entre ellos; los amigos de fuera (LifeDB.OFFSCREEN) se mueven por los planes.
+const CAST: Array[String] = LifeDB.CAST
 const DONE_FLAG := "vinculos_dia"
 
 ## Roce: cada noche, afecto += rumbo · (1..3) + ruido (−2..2), en los dos sentidos.
@@ -56,6 +62,10 @@ const COOLING := {"afecto": -1.0, "atraccion": -3.0}
 ## Ren ≥ atracción por su pareja − Romance.BREAK_MARGIN.
 ## Desgaste: si uno siente por el otro menos de esto, lo dejan.
 const WEAR_BREAK := 40.0
+## Deja a su pareja por otra persona: afecto por ella ≥ esto y atracción ≥ la que
+## siente por su pareja − OTHER_MARGIN.
+const OTHER_AFFECTION := 50.0
+const OTHER_MARGIN := 5.0
 
 const JEALOUS_FLAG := "celoso_"
 const NEW_COUPLE := "pareja_nueva:"
@@ -108,7 +118,8 @@ static func _drift() -> Array[Dictionary]:
 			var d := base + _rng.randi_range(-NOISE, NOISE)
 			if d != 0:
 				Social.change(who[0], who[1], {"afecto": float(d)}, 1.0, "roce")
-			if trend > 0 and Social.value(who[0], who[1], "afecto") >= SPARK_AFFECTION and _rng.randf() < SPARK_CHANCE * trend:
+			if trend > 0 and NpcLife.attracted(who[0], who[1]) and Social.value(who[0], who[1], "afecto") >= SPARK_AFFECTION \
+					and _rng.randf() < SPARK_CHANCE * trend:
 				Social.change(who[0], who[1], {"atraccion": float(_rng.randi_range(SPARK_MIN, SPARK_MAX) * trend)}, 1.0, "chispa")
 				out.append({"kind": "spark", "a": who[0], "b": who[1]})
 		if absi(base) >= 3:
@@ -122,7 +133,7 @@ static func trends() -> Dictionary:
 	if t is Dictionary and not t.is_empty():
 		return t
 	var out := {}
-	var free := _pairs().filter(func(p: Array) -> bool: return Romance.partner_of(p[0]) != p[1])
+	var free := _cast_pairs().filter(func(p: Array) -> bool: return Romance.partner_of(p[0]) != p[1])
 	_shuffle(free)
 	for i in free.size():
 		out[_key(free[i][0], free[i][1])] = TRENDS[i] if i < TRENDS.size() else 0
@@ -169,6 +180,11 @@ static func _breakups() -> Array[Dictionary]:
 				leaver = side[0]
 				why = "por_ren"
 		if leaver == "":
+			for side: Array in [[a, b], [b, a]]:
+				if prefers_other(side[0], side[1]) != "":
+					leaver = side[0]
+					why = "por_otra"
+		if leaver == "":
 			var ab := Social.value(a, b, "afecto")
 			var ba := Social.value(b, a, "afecto")
 			if minf(ab, ba) < WEAR_BREAK:
@@ -194,7 +210,8 @@ static func _new_couples() -> Array[Dictionary]:
 		var b: String = pair[1]
 		if Romance.partner_of(a) != "" or Romance.partner_of(b) != "":
 			continue
-		if not (_wants(a, b) and _wants(b, a)) or _rng.randf() >= COUPLE_CHANCE:
+		if not (_wants(a, b) and _wants(b, a)) or _rng.randf() >= COUPLE_CHANCE \
+				or not (NpcLife.attracted(a, b) and NpcLife.attracted(b, a)):
 			continue
 		GameState.partners[a] = b
 		GameState.partners[b] = a
@@ -211,8 +228,8 @@ static func _new_couples() -> Array[Dictionary]:
 ## Alguien que no está implicado se lo cuenta a Ren por el móvil.
 static func _gossip(news: Array[Dictionary]) -> void:
 	for n: Dictionary in news:
-		if not n.kind in ["couple", "breakup"]:
-			continue
+		if not n.kind in ["couple", "breakup"] or Acquaintance.is_stranger(n.a) or Acquaintance.is_stranger(n.b):
+			continue   # de quien Ren no conoce no le cuentan nada
 		var teller := ""
 		for id: String in CAST:
 			if id != n.a and id != n.b and Acquaintance.is_friend(id):
@@ -239,6 +256,18 @@ static func prefers_ren(who: String, partner: String) -> bool:
 			and Social.value(who, PROTAGONIST, "atraccion") >= Social.value(who, partner, "atraccion") - Romance.BREAK_MARGIN
 
 
+## ¿Por quién dejaría `who` a `partner`? ("" si por nadie): alguien que conoce, que
+## le atrae, por quien siente bastante y casi lo mismo que por su pareja.
+static func prefers_other(who: String, partner: String) -> String:
+	for other: String in NpcLife.acquaintances(who):
+		if other == partner or not NpcLife.attracted(who, other):
+			continue
+		if Social.value(who, other, "afecto") >= OTHER_AFFECTION \
+				and Social.value(who, other, "atraccion") >= Social.value(who, partner, "atraccion") - OTHER_MARGIN:
+			return other
+	return ""
+
+
 static func _wants(a: String, b: String) -> bool:
 	for dim: String in COUPLE_MIN:
 		if Social.value(a, b, dim) < COUPLE_MIN[dim]:
@@ -246,8 +275,19 @@ static func _wants(a: String, b: String) -> bool:
 	return true
 
 
-## Parejas de personajes del reparto, sin repetir: [[a, b], ...].
+## Parejas de gente que se conoce (el grupo y sus amigos), sin repetir: [[a, b], ...].
 static func _pairs() -> Array:
+	var people := NpcLife.cast()
+	var out := []
+	for i in people.size():
+		for j in range(i + 1, people.size()):
+			if NpcLife.knows(people[i], people[j]):
+				out.append([people[i], people[j]])
+	return out
+
+
+## Parejas del grupo (para los rumbos), se conozcan o no todavía.
+static func _cast_pairs() -> Array:
 	var out := []
 	for i in CAST.size():
 		for j in range(i + 1, CAST.size()):

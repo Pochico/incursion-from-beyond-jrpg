@@ -7,11 +7,11 @@ extends RefCounted
 ## Sucesos de guion (StoryBeats): saltan solos cuando se cumplen sus condiciones.
 ## Qué pasa en cada uno lo decide WorldIncursions.run_beat.
 const BEATS := {
-	# Primera incursión: desde el día 8, cuando Ren está a solas con uno de su
+	# Primera incursión: desde el día 15 (tercer lunes), cuando Ren está a solas con uno de su
 	# grupo (hablando con él en un sitio donde no hay nadie más, o al terminar un
-	# plan con él solo). Si el día 10 aún no ha pasado, Kenji le cita a solas.
+	# plan con él solo). Si el día 17 aún no ha pasado, Kenji le cita a solas.
 	"incursion_1": {
-		"phase": "rutina", "before_phase": "incursion_1", "min_day": 8,
+		"phase": "rutina", "before_phase": "incursion_1", "min_day": 15,
 		"on": ["talk", "plan_end"], "alone": true,
 		"with": ["kenji", "rika", "shiori", "yuna"],
 	},

@@ -6,7 +6,7 @@ extends RefCounted
 
 # --- Planes (no obligatorios) ------------------------------------------------------------
 #
-# Después del día 1 el juego es libre. Cada día hay planes que alguien propone
+# Fuera de los días con guion (1 y 8, ChapterDB.GUIDED_DAYS) el juego es libre. Cada día hay planes que alguien propone
 # (mensaje al móvil por la mañana y aviso «Planes de hoy»). Ninguno es
 # obligatorio: si Ren va a `target` en una de las franjas `slots` (sin `slots`,
 # cualquiera menos la noche) el día `day` (sin `day`, cualquiera), se juegan sus
@@ -31,9 +31,66 @@ extends RefCounted
 #   sets_phase            al terminar, la historia avanza a esa fase
 
 const PLANS := {
-	# --- Día 2 (martes) ---
+	# --- Semana de la vuelta a clase (días 2 a 7). Yuna aún no sale: Ren la conoce el día 8. ---
+	"vuelta_libros": {
+		"title": "Comprar los libros con Rika", "day": 2, "slots": ["tarde"], "target": "galeria",
+		"cast": ["rika"],
+		"scenes": [{"cue": "vuelta_libros", "npc": "rika"}],
+		"invite": {"from": "rika", "text": "¿Vamos esta tarde a Parquesur a por los libros? Si voy sola me compro unas botas en vez de libros."},
+		"missed_text": "Me dijiste que venías... Al final me he comprado las botas. Y ningún libro.",
+		"advance_time": true,
+	},
+	"vuelta_biblioteca": {
+		"title": "Sacarse el carnet de la biblioteca con Shiori", "day": 3, "slots": ["dia"], "target": "campus",
+		"cast": ["shiori"],
+		"scenes": [{"cue": "vuelta_biblioteca", "npc": "shiori"}],
+		"invite": {"from": "shiori", "text": "Hoy a mediodía voy a hacerme el carnet de la biblioteca de Egaleo. Este año vas a tener que estudiar. Deberías tener uno."},
+		"missed_text": "Te he esperado en la puerta diez minutos. Me lo he hecho sola. Eran dos minutos de trámite.",
+		"advance_time": true,
+	},
+	"vuelta_bases": {
+		"title": "Escuchar lo que ha grabado Kenji en verano", "day": 3, "slots": ["tarde"], "target": "parque",
+		"cast": ["kenji"],
+		"scenes": [{"cue": "vuelta_bases", "npc": "kenji"}],
+		"invite": {"from": "kenji", "text": "Esta tarde en la Ribera. Traigo el altavoz y lo que grabé en verano. No acepto un no."},
+		"missed_text": "Te he esperado en la Ribera una hora, loco. Me he puesto las bases yo solo.",
+		"advance_time": true,
+	},
+	"vuelta_historia": {
+		"title": "Historia a primera hora", "day": 4, "slots": ["manana"], "target": "instituto",
+		"cast": ["rika", "shiori"],
+		"scenes": [{"cue": "vuelta_historia", "npc": "rika"}],
+		"invite": {"from": "rika", "text": "Hoy Historia a primera. ¿Me guardas sitio? Que llego justa."},
+		"missed_text": "Me has dejado sola en Historia. Con Shiori. Que hoy está de un borde...",
+		"advance_time": true,
+	},
+	"vuelta_colinas": {
+		"title": "Pipas en Colinas", "day": 5, "slots": ["tarde"], "target": "plaza",
+		"cast": ["kenji", "rika", "shiori"],
+		"scenes": [{"cue": "vuelta_colinas", "npc": "kenji"}],
+		"invite": {"from": "kenji", "text": "Viernes, loco. Esta tarde pipas en Colinas. Vienen Rika y Shiori."},
+		"missed_text": "¿Dónde te has metido? Nos hemos comido las pipas sin ti. Todas.",
+		"advance_time": true,
+	},
+	"vuelta_comida_mama": {
+		"title": "Comer con mamá, que libra", "day": 6, "slots": ["dia"], "target": "casa",
+		"cast": ["madre_ren"],
+		"scenes": [{"cue": "vuelta_comida", "npc": "madre_ren"}],
+		"invite": {"from": "madre_ren", "text": "Hoy libro, cariño. ¿Comemos juntos? Hago macarrones con chorizo."},
+		"missed_text": "Me he comido los macarrones sola. Bueno, la mitad. La otra mitad está en la nevera.",
+		"advance_time": true,
+	},
+	"vuelta_recreativas": {
+		"title": "Recreativas con Kenji y Rika", "day": 7, "slots": ["tarde"], "target": "galeria",
+		"cast": ["kenji", "rika"],
+		"scenes": [{"cue": "vuelta_recreativas", "npc": "rika"}],
+		"invite": {"from": "rika", "text": "¿Recreativas esta tarde? Kenji dice que me gana al de baile. Necesito testigos."},
+		"missed_text": "Le he ganado a Kenji al de baile y no estabas para verlo. Nadie me cree.",
+		"advance_time": true,
+	},
+	# --- Día 9 (martes) ---
 	"clase_martes": {
-		"title": "Matemáticas II", "day": 2, "slots": ["manana"], "target": "instituto",
+		"title": "Matemáticas II", "day": 9, "slots": ["manana"], "target": "instituto",
 		"cast": ["kenji", "yuna", "rika", "shiori"],
 		"scenes": [
 			{"cue": "dia2_clase", "npc": "rika"},
@@ -44,7 +101,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"charla_shiori": {
-		"title": "Charla de leyendas urbanas", "day": 2, "slots": ["dia"], "target": "campus",
+		"title": "Charla de leyendas urbanas", "day": 9, "slots": ["dia"], "target": "campus",
 		"cast": ["shiori"],
 		"scenes": [{"cue": "dia2_charla", "npc": "shiori"}],
 		"invite": {"from": "shiori", "text": "Hoy a mediodía hay una charla en Egaleo: «Leyendas del sur de Madrid». Quedan sillas libres. No es una invitación. Es información."},
@@ -52,16 +109,16 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"bowls": {
-		"title": "Patinar en Bowls", "day": 2, "slots": ["tarde"], "target": "parque",
+		"title": "Patinar en Bowls", "day": 9, "slots": ["tarde"], "target": "parque",
 		"cast": ["kenji", "yuna", "akane"],
 		"scenes": [{"cue": "dia2_bowls", "npc": "kenji"}],
 		"invite": {"from": "kenji", "text": "Esta tarde, Bowls. Traigo el patín y el altavoz. Viene Yuna. No acepto un no por respuesta."},
 		"missed_text": "Loco, ¿dónde estás? Te hemos guardado un bocadillo. Bueno, ya no. Pero te lo guardamos.",
 		"advance_time": true,
 	},
-	# --- Día 3 (miércoles) ---
+	# --- Día 10 (miércoles) ---
 	"clase_miercoles": {
-		"title": "Clase (dicen que hay examen sorpresa)", "day": 3, "slots": ["manana"], "target": "instituto",
+		"title": "Clase (dicen que hay examen sorpresa)", "day": 10, "slots": ["manana"], "target": "instituto",
 		"cast": ["kenji", "yuna", "rika", "shiori"],
 		"scenes": [{"cue": "dia3_clase", "npc": "shiori"}],
 		"invite": {"from": "shiori", "text": "Hoy hay examen sorpresa en mates. Lo sé porque la profesora lleva dos días sin sonreír. Tú verás."},
@@ -69,7 +126,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"voley_colinas": {
-		"title": "Vóley en Colinas", "day": 3, "slots": ["dia"], "target": "plaza",
+		"title": "Vóley en Colinas", "day": 10, "slots": ["dia"], "target": "plaza",
 		"cast": ["rika", "yuna", "kenji"],
 		"scenes": [{"cue": "dia3_voley", "npc": "rika"}],
 		"invite": {"from": "rika", "text": "Vóley en Colinas a la hora de comer. Nos falta uno. Adivina quién es ese uno."},
@@ -77,17 +134,17 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"recreativas": {
-		"title": "Recreativas con Akane", "day": 3, "slots": ["tarde"], "target": "galeria",
+		"title": "Recreativas con Akane", "day": 10, "slots": ["tarde"], "target": "galeria",
 		"cast": ["akane"],
 		"scenes": [{"cue": "dia3_recreativas", "npc": "akane"}],
 		"invite": {"from": "akane", "text": "Esta tarde estoy en las recres. Si vienes, la primera partida va por mí. Las demás no."},
 		"missed_text": "La ficha sigue en el mostrador. Tú no has venido. Vale.",
 		"advance_time": true,
 	},
-	# --- Día 4 (jueves): hay que elegir. A mediodía, por la tarde y por la noche
+	# --- Día 11 (jueves): hay que elegir. A mediodía, por la tarde y por la noche
 	# coinciden dos planes; se puede decir que sí a los dos, pero solo se va a uno.
 	"clase_jueves": {
-		"title": "Clase de Historia", "day": 4, "slots": ["manana"], "target": "instituto",
+		"title": "Clase de Historia", "day": 11, "slots": ["manana"], "target": "instituto",
 		"cast": ["kenji", "yuna", "rika", "shiori"],
 		"scenes": [
 			{"cue": "dia4_clase", "npc": "shiori"},
@@ -98,7 +155,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"hemeroteca_shiori": {
-		"title": "Hemeroteca con Shiori", "day": 4, "slots": ["dia"], "target": "campus",
+		"title": "Hemeroteca con Shiori", "day": 11, "slots": ["dia"], "target": "campus",
 		"cast": ["shiori"],
 		"scenes": [{"cue": "dia4_hemeroteca", "npc": "shiori"}],
 		"invite": {"from": "shiori", "via": "persona",
@@ -108,7 +165,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"lago_yuna": {
-		"title": "Comer en Westlake con Yuna", "day": 4, "slots": ["dia"], "target": "lago",
+		"title": "Comer en Westlake con Yuna", "day": 11, "slots": ["dia"], "target": "lago",
 		"cast": ["yuna"],
 		"scenes": [{"cue": "dia4_lago", "npc": "yuna"}],
 		"invite": {"from": "yuna", "text": "¿Comemos hoy en Westlake? He hecho tortilla para dos y Kenji está con su abuela. Quiero hablar contigo de una cosa. Nada malo."},
@@ -116,7 +173,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"parque_kenji": {
-		"title": "Parque sin móvil con Kenji", "day": 4, "slots": ["tarde"], "target": "parque",
+		"title": "Parque sin móvil con Kenji", "day": 11, "slots": ["tarde"], "target": "parque",
 		"cast": ["kenji"],
 		"scenes": [{"cue": "dia4_parque", "npc": "kenji"}],
 		"invite": {"from": "kenji", "via": "persona", "at": "dia",
@@ -126,7 +183,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"tiendas_rika": {
-		"title": "Tarde de tiendas con Rika", "day": 4, "slots": ["tarde"], "target": "galeria",
+		"title": "Tarde de tiendas con Rika", "day": 11, "slots": ["tarde"], "target": "galeria",
 		"cast": ["rika"],
 		"scenes": [{"cue": "dia4_tiendas", "npc": "rika"}],
 		"invite": {"from": "rika", "at": "dia", "text": "EMERGENCIA. Necesito una opinión sincera sobre un vestido. Esta tarde, Parquesur. Tú eres sincero. Demasiado a veces. Perfecto."},
@@ -134,7 +191,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"concierto_akane": {
-		"title": "Concierto de Akane", "day": 4, "slots": ["noche"], "target": "estacion",
+		"title": "Concierto de Akane", "day": 11, "slots": ["noche"], "target": "estacion",
 		"cast": ["akane"],
 		"scenes": [{"cue": "dia4_concierto", "npc": "akane"}],
 		"invite": {"from": "akane", "via": "persona", "at": "tarde",
@@ -143,7 +200,7 @@ const PLANS := {
 		"missed_text": "Te he buscado entre la gente. Tres canciones. Luego he dejado de buscar.",
 	},
 	"cena_mama": {
-		"title": "Cena con mamá", "day": 4, "slots": ["noche"], "target": "casa",
+		"title": "Cena con mamá", "day": 11, "slots": ["noche"], "target": "casa",
 		"cast": ["madre_ren"],
 		"scenes": [{"cue": "dia4_cena", "npc": "madre_ren"}],
 		"invite": {"from": "madre_ren", "via": "persona", "at": "tarde",
@@ -151,9 +208,9 @@ const PLANS := {
 			"text_late": "Cariño, esta noche cenamos juntos, ¿te parece? Hago la tortilla de papá. La de cebolla."},
 		"missed_text": "Te he dejado la tortilla tapada en la nevera. Ya la cenamos otro día, cariño. No pasa nada.",
 	},
-	# --- Día 5 (viernes) ---
+	# --- Día 12 (viernes) ---
 	"clase_viernes": {
-		"title": "Clase del viernes", "day": 5, "slots": ["manana"], "target": "instituto",
+		"title": "Clase del viernes", "day": 12, "slots": ["manana"], "target": "instituto",
 		"cast": ["kenji", "yuna", "rika", "shiori"],
 		"scenes": [{"cue": "dia5_clase", "npc": "kenji"}],
 		"invite": {"from": "kenji", "text": "Viernes, socio. Último esfuerzo. Ven a clase, que tengo planes para el finde y te los quiero contar en persona."},
@@ -161,7 +218,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"pizza_cloacas": {
-		"title": "Pizza en las Cloacas", "day": 5, "slots": ["tarde"], "target": "cloacas",
+		"title": "Pizza en las Cloacas", "day": 12, "slots": ["tarde"], "target": "cloacas",
 		"phase": "reunion",
 		"cast": ["kenji", "yuna", "rika", "shiori", "akane"],
 		"scenes": [{"cue": "dia5_pizza", "npc": "rika"}],
@@ -170,7 +227,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"pizza_lago": {
-		"title": "Pizza en Westlake", "day": 5, "slots": ["tarde"], "target": "lago",
+		"title": "Pizza en Westlake", "day": 12, "slots": ["tarde"], "target": "lago",
 		"before_phase": "reunion",
 		"cast": ["kenji", "yuna", "rika"],
 		"scenes": [{"cue": "dia5_pizza", "npc": "rika"}],
@@ -178,9 +235,9 @@ const PLANS := {
 		"missed_text": "Te hemos guardado un trozo. Kenji se lo ha comido. Bueno, te hemos guardado la intención.",
 		"advance_time": true,
 	},
-	# --- Día 6 (sábado): sin clase ---
+	# --- Día 13 (sábado): sin clase ---
 	"tortilla_mama": {
-		"title": "Hacer la tortilla con mamá", "day": 6, "slots": ["dia"], "target": "casa",
+		"title": "Hacer la tortilla con mamá", "day": 13, "slots": ["dia"], "target": "casa",
 		"cast": ["madre_ren"],
 		"scenes": [{"cue": "dia6_tortilla", "npc": "madre_ren"}],
 		"invite": {"from": "madre_ren", "via": "persona", "at": "manana",
@@ -190,7 +247,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"hugo_yuna": {
-		"title": "Cuidar de Haruto con Yuna", "day": 6, "after_plan": "bar_yuna", "slots": ["dia"], "target": "plaza",
+		"title": "Cuidar de Haruto con Yuna", "day": 13, "after_plan": "bar_yuna", "slots": ["dia"], "target": "plaza",
 		"cast": ["yuna"],
 		"scenes": [{"cue": "dia6_hugo", "npc": "yuna"}],
 		"invite": {"from": "yuna", "text": "¿Sigue en pie lo de Haruto? Estaremos a mediodía en los columpios de Colinas. Trae paciencia. Mucha."},
@@ -198,7 +255,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"partido_lega": {
-		"title": "Partido del Lega en el bar", "day": 6, "slots": ["tarde"], "target": "estacion",
+		"title": "Partido del Lega en el bar", "day": 13, "slots": ["tarde"], "target": "estacion",
 		"cast": ["kenji", "yuna"],
 		"scenes": [{"cue": "dia6_partido", "npc": "kenji"}],
 		"invite": {"from": "kenji", "via": "persona", "at": "manana",
@@ -208,16 +265,16 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"fiesta_rika": {
-		"title": "Fiesta en Westlake", "day": 6, "slots": ["noche"], "target": "lago",
+		"title": "Fiesta en Westlake", "day": 13, "slots": ["noche"], "target": "lago",
 		"cast": ["rika", "akane"],
 		"scenes": [{"cue": "dia6_fiesta", "npc": "rika"}],
 		"invite": {"from": "rika", "via": "persona", "at": "tarde",
 			"text": "Mañana por la noche, fiesta de una de mi grupo en la terraza de Westlake. Vienes.",
 			"text_late": "Esta noche fiesta en la terraza de Westlake. Te lo iba a decir en persona, pero me has hecho ghosting. Vienes igual."},
 		"missed_text": "La fiesta ha estado bien. He bailado con Akane. AKANE, Ren. Te lo has perdido."},
-	# --- Día 7 (domingo) ---
+	# --- Día 14 (domingo) ---
 	"abuelo_shiori": {
-		"title": "Visitar al abuelo de Shiori", "day": 7, "after_plan": "fotos_shiori", "slots": ["manana"], "target": "parque",
+		"title": "Visitar al abuelo de Shiori", "day": 14, "after_plan": "fotos_shiori", "slots": ["manana"], "target": "parque",
 		"cast": ["shiori", "rika"],
 		"scenes": [{"cue": "dia7_abuelo", "npc": "shiori"}],
 		"invite": {"from": "shiori", "text": "Los domingos mi abuelo está más lúcido. Voy a la residencia de la Ribera a las once. Si vienes, le sacamos al jardín."},
@@ -225,7 +282,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"cocido_akane": {
-		"title": "Cocido en casa de la abuela de Akane", "day": 7, "after_plan": "turno_akane", "slots": ["dia"], "target": "estacion",
+		"title": "Cocido en casa de la abuela de Akane", "day": 14, "after_plan": "turno_akane", "slots": ["dia"], "target": "estacion",
 		"cast": ["akane"],
 		"scenes": [{"cue": "dia7_cocido", "npc": "akane"}],
 		"invite": {"from": "akane", "text": "Mi abuela hace cocido. Encima de la estación, el tercero. A la una. No traigas postre, que se ofende."},
@@ -233,7 +290,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"serie_mama": {
-		"title": "Serie y manta con mamá", "day": 7, "slots": ["noche"], "target": "casa",
+		"title": "Serie y manta con mamá", "day": 14, "slots": ["noche"], "target": "casa",
 		"cast": ["madre_ren"],
 		"scenes": [{"cue": "dia7_serie", "npc": "madre_ren"}],
 		"invite": {"from": "madre_ren", "via": "persona", "at": "tarde",
@@ -242,10 +299,10 @@ const PLANS := {
 		"missed_text": "He visto el capítulo sola. Se ha muerto uno. No te digo cuál.",
 	},
 	# --- Segundos momentos con cada uno (capitulo1_amistad.dialogue) ---
-	# Desde el viernes y al menos un día después del primero (el del jueves). Sin
+	# Desde el viernes (día 12) y al menos un día después del primero (el del jueves). Sin
 	# día fijo: si Ren dice que sí, el plan sigue en pie hasta que vaya.
 	"fotos_shiori": {
-		"title": "La foto del abuelo de Shiori", "min_day": 5, "after_plan": "hemeroteca_shiori",
+		"title": "La foto del abuelo de Shiori", "min_day": 12, "after_plan": "hemeroteca_shiori",
 		"slots": ["dia"], "target": "campus",
 		"cast": ["shiori"],
 		"scenes": [{"cue": "shiori_fotos_abuelo", "npc": "shiori"}],
@@ -253,7 +310,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"bar_yuna": {
-		"title": "Comer en el bar de los padres de Yuna", "min_day": 5, "after_plan": "lago_yuna",
+		"title": "Comer en el bar de los padres de Yuna", "min_day": 12, "after_plan": "lago_yuna",
 		"slots": ["dia"], "target": "estacion",
 		"cast": ["yuna"],
 		"scenes": [{"cue": "yuna_bar", "npc": "yuna"}],
@@ -261,7 +318,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"pipas_kenji": {
-		"title": "Pipas en Colinas con Kenji", "min_day": 5, "after_plan": "parque_kenji",
+		"title": "Pipas en Colinas con Kenji", "min_day": 12, "after_plan": "parque_kenji",
 		"slots": ["tarde"], "target": "plaza",
 		"cast": ["kenji"],
 		"scenes": [{"cue": "kenji_pipas", "npc": "kenji"}],
@@ -269,7 +326,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"bubbletea_rika": {
-		"title": "Bubble tea con Rika", "min_day": 5, "after_plan": "tiendas_rika",
+		"title": "Bubble tea con Rika", "min_day": 12, "after_plan": "tiendas_rika",
 		"slots": ["dia", "tarde"], "target": "galeria",
 		"cast": ["rika"],
 		"scenes": [{"cue": "rika_bubbletea", "npc": "rika"}],
@@ -277,7 +334,7 @@ const PLANS := {
 		"advance_time": true,
 	},
 	"turno_akane": {
-		"title": "Hacer compañía a Akane en las recres", "min_day": 5, "after_plan": "concierto_akane",
+		"title": "Hacer compañía a Akane en las recres", "min_day": 12, "after_plan": "concierto_akane",
 		"slots": ["noche"], "target": "galeria",
 		"cast": ["akane"],
 		"scenes": [{"cue": "akane_turno", "npc": "akane"}],
@@ -285,7 +342,7 @@ const PLANS := {
 	},
 	# --- Si la primera incursión no ha saltado (ver BEATS) ---
 	"kenji_a_solas": {
-		"title": "Escuchar la base nueva de Kenji", "min_day": 10, "slots": ["tarde"], "target": "parque",
+		"title": "Escuchar la base nueva de Kenji", "min_day": 17, "slots": ["tarde"], "target": "parque",
 		"before_phase": "incursion_1",
 		"cast": ["kenji"],
 		"scenes": [{"cue": "kenji_a_solas", "npc": "kenji"}],

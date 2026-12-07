@@ -21,7 +21,7 @@ func prueba_rumbos_fijos() -> void:
 
 
 func prueba_yuna_pillada_por_ren_acaba_dejando_a_kenji() -> void:
-	Social.change("yuna", "ren", {"afecto": 30.0, "atraccion": 75.0})
+	Social.change("yuna", "ren", {"afecto": 50.0, "atraccion": 75.0})
 	var celos := false
 	for i in 20:
 		for n in _noche():

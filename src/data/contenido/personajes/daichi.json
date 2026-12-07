@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "daichi",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "hombre",
+		"generation": "joven",
+		"attracted_to": ["mujer"],
+		"tagline": "Batería de la banda de Akane",
+		"role": "Toca la batería en la banda de Akane. Vive a medias entre Leganés y Fuenlabrada, donde está su novia. Bonachón, despistado y siempre llega tarde."
+	},
+
+	"traits": {
+		"extroversion": 55,
+		"humor": 70,
+		"impulsividad": 60,
+		"empatia": 50,
+		"orgullo": 35,
+		"paciencia": 55,
+		"sensibilidad": 40,
+		"franqueza": 45,
+		"curiosidad": 40
+	},
+	"likes": ["la batería", "el metal", "comer bien"],
+	"dislikes": ["madrugar", "las prisas"],
+	"likes_in_people": {"humor": 2, "paciencia": 1},
+
+	"mood": {
+		"weights": {"alegre": 40, "tranquilo": 30, "curioso": 8, "irritado": 8, "ansioso": 7, "triste": 7},
+		"initial": {"id": "alegre", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 2},
+			"desenfadado": {"afecto": 1},
+			"cariñoso": {"afecto": 2, "confianza": 1},
+			"franco": {"respeto": 1, "confianza": 1},
+			"cortante": {"default": {"afecto": -2, "resentimiento": 1}, "irritado": {"afecto": -3, "resentimiento": 3}},
+			"sarcástico": {"default": {"afecto": 1}, "triste": {"afecto": -2, "resentimiento": 2}},
+			"provocador": {"default": {"respeto": 1}, "irritado": {"resentimiento": 3}},
+			"reservado": {"afecto": -1},
+			"dominante": {"afecto": -1, "resentimiento": 1},
+			"curioso": {"afecto": 1}
+		}
+	},
+
+	"relationships": {
+		"akane": {"afecto": 50, "confianza": 45, "respeto": 40}
+	}
+}

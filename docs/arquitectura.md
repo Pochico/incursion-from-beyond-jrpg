@@ -11,7 +11,7 @@ CLAUDE.md (la regla de contexto acepta cambios en cualquiera de los dos).
  Contenido      src/dialogue/*.dialogue · src/data/ (tablas/, capitulo1/, contenido/) · assets/
      │  lo leen
  Lógica         src/autoload/ (GameState, Story, App, SceneRouter, Music)
-                src/systems/  (Social, Romance, Invites, Bonds, Battle, DayCycle, StoryRules…)
+                src/systems/  (Social, Romance, Invites, Bonds, NpcLife, Battle, Bestiary, Team, DayCycle, StoryRules…)
      │  la usan (nunca al revés)
  Presentación   src/screens/  (titulo, mundo, mazmorra, combate, conversacion, movil, mapa)
                 src/ui/ (estilo y componentes) · src/dungeon/ (motor 3D de mazmorras)
@@ -44,8 +44,8 @@ en orden y sin interfaz; `WorldTime` (`mundo_tiempo.gd`) solo lo anima:
 |---|---|
 | `pass_slot()` | Franja siguiente; plantones (`Invites.check_missed`) y mensajes (`Invites.deliver_due`). Si era de noche, empieza el día sin la mañana. |
 | `messages()` | Plantones y mensajes que tocan a esta hora. |
-| `wake_up()` | Día nuevo: `GameState.wake_up_next_day` → `Pressure.on_new_day` → `Capture.on_new_day`. Devuelve quién devuelve el capturador, la escena de la mañana (`ChapterDB.MORNINGS`) y si es el día límite de la grieta. |
-| `morning_news()` | Ya despierto: `RelationEvents.morning` → `Bonds.morning` → `Lies.morning` → `Romance.morning`. Devuelve si la pareja deja a Ren. |
+| `wake_up()` | Día nuevo: `GameState.wake_up_next_day` → `Pressure.on_new_day` → `Capture.on_new_day`. Si es un día con guion (`ChapterDB.GUIDED_DAYS`: 1 y 8) pone su paso y devuelve su despertar (`guided`, en vez de `intro`). Devuelve también quién devuelve el capturador, la escena de la mañana (`ChapterDB.MORNINGS`) y si es el día límite de la grieta. |
+| `morning_news()` | Ya despierto: `RelationEvents.morning` → `NpcLife.morning` → `Bonds.morning` → `Lies.morning` → `Romance.morning`. Devuelve lo de los demás y si la pareja deja a Ren. |
 
 La mazmorra, al salir, solo avanza la franja (`GameState.advance_slot`): los
 mensajes de esa franja los anuncia el mundo al volver (`WorldTime.announce_plans`).
@@ -72,7 +72,9 @@ llamada entre partes pasa por la pantalla: `world.tiempo.pass_time()`.
   ejecuta los métodos `prueba_*` de `tests/sistemas/prueba_*.gd` (extienden
   `Prueba`, `tests/prueba.gd`: `ok`, `igual`, partida nueva antes de cada una).
   Falla si alguna comprobación falla o si Godot escribe un `SCRIPT ERROR`. Guarda
-  y restaura la partida del jugador.
+  en una ranura propia (`TEST_SLOT` = 99, `user://partida_99.json`) que borra al
+  acabar: las ranuras del jugador no se tocan. Los generadores de partidas de
+  prueba también guardan en la 99 y la borran.
 - Pruebas de pantallas: `prueba_pantallas` (montar título, mundo, grieta y
   combate) y de flujo (`prueba_mundo_flujo`, `prueba_mazmorra_flujo`): con la
   partida de prueba y un «dedo» (`Prueba.pulsar`) que pulsa aceptar, recorren un
@@ -86,9 +88,126 @@ llamada entre partes pasa por la pantalla: `world.tiempo.pass_time()`.
 
 ### Lógica sin interfaz: los sistemas
 
-Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/celos/desgaste con `Romance.break_up`), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»)
+Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/por_otra/celos/desgaste con `Romance.break_up`; solo entre quien se conoce, ver «La vida de los demás sin Ren»), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»; `npc_life.gd` (`NpcLife`): planes de los demás sin Ren, gente que Ren no conoce, peleas; ver su sección)
 
 **Reglas:** Devuelven datos/eventos; la vista los anima. No mezclar UI aquí.
+
+### Guardado en ranuras (`GameState`)
+
+- `GameState.SLOTS` (4) ranuras: `save_path(slot)` = `user://partida_<n>.json`;
+  `save_slot` es la ranura en uso y a ella va todo `save_game()` (también el
+  automático). `load_game(slot)` la cambia. `has_save(slot)`, `any_save()`,
+  `latest_slot()` (por fecha de modificación), `slot_summary(slot)` (fecha,
+  franja, sitio, fase, nivel de Ren, dinero, cuándo se guardó) y `delete_slot`.
+  `_migrate_old_save` pasa la partida de antes (`OLD_SAVE_PATH`,
+  `user://partida.json`) a la ranura 1 si está libre.
+- **Versión 2** (`SAVE_VERSION`): cada partida guarda su día 1 (`start_date`;
+  `day_number()` cuenta desde él) y el estado de `NpcLife` (`npc_known`,
+  `outings`, `feuds`). Las de la versión 1 empezaban el 16 de noviembre, sin la
+  semana de la vuelta a clase: `_migrate_v1` les pone `start_date` el 9 de
+  noviembre (su día 1 pasa a ser el 8), corre 7 lo que guarda números de día
+  (`fase_dia:*`, `plan_dia:*`, `vinculos_dia`, `cita_propuesta:N`, el capturador, las
+  capturas, los planes de Ren, los enfados) y 1 las semanas de entreno, hace a
+  Yuna amiga y da por conocidos a todos entre ellos. Si un campo nuevo guarda un
+  día, añádelo ahí.
+- Título (`src/screens/titulo/`): «Nueva partida» y las partidas de prueba eligen
+  ranura con `SlotPicker` (`src/ui/components/slot_picker.gd`) y confirman con
+  `ConfirmPopup` si ya tiene partida; «Continuar» = `latest_slot()`; «Cargar
+  partida» = `SlotPicker` con solo las guardadas. `SlotPicker.describe(slot)` es
+  la línea de cada ranura.
+
+### La vida de los demás sin Ren (`NpcLife`)
+
+`src/systems/npc_life.gd`, datos y valores provisionales en
+`src/data/tablas/life_db.gd` (`LifeDB`). Diseño en «La vida de los demás sin Ren»
+de `personajes_y_relaciones.md`.
+
+- **Quién**: `LifeDB.CAST` (el grupo) + `LifeDB.OFFSCREEN` (amigos de sus
+  amigos: `offscreen` en `CharacterDB`, ficha JSON sin retrato; no salen por el
+  mapa, `Social.person_candidates` los excluye). `GameState.npc_known`
+  («a|b» → día) dice quién se conoce (`LifeDB.KNOWN_AT_START`; Yuna solo conoce a
+  Kenji y a Hana). `meet(a, b)` los presenta con una primera impresión según
+  `affinity` (el `likes_in_people` de uno por los `traits` del otro).
+- **Planes**: `today()` los hace la primera vez que se piden en el día
+  (`GameState.outings`: `{day, slot, activity, place, who[, fixed]}`; flag
+  `salidas_dia`). Entre semana no hay por la mañana; los días con guion, solo de
+  noche; nadie está en dos a la vez ni en un plan del guion o de Ren a esa hora
+  (`Invites.busy_with`). `LifeDB.FIXED` son los del guion (Yuna con Rika y Shiori
+  en la optativa, día 4; `place` vacío = fuera del mapa; no se anulan).
+  `LocationDB.cast` los usa: quien está en un plan sale en su sitio y no en el
+  suyo (`here_now`, `outing_now`). Si Ren queda con alguien a esa hora,
+  `Invites.ren_invite` le saca del plan (`leave`).
+- **Resolver** (`morning()` → `resolve(o)` de los planes de días anteriores): se
+  conocen, hablan (`pick_style` según `traits` y ánimo, `LifeDB.LINE_STYLES` /
+  `MOOD_STYLES`; los demás reaccionan con `Social.on_line`), afinidad y diversión
+  (`likes` frente a `ACTIVITIES[].likes`), chispa si `attracted`
+  (`identity.attracted_to`). Registro `salida` y `se_conocen` en el `EventLog`.
+- **Peleas**: `_check_feuds` tras cada plan (resentimiento ≥ `FEUD_RESENTMENT` o
+  afecto ≤ `FEUD_AFFECTION`); `GameState.feuds`, flag `pelea_<id>` = el otro,
+  registro `pelea` / `paces`. No coinciden en `LocationDB.cast`, no quedan juntos,
+  y a un plan de Ren responden `plan_reply() == "pelea"` (`Story.feud_name()`).
+  Cada noche se les pasa (`FEUD_COOLDOWN`) y hacen las paces bajo `PEACE_RESENTMENT`.
+- **Mensajes**: alguien del plan lo cuenta a veces (`TELL_CHANCE`), quien conoce
+  a un amigo de fuera también; peleas y paces, un tercero. Nunca nombran a quien
+  Ren no conoce (`Acquaintance.is_stranger`).
+- **Líneas con estilo**: `ConversationView._line_reactions` lee las etiquetas sin
+  «=» de las líneas de los demás (`Kenji: Pues vale. [#cortante, #alude=rika]`) y
+  llama a `Social.on_line(quien_habla, estilos, presentes, aludidos)`: cada
+  presente con ficha reacciona hacia quien habla según su `reactions.styles`
+  (los aludidos del todo; el resto, `OBSERVER_WEIGHT`). `Social._apply` admite
+  ahora `to` (antes, siempre Ren).
+- **Bonds** usa lo mismo: pares solo entre quien se conoce (también los de
+  fuera; los rumbos, solo en el grupo), chispa y parejas según `attracted`, y
+  rupturas «por_otra» (`prefers_other`: afecto ≥ `OTHER_AFFECTION` y atracción
+  casi como por su pareja).
+
+### Semana de la vuelta a clase y días con guion
+
+El juego empieza el lunes 7 de septiembre de 2026 (`GameState.START_DATE`).
+`ChapterDB.GUIDED_DAYS` = días con despertar y pasos propios: el 1
+(`vuelta_despertar` → `vuelta_instituto` → `vuelta_casa`) y el 8 (`dia1_*`, los
+de antes, en los que Kenji presenta a Yuna). Los planes de los días 2–7 son
+`vuelta_*` en `planes.gd`, escenas en `capitulo1_vuelta.dialogue`. Yuna tiene
+`stranger_name` y `from_day: 8` (no sale por el mapa antes) y se hace amiga en
+`dia1_clase` (`Story.befriend`). Todo lo que era del día N de antes es ahora del
+N + 7 (planes, mensajes, mañanas, `min_day`, `flag dia_N`, `cast_when`).
+Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
+
+### Criaturas: bestiario, escáner y equipo
+
+- **`Bestiary`** (`src/systems/bestiary.gd`), estado en `GameState.bestiary`
+  (id → {defeated, revealed}). Piezas que se descubren: `pv`, `pm`, `nature`,
+  `stat:<ATR>` y `skill:<id>` (`pieces`). `on_defeated` (lo llama
+  `CombatView._show_result` solo si se gana) marca la criatura y descubre una
+  habilidad al azar la primera vez; `scan` descubre una pieza al azar (lo
+  escaneado se guarda aunque no esté derrotada, pero la app solo lista las
+  derrotadas o capturadas, `is_listed`); capturada (`GameState.captured`) =
+  todo a la vista. `describe(fighter, piece)` es el texto del escáner.
+- Escáner en combate: `Battle.analyze(target)` (evento `analyze` con `target`;
+  la operación `reveal` de una habilidad lo emite sin él = todos los rivales);
+  `CombatView` descubre una pieza por rival con `Bestiary.scan`, una vez por
+  turno de cada uno (`_scanned`, se limpia en `_advance`); la placa
+  (`EnemyPlate.analyzed`) enseña los PV si se saben. Fuera del combate:
+  `DungeonScreen._use_resonator` escanea a la criatura de delante
+  (`_target.kind == "enemy"`) o lanza el pulso.
+- Ficha: `StatusPanel.open_card(battle, who)` (modo `_card`: `_known(pieza)`
+  oculta lo no descubierto; capturada, marco `GOLD` y sello). La abre la app
+  *Criaturas* de `PhoneOverlay` con un `Battle` de usar y tirar contra la criatura.
+- **`Team`** (`src/systems/team.gd`) + **`TeamDB`** (`src/data/tablas/team_db.gd`,
+  valores provisionales): hasta `MAX_CREATURES` (2) criaturas capturadas
+  (`creature_candidates`, una por especie) en `GameState.expedition_creatures`
+  (se elige con `WorldDungeons.pick_creatures` y `TeamPicker` con `texts`, al
+  entrar en la grieta; se vacía al salir), `MAX_TEAM` (6) con Ren,
+  luchan `MAX_FIGHTERS` (4). `enter_chance`/`fight_chance`: criaturas según el
+  nivel de Ren menos el suyo; personas según su confianza con Ren
+  (`Social.value(who, "ren", "confianza")`). `roll_enter` al entrar (en la
+  grieta, salvo el día límite; las negativas se cuentan con `Team.entry_notes`
+  en el registro de la mazmorra), `roll_fight` antes de cada combate.
+- En `DungeonScreen`: `_party` (personas y criaturas), `_active` (los que
+  luchan; `_party_battle` se monta con ellos), comando «Equipo» (`_show_team`,
+  `_pick_member`, `_swap`). `_vitals` guarda los PV/PM de todos (se **mezcla**
+  con `merge`, para que los que esperan no los pierdan). `_people()` = solo las
+  personas: comentan, hablan en escenas, llevan armas y suben de nivel.
 
 ### Motor de las mazmorras (`src/dungeon/`)
 

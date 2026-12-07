@@ -6,6 +6,7 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
+		"attracted_to": ["hombre"],
 		"tagline": "Compañera de clase",
 		"role": "Compañera de clase de Ren y Rika. Lectora obsesiva de leyendas urbanas y libros viejos. Seca, precisa y mucho más curiosa de lo que deja ver."
 	},
@@ -30,6 +31,7 @@
 	"likes": ["libros viejos y de segunda mano", "leyendas urbanas", "el silencio", "las preguntas bien hechas", "té"],
 	"dislikes": ["que la interrumpan", "los halagos vacíos", "que le pidan los apuntes", "que se rían de lo que no entienden"],
 	"fears": ["que nadie la crea", "olvidar lo que ha visto"],
+	"likes_in_people": {"curiosidad": 2, "franqueza": 1, "impulsividad": -1},
 	"speech": {
 		"register": "cuidado, casi formal",
 		"style": "seca y exacta, con ironía muy fina; responde con datos",
@@ -73,6 +75,7 @@
 			"empático": {"afecto": 1, "confianza": 1},
 			"pragmático": {"respeto": 1},
 			"idealista": {"afecto": 1},
+			"cortante": {"respeto": 1},
 			"curioso": {"afecto": 3, "respeto": 2}
 		},
 		"stances": {
@@ -99,6 +102,7 @@
 	},
 
 	"relationships": {
+		"sora": {"afecto": 35, "confianza": 30, "respeto": 40},
 		"ren": {"afecto": 10, "confianza": 5, "respeto": 10},
 		"rika": {"afecto": 5, "confianza": 0, "respeto": 5},
 		"kenji": {"afecto": 5, "confianza": 0, "respeto": 5},

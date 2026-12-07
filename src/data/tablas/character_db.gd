@@ -93,6 +93,9 @@ const ALL := {
 	# Novia de Kenji, de su misma clase. Personalidad: src/data/contenido/personajes/yuna.json
 	"yuna": {
 		"name": "Yuna", "color": Color("c58cf0"),
+		# Empieza este curso en el instituto (en la clase de Kenji). Ren no la conoce
+		# hasta que Kenji se la presenta (dia1_clase, día 8): antes no sale por el mapa.
+		"stranger_name": "Novia de Kenji", "from_day": 8,
 		"portrait": "res://assets/characters/yuna.png",
 		"faces": {"enfado": "res://assets/characters/yuna_enfado.png", "incomodo": "res://assets/characters/yuna_incomodo.png"},
 		"face": Rect2(400, 140, 420, 420),
@@ -111,6 +114,14 @@ const ALL := {
 		"face": Rect2(450, 140, 430, 430),
 		"scene": {"height": 780.0},
 	},
+	# Gente que Ren no conoce y que no sale por el mapa (sin retrato): amigos de sus
+	# amigos. Salen con ellos en los planes sin Ren (NpcLife) y pueden hacerse amigos,
+	# pelearse o salir con alguien del grupo. Ficha en contenido/personajes/<id>.json.
+	"daichi": {"name": "Daichi", "color": Color("d9a066"), "offscreen": true},
+	"nanami": {"name": "Nanami", "color": Color("ff8fc8"), "offscreen": true},
+	"sora": {"name": "Sora", "color": Color("8fd3ff"), "offscreen": true},
+	"takumi": {"name": "Takumi", "color": Color("ffd75e"), "offscreen": true},
+	"hana": {"name": "Hana", "color": Color("9be38f"), "offscreen": true},
 	# La profesora de la clase de Ren (aún sin nombre).
 	"profesora": {
 		"name": "Profesora", "color": Color("e9dcc0"),
@@ -398,6 +409,11 @@ static func id_from_name(character_name: String) -> String:
 		if ALL[id].name == character_name or ALL[id].get("stranger_name", "") == character_name:
 			return id
 	return ""
+
+
+## ¿Es alguien que no sale por el mapa (amigos de sus amigos, ver NpcLife)?
+static func is_offscreen(id: String) -> bool:
+	return get_character(id).get("offscreen", false)
 
 
 ## Nombre visible: el genérico (`stranger_name`) mientras Ren no le conoce

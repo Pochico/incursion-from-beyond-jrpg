@@ -40,6 +40,7 @@ trabajar».
 - **Retratos** en `assets/characters/<id>.png` (recortados, fondo transparente) y en `CharacterDB`: `portrait`, `face` (cuadrado de la cara, para miniaturas) y `scene.height`. Tienen retrato también la profesora, el dependiente del Pidl (`dependiente_pidl`, en el `cast` del Pidl), Wez y Delta.
 - **Nombres** de personajes y secundarios: japoneses (Haruto, el abuelo Tetsuo, Mio, Natsuki, la señora Fumiko…), aunque la ciudad y los sitios son de Leganés.
 - **Indicadores con valor**: `Story.flag` es verdad para `true`, números ≠ 0 y textos no vacíos (Bonds guarda ids: `celoso_kenji` = "yuna"; `Story.flag_name(id)` da el nombre). Contadores en diálogos: `$> Story.add("hugo_disfrute", 2)` e `if Story.count("hugo_disfrute") >= 4`; `Story.clear_flag`, `Story.partner_name`. Variantes al azar con `%` (respuestas del móvil `<id>_movil_plan`). Escenas de confianza `<id>_confianza_1/2/3` (segunda charla del día y umbral de afecto; ver «Escenas de confianza» en `personajes_y_relaciones.md`).
+- **Líneas con estilo**: las líneas de los demás pueden llevar estilo (`Kenji: Pues vale. [#cortante]`, `[#bromista, #alude=rika]`): los presentes con ficha reaccionan hacia quien habla (`Social.on_line`). Peleas entre ellos: `flag pelea_<id>` (= el otro), `Story.feud_of(id)`, respuesta `"pelea"` a los planes de Ren. Los días guardados (`fase_dia:*`, días de planes…) cuentan desde `GameState.start_date`; si un dato nuevo guarda un día, añádelo a `_migrate_v1`.
 - **Partidas de prueba**: `src/data/contenido/partidas_prueba/*.json` (una partida guardada con `titulo`); el título muestra un botón por cada una. Se generan con escenas de `src/tools/partidas_prueba/` que montan el estado con las funciones del juego (`set_phase` en su día, `grant_xp`...): si cambia `GameState`, regéneralas.
 - **Ren**: perdió a su padre hace tiempo y lo está superando. Es alegre, bromista y algo sarcástico; el padre sale poco y con cariño (la foto de la entrada, la gorra del Lega), sin dramatizar. Los demás **no** le tratan de ermitaño ni insisten en «sacarle de casa».
 
@@ -52,10 +53,10 @@ actualízalo allí.
 
 | Carpeta | Contenido | Reglas |
 |---|---|---|
-| `src/autoload/` | `App`, `GameState` (estado, guardado en `user://partida.json`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. |
-| `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `Battle`, `Capture`, `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
+| `src/autoload/` | `App`, `GameState` (estado; guardado en 4 ranuras `user://partida_<n>.json`, la en uso es `save_slot`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. Las pruebas guardan en la ranura 99 y la borran. |
+| `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `NpcLife` (planes de los demás sin Ren, gente que Ren no conoce, peleas; datos en `LifeDB`), `Battle`, `Capture`, `Bestiary` (lo que se sabe de cada criatura), `Team` (criaturas en el equipo, quién lucha y negativas), `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
 | `src/data/` | `tablas/` (las `*_db.gd`: balance **provisional**, centralizado aquí; `ChapterDB` es la puerta de entrada del guion), `capitulo1/` (pasos, planes, sucesos y mensajes del capítulo 1, que expone `ChapterDB`) y `contenido/` (fichas `personajes/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json`) | Datos, no lógica de juego. Los editores web leen y guardan en estas rutas. |
-| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`dia1`, `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `amistad`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
+| `src/dialogue/` | `.dialogue`: uno por personaje + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`vuelta` (días 1–7, la vuelta a clase), `dia1` (día 8), `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `amistad`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
 | `src/screens/` | `titulo`, `mundo` (con sus partes `mundo_*.gd`), `mazmorra` (con `mazmorra_*.gd`), `combate`, `conversacion`, `movil`, `mapa` | En `mundo`, fondo, objetos y personajes van en `Backdrop`; se muestran u ocultan con `_fade_room` / `_fade_cast`, nunca tocando `modulate` a mano. |
 | `src/ui/` | `UIStyle` (paleta, fuentes, dibujo), `UIIcons`, `components/`, `shaders/` | Reutilizar componentes y `UIStyle` antes de crear estilos nuevos. |
 | `src/dungeon/` | Motor 3D de las mazmorras (mapa, construcción, exploración, texturas, modelos) | Compartido por el juego y el editor de mazmorras. |
@@ -160,9 +161,9 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
 - **El juego web de pruebas no está en el repositorio**: lo exporta la
   publicación (`publicar.yml`, desde la rama `pruebas-movil`, preset «Web») en
   `/pruebas/web/` de Pages en cada publicación. Salió del repositorio el 2 de
-  diciembre de 2026 (pesaba ~85 MB por exportación): **no vuelvas a subir
-  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`. Ya se quitó
-  también del historial (`tools/git/limpiar_historial.sh`, desde el Mac).
+  diciembre de 2026 (pesaba ~85 MB por exportación) y también del historial
+  (`tools/git/limpiar_historial.sh`, ya hecho): **no vuelvas a subir
+  `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`.
 - **La APK no se sube al repositorio** (ni a la rama ni a `main`): se genera y
   se le pasa al usuario directamente (el usuario pidió borrar del historial la
   que se subió). **Para generarla: `tools/apk/generar.sh [destino.apk] [--subir-rama]`**:
@@ -223,7 +224,7 @@ desactives los hooks para saltarte la regla.
 
 ## Estado y pendientes (resumen)
 
-Hecho: editor de diálogos web (también móvil), capítulo 1 (día guiado, días 2-4 y fin de semana 5-7 con planes opcionales; Ren también propone planes a quien quiera (*Quedar* / *Proponer plan*); planes opcionales en `ChapterDB.PLANS`: se proponen en persona o por mensaje, se contestan, se juegan al llegar al sitio en su franja y, si dices que sí y no vas, te lo reprochan; el jueves coinciden planes y hay que elegir, con desayuno y cena con Mamá, que desde ese día está en casa por la mañana y por la noche; fases `rutina` → `incursion_1` → `reunion` tras la reunión en las Cloacas, y después `incursion_2` … `jefe_1`, ya declaradas pero sin contenido (ver `capitulo_1_hoja_de_ruta.md`); `flag dia_N` en las reglas; `GameState.scene_cast` = presentes en un plan), mundo libre, conversaciones con reglas,
+Hecho: editor de diálogos web (también móvil), capítulo 1 (empieza el lunes 7 de septiembre de 2026: semana de la vuelta a clase, días 1-7, con el día 1 con guion; Yuna no sale ni la conoce Ren hasta el día 8, el día guiado de antes, donde Kenji les presenta; después días 9-11 y fin de semana 12-14 con planes opcionales; los días guardados en partidas de antes se corren 7 al cargar (`_migrate_v1`); Ren también propone planes a quien quiera (*Quedar* / *Proponer plan*); planes opcionales en `ChapterDB.PLANS`: se proponen en persona o por mensaje, se contestan, se juegan al llegar al sitio en su franja y, si dices que sí y no vas, te lo reprochan; el jueves coinciden planes y hay que elegir, con desayuno y cena con Mamá, que desde ese día está en casa por la mañana y por la noche; fases `rutina` → `incursion_1` → `reunion` tras la reunión en las Cloacas, y después `incursion_2` … `jefe_1`, ya declaradas pero sin contenido (ver `capitulo_1_hoja_de_ruta.md`); `flag dia_N` en las reglas; `GameState.scene_cast` = presentes en un plan), mundo libre, conversaciones con reglas,
 relaciones y ánimo, móvil, combate en grupo con 61 habilidades (las de inicio `bas_*`, ver «3.b» de `habilidades_1.md`; 12 del escuadrón, `esc_*`) (tiers, escalado
 por nivel, estados y compatibilidades; todos en nivel 1), criaturas y
 recompensas, guardado automático, mapa 3D con luz por franjas, mazmorra de la

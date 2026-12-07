@@ -134,8 +134,9 @@ func _ready() -> void:
 func _play_intro() -> void:
 	mode = Mode.INTRO
 	await get_tree().create_timer(0.8).timeout
-	# El primer día empieza con su propia escena; los demás, con la de rutina.
-	var cue := ChapterDB.START_CUE if GameState.story_step != "" else "intro"
+	# Los días con guion empiezan con su propia escena; los demás, con la de rutina.
+	var guided: Dictionary = ChapterDB.GUIDED_DAYS.get(GameState.day_number(), {})
+	var cue: String = guided.cue if GameState.story_step != "" and not guided.is_empty() else "intro"
 	await _conversation.play(Story.cue(cue), "", false)
 	GameState.intro_done = true
 	GameState.save_game()

@@ -30,7 +30,7 @@ func first_capture_here() -> void:
 
 ## Conversación dentro de la mazmorra, con el grupo como presentes y la vista detrás oscurecida.
 func play_talk(entry: Dictionary, npc: String) -> void:
-	GameState.scene_cast = world._party.duplicate()
+	GameState.scene_cast = world._people()
 	world._talk_shade.visible = true
 	await world._talk.play(entry, npc)
 	world._talk_shade.visible = false

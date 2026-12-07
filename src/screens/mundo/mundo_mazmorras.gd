@@ -37,6 +37,8 @@ func look_at_rift() -> void:
 ## Entrar en la grieta desde Colinas. Normalmente con los que Ren ha avisado por
 ## el móvil (RiftCall). `forced` = el día límite: el grupo se planta en casa y se
 ## elige equipo allí mismo (TeamPicker, ChapterDB.EXPEDITION), sin «Ahora no».
+## Si no es el día límite, alguno puede echarse atrás (Team.wants_to_enter); si
+## se echan atrás todos, no se entra. Después, las criaturas (pick_creatures).
 func enter_rift(forced: bool = false) -> bool:
 	var team: Variant = RiftCall.called()
 	if forced:
@@ -45,6 +47,19 @@ func enter_rift(forced: bool = false) -> bool:
 	if team == null or (team as Array).is_empty():
 		GameState.set_flag(Pressure.DECIDED, false)
 		return false
+	Team.entry_notes.clear()
+	if not forced:
+		var roll := Team.roll_enter(team)
+		if roll.ok.is_empty():
+			RiftCall.clear()
+			GameState.set_flag(Pressure.DECIDED, false)
+			Toast.show_in(world, "Al final %s no se anima%s a entrar hoy." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""],
+					UIStyle.VIOLET, 3.0)
+			return false
+		if not roll.no.is_empty():
+			Team.entry_notes.append("%s al final no ha%s querido entrar." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""])
+		team = roll.ok
+	await pick_creatures()
 	RiftCall.clear()
 	GameState.set_flag(Pressure.DECIDED)
 	GameState.expedition = team
@@ -52,3 +67,20 @@ func enter_rift(forced: bool = false) -> bool:
 	GameState.save_game()
 	SceneRouter.go_to(world.DUNGEON_SCREEN)
 	return true
+
+
+## Criaturas capturadas que van con el grupo (hasta TeamDB.MAX_CREATURES; sin
+## capturadas no pregunta). Las que no quieren entrar se quedan (Team.wants_to_enter).
+func pick_creatures() -> void:
+	GameState.expedition_creatures = []
+	var who := Team.creature_candidates()
+	if who.is_empty():
+		return
+	var picked: Variant = await TeamPicker.ask(world, who, TeamDB.MAX_CREATURES, true,
+			{"title": "Criaturas", "note": "Hasta %d criaturas capturadas. Elegidas: %d/%d.", "cancel": "Sin criaturas", "ren": false})
+	if picked == null or (picked as Array).is_empty():
+		return
+	var roll := Team.roll_enter(picked)
+	if not roll.no.is_empty():
+		Team.entry_notes.append("%s no ha%s querido entrar." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""])
+	GameState.expedition_creatures = roll.ok

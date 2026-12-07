@@ -6,8 +6,9 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
+		"attracted_to": ["hombre", "mujer"],
 		"tagline": "Novia de Kenji",
-		"role": "Novia de Kenji, de su misma clase. Tranquila y de pocas palabras con todos menos con él. Cuida de Kenji como si fuera su manager. Hace taekwondo desde pequeña: rápida y con mucha pegada."
+		"role": "Novia de Kenji desde el verano y nueva en el instituto este curso, en la clase de Kenji. Tranquila y de pocas palabras con todos menos con él. Cuida de Kenji como si fuera su manager. Hace taekwondo desde pequeña: rápida y con mucha pegada."
 	},
 	"traits": {
 		"extroversion": 40,
@@ -41,6 +42,7 @@
 		"que a Kenji le pase algo",
 		"quedarse sola"
 	],
+	"likes_in_people": {"empatia": 2, "paciencia": 1, "impulsividad": -1},
 	"speech": {
 		"register": "coloquial",
 		"style": "tranquila, cariñosa con Kenji y algo seca con los demás",
@@ -112,6 +114,7 @@
 			},
 			"pragmático": {},
 			"idealista": {},
+			"cortante": {"default": {"afecto": -1}, "irritado": {"afecto": -2, "resentimiento": 2}},
 			"curioso": {}
 		},
 		"stances": {
@@ -159,32 +162,9 @@
 		}
 	},
 	"relationships": {
-		"ren": {
-			"afecto": 30,
-			"confianza": 25,
-			"respeto": 20
-		},
-		"kenji": {
-			"afecto": 90,
-			"confianza": 85,
-			"respeto": 55,
-			"atraccion": 85
-		},
-		"rika": {
-			"afecto": 20,
-			"confianza": 10,
-			"respeto": 10
-		},
-		"shiori": {
-			"afecto": 10,
-			"confianza": 10,
-			"respeto": 25
-		},
-		"akane": {
-			"afecto": 15,
-			"confianza": 10,
-			"respeto": 20
-		}
+		"ren": {"afecto": 10, "confianza": 5, "respeto": 10},
+		"kenji": {"afecto": 90, "confianza": 85, "respeto": 55, "atraccion": 85},
+		"hana": {"afecto": 60, "confianza": 55, "respeto": 50}
 	},
 
 	"combat": {

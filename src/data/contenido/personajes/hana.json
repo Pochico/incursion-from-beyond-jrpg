@@ -1,0 +1,52 @@
+{
+	"schemaVersion": 1,
+	"id": "hana",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "mujer",
+		"generation": "joven",
+		"attracted_to": ["mujer"],
+		"tagline": "Taekwondo con Yuna",
+		"role": "Compañera de taekwondo de Yuna desde pequeñas. Competitiva, directa y muy leal."
+	},
+
+	"traits": {
+		"extroversion": 60,
+		"humor": 55,
+		"impulsividad": 55,
+		"empatia": 60,
+		"orgullo": 70,
+		"paciencia": 45,
+		"sensibilidad": 45,
+		"franqueza": 85,
+		"curiosidad": 45
+	},
+	"likes": ["el taekwondo", "el deporte", "la gente directa"],
+	"dislikes": ["los quejicas", "las mentiras"],
+	"likes_in_people": {"franqueza": 2, "orgullo": 1, "sensibilidad": -1},
+
+	"mood": {
+		"weights": {"alegre": 35, "tranquilo": 25, "curioso": 10, "irritado": 18, "ansioso": 6, "triste": 6},
+		"initial": {"id": "tranquilo", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 2},
+			"desenfadado": {"afecto": 1},
+			"cariñoso": {"afecto": 2, "confianza": 1},
+			"franco": {"respeto": 3, "confianza": 2},
+			"cortante": {"respeto": 1},
+			"sarcástico": {"default": {"afecto": 1}, "triste": {"afecto": -2, "resentimiento": 2}},
+			"provocador": {"default": {"respeto": 1}, "irritado": {"resentimiento": 3}},
+			"reservado": {"afecto": -1},
+			"dominante": {"afecto": -2, "resentimiento": 3},
+			"curioso": {"afecto": 1}
+		}
+	},
+
+	"relationships": {
+		"yuna": {"afecto": 65, "confianza": 60, "respeto": 55}
+	}
+}

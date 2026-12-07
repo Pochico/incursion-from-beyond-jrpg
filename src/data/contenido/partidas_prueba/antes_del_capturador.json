@@ -1,10 +1,13 @@
 {
-	"acquaintance": {},
+	"acquaintance": {
+		"yuna": "amigo"
+	},
+	"bestiary": {},
 	"captured": [],
 	"capturer": {},
 	"date": {
-		"day": 1.0,
-		"month": 12.0,
+		"day": 29.0,
+		"month": 9.0,
 		"year": 2026.0
 	},
 	"dungeons": {
@@ -20,8 +23,8 @@
 				"actor": "kenji",
 				"data": {},
 				"date": {
-					"day": 16.0,
-					"month": 11.0,
+					"day": 7.0,
+					"month": 9.0,
 					"year": 2026.0
 				},
 				"id": "pareja_kenji_yuna",
@@ -37,12 +40,61 @@
 					"akane",
 					"rika",
 					"madre_ren",
-					"madre_kenji"
+					"madre_kenji",
+					"daichi",
+					"nanami",
+					"sora",
+					"takumi",
+					"hana"
+				]
+			},
+			{
+				"actor": "yuna",
+				"data": {},
+				"date": {
+					"day": 7.0,
+					"month": 9.0,
+					"year": 2026.0
+				},
+				"id": "se_conocen_2",
+				"kind": "se_conocen",
+				"location": "casa",
+				"phase": "rutina",
+				"seq": 2.0,
+				"target": "rika",
+				"witnesses": [
+					"yuna",
+					"rika"
+				]
+			},
+			{
+				"actor": "yuna",
+				"data": {},
+				"date": {
+					"day": 7.0,
+					"month": 9.0,
+					"year": 2026.0
+				},
+				"id": "se_conocen_3",
+				"kind": "se_conocen",
+				"location": "casa",
+				"phase": "rutina",
+				"seq": 3.0,
+				"target": "shiori",
+				"witnesses": [
+					"yuna",
+					"shiori"
 				]
 			}
 		],
 		"knowledge": {
 			"akane": [
+				"pareja_kenji_yuna"
+			],
+			"daichi": [
+				"pareja_kenji_yuna"
+			],
+			"hana": [
 				"pareja_kenji_yuna"
 			],
 			"kenji": [
@@ -54,27 +106,42 @@
 			"madre_ren": [
 				"pareja_kenji_yuna"
 			],
-			"rika": [
+			"nanami": [
 				"pareja_kenji_yuna"
 			],
+			"rika": [
+				"pareja_kenji_yuna",
+				"se_conocen_2"
+			],
 			"shiori": [
+				"pareja_kenji_yuna",
+				"se_conocen_3"
+			],
+			"sora": [
+				"pareja_kenji_yuna"
+			],
+			"takumi": [
 				"pareja_kenji_yuna"
 			],
 			"yuna": [
-				"pareja_kenji_yuna"
+				"pareja_kenji_yuna",
+				"se_conocen_2",
+				"se_conocen_3"
 			]
 		},
-		"seq": 1.0
+		"seq": 3.0
 	},
 	"expedition": [],
+	"expedition_creatures": [],
+	"feuds": {},
 	"flags": {
-		"fase_dia:escaner": 15.0,
-		"fase_dia:exploracion_1": 14.0,
-		"fase_dia:grieta": 12.0,
-		"fase_dia:incursion_1": 8.0,
-		"fase_dia:incursion_2": 10.0,
-		"fase_dia:incursion_3": 11.0,
-		"fase_dia:reunion": 9.0,
+		"fase_dia:escaner": 22.0,
+		"fase_dia:exploracion_1": 21.0,
+		"fase_dia:grieta": 19.0,
+		"fase_dia:incursion_1": 15.0,
+		"fase_dia:incursion_2": 17.0,
+		"fase_dia:incursion_3": 18.0,
+		"fase_dia:reunion": 16.0,
 		"grieta_entrar": true,
 		"plan_hecho:investigacion_colinas": true,
 		"plan_hecho:reunion_cloacas": true,
@@ -108,10 +175,8 @@
 		"ren": {
 			"gains": {
 				"AGI": 1.0,
-				"FUE": 1.0,
-				"INT": 1.0,
-				"RES": 2.0,
-				"VOL": 1.0
+				"TEC": 3.0,
+				"VOL": 2.0
 			},
 			"level": 4.0,
 			"xp": 0.0
@@ -137,13 +202,13 @@
 		"shiori": [
 			{
 				"date": {
-					"day": 1.0,
-					"month": 12.0,
+					"day": 29.0,
+					"month": 9.0,
 					"year": 2026.0
 				},
 				"from": "shiori",
 				"text": "Con el escáner podemos volver a la grieta. Avísame cuando estés allí.",
-				"time": "17:12"
+				"time": "12:40"
 			}
 		]
 	},
@@ -152,6 +217,14 @@
 		"akane": {
 			"id": "curioso",
 			"intensity": 45.0
+		},
+		"daichi": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"hana": {
+			"id": "tranquilo",
+			"intensity": 40.0
 		},
 		"kenji": {
 			"id": "alegre",
@@ -165,6 +238,10 @@
 			"id": "alegre",
 			"intensity": 45.0
 		},
+		"nanami": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
 		"rika": {
 			"id": "alegre",
 			"intensity": 40.0
@@ -173,11 +250,36 @@
 			"id": "curioso",
 			"intensity": 50.0
 		},
+		"sora": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		},
+		"takumi": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
 		"yuna": {
 			"id": "tranquilo",
 			"intensity": 40.0
 		}
 	},
+	"npc_known": {
+		"akane|daichi": 0.0,
+		"akane|kenji": 0.0,
+		"akane|rika": 0.0,
+		"akane|shiori": 0.0,
+		"hana|yuna": 0.0,
+		"kenji|rika": 0.0,
+		"kenji|shiori": 0.0,
+		"kenji|takumi": 0.0,
+		"kenji|yuna": 0.0,
+		"nanami|rika": 0.0,
+		"rika|shiori": 0.0,
+		"rika|yuna": 1.0,
+		"shiori|sora": 0.0,
+		"shiori|yuna": 1.0
+	},
+	"outings": [],
 	"partners": {
 		"kenji": "yuna",
 		"yuna": "kenji"
@@ -186,6 +288,15 @@
 	"region": "Leganés",
 	"relations": {
 		"akane": {
+			"daichi": {
+				"afecto": 45.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 25.0
+			},
 			"kenji": {
 				"afecto": 25.0,
 				"asco": 0.0,
@@ -221,6 +332,28 @@
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 15.0
+			}
+		},
+		"daichi": {
+			"akane": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			}
+		},
+		"hana": {
+			"yuna": {
+				"afecto": 65.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 60.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 55.0
 			}
 		},
 		"kenji": {
@@ -259,6 +392,15 @@
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 15.0
+			},
+			"takumi": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
 			},
 			"yuna": {
 				"afecto": 90.0,
@@ -337,6 +479,17 @@
 				"respeto": 35.0
 			}
 		},
+		"nanami": {
+			"rika": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			}
+		},
 		"rika": {
 			"akane": {
 				"afecto": 5.0,
@@ -356,6 +509,15 @@
 				"resentimiento": 0.0,
 				"respeto": 0.0
 			},
+			"nanami": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
 			"ren": {
 				"afecto": 20.0,
 				"asco": 0.0,
@@ -373,6 +535,15 @@
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 25.0
+			},
+			"yuna": {
+				"afecto": 0.4,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 0.2
 			}
 		},
 		"shiori": {
@@ -411,17 +582,57 @@
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 5.0
+			},
+			"sora": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 30.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			},
+			"yuna": {
+				"afecto": 1.4,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 0.7
+			}
+		},
+		"sora": {
+			"shiori": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 30.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 45.0
+			}
+		},
+		"takumi": {
+			"kenji": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 35.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
 			}
 		},
 		"yuna": {
-			"akane": {
-				"afecto": 15.0,
+			"hana": {
+				"afecto": 60.0,
 				"asco": 0.0,
 				"atraccion": 0.0,
-				"confianza": 10.0,
+				"confianza": 55.0,
 				"miedo": 0.0,
 				"resentimiento": 0.0,
-				"respeto": 20.0
+				"respeto": 50.0
 			},
 			"kenji": {
 				"afecto": 90.0,
@@ -433,41 +644,46 @@
 				"respeto": 55.0
 			},
 			"ren": {
-				"afecto": 30.0,
+				"afecto": 10.0,
 				"asco": 0.0,
 				"atraccion": 0.0,
-				"confianza": 25.0,
-				"miedo": 0.0,
-				"resentimiento": 0.0,
-				"respeto": 20.0
-			},
-			"rika": {
-				"afecto": 20.0,
-				"asco": 0.0,
-				"atraccion": 0.0,
-				"confianza": 10.0,
+				"confianza": 5.0,
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 10.0
 			},
-			"shiori": {
-				"afecto": 10.0,
+			"rika": {
+				"afecto": -0.16,
 				"asco": 0.0,
 				"atraccion": 0.0,
-				"confianza": 10.0,
+				"confianza": 0.0,
 				"miedo": 0.0,
 				"resentimiento": 0.0,
-				"respeto": 25.0
+				"respeto": -0.08
+			},
+			"shiori": {
+				"afecto": 1.6,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 0.8
 			}
 		}
 	},
 	"ren_plans": {},
 	"secrets": [],
 	"shop_stock": {},
+	"start_date": {
+		"day": 7.0,
+		"month": 9.0,
+		"year": 2026.0
+	},
 	"stat_bonus": {},
 	"story_step": "",
 	"time_slot": 1.0,
 	"titulo": "Antes del capturador",
-	"version": 1.0,
+	"version": 2.0,
 	"weapons": {}
 }

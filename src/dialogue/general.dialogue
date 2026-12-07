@@ -7,7 +7,7 @@
 # Las reglas «# cuando:» de este archivo valen para cualquier personaje y solo
 # se usan si el personaje no tiene una propia que encaje.
 
-# Despertar de cada mañana (salvo el primer día, que tiene el suyo en capitulo1).
+# Despertar de cada mañana (salvo los días con guion, que tienen el suyo: ChapterDB.GUIDED_DAYS).
 # Los planes del día llegan después al móvil (ChapterDB.PLANS).
 ~ intro
 if Story.phase("reunion") and not Story.flag("intro_tras_reunion")
@@ -24,22 +24,35 @@ elif Story.phase("incursion_1") and not Story.flag("intro_tras_incursion")
 	Ren: Escape de gas. Ya.
 	Te miras las manos. Siguen temblando un poco.
 elif Story.flag("dia_2")
+	Martes. Segundo día de curso y ya te cuesta levantarte.
+	En la mesa hay una nota de tu madre\: «Turno de mañana. Hay tostadas. Compra los libros. Te quiero».
+elif Story.flag("dia_3")
+	Miércoles. A las ocho de la mañana ya hace calor. El ventilador de tu cuarto hace un ruido nuevo.
+elif Story.flag("dia_4")
+	Jueves. Te despiertas cinco minutos antes que la alarma y te quedas mirando el techo hasta que suena.
+elif Story.flag("dia_5")
+	Viernes. Primera semana de curso casi superada.
+elif Story.flag("dia_6")
+	Sábado. Sin alarma. Tu madre está en la cocina cantando con la radio. Hoy libra.
+elif Story.flag("dia_7")
+	Domingo. Te despiertas a las once. Nadie te ha llamado.
+elif Story.flag("dia_9")
 	Martes. La alarma suena y, por una vez, la apagas a la primera.
 	Te duelen las piernas de las camas elásticas. Es un dolor raro. Casi agradable.
 	En la nevera hay una nota de tu madre\: «Turno doble. Hay lentejas. Come algo verde. Te quiero, pesado».
 	Ren: Algo verde... Las lentejas son marrones.
-elif Story.flag("dia_3")
+elif Story.flag("dia_10")
 	Miércoles. Llueve fino, de ese que no moja pero se queda en el pelo.
 	Anoche te dormiste con el móvil en la cara. Otra vez.
 	Ren: Mitad de semana. Se puede.
-elif Story.flag("dia_5")
+elif Story.flag("dia_12")
 	Viernes. La alarma suena y la apagas con una sonrisa. Hoy es viernes. Eso lo arregla todo.
 	En la entrada hay un billete de veinte con un pósit\: «Para el finde. PARA EL FINDE. Te quiero».
 	Ren: Para el finde. Entendido. El finde empieza esta tarde, ¿no? Técnicamente.
-elif Story.flag("dia_6")
+elif Story.flag("dia_13")
 	Sábado. Sin alarma. Te despierta el olor a café y la radio de la cocina con un pasodoble.
 	Ren: Mamá está contenta. O ha perdido una apuesta. Una de dos.
-elif Story.flag("dia_7")
+elif Story.flag("dia_14")
 	Domingo. Las campanas de la iglesia, el perro del vecino y un mensaje de Kenji a las nueve de la mañana que solo dice «buenos días».
 	Ren: ¿Kenji despierto un domingo a las nueve? Algo pasa.
 else
@@ -270,6 +283,8 @@ if Story.plan_reply() == "si"
 	{{Story.speaker}}: ¡Vale! Allí nos vemos.
 elif Story.plan_reply() == "ocupado"
 	{{Story.speaker}}: No puedo, ya tengo plan: {{Story.other_plan_title()}}.
+elif Story.plan_reply() == "pelea"
+	{{Story.speaker}}: ¿Va {{Story.feud_name()}}? Entonces paso. Ya te contaré.
 elif Story.plan_reply() == "ya"
 	{{Story.speaker}}: Que sí, que ya me lo has dicho.
 else
@@ -299,7 +314,7 @@ Colinas. La red atada entre los dos árboles de siempre. El perro que no es de n
 => END
 
 ~ quedada_biblioteca
-Biblioteca del campus. Silencio, calefacción a tope y un señor dormido encima de un libro de derecho. Has quedado con {{Story.other_guests()}}.
+Biblioteca del campus. Silencio, aire acondicionado a tope y un señor dormido encima de un libro de derecho. Has quedado con {{Story.other_guests()}}.
 => END
 
 ~ quedada_generica

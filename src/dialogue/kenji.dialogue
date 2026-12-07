@@ -339,7 +339,7 @@ Kenji: Cada vez que cierro los ojos veo a esa cosa. Si te pasa a ti también, d�
 => END
 
 ~ kenji_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo menos tiene drama. No es viernes. Es... martes.
 - A mí los martes me gustan. [#provocador]
 	Kenji: Eso es porque eres un raro. Te quiero igual, pero eres un raro.
@@ -349,7 +349,7 @@ Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo 
 => END
 
 ~ kenji_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Kenji: ¿Sabes qué me ha dicho Yuna esta mañana? Que nota que estoy nervioso. Que muevo la pierna.
 Kenji: Y es verdad. Llevo tres días con la pierna así.
 - Será el examen de mates. [#pragmático]
@@ -371,7 +371,7 @@ Kenji: Ayer en Bowls te guardamos un bocadillo. Se lo comió un perro. Bueno, Yu
 - Se me pasó. [#desenfadado]
 	Kenji: «Se me pasó». Vale. Pero la próxima te paso a buscar a casa. Con el altavoz. A todo volumen.
 	$> Story.change("kenji", "afecto", -1)
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_2, #evasivo]
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_9, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
@@ -627,7 +627,7 @@ else
 # contestar desde el móvil (Story.plan_reply(), Story.plan_title()...).
 
 ~ kenji_hablar_invita_parque
-# cuando: hablar, flag por_proponer:parque_kenji, flag dia_4, una vez
+# cuando: hablar, flag por_proponer:parque_kenji, flag dia_11, una vez
 Kenji: ¡Socio! Justo te iba a buscar. Esta tarde, parque de la Ribera. Sin móviles. Como cuando éramos críos.
 - Me apunto. [#decidido]
 	$> Story.plan_answer("parque_kenji", "si")
@@ -713,6 +713,8 @@ if Story.plan_reply() == "si"
 		Kenji: ¿Viene {{Story.other_guests("kenji")}}? Mejor todavía. Llevo el altavoz.
 elif Story.plan_reply() == "ocupado"
 	Kenji: Uf, no puedo. Ya he quedado para {{Story.other_plan_title()}}. Otra vez, ¿eh? No te me rajes.
+elif Story.plan_reply() == "pelea"
+	Kenji: ¿Va {{Story.feud_name()}}? Paso, loco. No quiero mal rollo.
 elif Story.plan_reply() == "ya"
 	Kenji: Que sí, pesado, que ya me lo dijiste. Lo tengo apuntado en el corazón.
 else

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cvgirt5xhphw6"
+path="res://.godot/imported/capitulo1_vuelta.dialogue-20ae57ccd796db5a39a4a8c31083f81e.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_vuelta.dialogue"
+dest_files=["res://.godot/imported/capitulo1_vuelta.dialogue-20ae57ccd796db5a39a4a8c31083f81e.tres"]
+
+[params]
+
+defaults=true
