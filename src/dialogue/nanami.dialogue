@@ -10,8 +10,8 @@ Nanami: Depende de quién. Ya me contarás tu versión.
 => END
 
 ~ nanami_encuentro_otra
-%Nanami: ¡Ren! Justo estábamos hablando de ti. Mentira. Bueno, un poco.
-%Nanami: Ey, Ren. ¿Qué te cuentas? Algo tendrás.
+% Nanami: ¡Ren! Justo estábamos hablando de ti. Mentira. Bueno, un poco.
+% Nanami: Ey, Ren. ¿Qué te cuentas? Algo tendrás.
 %
 	Nanami: Ren, esa sudadera... ¿Te la has comprado tú solo?
 	Ren: ¿Pasa algo?

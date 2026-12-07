@@ -23,7 +23,8 @@ extends Control
 ##  - Ajustes: «Salir al menú principal» (`quit_requested`; WorldScreen pregunta y guarda).
 ##  - Criaturas: las derrotadas o capturadas (Bestiary); al elegir una se abre su
 ##    ficha (StatusPanel.open_card) con lo que se sabe de ella.
-## Misiones aún no tiene contenido (`app_unavailable`).
+##  - Misiones: dos apartados, «Misiones» (lo que hay que hacer: el objetivo del
+##    guion, ir a clase, la grieta) y «Planes» (los de hoy), de Quests.
 ##
 ## Ratón: clic en apps, filas, «<» y botones; rueda para desplazar; clic fuera cierra.
 ## Teclado: flechas, Enter; Esc vuelve atrás (o cierra en el inicio); T cierra.
@@ -47,10 +48,10 @@ const APPS := [
 	{"id": "settings", "label": "Ajustes", "icon": "gear"},
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
 ]
-const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones",
+const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
 	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
-const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear", "settings", "creatures"]
+const READY_APPS := ["messages", "contacts", "relations", "quests", "inventory", "gear", "settings", "creatures"]
 ## Opciones de Ajustes: id → texto y explicación.
 const SETTINGS := {
 	"salir": {"label": "Salir al menú principal", "desc": "Se guarda la partida antes de salir."},
@@ -156,6 +157,8 @@ func close() -> void:
 func _go(screen: String, selected := 0) -> void:
 	_screen = screen
 	_selected = selected
+	if screen == "quests":
+		_selected = _next_selectable(-1, 1)
 	_scroll = 0
 	_chat_scroll = 0.0
 	_chat.visible = screen == "chat"
@@ -210,10 +213,50 @@ func _rows() -> Array:
 			return SETTINGS.keys()
 		"creatures":
 			return Bestiary.all().filter(Bestiary.is_listed)
+		"quests":
+			return _quest_rows()
 	return []
 
 
+## Filas de Misiones: «h|título» (apartado), «m|i» / «p|i» (misión o plan i) y
+## «e|texto» (apartado vacío). Solo las misiones y los planes se pueden elegir.
+func _quest_rows() -> Array:
+	var out: Array = ["h|Misiones"]
+	var missions := Quests.missions()
+	for i in missions.size():
+		out.append("m|%d" % i)
+	if missions.is_empty():
+		out.append("e|Nada pendiente.")
+	out.append("h|Planes de hoy")
+	var plans := Quests.plans()
+	for i in plans.size():
+		out.append("p|%d" % i)
+	if plans.is_empty():
+		out.append("e|Ningún plan. Proponle uno a alguien desde Contactos.")
+	return out
+
+
+func _is_selectable(i: int) -> bool:
+	if _screen != "quests":
+		return true
+	var rows := _rows()
+	return i >= 0 and i < rows.size() and (String(rows[i]).begins_with("m|") or String(rows[i]).begins_with("p|"))
+
+
+## La siguiente fila que se puede elegir desde `from` en la dirección `dir` (o la
+## misma si no hay ninguna).
+func _next_selectable(from: int, dir: int) -> int:
+	var n := _rows().size()
+	for k in range(1, n + 1):
+		var i := posmod(from + dir * k, n)
+		if _is_selectable(i):
+			return i
+	return maxi(from, 0)
+
+
 func _activate_row(i: int) -> void:
+	if not _is_selectable(i):
+		return
 	_selected = i
 	var rows := _rows()
 	if i >= rows.size():
@@ -397,10 +440,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_accept"):
 			_activate_row(_selected)
 		elif event.is_action_pressed("ui_up") and n > 0:
-			_selected = posmod(_selected - 1, n)
+			_selected = _next_selectable(_selected, -1)
 			_keep_visible()
 		elif event.is_action_pressed("ui_down") and n > 0:
-			_selected = posmod(_selected + 1, n)
+			_selected = _next_selectable(_selected, 1)
 			_keep_visible()
 	_redraw()
 	get_viewport().set_input_as_handled()
@@ -428,7 +471,7 @@ func _gui_input(event: InputEvent) -> void:
 		var zone := _zone_at(p)
 		if zone != _hover:
 			_hover = zone
-			if zone.begins_with("app") or zone.begins_with("row"):
+			if zone.begins_with("app") or (zone.begins_with("row") and _is_selectable(int(zone.substr(3)))):
 				_selected = int(zone.substr(3))
 			elif zone.begins_with("reply"):
 				_reply_sel = int(zone.substr(5))
@@ -675,6 +718,9 @@ func _draw_list(c: Control) -> void:
 		if r.size.y == 0:
 			continue
 		var selected := i == _selected
+		if _screen == "quests" and not _is_selectable(i):
+			_draw_quest_label(c, r, rows[i])
+			continue
 		_draw_row_frame(c, r, selected)
 		match _screen:
 			"contacts":
@@ -691,6 +737,8 @@ func _draw_list(c: Control) -> void:
 				_draw_setting_row(c, r, rows[i], selected)
 			"creatures":
 				_draw_creature_row(c, r, rows[i], selected)
+			"quests":
+				_draw_quest_row(c, r, rows[i], selected)
 	# Indicadores de que hay más filas.
 	if _scroll > 0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
@@ -779,6 +827,35 @@ func _draw_creature_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			"Capturada" if Bestiary.is_captured(id) else "Derrotada · %d/%d descubierto" % [known, all],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, StatusPanel.GOLD if Bestiary.is_captured(id) else Color(UIStyle.WHITE, 0.8))
+
+
+## Misión o plan: icono, título y detalle (dónde, cuándo y cómo está).
+func _draw_quest_row(c: Control, r: Rect2, key: String, selected: bool) -> void:
+	var is_mission := key.begins_with("m|")
+	var list := Quests.missions() if is_mission else Quests.plans()
+	var i := int(key.substr(2))
+	if i >= list.size():
+		return
+	var box := _icon_box(c, r)
+	_app_icon(c, "bookmark" if is_mission else "people", box.get_center(), UIStyle.LIME if is_mission else UIStyle.WHITE)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), list[i].title, selected, r.end.x - x - 20)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			_fit(list[i].detail, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Título de un apartado de Misiones (o el aviso de que está vacío).
+func _draw_quest_label(c: Control, r: Rect2, key: String) -> void:
+	var text := key.substr(2)
+	if key.begins_with("h|"):
+		var y := r.position.y + r.size.y - 24
+		c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(r.position.x + 4, y - 26, 10, 32), 6), UIStyle.VIOLET)
+		c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(r.position.x + 26, y), text.to_upper(),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
+		c.draw_line(Vector2(r.position.x + 4, y + 12), Vector2(r.end.x, y + 12), Color(UIStyle.WHITE, 0.3), 1.5)
+	else:
+		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.position.x + 14, r.position.y + 40), text,
+				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, 18, -1, Color(UIStyle.WHITE, 0.7))
 
 
 func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:

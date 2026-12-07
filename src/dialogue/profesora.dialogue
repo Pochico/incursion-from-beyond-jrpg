@@ -1,0 +1,103 @@
+# PROFESORA — tutora de 2.º B y profesora de Matemáticas. Ya le dio clase a Ren, Rika,
+# Shiori, Kaito y Emi en primero (y a Kenji en la ESO): se acuerda de todo.
+# Clases de entre semana (School): momento «clase», al llegar al instituto por la
+# mañana; después, `clase_fin` sobre negro y pasa la franja. Las de los primeros
+# días van con `flag dia_N`; el resto, al azar entre las genéricas.
+# Presentes: Rika, Shiori, Kaito y Emi (los que Ren conoce reaccionan).
+
+# --- Semana de la vuelta a clase ------------------------------------------------------
+
+~ clase_dia2
+# cuando: clase, flag dia_2
+Aula de 2.º B. Martes. Hoy ya hay horario de verdad.
+Profesora: Buenos días. Hoy empezamos en serio. Móviles a la mochila.
+Profesora: Rika, va por ti. El año pasado te lo quité tres veces.
+Rika: Dos. La tercera era una calculadora. [#bromista]
+Profesora: Una calculadora con funda de purpurina.
+- (Reírte.) [#bromista, #alude=rika]
+	Rika: Tú no te rías, que eres mi cómplice.
+- Era una calculadora. Yo la vi. [#cariñoso, #alude=rika]
+	Rika: ¿Ves? Gracias, cielo.
+	Profesora: Ren, tú el año pasado también veías muchas cosas. Sobre todo con los ojos cerrados a última hora.
+	$> Story.change("rika", "afecto", 1)
+- (No meterte.) [#prudente]
+Profesora: Kaito, delegado otra vez, supongo.
+Kaito: Si nadie más se presenta...
+Profesora: Nadie se presenta nunca. Pues ya está.
+Profesora: Tema uno, límites. Lo visteis el año pasado, así que en teoría os suena.
+Shiori: (Bajito, sin levantar la vista.) En teoría.
+=> END
+
+~ clase_dia3
+# cuando: clase, flag dia_3
+Aula de 2.º B. Miércoles. La profesora deja el libro en la mesa y no lo abre.
+Profesora: Antes de empezar, os cuento una cosa.
+Profesora: Hace cuatro años tuve una alumna, Sayuri. Lista como ella sola. No hizo nada en todo el curso y en mayo quiso estudiarlo todo de golpe.
+Profesora: Aprobó. Por los pelos. Y se pasó el verano con ansiedad.
+Rika: ¿Y qué fue de ella?
+Profesora: Está haciendo Medicina. Pero ese verano no se lo devuelve nadie.
+Profesora: Moraleja: un poquito cada día.
+- Un poquito cada día. Apuntado. [#franco]
+	Profesora: Eso mismo dijiste el año pasado, Ren. En octubre.
+- ¿Y si aprobamos por los pelos también? [#bromista, #provocador]
+	Profesora: Tú apruebas por los pelos y yo me jubilo antes. Venga.
+- (Apuntarlo en el cuaderno.) [#reservado]
+	Shiori te mira de reojo. Parece que le hace gracia.
+Profesora: Shiori, el libro de leyendas debajo de la mesa no, que nos conocemos.
+Shiori: Lo estaba cerrando. [#cortante]
+Profesora: Llevas cerrándolo desde primero.
+=> END
+
+~ clase_dia5
+# cuando: clase, flag dia_5
+Aula de 2.º B. Viernes. Media clase ya está en el fin de semana.
+Profesora: Emi. Emi. Despierta.
+Emi: Estoy despierta. Es mi cara. [#sarcástico]
+Profesora: El año pasado también era tu cara. Hasta junio.
+Profesora: Este año, menos directos entre semana, que hay selectividad.
+Emi: Mis seguidores lo van a sentir mucho.
+- ¿Tienes seguidores? [#curioso]
+	Emi: Unos cuantos. Más que tú, seguro. [#bromista]
+- Yo también estoy despierto, por si alguien pregunta. [#bromista]
+	Profesora: Nadie preguntaba, Ren. Pero me alegro.
+- (Seguir a lo tuyo.) [#reservado]
+Profesora: El lunes empieza Matemáticas II con 2.º A. Que alguien avise a Kenji de que se traiga el libro.
+Rika: Kenji no ha traído un libro en su vida.
+Profesora: Ya lo sé. Le di clase en tercero de la ESO.
+=> END
+
+# --- Cualquier otro día ---------------------------------------------------------------
+
+~ clase_hablar
+# cuando: clase
+%
+	Profesora: Buenos días. Abrid por donde lo dejamos.
+	Profesora: Kaito, reparte esto, que para algo eres el delegado.
+	Kaito: Ya voy.
+	Rika: (Bajito.) Delegado desde primero. Va a acabar de ministro.
+%
+	Profesora: Hace dos años tuve un alumno, Daisuke, que decía que las derivadas no servían para nada.
+	Profesora: Ahora es ingeniero. Me escribe cada Navidad para darme la razón.
+	Rika: (Bajito.) Seguro que se lo inventa.
+%
+	Profesora: Rika, el móvil.
+	Rika: ¡Si no lo he sacado!
+	Profesora: Por si acaso. Que te conozco desde primero.
+%
+	Profesora: Ren, ¿te acuerdas del examen de junio del año pasado?
+	Ren: Por desgracia.
+	Profesora: Pues este año no quiero sustos. Sal a la pizarra, el ejercicio tres.
+	Ren: ¿Yo? ¿Por qué yo?
+	Profesora: Porque te acuerdas del examen de junio.
+%
+	Profesora: Emi, ¿otra vez directo hasta las tantas?
+	Emi: Hasta las dos. Pero no me he dormido. Del todo. [#sarcástico]
+	Profesora: El año pasado decías lo mismo y luego me roncabas en Estadística.
+=> END
+
+# Después de la clase, sobre negro (pasa la franja).
+~ clase_fin
+% Tres horas más de clase. Por fin, suena el timbre.
+% El resto de la mañana se va entre fotocopias y bostezos. Suena el timbre.
+% Las horas siguientes se hacen eternas. Hasta que suena el timbre.
+=> END

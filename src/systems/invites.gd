@@ -490,6 +490,14 @@ static func choose_reply(contact: String, option: Dictionary) -> Dictionary:
 ## Avisos de los planes de hoy para el toast: los propuestos que siguen en pie.
 static func agenda() -> Array[String]:
 	var out: Array[String] = []
+	for e: Dictionary in agenda_entries():
+		out.append(e.label)
+	return out
+
+
+## Lo mismo por partes, para la app Misiones: {id, label, title, detail}.
+static func agenda_entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for id in ChapterDB.plans_today():
 		var p := ChapterDB.plan(id)
 		if p.has("invite") and not invited(id):
@@ -497,11 +505,17 @@ static func agenda() -> Array[String]:
 		if GameState.get_flag(SAID_NO + id) or GameState.get_flag(SAID_OTHER + id):
 			continue
 		var label := ChapterDB.plan_label(id)
+		var status := ""
 		if is_ren(id):
 			label = "Tu plan con %s · %s" % [guest_names(id), label]
+			status = "Tu plan con %s" % guest_names(id)
 		elif said_yes(id):
 			label = "Has quedado · " + label
+			status = "Has quedado"
 		elif p.has("invite"):
 			label = "Sin contestar · " + label
-		out.append(label)
+			status = "Sin contestar"
+		var where := ChapterDB.plan_label(id).trim_prefix(String(p.title) + " · ")
+		out.append({"id": id, "label": label, "title": p.title,
+			"detail": (status + " · " if status != "" else "") + where})
 	return out

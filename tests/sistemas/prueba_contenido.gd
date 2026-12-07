@@ -85,3 +85,15 @@ func _archivos(dir: String, ext: Array) -> Array[String]:
 		elif ext.any(func(e: String) -> bool: return f.ends_with(e)):
 			out.append(dir + f)
 	return out
+
+
+## Las variantes al azar de una sola línea van con espacio («% Rika: ...»): sin él,
+## Dialogue Manager enseña el «%» o toma «%Rika» por un personaje.
+func prueba_variantes_de_una_linea() -> void:
+	for f: String in DirAccess.get_files_at("res://src/dialogue/"):
+		if not f.ends_with(".dialogue"):
+			continue
+		var lineas := FileAccess.get_file_as_string("res://src/dialogue/" + f).split("\n")
+		for i in lineas.size():
+			var l := lineas[i].strip_edges(true, false)
+			ok(not (l.begins_with("%") and l.length() > 1 and l[1] != " "), "%s:%d: «%%» sin espacio detrás" % [f, i + 1])

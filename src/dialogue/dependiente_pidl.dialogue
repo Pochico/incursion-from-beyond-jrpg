@@ -9,7 +9,7 @@ Dependiente: Mira, mira. Mirar es gratis. Lo de pasar por caja, ya no.
 
 ~ dependiente_pidl_hablar_otra
 # cuando: hablar
-%Dependiente: Las Pochicolas, en la nevera del fondo. Las frías, abajo del todo.
-%Dependiente: Si buscas pilas, al lado de la caja. Se las lleva todo el mundo, no sé qué hacéis con ellas.
-%Dependiente: ¡Otra vez por aquí! Tú eres de los buenos clientes. Bueno, de los que vuelven.
+% Dependiente: Las Pochicolas, en la nevera del fondo. Las frías, abajo del todo.
+% Dependiente: Si buscas pilas, al lado de la caja. Se las lleva todo el mundo, no sé qué hacéis con ellas.
+% Dependiente: ¡Otra vez por aquí! Tú eres de los buenos clientes. Bueno, de los que vuelven.
 => END

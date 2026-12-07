@@ -151,6 +151,9 @@ func _show_objective(with_map_hint: bool) -> void:
 	if not step.is_empty():
 		Toast.show_in(self, "Objetivo: %s" % step.objective, UIStyle.LIME, 5.0, y)
 		y += 70.0
+	elif School.pending():
+		Toast.show_in(self, "Objetivo: ve a clase (%s)" % LocationDB.display_name(School.PLACE), UIStyle.LIME, 5.0, y)
+		y += 70.0
 	if with_map_hint:
 		_hint_toast = Toast.show_in(self, "Pulsa  [M]  para abrir el mapa", UIStyle.LIME, 5.0, y)
 
@@ -321,6 +324,10 @@ func _travel(location_id: String) -> void:
 	if plan_id != "":
 		await _play_plan(plan_id)
 		return
+	# Entre semana por la mañana, en el instituto: clase (School).
+	if School.class_at(location_id):
+		await _play_class()
+		return
 	# Sucesos al llegar (las incursiones en la calle): no en sitios seguros ni en casa.
 	if location_id != LocationDB.HOME and not LocationDB.get_location(location_id).get("safe", false) \
 			and not LocationDB.is_dungeon(location_id):
@@ -383,6 +390,8 @@ func _play_plan(plan_id: String) -> void:
 			await _conversation.play(Story.cue(scene.cue), scene.get("npc", ""))
 	var cast: Array = GameState.scene_cast
 	GameState.scene_cast = []
+	if School.is_class_plan(plan) and School.pending():
+		School.attend()   # un plan en el instituto por la mañana es la clase del día
 	GameState.set_flag(ChapterDB.PLAN_DONE + plan_id)
 	GameState.set_flag(ChapterDB.PLAN_DAY + plan_id, GameState.day_number())
 	GameState.record("plan", CharacterDB.PROTAGONIST, plan_id, {}, cast)
@@ -399,6 +408,31 @@ func _play_plan(plan_id: String) -> void:
 		tiempo.pass_time()
 	_spawn_cast()
 	GameState.save_game()
+	_show_hud(true)
+	mode = Mode.EXPLORE
+	_set_cast_interactive(true)
+	_update_empty_hint()
+	tiempo.announce_plans()
+
+
+## Clase de entre semana (School): la escena de la profesora (momento «clase»),
+## el resto de la mañana sobre negro y pasa la franja.
+func _play_class() -> void:
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	_empty_hint.visible = false
+	await get_tree().create_timer(1.4).timeout   # deja ver el cartel de la ubicación
+	_show_hud(false)
+	_fade_cast(false, 0.25)
+	GameState.scene_cast = School.present()
+	await _conversation.play(Story.pick("profesora", "clase"), "profesora")
+	await _black_scene(Story.cue("clase_fin"))
+	GameState.scene_cast = []
+	School.attend()
+	tiempo.pass_time()
+	_spawn_cast()
+	GameState.save_game()
+	_fade_cast(true, 0.3)
 	_show_hud(true)
 	mode = Mode.EXPLORE
 	_set_cast_interactive(true)

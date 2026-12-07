@@ -70,3 +70,28 @@ func prueba_encuentro_con_un_plan() -> void:
 	soltar()
 	w.queue_free()
 	await arbol().process_frame
+
+
+func prueba_clase_del_dia_2() -> void:
+	GameState.new_game()
+	GameState.intro_done = true
+	GameState.story_step = ""
+	GameState.advance_days(1)   # martes, día 2
+	GameState.time_slot = 0
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()
+	var estado := {"hecho": false}
+	var ir := func() -> void:
+		await w._travel("instituto")
+		estado.hecho = true
+	ir.call()
+	ok(await esperar(estado), "la clase termina pasando las escenas")
+	igual(GameState.slot_id(), "dia", "la clase pasa de la mañana al mediodía")
+	ok(not School.pending(), "ya ha ido a clase")
+	igual(w.mode, WorldScreen.Mode.EXPLORE, "vuelve a explorar")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame

@@ -1,0 +1,52 @@
+extends Prueba
+## Las clases de entre semana (School) y la app Misiones (Quests).
+
+
+func prueba_dias_de_clase() -> void:
+	ok(not School.is_school_day(1), "el día 1 tiene su propia clase (guion)")
+	ok(School.is_school_day(2), "el martes 8 hay clase")
+	ok(School.is_school_day(5), "el viernes 11 hay clase")
+	ok(not School.is_school_day(6) and not School.is_school_day(7), "el fin de semana no")
+	ok(not School.is_school_day(8), "el lunes 14 es día con guion")
+	ok(School.is_school_day(10), "el miércoles 16 hay clase")
+
+
+func prueba_ir_a_clase_pasa_la_franja() -> void:
+	GameState.advance_days(1)   # martes, día 2
+	GameState.time_slot = 0
+	ok(School.pending(), "por la mañana toca ir a clase")
+	ok(School.class_at("instituto"), "la clase empieza al llegar al instituto")
+	ok(not School.class_at("plaza"), "en otro sitio no")
+	var entrada := Story.pick("profesora", "clase")
+	igual(entrada.get("cue", ""), "clase_dia2", "el martes, su clase propia")
+	School.attend()
+	ok(not School.pending(), "ya ha ido")
+	GameState.advance_days(4)   # sábado
+	ok(not School.pending(), "el sábado no hay clase")
+	GameState.advance_days(3)   # martes, día 9
+	ok(School.pending(), "la semana siguiente vuelve a tocar")
+	GameState.advance_days(2)   # jueves, día 11
+	ok(Story.pick("profesora", "clase").get("cue", "") == "clase_hablar", "otro día, una genérica")
+	GameState.time_slot = 1
+	ok(not School.pending(), "a mediodía ya no hay clase")
+
+
+func prueba_un_plan_en_el_instituto_es_la_clase() -> void:
+	ok(School.is_class_plan(ChapterDB.plan("vuelta_historia")), "Historia a primera cuenta como clase")
+	ok(not School.is_class_plan(ChapterDB.plan("vuelta_libros")), "comprar libros no")
+
+
+func prueba_misiones_y_planes() -> void:
+	GameState.advance_days(1)   # martes, día 2
+	GameState.time_slot = 0
+	var misiones := Quests.missions()
+	ok(misiones.any(func(m: Dictionary) -> bool: return m.title == "Ve a clase"), "ir a clase sale en misiones")
+	var planes := Quests.plans()
+	ok(not planes.any(func(p: Dictionary) -> bool: return p.title == "Ve a clase"), "y no en planes")
+	GameState.set_flag(ChapterDB.PLAN_INVITED + "vuelta_libros")
+	planes = Quests.plans()
+	ok(planes.any(func(p: Dictionary) -> bool: return p.title == ChapterDB.plan("vuelta_libros").title), "el plan de Rika sale en planes")
+	School.attend()
+	ok(Quests.missions().is_empty(), "sin clase pendiente ni guion, no hay misiones")
+	GameState.story_step = "dia1_instituto"
+	igual(Quests.missions()[0].title, ChapterDB.step("dia1_instituto").objective, "el objetivo del guion es una misión")

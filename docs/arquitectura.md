@@ -218,6 +218,26 @@ de antes, en los que Kenji presenta a Yuna). Los planes de los días 2–7 son
 N + 7 (planes, mensajes, mañanas, `min_day`, `flag dia_N`, `cast_when`).
 Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
 
+### Clases de entre semana y Misiones (`School`, `Quests`)
+
+- **`School`** (`src/systems/school.gd`): `is_school_day(day)` = lunes a viernes
+  y no `GUIDED_DAYS`; `pending()` = día lectivo, por la mañana, sin paso de guion
+  y sin `flag clase_dia` = hoy. `WorldScreen._travel`, tras los planes,
+  `class_at(location)` → `_play_class`: `Story.pick("profesora", "clase")`
+  (`profesora.dialogue`: `clase_dia2/3/5` con `flag dia_N`, `clase_hablar` con
+  variantes), `clase_fin` sobre negro, `attend()` (flag y registro `clase`) y
+  `tiempo.pass_time()`. `scene_cast` = `School.present()` (los de `CAST` que Ren
+  conoce). `_play_plan` llama a `attend()` si el plan es en el instituto por la
+  mañana (`is_class_plan`). `_show_objective` avisa de «ve a clase» si no hay paso.
+- **`Quests`** (`src/systems/quests.gd`): `missions()` (objetivo del paso, ir a
+  clase, la grieta entre las fases `grieta` y `exploracion_1`) y `plans()`
+  (`Invites.agenda_entries`, que también usa `agenda()` para el aviso). La app
+  Misiones de `PhoneOverlay` (`_quest_rows`: filas «h|» apartado, «m|i», «p|i»,
+  «e|» vacío; `_is_selectable` / `_next_selectable` saltan los apartados).
+- Variantes de una línea en los `.dialogue`: `% Texto` con espacio (sin él, Dialogue
+  Manager enseña el «%» o toma «%Rika» por un personaje); lo comprueba
+  `prueba_contenido · prueba_variantes_de_una_linea`.
+
 ### Criaturas: bestiario, escáner y equipo
 
 - **`Bestiary`** (`src/systems/bestiary.gd`), estado en `GameState.bestiary`
