@@ -42,11 +42,18 @@ func prueba_a_quien_le_atrae_quien() -> void:
 
 func prueba_planes_sin_ren() -> void:
 	GameState.advance_days(1)   # martes: no hay clase por la tarde
+	# Es al azar: un día suelto puede quedarse sin planes (actividad sin franja libre
+	# o sin gente). En unos cuantos días entre semana, alguno tiene que haber.
 	var hoy := NpcLife.today()
+	for i in 3:
+		if not hoy.is_empty():
+			break
+		GameState.advance_days(1)
+		hoy = NpcLife.today()
 	ok(not hoy.is_empty(), "hacen algún plan")
 	var ocupados := {}
 	for o: Dictionary in hoy:
-		ok(o.slot != "manana", "entre semana por la mañana hay clase")
+		ok(o.slot != "manana" or o.get("fixed", false), "entre semana por la mañana hay clase (salvo los fijos del guion)")
 		ok(o.who.size() >= 2, "un plan es de dos o más")
 		for w: String in o.who:
 			var k := "%s|%s" % [w, o.slot]
