@@ -490,6 +490,8 @@ func _spawn_cast() -> void:
 		# A los extras no se les habla: están, pero sin menú ni burbuja.
 		var extra := CharacterDB.is_extra(id)
 		sprite.interactive = not extra
+		if extra:
+			sprite.glow_idle = 0.0   # sin brillo: no se pueden elegir
 		if not extra:
 			sprite.activated.connect(_on_character_activated.bind(id))
 		sprite.focus_entered.connect(_set_tag_visible.bind(id, true))

@@ -117,16 +117,18 @@ const ALL := {
 	# Extras: amigos de sus amigos (LifeDB.EXTRAS). Salen con ellos en los planes sin
 	# Ren (NpcLife) y pueden hacerse amigos, pelearse o salir con alguien del grupo.
 	# Si Ren llega al sitio del plan, se los encuentra (escena `<id>_encuentro`), pero
-	# no se les habla directamente: su figura no tiene menú. Salen en el sitio cuando
-	# exista su retrato (el usuario los genera). Ficha en contenido/personajes/<id>.json.
+	# no se les habla directamente: su figura no tiene menú. Salen en el sitio del
+	# plan con su retrato (falta el de Sora). Ficha en contenido/personajes/<id>.json.
 	"daichi": {
 		"name": "Daichi", "color": Color("d9a066"), "extra": true,
-		"portrait": "res://assets/characters/daichi.png",   # aún no existe
+		"portrait": "res://assets/characters/daichi.png",
+		"face": Rect2(360, 50, 400, 400),
 		"scene": {"height": 770.0},
 	},
 	"nanami": {
 		"name": "Nanami", "color": Color("ff8fc8"), "extra": true,
-		"portrait": "res://assets/characters/nanami.png",   # aún no existe
+		"portrait": "res://assets/characters/nanami.png",
+		"face": Rect2(370, 40, 420, 420),
 		"scene": {"height": 770.0},
 	},
 	"sora": {
@@ -136,21 +138,24 @@ const ALL := {
 	},
 	"takumi": {
 		"name": "Takumi", "color": Color("ffd75e"), "extra": true,
-		"portrait": "res://assets/characters/takumi.png",   # aún no existe
+		"portrait": "res://assets/characters/takumi.png",
+		"face": Rect2(400, 10, 400, 400),
 		"scene": {"height": 770.0},
 	},
 	"hana": {
 		"name": "Hana", "color": Color("9be38f"), "extra": true,
-		"portrait": "res://assets/characters/hana.png",   # aún no existe
+		"portrait": "res://assets/characters/hana.png",
+		"face": Rect2(340, 10, 400, 400),
 		"scene": {"height": 770.0},
 	},
 	# Compañeros de clase de Ren (LifeDB.CLASSMATES). Ren no los conoce al principio
-	# (Acquaintance). Salen en el instituto por la mañana en cuanto exista su
-	# retrato (el usuario los genera); mientras, solo en los planes sin Ren.
+	# (Acquaintance). Salen en el instituto entre semana por la mañana y en los
+	# planes sin Ren.
 	"kaito": {
 		"name": "Kaito", "color": Color("6fa8ff"),
 		"stranger_name": "Compañero de clase",
 		"portrait": "res://assets/characters/kaito.png",
+		"face": Rect2(310, 40, 400, 400),
 		"scene": {"height": 790.0},
 		# Personalidad: src/data/contenido/personajes/kaito.json
 	},
@@ -158,6 +163,7 @@ const ALL := {
 		"name": "Emi", "color": Color("ffb35c"),
 		"stranger_name": "Compañera de clase",
 		"portrait": "res://assets/characters/emi.png",
+		"face": Rect2(350, 30, 420, 420),
 		"scene": {"height": 760.0},
 		# Personalidad: src/data/contenido/personajes/emi.json
 	},

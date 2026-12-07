@@ -124,8 +124,8 @@ Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la maña
 de `personajes_y_relaciones.md`.
 
 - **Quién**: `LifeDB.CAST` (el grupo) + `LifeDB.EXTRAS` (amigos de sus
-  amigos: `extra` en `CharacterDB`, `CharacterDB.is_extra`; retrato declarado
-  pero aún sin archivo; `Social.person_candidates` los excluye). `GameState.npc_known`
+  amigos: `extra` en `CharacterDB`, `CharacterDB.is_extra`; todos con retrato
+  salvo Sora; `Social.person_candidates` los excluye). `GameState.npc_known`
   («a|b» → día) dice quién se conoce (`LifeDB.KNOWN_AT_START`; Yuna solo conoce a
   Kenji y a Hana). `meet(a, b)` los presenta con una primera impresión según
   `affinity` (el `likes_in_people` de uno por los `traits` del otro).

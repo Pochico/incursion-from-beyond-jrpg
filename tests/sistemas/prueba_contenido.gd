@@ -51,13 +51,7 @@ func prueba_escenas_de_los_datos() -> void:
 const PUEDEN_FALTAR := [
 	"res://src/tools/editor_mazmorras/editor_mazmorras.tscn",   # rama herramientas/editor-mazmorras
 	# Retratos que el usuario aún tiene que generar (sin ellos no salen en los sitios).
-	"res://assets/characters/kaito.png",
-	"res://assets/characters/emi.png",
-	"res://assets/characters/daichi.png",
-	"res://assets/characters/nanami.png",
 	"res://assets/characters/sora.png",
-	"res://assets/characters/takumi.png",
-	"res://assets/characters/hana.png",
 ]
 
 
