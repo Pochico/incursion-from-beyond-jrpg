@@ -2,6 +2,7 @@
 	"acquaintance": {
 		"yuna": "amigo"
 	},
+	"affairs": [],
 	"bestiary": {},
 	"captured": [],
 	"capturer": {},
@@ -45,7 +46,9 @@
 					"nanami",
 					"sora",
 					"takumi",
-					"hana"
+					"hana",
+					"kaito",
+					"emi"
 				]
 			},
 			{
@@ -94,7 +97,13 @@
 			"daichi": [
 				"pareja_kenji_yuna"
 			],
+			"emi": [
+				"pareja_kenji_yuna"
+			],
 			"hana": [
+				"pareja_kenji_yuna"
+			],
+			"kaito": [
 				"pareja_kenji_yuna"
 			],
 			"kenji": [
@@ -149,6 +158,7 @@
 		"suceso:incursion_2": true,
 		"suceso:incursion_3": true
 	},
+	"gates": {},
 	"incursion": {
 		"done": true,
 		"enemy": "oni",
@@ -174,9 +184,10 @@
 		},
 		"ren": {
 			"gains": {
-				"AGI": 1.0,
-				"TEC": 3.0,
-				"VOL": 2.0
+				"FUE": 2.0,
+				"INT": 1.0,
+				"TEC": 2.0,
+				"VOL": 1.0
 			},
 			"level": 4.0,
 			"xp": 0.0
@@ -208,7 +219,7 @@
 				},
 				"from": "shiori",
 				"text": "Con el escáner podemos volver a la grieta. Avísame cuando estés allí.",
-				"time": "12:40"
+				"time": "13:16"
 			}
 		]
 	},
@@ -222,7 +233,15 @@
 			"id": "alegre",
 			"intensity": 40.0
 		},
+		"emi": {
+			"id": "alegre",
+			"intensity": 50.0
+		},
 		"hana": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		},
+		"kaito": {
 			"id": "tranquilo",
 			"intensity": 40.0
 		},
@@ -268,7 +287,12 @@
 		"akane|kenji": 0.0,
 		"akane|rika": 0.0,
 		"akane|shiori": 0.0,
+		"emi|kaito": 0.0,
+		"emi|rika": 0.0,
+		"emi|shiori": 0.0,
 		"hana|yuna": 0.0,
+		"kaito|rika": 0.0,
+		"kaito|shiori": 0.0,
 		"kenji|rika": 0.0,
 		"kenji|shiori": 0.0,
 		"kenji|takumi": 0.0,
@@ -345,6 +369,44 @@
 				"respeto": 40.0
 			}
 		},
+		"emi": {
+			"kaito": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 25.0
+			},
+			"ren": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"rika": {
+				"afecto": 25.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 10.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"shiori": {
+				"afecto": 0.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			}
+		},
 		"hana": {
 			"yuna": {
 				"afecto": 65.0,
@@ -354,6 +416,44 @@
 				"miedo": 0.0,
 				"resentimiento": 0.0,
 				"respeto": 55.0
+			}
+		},
+		"kaito": {
+			"emi": {
+				"afecto": 40.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"ren": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"rika": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			},
+			"shiori": {
+				"afecto": 15.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 15.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
 			}
 		},
 		"kenji": {

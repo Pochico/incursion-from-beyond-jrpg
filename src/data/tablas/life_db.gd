@@ -9,6 +9,11 @@ const CAST: Array[String] = ["kenji", "yuna", "rika", "shiori", "akane"]
 ## Amigos de sus amigos que Ren no conoce y que no salen por el mapa (CharacterDB
 ## `offscreen`): entran en los planes de su amigo y en las relaciones (Bonds).
 const OFFSCREEN: Array[String] = ["daichi", "nanami", "sora", "takumi", "hana"]
+## Compañeros de clase de Ren que aún no conoce (Acquaintance): salen en el
+## instituto por la mañana cuando tengan retrato, y hacen planes con el grupo.
+const CLASSMATES: Array[String] = ["kaito", "emi"]
+## Los que organizan planes y van a ellos (los de fuera solo van si alguien los trae).
+const PLANNERS: Array[String] = ["kenji", "yuna", "rika", "shiori", "akane", "kaito", "emi"]   # CAST + CLASSMATES
 
 ## Quién se conoce al empezar la partida. Yuna es nueva en el instituto: solo
 ## conoce a Kenji (y a Hana, del taekwondo). Los demás la van conociendo.
@@ -16,6 +21,8 @@ const KNOWN_AT_START := [
 	["kenji", "rika"], ["kenji", "shiori"], ["kenji", "akane"], ["kenji", "yuna"],
 	["rika", "shiori"], ["rika", "akane"], ["shiori", "akane"],
 	["akane", "daichi"], ["rika", "nanami"], ["shiori", "sora"], ["kenji", "takumi"], ["yuna", "hana"],
+	# Los compañeros de clase de Ren, Rika y Shiori (Kaito y Emi se conocen de la ESO).
+	["kaito", "rika"], ["kaito", "shiori"], ["emi", "rika"], ["emi", "shiori"], ["kaito", "emi"],
 ]
 
 # --- Planes sin Ren ------------------------------------------------------------------
@@ -135,3 +142,46 @@ const PEACE_NEWS: Array[String] = [
 	"%s y %s ya se vuelven a hablar. Menos mal, loco.",
 	"Buenas noticias: %s y %s han hecho las paces.",
 ]
+
+
+# --- Lo accesible que es cada uno y la fidelidad -------------------------------------
+
+## Umbrales de la ficha (`access`): `numero` = cuánto tiene que apreciar a Ren
+## (Lies.affinity: afecto + ½ confianza + 0,3 respeto − resentimiento − asco, más
+## el ánimo) para darle su número; `pareja` = lo que se suma a lo que piden una
+## cita y salir en serio (Romance) o empezar a salir con alguien (Bonds). Al
+## empezar cada partida se mueven al azar hasta ± GATE_JITTER.
+const DEFAULT_ACCESS := {"numero": 0.0, "pareja": 0.0}
+const GATE_JITTER := 5.0
+## Ánimo al pedirle el número (se suma a la puntuación).
+const NUMBER_MOOD := {"alegre": 5.0, "curioso": 3.0, "ansioso": -3.0, "triste": -5.0, "irritado": -10.0}
+## Si dice que no, Ren no puede volver a pedírselo hasta el día siguiente.
+const NUMBER_ASKED_FLAG := "numero_pedido:"
+
+## Fidelidad (ficha `identity.fidelity`):
+##   fiel    con pareja no acepta citas de nadie: tiene que romper antes.
+##   normal  solo acepta si ya iba a dejar a su pareja (la deja antes).
+##   infiel  se puede liar con alguien sin dejar a su pareja (y con Ren, a
+##           espaldas de la suya; y si sale con Ren, a espaldas de Ren).
+const FIDELITY_DEFAULT := "normal"
+## Un infiel con pareja se lía con alguien que conoce y le atrae si siente al menos
+## esto por esa persona (y ella algo parecido), con esta probabilidad cada noche.
+const AFFAIR_AFFECTION := 40.0
+const AFFAIR_ATTRACTION := 35.0
+const AFFAIR_CHANCE := 0.25
+## Cada noche, la pareja engañada se puede enterar.
+const AFFAIR_DISCOVER_CHANCE := 0.15
+## Al enterarse: lo que siente por quien le engaña y por con quien.
+const AFFAIR_COST := {"afecto": -25.0, "confianza": -35.0, "resentimiento": 30.0}
+const AFFAIR_THIRD_COST := {"afecto": -15.0, "resentimiento": 25.0}
+## Cuernos a Ren: alguien que lo sabe se lo cuenta (`%s` = la pareja de Ren, con quien).
+const AFFAIR_NEWS_REN: Array[String] = [
+	"Ren... No sé cómo decirte esto. He visto a %s con %s. Y no estaban hablando de clase.",
+	"Oye, tío. Lo de %s y %s... ¿Lo sabes? Pregúntale. Yo no he dicho nada.",
+]
+## Cotilleo de un lío entre otros (a Ren, si conoce a los dos).
+const AFFAIR_NEWS: Array[String] = [
+	"Movida: %s se ha liado con %s. Y su pareja se ha enterado.",
+	"¿Sabes lo de %s y %s? Cuernos, Ren. Cuernos.",
+]
+

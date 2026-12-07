@@ -16,7 +16,8 @@ extends RefCounted
 ## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
 ## Además (ver `cast`): quien ha quedado con otros sin Ren (NpcLife) está en el
 ## sitio del plan y no en el suyo; dos peleados no coinciden; y quien tiene
-## `from_day` en CharacterDB no sale antes de ese día.
+## `from_day` en CharacterDB no sale antes de ese día. Quien no tiene retrato todavía
+## no sale. `cast_when.<id>.weekdays` = solo de lunes a viernes.
 ## Mazmorras (hoy solo la grieta de Colinas: `dungeon_map` = mapa de
 ## src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
@@ -71,6 +72,9 @@ const ALL := {
 	"instituto": {
 		"name": "Instituto", "desc": "Donde estudian Ren, Rika y Shiori. Fuera de horario, el aula se queda vacía.",
 		"on_map": true, "pos": Vector2(0.50, 0.08), "safe": true,
+		# Los compañeros de clase nuevos, entre semana por la mañana (cuando tengan retrato).
+		"cast": ["kaito", "emi"],
+		"cast_when": {"kaito": {"slots": ["manana"], "weekdays": true}, "emi": {"slots": ["manana"], "weekdays": true}},
 		"sky_top": Color("1a1430"), "sky_bottom": Color("c08aa8"), "trees": true,
 	},
 	"parque": {
@@ -189,6 +193,8 @@ static func cast(id: String) -> Array:
 		if not when.has(c):
 			return true
 		var w: Dictionary = when[c]
+		if w.get("weekdays", false) and (GameState.day_number() - 1) % 7 >= 5:
+			return false
 		return GameState.day_number() >= int(w.get("from_day", 0)) and GameState.slot_id() in w.get("slots", [GameState.slot_id()]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s|%s|%d" % [id, str(GameState.date), GameState.time_slot])
@@ -201,8 +207,10 @@ static func cast(id: String) -> Array:
 	for c: String in fixed + all:
 		if out.size() >= capacity(id) and not c in fixed:
 			break
-		# Personajes que aún no salen (CharacterDB `from_day`: Yuna hasta que Ren la conoce).
-		if GameState.day_number() < int(CharacterDB.get_character(c).get("from_day", 0)):
+		# Personajes que aún no salen (CharacterDB `from_day`: Yuna hasta que Ren la
+		# conoce) o que aún no tienen retrato (los compañeros de clase nuevos).
+		if GameState.day_number() < int(CharacterDB.get_character(c).get("from_day", 0)) \
+				or not CharacterDB.has_portrait(c):
 			continue
 		# Dos peleados no están en el mismo sitio: se queda el primero.
 		if NpcLife.feuds_with_any(c, out):

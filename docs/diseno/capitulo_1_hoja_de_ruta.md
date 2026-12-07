@@ -424,6 +424,10 @@ Reglas para no perder el control con el tamaño:
 
 ## 5. Decisiones
 
+**[PENDIENTE] Nombres de los sitios en los diálogos**: hoy salen tal cual
+(«Vamos a Colinas»). Hay que decidir cómo se nombra cada uno («las Colinas»,
+«Parquesur»…) antes de tocar `LocationDB` y los textos. Lo decide el usuario.
+
 Tomadas por el usuario (26-11-2026):
 
 - **Escáner**: hace las dos cosas, *Analizar* y el pulso; sustituye al resonador.

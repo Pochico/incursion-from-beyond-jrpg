@@ -6,8 +6,10 @@ extends RefCounted
 ##
 ## - Pedir una cita (acción «date» del menú): el personaje acepta o no según lo que
 ##   siente por Ren, su ánimo, si el sitio le gusta (`citas.lugares` de su ficha) y
-##   si tiene pareja. Resultado → moment «cita_responde» con resultado =
-##   acepta | rompe | pareja | animo | gustos | afecto | no.
+##   si tiene pareja (y de lo fiel que es: Fidelity). Lo que pide sube con lo poco
+##   accesible que es (`Acquaintance.gate(id, "pareja")`). Resultado → moment
+##   «cita_pide» con resultado = acepta | rompe | lio | pareja | animo | gustos |
+##   afecto | no («lio» = acepta a espaldas de su pareja: solo los infieles).
 ## - Parejas: GameState.partners (id -> id, en los dos sentidos). Kenji y Yuna
 ##   empiezan juntos. Si uno de los dos siente por Ren bastante más que por su
 ##   pareja, acepta la cita y la deja («rompe»).
@@ -95,21 +97,28 @@ static func would_leave_partner(who: String) -> bool:
 
 
 ## Respuesta a una cita en `place`: "acepta", "rompe" (acepta y deja a su pareja),
-## o el motivo del no: "no" (adultos), "pareja", "animo", "gustos", "afecto".
+## "lio" (acepta sin dejarla: infiel), o el motivo del no: "no" (adultos),
+## "pareja", "animo", "gustos", "afecto".
+## Con pareja: el fiel dice que no siempre (tiene que romper antes, ver Bonds); el
+## normal, si no la va a dejar; el infiel, si le apetece, a escondidas.
 static func answer(who: String, place: String) -> String:
 	if CharacterDB.profile(who).get("identity", {}).get("generation", "joven") != "joven":
 		return "no"
 	var p := partner_of(who)
-	if p != "" and p != PROTAGONIST and not would_leave_partner(who):
+	var taken := p != "" and p != PROTAGONIST
+	if taken and (Fidelity.is_faithful(who) or (not Fidelity.is_unfaithful(who) and not would_leave_partner(who))):
 		return "pareja"
 	var s := _score(who, place)
-	if s >= ACCEPT_SCORE:
-		return "rompe" if p != "" and p != PROTAGONIST else "acepta"
+	var need := ACCEPT_SCORE + Acquaintance.gate(who, "pareja")
+	if s >= need:
+		if not taken:
+			return "acepta"
+		return "rompe" if would_leave_partner(who) else "lio"
 	var m := Social.mood(who)
 	var mood_part: float = MOOD_BONUS.get(m.id, 0.0) * m.intensity / 50.0
-	if mood_part < 0.0 and s - mood_part >= ACCEPT_SCORE:
+	if mood_part < 0.0 and s - mood_part >= need:
 		return "animo"
-	if place_taste(who, place) < 0.0 and s - place_taste(who, place) >= ACCEPT_SCORE:
+	if place_taste(who, place) < 0.0 and s - place_taste(who, place) >= need:
 		return "gustos"
 	return "afecto"
 
@@ -121,6 +130,8 @@ static func answer(who: String, place: String) -> String:
 static func start_date(who: String, place: String, result: String) -> void:
 	if result == "rompe":
 		break_up(who, partner_of(who), "por_ren", Social.present())
+	elif result == "lio":
+		Fidelity.start(who, PROTAGONIST)   # a espaldas de su pareja
 	var mine := ren_partner()
 	GameState.set_flag(PLACE_FLAG, place)
 	var id := GameState.record("date", PROTAGONIST, who, {"place": place, "result": "ok"}, Social.present())
@@ -181,7 +192,7 @@ static func can_be_partner(who: String) -> bool:
 	if (p != "" and p != PROTAGONIST) or dates_with(who) < 1:
 		return false
 	for dim: String in PARTNER_MIN:
-		if Social.value(who, PROTAGONIST, dim) < PARTNER_MIN[dim]:
+		if Social.value(who, PROTAGONIST, dim) < PARTNER_MIN[dim] + Acquaintance.gate(who, "pareja"):
 			return false
 	return true
 
@@ -199,7 +210,8 @@ static func become_partner(who: String) -> void:
 
 
 ## Rompen `a` y `b` (`a` deja a `b`). `why`: por_ren (uno deja al otro por Ren),
-## descuido, infiel, frio (dejan a Ren) o ren_deja. `witnesses`: además de ellos.
+## descuido, infiel, frio (dejan a Ren), ren_deja, o entre otros celos, desgaste,
+## por_otra, cuernos (Fidelity). `witnesses`: además de ellos.
 static func break_up(a: String, b: String, why: String, witnesses: Array = []) -> void:
 	GameState.partners.erase(a)
 	GameState.partners.erase(b)

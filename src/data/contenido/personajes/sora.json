@@ -7,6 +7,7 @@
 		"gender": "hombre",
 		"generation": "joven",
 		"attracted_to": ["mujer", "hombre"],
+		"fidelity": "fiel",
 		"tagline": "Club de lectura de Egaleo",
 		"role": "Universitario del club de lectura de la biblioteca de Egaleo. Tranquilo, amable y un pelín pedante."
 	},
@@ -24,6 +25,7 @@
 	},
 	"likes": ["libros viejos", "historia de Madrid", "el silencio"],
 	"dislikes": ["el ruido", "las prisas", "la gente que no escucha"],
+	"access": {"numero": 10, "pareja": 15},
 	"likes_in_people": {"curiosidad": 2, "empatia": 1, "impulsividad": -1},
 
 	"mood": {

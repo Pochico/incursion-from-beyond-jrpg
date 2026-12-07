@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "kaito",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "hombre",
+		"generation": "joven",
+		"attracted_to": ["mujer"],
+		"fidelity": "fiel",
+		"tagline": "Compañero de clase · delegado",
+		"role": "Compañero de clase de Ren, Rika y Shiori, y delegado desde primero. Nada en el club de Leganés y entrena antes de clase. Serio, ordenado y competitivo; educado con todos, pero no regala su tiempo ni su confianza. Conoce a Emi desde la ESO."
+	},
+
+	"traits": {
+		"extroversion": 35,
+		"humor": 30,
+		"impulsividad": 15,
+		"empatia": 55,
+		"orgullo": 75,
+		"paciencia": 45,
+		"sensibilidad": 40,
+		"franqueza": 70,
+		"curiosidad": 45
+	},
+	"values": {"esfuerzo": 90, "lealtad": 85, "orden": 75, "palabra": 80},
+	"likes": ["nadar", "el deporte", "los horarios", "estudiar en la biblioteca", "comer bien"],
+	"dislikes": ["llegar tarde", "el ruido", "la gente que no cumple"],
+	"fears": ["quedarse atrás", "decepcionar a su padre"],
+	"access": {"numero": 15, "pareja": 20},
+	"likes_in_people": {"paciencia": 2, "franqueza": 1, "impulsividad": -2, "orgullo": -1},
+	"speech": {"register": "correcto, de usted con los profes y casi con todos", "style": "frases cortas y al grano; corta si le hacen perder el tiempo", "swearing": "casi nunca"},
+	"nuances": ["Si le das tu palabra y no la cumples, no se le olvida.", "Se le escapa una sonrisa cuando alguien le gana en algo, aunque luego entrene el doble.", "Con Emi se relaja: es la única que le hace reír en clase."],
+
+	"mood": {
+		"weights": {"tranquilo": 45, "alegre": 15, "curioso": 10, "irritado": 15, "ansioso": 10, "triste": 5},
+		"initial": {"id": "tranquilo", "intensity": 40}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"default": {"afecto": 0}, "irritado": {"afecto": -2, "resentimiento": 1}},
+			"desenfadado": {"respeto": -1},
+			"cariñoso": {"afecto": 1, "confianza": 1},
+			"franco": {"respeto": 2, "confianza": 2},
+			"cortante": {"default": {"respeto": 1, "afecto": -1}, "irritado": {"afecto": -3, "resentimiento": 2}},
+			"sarcástico": {"afecto": -2, "resentimiento": 1},
+			"provocador": {"default": {"resentimiento": 2, "respeto": -1}, "alegre": {"respeto": 1}},
+			"reservado": {"respeto": 1},
+			"dominante": {"respeto": -2, "resentimiento": 2},
+			"curioso": {"afecto": 1, "respeto": 1}
+		}
+	},
+
+	"relationships": {
+		"ren": {"afecto": 5, "confianza": 0, "respeto": 15},
+		"emi": {"afecto": 40, "confianza": 45, "respeto": 30},
+		"rika": {"afecto": 5, "confianza": 5, "respeto": 10},
+		"shiori": {"afecto": 15, "confianza": 15, "respeto": 35}
+	},
+
+	"citas": {"lugares": {"campus": 10, "plaza": 10, "parque": 5, "galeria": -5, "cloacas": -10}}
+}

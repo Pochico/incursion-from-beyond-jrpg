@@ -7,6 +7,7 @@
 		"gender": "mujer",
 		"generation": "joven",
 		"attracted_to": ["hombre", "mujer"],
+		"fidelity": "infiel",
 		"tagline": "Amiga de Rika · tienda de Parquesur",
 		"role": "Trabaja los findes en una tienda de ropa de Parquesur. Amiga de Rika desde la ESO. Cotilla, divertida y un poco liante."
 	},
@@ -24,6 +25,7 @@
 	},
 	"likes": ["moda", "cotilleos", "planes improvisados"],
 	"dislikes": ["la gente sosa", "que la dejen en visto"],
+	"access": {"numero": -5, "pareja": 0},
 	"likes_in_people": {"extroversion": 2, "humor": 1, "orgullo": -1},
 
 	"mood": {

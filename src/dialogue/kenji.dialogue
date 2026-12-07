@@ -929,3 +929,13 @@ Kenji: Ja.
 	Kenji: ...Déjalo. Ya hablaremos.
 	$> Story.change("kenji", "atraccion", 1)
 => END
+
+# --- Se entera de un lío de Ren con su pareja (Fidelity) ----------------------------
+
+~ kenji_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_kenji
+Kenji: Lo sé, Ren. Lo tuyo con {{Story.flag_name("pillado_lio_kenji")}}.
+$> Story.set_flag("pillado_lio_kenji", false)
+Kenji: Eres mi mejor amigo, loco. Mi mejor amigo.
+Kenji: Ahora no puedo hablar contigo.
+=> END

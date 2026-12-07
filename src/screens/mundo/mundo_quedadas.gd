@@ -92,7 +92,7 @@ func run_date(id: String, place: String) -> void:
 	world._fade_cast(false, 0.25)
 	world._show_hud(false)
 	var answer := Romance.answer(id, place)
-	var accepted := answer in ["acepta", "rompe"]
+	var accepted := answer in ["acepta", "rompe", "lio"]
 	if accepted:
 		Romance.start_date(id, place, answer)
 	else:

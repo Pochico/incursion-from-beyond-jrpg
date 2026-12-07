@@ -68,7 +68,7 @@ Yuna: ¿Pero cómo va a contar un Chocopolvo a tu edad? Toma anda, te he guardad
 Kenji: ¿Lo ves, Ren? Por esto me voy a casar con ella.
 Kenji: Ay, que no os conocéis. Ren, Yuna. Yuna, Ren.
 Kenji: Mi mejor amigo desde los seis años. Ya te he hablado de él.
-$> Story.befriend("yuna")
+$> Story.introduce("yuna")
 Yuna: Mil veces. Encantada, Ren.
 Yuna: Este no ha parado en todo el finde con que no le contestabas.
 - Kenji no exageres,que si me escribes 90 veces tampoco voy a contestar a todas. [#franco, #bromista, #alude=kenji]

@@ -718,3 +718,24 @@ Yuna: Anoche me preguntó si me gustabas. Así, a bocajarro. En mitad de la cena
 	$> Story.change("yuna", "afecto", -1)
 	$> Story.change("kenji", "afecto", 1)
 => END
+
+# --- Su número (Kenji os presenta el día 8, pero el número hay que pedirlo) ---------
+
+~ yuna_amistad
+Ren: Oye, ¿me pasas tu número? Para no tener que hablar siempre a través de Kenji.
+Yuna: (Sonríe un poco.) Vale. Así le pregunto a alguien que no sea él si está bien.
+Yuna te lo apunta ella misma. En el nombre pone «Yuna 🥋».
+$> Story.change("yuna", "confianza", 2)
+=> END
+
+~ yuna_numero_no
+Ren: Oye, ¿me pasas tu número?
+Yuna: Prefiero que no, Ren. Si hace falta algo, se lo dices a Kenji.
+=> END
+
+~ yuna_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_yuna
+Yuna: Ya sé lo tuyo con {{Story.flag_name("pillado_lio_yuna")}}.
+$> Story.set_flag("pillado_lio_yuna", false)
+Yuna: No me hables. Hoy no.
+=> END

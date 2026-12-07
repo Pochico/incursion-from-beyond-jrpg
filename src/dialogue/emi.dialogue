@@ -1,0 +1,129 @@
+# EMI — compañera de clase de Ren. Juega y hace directos de noche; en clase, medio dormida. Lanzada.
+# Ficha: src/data/contenido/personajes/emi.json (infiel: puede liarse con Ren a espaldas de su pareja).
+
+# =====================================================================================
+# CONOCERLA — hasta que Ren tiene su número (Acquaintance; los lanza el menú)
+# =====================================================================================
+
+~ emi_presentacion
+Una chica con la capucha puesta y los cascos al cuello. Tiene la cabeza apoyada en la mesa.
+Ren: Hola. Soy Ren.
+Emi: (Abre un ojo.) Hola, Ren. Emi. Ayer estuve en directo hasta las cuatro.
+- ¿De qué juegas? [#curioso]
+	Emi: De todo. Ahora de uno de zombis. Me matan mucho, a la gente le encanta.
+- Se nota. [#sarcástico]
+	Emi: (Se ríe.) Uy, tiene gracia el nuevo.
+	Emi: No soy nueva. Tú tampoco. Ya me entiendes.
+- Encantado. [#reservado]
+	Emi: Igual. Despiértame si viene la profe.
+=> END
+
+~ emi_charla
+%
+	Emi: Ren. ¿Tienes un chicle? ¿No? Vale.
+%
+	Emi: Anoche tuve cuarenta personas viéndome. Cuarenta. Récord.
+	Ren: Enhorabuena.
+	Emi: Gracias. Ninguna era mi madre, por suerte.
+%
+	Emi: Kaito ya me ha echado la bronca por llegar tarde. Me la sé de memoria.
+%
+	Emi: Qué sueño tengo, loco.
+=> END
+
+~ emi_amistad
+Ren: Oye, ¿me das tu número?
+Emi: Obvio. Dame el móvil.
+Emi te lo quita, se apunta ella misma y se hace un selfi para la foto de contacto.
+Emi: Si te aburres de noche, estoy en directo. Si no, también.
+$> Story.change("emi", "afecto", 1)
+=> END
+
+~ emi_numero_no
+Ren: Oye, ¿me das tu número?
+Emi: Hoy no, Ren. No estoy para nadie.
+Emi: Otro día, ¿vale?
+=> END
+
+# =====================================================================================
+# CHARLAS (ya con su número)
+# =====================================================================================
+
+~ emi_hablar
+# cuando: hablar
+%
+	Emi: ¿Te vienes un día a las recreativas? Allí no hay chat que me insulte.
+	- Vale. [#desenfadado]
+		Emi: Guay. Tú pagas la primera.
+	- No soy de recreativas. [#franco]
+		Emi: Eso es porque nunca has ido conmigo.
+%
+	Emi: Kaito no me deja copiar. Y luego dice que somos amigos.
+	- Normal. [#franco]
+		Emi: Traidor.
+	- Te dejo yo. [#cariñoso]
+		Emi: Ves, tú sí que vales.
+		$> Story.change("emi", "afecto", 2)
+%
+	Emi: Ayer me escribieron en el directo que si tenía novio. Les dije que depende del día.
+=> END
+
+~ emi_ligar
+# cuando: ligar
+Emi: (Se baja la capucha y te mira.) ¿Estás ligando conmigo, Ren?
+Emi: Vale. Sigue, que no lo haces mal.
+=> END
+
+~ emi_cita_acepta
+# cuando: cita_pide, resultado = acepta|rompe
+Emi: ¿Una cita? Venga. {{Story.date_place()}}. Si me aburro me voy, que lo sepas.
+=> END
+
+~ emi_cita_lio
+# cuando: cita_pide, resultado = lio
+Emi: (Mira alrededor.) Vale. Pero no se lo digas a nadie.
+Emi: Ya sabes por qué. {{Story.date_place()}}.
+=> END
+
+~ emi_cita_no
+# cuando: cita_pide, resultado = pareja|animo|afecto
+Emi: Hoy no, Ren. Otro día.
+=> END
+
+~ emi_cita_gustos
+# cuando: cita_pide, resultado = gustos
+Emi: ¿{{Story.date_place()}}? Qué aburrimiento. Otro sitio y hablamos.
+=> END
+
+~ emi_cita
+# cuando: cita
+Emi llega veinte minutos tarde, con los cascos puestos y un batido en cada mano.
+Emi: Uno es para ti. Creo. No me acuerdo de cuál he bebido.
+Pasáis la tarde dando vueltas por {{Story.date_place()}}. Emi no para de hablar de juegos y de gente del chat.
+- Me lo estoy pasando bien. [#franco]
+	Emi: Ya. Yo también. Qué raro.
+	$> Story.change("emi", "afecto", 2)
+- ¿Siempre hablas tanto? [#sarcástico]
+	Emi: Solo cuando me caes bien.
+=> END
+
+~ emi_hablar_cuernos
+# cuando: hablar, flag cuernos_emi
+Ren: Me han contado lo tuyo con {{Story.flag_name("cuernos_emi")}}.
+$> Story.set_flag("cuernos_emi", false)
+Emi: (Se queda callada un momento.) Vale. Sí.
+Emi: No sé qué quieres que te diga, Ren. Pasó.
+- Lo dejamos. [#cortante]
+	$> Story.break_up_with("emi")
+	Emi: Vale. Lo entiendo.
+- Que no se repita. [#franco]
+	Emi: Vale.
+	$> Story.change("emi", "confianza", 3)
+=> END
+
+~ emi_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_emi
+Emi: Así que tú y {{Story.flag_name("pillado_lio_emi")}}. Muy bien, Ren.
+$> Story.set_flag("pillado_lio_emi", false)
+Emi: No me esperaba esto de ti.
+=> END

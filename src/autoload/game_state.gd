@@ -137,6 +137,11 @@ var start_date: Dictionary = START_DATE.duplicate()
 var npc_known: Dictionary = {}
 var outings: Array = []
 var feuds: Dictionary = {}
+## Lo accesible que es cada uno en esta partida (Acquaintance.gate): id ->
+## {numero, pareja}, la ficha `access` movida un poco al azar al empezar.
+var gates: Dictionary = {}
+## Líos a espaldas de una pareja (Fidelity): [{who, with, partner, day}].
+var affairs: Array = []
 
 
 func _ready() -> void:
@@ -181,6 +186,8 @@ func new_game() -> void:
 	npc_known = NpcLife.initial_known()
 	outings = []
 	feuds = {}
+	gates = {}
+	affairs = []
 	intro_done = false
 	story_step = ChapterDB.FIRST_STEP
 	_reset_incursion()
@@ -532,6 +539,7 @@ func save_game() -> void:
 		"acquaintance": acquaintance,
 		"start_date": start_date,
 		"npc_known": npc_known, "outings": outings, "feuds": feuds,
+		"gates": gates, "affairs": affairs,
 	}
 	var f := FileAccess.open(save_path(), FileAccess.WRITE)
 	if f == null:
@@ -610,6 +618,10 @@ func load_game(slot: int = 0) -> bool:
 	for o: Dictionary in outings:
 		o.day = int(o.day)
 	feuds = data.get("feuds", {})
+	gates = data.get("gates", {})
+	affairs = data.get("affairs", [])
+	for a: Dictionary in affairs:
+		a.day = int(a.day)
 	if int(data.get("version", 1)) < 2:
 		_migrate_v1()
 	changed.emit()

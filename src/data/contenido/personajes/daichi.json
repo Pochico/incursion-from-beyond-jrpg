@@ -7,6 +7,7 @@
 		"gender": "hombre",
 		"generation": "joven",
 		"attracted_to": ["mujer"],
+		"fidelity": "normal",
 		"tagline": "Batería de la banda de Akane",
 		"role": "Toca la batería en la banda de Akane. Vive a medias entre Leganés y Fuenlabrada, donde está su novia. Bonachón, despistado y siempre llega tarde."
 	},
@@ -24,6 +25,7 @@
 	},
 	"likes": ["la batería", "el metal", "comer bien"],
 	"dislikes": ["madrugar", "las prisas"],
+	"access": {"numero": 0, "pareja": 5},
 	"likes_in_people": {"humor": 2, "paciencia": 1},
 
 	"mood": {

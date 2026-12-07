@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dq3ysdjes4mwp"
+path="res://.godot/imported/kaito.dialogue-eb4b0d378e978b3d0332a391c3872148.tres"
+
+[deps]
+
+source_file="res://src/dialogue/kaito.dialogue"
+dest_files=["res://.godot/imported/kaito.dialogue-eb4b0d378e978b3d0332a391c3872148.tres"]
+
+[params]
+
+defaults=true

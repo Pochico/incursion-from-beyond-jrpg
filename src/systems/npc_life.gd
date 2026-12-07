@@ -28,10 +28,11 @@ static var _rng := RandomNumberGenerator.new()
 
 # --- Quién ---------------------------------------------------------------------------
 
-## Todos los que entran en esta vida: los del grupo y los amigos de sus amigos.
+## Todos los que entran en esta vida: los del grupo, los compañeros de clase y los
+## amigos de sus amigos.
 static func cast() -> Array[String]:
 	var out: Array[String] = []
-	out.assign(LifeDB.CAST + LifeDB.OFFSCREEN)
+	out.assign(LifeDB.PLANNERS + LifeDB.OFFSCREEN)
 	return out
 
 
@@ -247,7 +248,7 @@ static func _random_outing(day: int, slots: Array[String]) -> void:
 	if options.is_empty():
 		return
 	var slot: String = options[_rng.randi_range(0, options.size() - 1)]
-	var free := LifeDB.CAST.filter(func(w: String) -> bool: return not _busy(w, day, slot))
+	var free := LifeDB.PLANNERS.filter(func(w: String) -> bool: return not _busy(w, day, slot))
 	if free.is_empty():
 		return
 	var host: String = _weighted(free, func(w: String) -> float:
@@ -255,7 +256,7 @@ static func _random_outing(day: int, slots: Array[String]) -> void:
 	var group: Array[String] = [host]
 	var size := _rng.randi_range(LifeDB.GROUP_SIZE.x, LifeDB.GROUP_SIZE.y)
 	var pool := acquaintances(host).filter(func(w: String) -> bool:
-		return w in LifeDB.CAST and not _busy(w, day, slot))
+		return w in LifeDB.PLANNERS and not _busy(w, day, slot))
 	while group.size() < size and not pool.is_empty():
 		var pick: String = _weighted(pool, func(w: String) -> float:
 			return maxf(0.5, 1.0 + Social.value(host, w, "afecto") / 20.0))
@@ -424,7 +425,7 @@ static func _gossip(n: Dictionary) -> void:
 	if Acquaintance.is_stranger(n.a) or Acquaintance.is_stranger(n.b):
 		return
 	var teller := ""
-	for id: String in LifeDB.CAST:
+	for id: String in LifeDB.PLANNERS:
 		if id != n.a and id != n.b and _can_tell(id) and (knows(id, n.a) or knows(id, n.b)):
 			teller = id
 			break
@@ -440,7 +441,7 @@ static func _teller(who: Array) -> String:
 
 
 static func _can_tell(who: String) -> bool:
-	return who in LifeDB.CAST and Acquaintance.is_friend(who)
+	return who in LifeDB.PLANNERS and Acquaintance.is_friend(who)
 
 
 static func _names(ids: Array) -> String:

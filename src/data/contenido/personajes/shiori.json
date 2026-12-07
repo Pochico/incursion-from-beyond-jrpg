@@ -7,6 +7,7 @@
 		"gender": "mujer",
 		"generation": "joven",
 		"attracted_to": ["hombre"],
+		"fidelity": "fiel",
 		"tagline": "Compañera de clase",
 		"role": "Compañera de clase de Ren y Rika. Lectora obsesiva de leyendas urbanas y libros viejos. Seca, precisa y mucho más curiosa de lo que deja ver."
 	},
@@ -31,6 +32,7 @@
 	"likes": ["libros viejos y de segunda mano", "leyendas urbanas", "el silencio", "las preguntas bien hechas", "té"],
 	"dislikes": ["que la interrumpan", "los halagos vacíos", "que le pidan los apuntes", "que se rían de lo que no entienden"],
 	"fears": ["que nadie la crea", "olvidar lo que ha visto"],
+	"access": {"numero": 10, "pareja": 15},
 	"likes_in_people": {"curiosidad": 2, "franqueza": 1, "impulsividad": -1},
 	"speech": {
 		"register": "cuidado, casi formal",

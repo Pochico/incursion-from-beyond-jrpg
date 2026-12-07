@@ -199,7 +199,7 @@ func _rows() -> Array:
 		"contacts":
 			return Acquaintance.friends(CharacterDB.CONTACTS)
 		"relations":
-			return Acquaintance.friends(CharacterDB.RELATIONS)
+			return Acquaintance.known(CharacterDB.RELATIONS)   # conocidos, tengan o no su número
 		"messages":
 			return Acquaintance.friends(GameState.conversations())
 		"inventory":
@@ -798,7 +798,8 @@ func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 	# La caja es más alta que ancha: se recorta la cara a esa proporción.
 	var face := CharacterDB.face_region(id)
 	var src := Rect2(face.position + Vector2(face.size.x * 0.0833, 0), Vector2(face.size.x * 0.8333, face.size.y))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
 	var x := r.position.x + 104
 	_row_title(c, Vector2(x, r.position.y + 36), CharacterDB.display_name(id), selected, 300)
 	var gear := CharacterDB.gear(id)
@@ -826,7 +827,8 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	UIStyle.draw_outline(c, shape, Color(UIStyle.WHITE, 0.7), 1.5)
 	var face := CharacterDB.face_region(id)
 	var src := Rect2(face.position + Vector2(face.size.x * 0.0833, 0), Vector2(face.size.x * 0.8333, face.size.y))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
 	var x := r.position.x + 104
 	# Tramo de la relación (píldora de su color) y ánimo de hoy.
 	var tier := Social.tier(id, CharacterDB.PROTAGONIST)
@@ -922,7 +924,8 @@ func _draw_chat() -> void:
 
 func _mini_face(c: Control, pos: Vector2, id: String) -> void:
 	var box := Rect2(pos, Vector2(36, 36))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box, CharacterDB.face_region(id))
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box, CharacterDB.face_region(id))
 	c.draw_rect(box, Color(UIStyle.WHITE, 0.6), false, 1.0)
 
 

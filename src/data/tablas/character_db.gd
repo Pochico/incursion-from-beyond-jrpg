@@ -122,6 +122,23 @@ const ALL := {
 	"sora": {"name": "Sora", "color": Color("8fd3ff"), "offscreen": true},
 	"takumi": {"name": "Takumi", "color": Color("ffd75e"), "offscreen": true},
 	"hana": {"name": "Hana", "color": Color("9be38f"), "offscreen": true},
+	# Compañeros de clase de Ren (LifeDB.CLASSMATES). Ren no los conoce al principio
+	# (Acquaintance). Salen en el instituto por la mañana en cuanto exista su
+	# retrato (el usuario los genera); mientras, solo en los planes sin Ren.
+	"kaito": {
+		"name": "Kaito", "color": Color("6fa8ff"),
+		"stranger_name": "Compañero de clase",
+		"portrait": "res://assets/characters/kaito.png",
+		"scene": {"height": 790.0},
+		# Personalidad: src/data/contenido/personajes/kaito.json
+	},
+	"emi": {
+		"name": "Emi", "color": Color("ffb35c"),
+		"stranger_name": "Compañera de clase",
+		"portrait": "res://assets/characters/emi.png",
+		"scene": {"height": 760.0},
+		# Personalidad: src/data/contenido/personajes/emi.json
+	},
 	# La profesora de la clase de Ren (aún sin nombre).
 	"profesora": {
 		"name": "Profesora", "color": Color("e9dcc0"),
@@ -328,9 +345,9 @@ const ALL := {
 ## Compañeros que pueden unirse al grupo en combate.
 const COMPANIONS: Array[String] = ["kenji", "shiori", "akane", "rika", "yuna"]
 ## Agenda del móvil (a quién puede escribir Ren).
-const CONTACTS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "madre_ren"]
+const CONTACTS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "kaito", "emi", "madre_ren"]
 ## Personajes de la app Relaciones del móvil.
-const RELATIONS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "madre_ren", "madre_kenji"]
+const RELATIONS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "kaito", "emi", "madre_ren", "madre_kenji"]
 
 
 const PROFILE_DIR := "res://src/data/contenido/personajes/"
@@ -475,8 +492,8 @@ static func portrait(id: String, face: String = "") -> Texture2D:
 	if path == "":
 		path = get_character(id).get("portrait", "")
 	if not _portraits.has(path):
-		if path == "":
-			_portraits[path] = null
+		if path == "" or not ResourceLoader.exists(path):
+			_portraits[path] = null   # sin retrato todavía (los compañeros de clase nuevos)
 		elif ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_portraits[path] = ResourceLoader.load_threaded_get(path)   # ver preload_faces
 		else:
@@ -490,6 +507,12 @@ static func preload_faces(id: String) -> void:
 	for path: String in get_character(id).get("faces", {}).values():
 		if not _portraits.has(path) and not ResourceLoader.has_cached(path):
 			ResourceLoader.load_threaded_request(path)
+
+
+## ¿Tiene `id` retrato (el archivo existe)? Quien no lo tiene no sale en los sitios.
+static func has_portrait(id: String) -> bool:
+	var path: String = get_character(id).get("portrait", "")
+	return path != "" and ResourceLoader.exists(path)
 
 
 ## ¿Tiene `id` retrato para el gesto `face`?

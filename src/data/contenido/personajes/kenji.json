@@ -7,6 +7,7 @@
 		"gender": "hombre",
 		"generation": "joven",
 		"attracted_to": ["mujer"],
+		"fidelity": "fiel",
 		"tagline": "Mejor amigo · otra clase",
 		"role": "Mejor amigo de Ren desde siempre, de otra clase. Músico: graba bases de noche y toca el bajo. Bromista y cálido; lleva peor de lo que aparenta que no le tomen en serio. Sale con Yuna."
 	},
@@ -31,6 +32,7 @@
 	"likes": ["música y vinilos", "café de cafetera italiana", "videojuegos de lucha", "que le escuchen de verdad", "comer gratis"],
 	"dislikes": ["que no le tomen en serio", "que le den largas", "las discusiones entre amigos", "el silencio incómodo"],
 	"fears": ["que no le salga nunca un tema bueno", "que sus amigos se alejen"],
+	"access": {"numero": 0, "pareja": 5},
 	"likes_in_people": {"humor": 2, "empatia": 1, "orgullo": -1},
 	"speech": {
 		"register": "coloquial de España",

@@ -7,6 +7,7 @@
 		"gender": "hombre",
 		"generation": "joven",
 		"attracted_to": ["mujer"],
+		"fidelity": "infiel",
 		"tagline": "Rapea sobre las bases de Kenji",
 		"role": "Rapea sobre las bases de Kenji en el estudio de un colega. Chulo, gracioso y con mucha cara."
 	},
@@ -24,6 +25,7 @@
 	},
 	"likes": ["el rap", "las zapatillas", "que le escuchen"],
 	"dislikes": ["que le corten", "la gente estirada"],
+	"access": {"numero": -5, "pareja": 0},
 	"likes_in_people": {"humor": 2, "extroversion": 1, "franqueza": -1},
 
 	"mood": {

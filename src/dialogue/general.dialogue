@@ -211,6 +211,18 @@ Ren: ¿Me das tu número?
 {{Story.speaker}}: Sí, claro. Apunta.
 => END
 
+~ conocido_numero_no
+Ren: ¿Me das tu número?
+%
+	{{Story.speaker}}: Mejor no. No te lo tomes a mal.
+%
+	{{Story.speaker}}: Eh... Otro día, ¿vale?
+=> END
+
+~ conocido_numero_ya
+{{Story.speaker}}: Ya te he dicho que hoy no, Ren.
+=> END
+
 ~ generico_tras_incursion
 # cuando: tras_incursion
 {{Story.speaker}}: ¿Qué... qué era eso?
@@ -226,7 +238,7 @@ Ren: No lo sé.
 => END
 
 ~ generico_cita_si
-# cuando: cita_pide, resultado = acepta|rompe
+# cuando: cita_pide, resultado = acepta|rompe|lio
 {{Story.speaker}}: Vale. Nos vemos en {{Story.date_place()}}.
 => END
 

@@ -681,7 +681,7 @@ func _on_action_chosen(id: String, action: String) -> void:
 	if action == "examine":
 		GameState.record("examine", CharacterDB.PROTAGONIST, id)
 		await _conversation.play(Story.cue("examinar_" + id), "")
-	elif not Acquaintance.is_friend(id):
+	elif not Acquaintance.is_friend(id) and (action == "befriend" or Acquaintance.short_talk(id)):
 		await _talk_to_acquaintance(id, action)
 	elif action == "talk" and StoryBeats.check("talk", id, _cast(GameState.location_id)) != "":
 		Social.begin_interaction(id, action, true)
@@ -713,17 +713,21 @@ func _on_action_chosen(id: String, action: String) -> void:
 
 
 ## Charla con alguien que aún no es amigo de Ren (Acquaintance): presentarse, una
-## charla corta o pedirle el número. Sin cue escrito, una línea genérica.
+## charla corta o pedirle el número (que puede negarle). Sin cue escrito, una
+## línea genérica.
 func _talk_to_acquaintance(id: String, action: String) -> void:
 	var was := Acquaintance.state(id)
-	var cue := Acquaintance.cue_for(id, action)
+	var answer := ""
+	if action == "befriend" and was == Acquaintance.INTRODUCED:
+		answer = Acquaintance.ask_number(id)
+	var cue := Acquaintance.cue_for(id, action, answer if answer != "" else "si")
 	if Story.has_cue(cue):
 		await _conversation.play(Story.cue(cue), id)
 	else:
 		await _conversation.play(Story.cue("conocido_" + cue.trim_prefix(id + "_")), id)
 	if was == Acquaintance.STRANGER:
 		Acquaintance.introduce(id)
-	elif action == "befriend":
+	elif answer == "si":
 		Acquaintance.befriend(id)
 		Toast.show_in(self, "%s ya está en tus contactos" % CharacterDB.display_name(id), UIStyle.LIME, 3.0, 170.0)
 	_spawn_cast()   # su nombre en la etiqueta

@@ -299,12 +299,33 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 
 [PROPUESTA] con valores provisionales (`LifeDB`), pedida por el usuario: que hagan planes sin Ren, conozcan a gente que él no conoce y forjen relaciones entre ellos según cómo habla cada uno. Lógica en `src/systems/npc_life.gd`; detalle técnico en «La vida de los demás sin Ren» de `docs/arquitectura.md`.
 
-- **Fichas**: `identity.attracted_to` (a quién le atrae: `hombre`/`mujer`; Rika, Yuna y Akane, los dos; Kenji, mujeres; Shiori, hombres [provisional, a decidir por el usuario]), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
+- **Fichas**: `identity.attracted_to` (a quién le atrae: `hombre`/`mujer`; Rika y Akane, los dos; Yuna, solo hombres; Kenji, mujeres; Shiori, hombres), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
 - **Amigos de fuera del grupo** (no salen por el mapa ni Ren los conoce): Daichi (batería de Akane), Nanami (amiga de Rika), Sora (club de lectura de Shiori), Takumi (rapea con Kenji) y Hana (taekwondo con Yuna). Tienen ficha completa y pueden hacerse amigos, pelearse o salir con alguien del grupo.
 - **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si alguien les atrae y ya se quieren, chispa.
 - **Peleas**: con mucho resentimiento o afecto negativo dejan de coincidir en los sitios y en los planes (también en los de Ren) hasta que se les pasa.
 - **Líneas con estilo en los diálogos**: `Shiori: Pues léelo. [#cortante, #alude=rika]` hace reaccionar a los presentes hacia Shiori (a Rika del todo).
 - **Rupturas «por_otra»**: quien se cuelga de otra persona casi tanto como de su pareja la deja (Yuna por Akane, por ejemplo).
+
+## Números, accesibilidad y fidelidad
+
+[DEFINIDO por el usuario, valores PROPUESTA] Que te presenten a alguien no es tener su número: sale en Relaciones, no en Contactos. Se le pide y puede negarlo si no le caes bien o si es poco accesible. Cada uno pide más o menos para hacerse amigo o salir con alguien (con algo de azar por partida). Con pareja: el **fiel** no acepta (tiene que romper antes); el **normal** la deja antes; el **infiel** se lía a escondidas, también con Ren o a espaldas de Ren. Detalle en «Números, accesibilidad y fidelidad» de `docs/arquitectura.md`.
+
+| Personaje | Fidelidad | Número (`access.numero`) | Pareja (`access.pareja`) |
+|---|---|---|---|
+| Kenji | fiel | 0 | 5 |
+| Yuna | normal | 5 | 10 |
+| Rika | infiel | −5 | 0 |
+| Shiori | fiel | 10 | 15 |
+| Akane | normal | 12 | 10 |
+| Kaito (clase) | fiel | 15 | 20 |
+| Emi (clase) | infiel | −10 | 5 |
+| Daichi | normal | 0 | 5 |
+| Nanami | infiel | −5 | 0 |
+| Sora | fiel | 10 | 15 |
+| Takumi | infiel | −5 | 0 |
+| Hana | fiel | 8 | 12 |
+
+A quién le atrae cada uno [DEFINIDO]: Rika y Akane, chicos y chicas; Yuna, solo chicos; Kenji, chicas; Shiori, chicos.
 
 ## Escenas de confianza
 

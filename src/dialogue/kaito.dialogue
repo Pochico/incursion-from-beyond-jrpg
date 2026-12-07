@@ -1,0 +1,88 @@
+# KAITO — compañero de clase de Ren, delegado. Nada en el club de Leganés. Serio y competitivo.
+# Ficha: src/data/contenido/personajes/kaito.json (cuesta que te dé el número: `access`).
+
+# =====================================================================================
+# CONOCERLE — hasta que Ren tiene su número (Acquaintance; los lanza el menú)
+# =====================================================================================
+
+~ kaito_presentacion
+Un chico alto con el pelo todavía mojado de la piscina. Está pasando apuntes a limpio.
+Ren: Hola. Soy Ren.
+Kaito: Ya. Te sientas detrás de Rika. Kaito.
+- ¿Eres el delegado? [#curioso]
+	Kaito: Desde primero. Nadie más se presenta.
+- Tienes el pelo mojado. [#bromista]
+	Kaito: Entreno a las siete. Natación.
+	Kaito: No me mires así. Alguien tiene que madrugar en esta clase.
+- Encantado. [#reservado]
+	Kaito: Igualmente.
+=> END
+
+~ kaito_charla
+%
+	Kaito: ¿Necesitas algo?
+	Ren: No, nada.
+	Kaito: Vale.
+%
+	Kaito: Mañana hay que entregar lo de Filosofía. Por si no lo sabías.
+	Ren: No lo sabía.
+	Kaito: Ya.
+%
+	Kaito está repasando tiempos de natación en el móvil. Levanta la vista un segundo.
+	Kaito: Ey.
+%
+	Kaito: Emi se ha vuelto a dormir en Historia. Si la ves, despiértala tú, que a mí ya no me hace caso.
+=> END
+
+~ kaito_amistad
+Ren: Oye, ¿me pasas tu número?
+Kaito: Para el grupo de clase, ¿no?
+- Y para hablar, si eso. [#franco]
+	Kaito: Vale. Pero contesto tarde. Entreno.
+- Para copiarte los deberes. [#bromista]
+	Kaito: (Casi se ríe.) Eso no. Lo otro, sí.
+Kaito te deja el móvil abierto en la pantalla de contactos y espera a que apuntes.
+$> Story.change("kaito", "afecto", 2)
+=> END
+
+~ kaito_numero_no
+Ren: Oye, ¿me pasas tu número?
+Kaito: Mejor no. Nos vemos en clase, ¿no?
+Kaito: No es nada contigo. No se lo doy a cualquiera.
+=> END
+
+# =====================================================================================
+# CHARLAS (ya con su número)
+# =====================================================================================
+
+~ kaito_hablar
+# cuando: hablar
+%
+	Kaito: ¿Has hecho lo de Matemáticas? Yo me he atascado en el último.
+	- Te lo enseño. [#cariñoso]
+		Kaito: Gracias. Te debo una.
+		$> Story.change("kaito", "afecto", 2)
+	- Ni lo he mirado. [#franco]
+		Kaito: Pues mañana lo corrige.
+%
+	Kaito: El sábado tengo competición en Fuenlabrada. Cien libres.
+	- ¿Vas a ganar? [#curioso]
+		Kaito: Voy a bajar de cincuenta y ocho. Ganar ya se verá.
+	- Suerte, loco. [#desenfadado]
+		Kaito: Gracias.
+%
+	Kaito: Emi dice que soy un aburrido. Puede que tenga razón.
+	Kaito: Pero yo apruebo.
+=> END
+
+~ kaito_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_kaito
+Kaito: Sé lo tuyo con {{Story.flag_name("pillado_lio_kaito")}}.
+$> Story.set_flag("pillado_lio_kaito", false)
+Kaito: No me hables, Ren. De verdad. Hoy no.
+- Lo siento. [#franco]
+	Kaito: Ya.
+- No es lo que piensas. [#miente=cita]
+	Kaito: No me trates de tonto encima.
+	$> Story.change("kaito", "resentimiento", 5)
+=> END

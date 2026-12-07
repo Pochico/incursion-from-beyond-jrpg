@@ -829,3 +829,12 @@ Shiori: No quiero consejos. Quiero que te sientes aquí y no digas nada un rato.
 	$> Story.change("shiori", "afecto", 1)
 $> Story.clear_flag("ruptura_nueva:shiori")
 => END
+
+# --- Se entera de un lío de Ren con su pareja (Fidelity) ----------------------------
+
+~ shiori_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_shiori
+Shiori: Sé lo tuyo con {{Story.flag_name("pillado_lio_shiori")}}.
+$> Story.set_flag("pillado_lio_shiori", false)
+Shiori: No hace falta que me expliques nada. No quiero saberlo.
+=> END

@@ -20,6 +20,9 @@ extends RefCounted
 ##   empezar a salir.
 ## - Por otra persona: quien sale con alguien y se ha colgado de otro (que conoce,
 ##   le atrae y siente casi lo mismo que por su pareja) deja a su pareja («por_otra»).
+##   Los infieles no la dejan: se lían a escondidas (Fidelity, que también descubre
+##   los líos cada noche). Para empezar a salir, cada uno pide además lo poco
+##   accesible que es (`Acquaintance.gate(id, "pareja")`).
 ## Solo entre gente que se conoce (NpcLife) y según a quién le atrae cada uno
 ## (`identity.attracted_to` de la ficha). Entran también los amigos de sus amigos
 ## que Ren no conoce (LifeDB.OFFSCREEN).
@@ -99,6 +102,7 @@ static func morning() -> Array[Dictionary]:
 	out.append_array(_drift())
 	out.append_array(_jealousy())
 	out.append_array(_breakups())
+	out.append_array(Fidelity.morning())
 	out.append_array(_new_couples())
 	_gossip(out)
 	return out
@@ -181,7 +185,7 @@ static func _breakups() -> Array[Dictionary]:
 				why = "por_ren"
 		if leaver == "":
 			for side: Array in [[a, b], [b, a]]:
-				if prefers_other(side[0], side[1]) != "":
+				if not Fidelity.is_unfaithful(side[0]) and prefers_other(side[0], side[1]) != "":
 					leaver = side[0]
 					why = "por_otra"
 		if leaver == "":
@@ -270,7 +274,7 @@ static func prefers_other(who: String, partner: String) -> String:
 
 static func _wants(a: String, b: String) -> bool:
 	for dim: String in COUPLE_MIN:
-		if Social.value(a, b, dim) < COUPLE_MIN[dim]:
+		if Social.value(a, b, dim) < COUPLE_MIN[dim] + Acquaintance.gate(a, "pareja"):
 			return false
 	return true
 

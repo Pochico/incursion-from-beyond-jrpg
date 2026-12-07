@@ -1,0 +1,63 @@
+{
+	"schemaVersion": 1,
+	"id": "emi",
+	"identity": {
+		"species": "humano",
+		"nature": "biological",
+		"gender": "mujer",
+		"generation": "joven",
+		"attracted_to": ["hombre"],
+		"fidelity": "infiel",
+		"tagline": "Compañera de clase · streamer",
+		"role": "Compañera de clase de Ren, Rika y Shiori. Juega y hace directos por las noches y en clase va medio dormida. Sarcástica, rápida y lanzada: le da el número a cualquiera y se aburre pronto de todo, también de quien sale con ella. Conoce a Kaito desde la ESO."
+	},
+
+	"traits": {
+		"extroversion": 75,
+		"humor": 80,
+		"impulsividad": 80,
+		"empatia": 40,
+		"orgullo": 55,
+		"paciencia": 25,
+		"sensibilidad": 35,
+		"franqueza": 65,
+		"curiosidad": 65
+	},
+	"values": {"diversion": 90, "libertad": 85, "sinceridad": 40, "fama": 60},
+	"likes": ["los videojuegos", "las recreativas", "los directos", "las bebidas energéticas", "los planes de última hora"],
+	"dislikes": ["madrugar", "los planes con horario", "que la aburran"],
+	"fears": ["aburrirse", "que la ignoren"],
+	"access": {"numero": -10, "pareja": 5},
+	"likes_in_people": {"humor": 2, "impulsividad": 1, "paciencia": -1},
+	"speech": {"register": "informal, de internet", "style": "rápida, sarcástica, mete palabras de los juegos en todo", "swearing": "mucho"},
+	"nuances": ["Si se aburre, se nota: saca el móvil sin disimular.", "Tontea con todo el mundo y luego dice que no era para tanto.", "Defiende a Kaito aunque se pase el día metiéndose con él."],
+
+	"mood": {
+		"weights": {"alegre": 40, "curioso": 15, "tranquilo": 10, "irritado": 15, "ansioso": 10, "triste": 10},
+		"initial": {"id": "alegre", "intensity": 50}
+	},
+
+	"reactions": {
+		"styles": {
+			"bromista": {"afecto": 2, "atraccion": 1},
+			"desenfadado": {"afecto": 2},
+			"cariñoso": {"default": {"afecto": 1}, "irritado": {"afecto": -1}},
+			"franco": {"respeto": 1},
+			"cortante": {"default": {"afecto": -2, "resentimiento": 1}, "irritado": {"afecto": -3, "resentimiento": 3}},
+			"sarcástico": {"afecto": 2, "respeto": 1},
+			"provocador": {"default": {"atraccion": 2, "afecto": 1}, "triste": {"resentimiento": 2}},
+			"reservado": {"afecto": -2},
+			"dominante": {"default": {"resentimiento": 1}, "alegre": {"atraccion": 1}},
+			"curioso": {"afecto": 1}
+		}
+	},
+
+	"relationships": {
+		"ren": {"afecto": 10, "confianza": 0, "respeto": 5},
+		"kaito": {"afecto": 35, "confianza": 40, "respeto": 25},
+		"rika": {"afecto": 25, "confianza": 10, "respeto": 15},
+		"shiori": {"afecto": 0, "confianza": 0, "respeto": 10}
+	},
+
+	"citas": {"lugares": {"galeria": 15, "cloacas": 10, "plaza": 5, "parque": 0, "campus": -15}}
+}

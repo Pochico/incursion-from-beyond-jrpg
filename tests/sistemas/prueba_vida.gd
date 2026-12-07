@@ -34,7 +34,8 @@ func prueba_lo_que_dicen_los_demas_cuenta() -> void:
 
 
 func prueba_a_quien_le_atrae_quien() -> void:
-	ok(NpcLife.attracted("rika", "yuna") and NpcLife.attracted("yuna", "rika"), "Rika y Yuna pueden gustarse")
+	ok(NpcLife.attracted("rika", "akane") and NpcLife.attracted("akane", "rika"), "Rika y Akane pueden gustarse")
+	ok(not NpcLife.attracted("yuna", "rika"), "a Yuna solo le atraen los chicos")
 	ok(not NpcLife.attracted("shiori", "yuna"), "a Shiori no le atraen las chicas")
 	ok(not NpcLife.attracted("kenji", "takumi"), "a Kenji no le atraen los chicos")
 
@@ -93,18 +94,83 @@ func prueba_peleas() -> void:
 
 
 func prueba_dejar_a_la_pareja_por_otra() -> void:
-	NpcLife.meet("yuna", "akane")
-	Social.change("yuna", "akane", {"afecto": 70.0, "atraccion": 85.0})
-	Social.change("akane", "yuna", {"afecto": 70.0, "atraccion": 80.0})
+	NpcLife.meet("yuna", "takumi")
+	GameState.gates = {"yuna": {"numero": 0.0, "pareja": 0.0}, "takumi": {"numero": 0.0, "pareja": 0.0}}
+	Social.change("yuna", "takumi", {"afecto": 70.0, "atraccion": 85.0})
+	Social.change("takumi", "yuna", {"afecto": 70.0, "atraccion": 80.0})
 	Social.change("yuna", "kenji", {"atraccion": -10.0})
-	igual(Bonds.prefers_other("yuna", "kenji"), "akane", "Yuna se ha colgado de Akane")
+	igual(Bonds.prefers_other("yuna", "kenji"), "takumi", "Yuna (normal) se ha colgado de Takumi")
 	for i in 10:
 		GameState.advance_days(1)
 		Bonds.morning()
-		if Romance.partner_of("yuna") == "akane":
+		if Romance.partner_of("yuna") == "takumi":
 			break
-	ok(Romance.partner_of("yuna") != "kenji", "Yuna deja a Kenji")
-	igual(Romance.partner_of("yuna"), "akane", "y sale con Akane")
+	ok(Romance.partner_of("yuna") != "kenji", "Yuna deja a Kenji antes")
+	igual(Romance.partner_of("yuna"), "takumi", "y sale con Takumi")
+
+
+func prueba_el_numero_se_pide() -> void:
+	Acquaintance.introduce("yuna")
+	ok(not Acquaintance.is_friend("yuna"), "presentada no es tener su número")
+	ok(Acquaintance.is_known("yuna"), "pero ya sale en Relaciones")
+	GameState.gates["yuna"] = {"numero": 5.0, "pareja": 0.0}
+	igual(Acquaintance.ask_number("yuna"), "si", "Yuna aprecia a Ren: se lo da")
+	GameState.gates["kaito"] = {"numero": 15.0, "pareja": 0.0}
+	Acquaintance.introduce("kaito")
+	igual(Acquaintance.ask_number("kaito"), "no", "a Kaito le cuesta más")
+	igual(Acquaintance.ask_number("kaito"), "ya", "y hasta mañana no se le puede volver a pedir")
+	Social.change("kaito", "ren", {"afecto": 20.0, "confianza": 10.0})
+	GameState.advance_days(1)
+	igual(Acquaintance.ask_number("kaito"), "si", "cuando le cae mejor, sí")
+	Acquaintance.befriend("kaito")
+	GameState.gates["emi"] = {"numero": -10.0, "pareja": 0.0}
+	Social.change("emi", "ren", {"resentimiento": 40.0})
+	Acquaintance.introduce("emi")
+	igual(Acquaintance.ask_number("emi"), "no", "si le caes mal, ni la más accesible")
+	var a := Acquaintance.gate("hana", "numero")
+	igual(Acquaintance.gate("hana", "numero"), a, "el umbral sorteado se queda en la partida")
+	ok(absf(a - 8.0) <= LifeDB.GATE_JITTER, "y se mueve poco respecto a la ficha")
+
+
+func prueba_fiel_infiel() -> void:
+	igual(Fidelity.kind("shiori"), "fiel", "Shiori es fiel")
+	igual(Fidelity.kind("rika"), "infiel", "Rika no tanto")
+	GameState.gates = {}
+	for w in ["shiori", "rika", "kaito", "emi"]:
+		GameState.gates[w] = {"numero": 0.0, "pareja": 0.0}
+	# Con pareja: la fiel dice que no aunque Ren le encante; la infiel, sí, a escondidas.
+	GameState.partners.merge({"shiori": "kaito", "kaito": "shiori", "rika": "emi", "emi": "rika"})
+	for w in ["shiori", "rika"]:
+		Social.change(w, "ren", {"afecto": 45.0, "atraccion": 45.0})
+	Social.change("rika", "emi", {"atraccion": 80.0})   # no la dejaría por Ren
+	igual(Romance.answer("shiori", "campus"), "pareja", "la fiel no queda con pareja")
+	igual(Romance.answer("rika", "galeria"), "lio", "la infiel queda sin dejarla")
+	Romance.start_date("rika", "galeria", "lio")
+	ok(Fidelity.affair_between("rika", "ren"), "queda el lío")
+	igual(Romance.partner_of("rika"), "emi", "y sigue con su pareja")
+	# Cada noche se puede enterar su pareja: al final se entera y la deja.
+	for i in 60:
+		GameState.advance_days(1)
+		Fidelity.morning()
+		if Romance.partner_of("rika") != "emi":
+			break
+	ok(Romance.partner_of("rika") != "emi", "Emi se entera y lo dejan")
+	igual(GameState.get_flag("pillado_lio_emi"), "rika", "y se lo echa en cara a Ren")
+
+
+func prueba_cuernos_a_ren() -> void:
+	GameState.gates = {}
+	Acquaintance.befriend("kenji")
+	GameState.partners.merge({"ren": "rika", "rika": "ren"})
+	GameState.affairs = [{"who": "rika", "with": "akane", "partner": "ren", "day": GameState.day_number() - 1}]
+	for i in 60:
+		GameState.advance_days(1)
+		Fidelity.morning()
+		if GameState.get_flag("cuernos_rika"):
+			break
+	igual(GameState.get_flag("cuernos_rika"), "akane", "Ren se entera de lo de Rika con Akane")
+	igual(Romance.ren_partner(), "rika", "pero lo decide Ren (siguen juntos)")
+	ok(Story.has_cue("rika_hablar_cuernos"), "y tienen su conversación")
 
 
 func prueba_semana_de_la_vuelta_a_clase() -> void:

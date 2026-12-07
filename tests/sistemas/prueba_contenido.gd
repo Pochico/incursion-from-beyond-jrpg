@@ -50,6 +50,9 @@ func prueba_escenas_de_los_datos() -> void:
 ## imágenes que aún no existen y tienen plan B en el código.
 const PUEDEN_FALTAR := [
 	"res://src/tools/editor_mazmorras/editor_mazmorras.tscn",   # rama herramientas/editor-mazmorras
+	# Retratos que el usuario aún tiene que generar (sin ellos no salen en los sitios).
+	"res://assets/characters/kaito.png",
+	"res://assets/characters/emi.png",
 ]
 
 

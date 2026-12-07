@@ -882,3 +882,12 @@ Akane: ...Bueno. Un poco sí.
 	$> Story.change("akane", "confianza", 3)
 $> Story.clear_flag("ruptura_nueva:akane")
 => END
+
+# --- Se entera de un lío de Ren con su pareja (Fidelity) ----------------------------
+
+~ akane_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_akane
+Akane: Lo tuyo con {{Story.flag_name("pillado_lio_akane")}}. Ya lo sé.
+$> Story.set_flag("pillado_lio_akane", false)
+Akane: Lárgate, Ren.
+=> END

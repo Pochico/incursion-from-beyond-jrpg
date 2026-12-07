@@ -903,3 +903,32 @@ Rika: Estoy bien. Estoy fenomenal. Me voy a comprar unos pendientes enormes y se
 	$> Story.change("rika", "confianza", 3)
 $> Story.clear_flag("ruptura_nueva:rika")
 => END
+
+# --- Fidelidad (Fidelity): Rika puede liarse a espaldas de su pareja --------------
+
+~ rika_cita_lio
+# cuando: cita_pide, resultado = lio
+Rika: (Baja la voz.) ¿Una cita? Cielo, que tengo novio. O novia. Bueno, que tengo a alguien.
+Rika: ...Vale. {{Story.date_place()}}. Pero esto no lo sabe nadie, ¿eh?
+=> END
+
+~ rika_hablar_cuernos
+# cuando: hablar, flag cuernos_rika
+Ren: Me han contado lo tuyo con {{Story.flag_name("cuernos_rika")}}.
+$> Story.set_flag("cuernos_rika", false)
+Rika: (Se le borra la sonrisa.) ¿Quién te lo ha dicho?
+Rika: Da igual. Sí. Pasó. No sé por qué. Bueno, sí sé, pero no te va a gustar.
+- Lo dejamos, Rika. [#cortante]
+	$> Story.break_up_with("rika")
+	Rika: Vale. Me lo merezco.
+- ¿Y ahora qué? [#franco]
+	Rika: Ahora nada. Si quieres seguir, sigo. Y si no, lo entiendo.
+	$> Story.change("rika", "confianza", 3)
+=> END
+
+~ rika_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_rika
+Rika: Lo tuyo con {{Story.flag_name("pillado_lio_rika")}}. Me lo han contado.
+$> Story.set_flag("pillado_lio_rika", false)
+Rika: Ni me mires, Ren. En serio.
+=> END
