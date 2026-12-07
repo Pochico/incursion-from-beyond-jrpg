@@ -1,6 +1,7 @@
 class_name WorldOutings
 extends RefCounted
 ## Lo que Ren propone desde el menú de un personaje: quedar para un plan (Invites) y pedir una cita (Romance).
+## También los encuentros con los planes de los demás sin Ren (NpcLife).
 ## Parte de WorldScreen (src/screens/mundo/world_screen.gd), que la crea y le da
 ## acceso a su escena (`world`): fundidos, conversación, personajes y modo.
 
@@ -120,3 +121,45 @@ func run_date(id: String, place: String) -> void:
 	if world._sprites.has(id):
 		world._focus_character(id)
 	world._update_empty_hint()
+
+
+## Ren llega a un sitio donde han quedado otros sin él (NpcLife): le saluda alguien
+## que le conoce (momento «encuentro», `generico_encuentro` de respaldo) y le
+## presentan a los extras (`<id>_encuentro`; si ya los conoce, `<id>_encuentro_otra`).
+## Una vez por plan. Devuelve si ha habido escena.
+func meet_outing(location_id: String) -> bool:
+	var o := NpcLife.encounter(location_id)
+	if o.is_empty():
+		return false
+	var greeter := NpcLife.greeter(o)
+	Story.outing = o.activity
+	var scenes: Array[Dictionary] = []
+	var greeting := Story.pick(greeter, "encuentro")
+	if not greeting.is_empty():
+		scenes.append({"entry": greeting, "npc": greeter})
+	for extra: String in NpcLife.extras_in(o):
+		var cue := extra + ("_encuentro" if Acquaintance.is_stranger(extra) else "_encuentro_otra")
+		if Story.has_cue(cue):
+			scenes.append({"entry": Story.cue(cue), "npc": NpcLife.introducer(o, extra), "extra": extra})
+	NpcLife.mark_encountered(o)
+	if scenes.is_empty():
+		return false
+	world.mode = WorldScreen.Mode.TALK
+	world.get_viewport().gui_release_focus()
+	world._fade_cast(false, 0.25)
+	world._show_hud(false)
+	GameState.scene_cast = o.who.duplicate()
+	for i in scenes.size():
+		var s: Dictionary = scenes[i]
+		Story.introducer = s.npc
+		await world._conversation.play(s.entry, s.npc, true, i < scenes.size() - 1)
+		if s.has("extra"):
+			Acquaintance.introduce(s.extra)
+	GameState.scene_cast = []
+	GameState.save_game()
+	world._fade_cast(true, 0.3)
+	world._show_hud(true)
+	world.mode = WorldScreen.Mode.EXPLORE
+	world._set_cast_interactive(true)
+	world._update_empty_hint()
+	return true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://b7r0m2cnkvqpj"
+path="res://.godot/imported/daichi.dialogue-7bdcb9d74d2b2431b0cc9bf0ee76bd10.tres"
+
+[deps]
+
+source_file="res://src/dialogue/daichi.dialogue"
+dest_files=["res://.godot/imported/daichi.dialogue-7bdcb9d74d2b2431b0cc9bf0ee76bd10.tres"]
+
+[params]
+
+defaults=true

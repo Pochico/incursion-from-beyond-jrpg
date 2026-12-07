@@ -66,6 +66,45 @@ func prueba_se_ven_en_el_mapa() -> void:
 	ok(not "shiori" in LocationDB.cast("campus"), "y no en su sitio de siempre")
 
 
+func prueba_los_extras_salen_en_los_planes() -> void:
+	GameState.advance_days(1)
+	GameState.time_slot = 2   # tarde
+	GameState.outings = [{"day": GameState.day_number(), "slot": "tarde", "activity": "musica", "place": "estacion",
+		"who": ["akane", "daichi"]}]
+	GameState.set_flag(NpcLife.PLANNED_FLAG, GameState.day_number())
+	ok("daichi" in NpcLife.here_now("estacion"), "Daichi está en el sitio del plan")
+	ok(not Acquaintance.is_known("daichi"), "Ren aún no conoce a Daichi")
+	ok(not Acquaintance.is_friend("daichi"), "ni tiene su número")
+	ok(not "daichi" in Social.person_candidates([]), "y no sale como persona a la que nombrar")
+
+
+func prueba_encontrarse_con_un_plan() -> void:
+	GameState.advance_days(1)
+	GameState.time_slot = 2
+	GameState.outings = [{"day": GameState.day_number(), "slot": "tarde", "activity": "voley", "place": "plaza",
+		"who": ["yuna", "hana"]}]
+	GameState.set_flag(NpcLife.PLANNED_FLAG, GameState.day_number())
+	igual(NpcLife.encounter("plaza"), {}, "si Ren no conoce a nadie del plan, nadie le saluda")
+	GameState.outings[0].who = ["kenji", "takumi"]
+	var o := NpcLife.encounter("plaza")
+	ok(not o.is_empty(), "con Kenji en el plan, se lo encuentra")
+	igual(NpcLife.greeter(o), "kenji", "saluda Kenji")
+	igual(NpcLife.introducer(o, "takumi"), "kenji", "y le presenta a Takumi")
+	igual(NpcLife.extras_in(o), ["takumi"] as Array[String], "Takumi es el extra")
+	ok(Story.has_cue("takumi_encuentro") and Story.has_cue("takumi_encuentro_otra"), "Takumi tiene sus escenas")
+	ok(not Story.pick("kenji", "encuentro").is_empty(), "hay saludo para el encuentro")
+	NpcLife.mark_encountered(o)
+	igual(NpcLife.encounter("plaza"), {}, "la escena es una vez por plan")
+	ok(NpcLife.encounter("campus").is_empty(), "en otro sitio no hay nadie")
+
+
+func prueba_cada_extra_tiene_sus_escenas() -> void:
+	for id: String in LifeDB.EXTRAS:
+		ok(CharacterDB.is_extra(id), "%s es un extra" % id)
+		for sufijo in ["_encuentro", "_encuentro_otra"]:
+			ok(Story.has_cue(id + sufijo), "existe «%s%s»" % [id, sufijo])
+
+
 func prueba_peleas() -> void:
 	Social.change("rika", "shiori", {"resentimiento": 40.0})
 	var o := {"day": 1, "slot": "tarde", "activity": "tiendas", "place": "galeria", "who": ["rika", "shiori"]}

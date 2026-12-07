@@ -288,6 +288,22 @@ func incursion_with_name(n: int = 1) -> String:
 	return CharacterDB.display_name(incursion_with(n))
 
 
+## Encuentro con un plan de los demás (WorldOutings.meet_outing): qué hacían
+## (id de LifeDB.ACTIVITIES) y quién le presenta a Ren a cada extra.
+var outing := ""
+var introducer := ""
+
+
+## Nombre de quien presenta, para los diálogos: «{{Story.introducer_name()}}: Ren, este es Daichi.»
+func introducer_name() -> String:
+	return CharacterDB.display_name(introducer)
+
+
+## Lo que hacían, para los diálogos: «las recreativas», «patinar en Bowls»…
+func outing_name() -> String:
+	return LifeDB.ACTIVITIES.get(outing, {}).get("name", "")
+
+
 ## ¿Ha avisado Ren por el móvil a alguien para entrar en la grieta? (RiftCall)
 func rift_called() -> bool:
 	return not RiftCall.called().is_empty()

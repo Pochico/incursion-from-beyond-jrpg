@@ -6,9 +6,10 @@ extends RefCounted
 
 ## Los de la edad de Ren que hacen planes entre ellos (sin las madres).
 const CAST: Array[String] = ["kenji", "yuna", "rika", "shiori", "akane"]
-## Amigos de sus amigos que Ren no conoce y que no salen por el mapa (CharacterDB
-## `offscreen`): entran en los planes de su amigo y en las relaciones (Bonds).
-const OFFSCREEN: Array[String] = ["daichi", "nanami", "sora", "takumi", "hana"]
+## Extras (CharacterDB `extra`): amigos de sus amigos que Ren no conoce. Entran en
+## los planes de su amigo y en las relaciones (Bonds); si Ren llega al sitio del
+## plan, se los presentan (NpcLife.encounter), pero no se les habla directamente.
+const EXTRAS: Array[String] = ["daichi", "nanami", "sora", "takumi", "hana"]
 ## Compañeros de clase de Ren que aún no conoce (Acquaintance): salen en el
 ## instituto por la mañana cuando tengan retrato, y hacen planes con el grupo.
 const CLASSMATES: Array[String] = ["kaito", "emi"]

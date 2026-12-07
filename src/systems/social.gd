@@ -269,7 +269,7 @@ static func person_candidates(filters: Array, exclude: Array = []) -> Array[Stri
 	var out: Array[String] = []
 	for id: String in CharacterDB.with_profile():
 		if id == CharacterDB.PROTAGONIST or id in exclude or Acquaintance.is_stranger(id) \
-				or CharacterDB.is_offscreen(id):
+				or CharacterDB.is_extra(id):
 			continue   # a quien no conoce, Ren no lo nombra
 		var ok := true
 		for f: String in filters:

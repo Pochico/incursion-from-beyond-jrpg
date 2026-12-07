@@ -1,0 +1,18 @@
+# TAKUMI — extra: rapea sobre las bases de Kenji. Chulo, gracioso y con mucha cara.
+# Ficha: src/data/contenido/personajes/takumi.json. No se le habla directamente: solo sale
+# cuando Ren se encuentra con un plan en el que está (WorldOutings.meet_outing).
+
+~ takumi_encuentro
+{{Story.introducer_name()}}: Ren, este es Takumi. Rapea sobre las bases de Kenji.
+Takumi: Rapea no. Revienta las bases de Kenji. Apúntalo bien.
+Ren: Apuntado.
+Takumi: Tú eres el colega de Kenji, ¿no? Un día te paso un tema. Gratis, por ser tú.
+Ren: Qué detalle.
+Takumi: Ya ves. Soy así.
+=> END
+
+~ takumi_encuentro_otra
+%Takumi: ¡Ren! ¿Has escuchado el tema o qué?
+%Takumi: Mira quién está. Ren, loco. ¿Qué pasa?
+%Takumi: Ey, Ren. Dile a Kenji que me pase la base nueva. A mí no me hace caso.
+=> END

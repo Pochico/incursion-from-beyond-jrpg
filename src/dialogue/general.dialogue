@@ -190,6 +190,27 @@ Ren: ¿Echamos un combate?
 Ren: Algo viene.
 => END
 
+# --- Encontrarse con un plan de los demás (WorldOutings.meet_outing) -----------------
+# Lo dice quien saluda a Ren. Para uno propio: `<id>_encuentro_...` con «# cuando: encuentro».
+
+~ generico_encuentro
+# cuando: encuentro
+%
+	{{Story.speaker}}: ¡Ren! ¿Qué haces por aquí?
+	Ren: Pasaba. ¿Y vosotros?
+	{{Story.speaker}}: Aquí, {{Story.outing_name()}}.
+	Ren: Mira qué bien.
+%
+	{{Story.speaker}}: Mira quién está aquí.
+	Ren: ¿Qué pasa? ¿Plan sin mí?
+	{{Story.speaker}}: Ha salido así, loco. La próxima te escribo.
+%
+	{{Story.speaker}}: ¡Ey, Ren!
+	Ren: ¡Ey! ¿Qué hacéis?
+	{{Story.speaker}}: Nada, {{Story.outing_name()}}. ¿Te quedas un rato?
+	Ren: Un rato, vale.
+=> END
+
 # --- Gente que Ren aún no conoce (Acquaintance), si no tiene sus propios cues ---
 
 ~ conocido_presentacion

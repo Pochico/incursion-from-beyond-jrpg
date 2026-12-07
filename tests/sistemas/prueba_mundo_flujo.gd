@@ -44,3 +44,29 @@ func prueba_un_dia_y_un_combate() -> void:
 	soltar()
 	w.queue_free()
 	await arbol().process_frame
+
+
+func prueba_encuentro_con_un_plan() -> void:
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()
+	var aqui := GameState.location_id
+	GameState.outings = [{"day": GameState.day_number(), "slot": GameState.slot_id(), "activity": "voley",
+		"place": aqui, "who": ["kenji", "takumi"]}]
+	GameState.set_flag(NpcLife.PLANNED_FLAG, GameState.day_number())
+	var estado := {"hecho": false, "hubo": false}
+	var encontrar := func() -> void:
+		estado.hubo = await w.quedadas.meet_outing(aqui)
+		estado.hecho = true
+	encontrar.call()
+	ok(await esperar(estado), "el encuentro termina pasando las escenas")
+	ok(estado.hubo, "hay escena: Kenji saluda y presenta a Takumi")
+	ok(Acquaintance.is_known("takumi"), "Ren ya conoce a Takumi")
+	ok(not Acquaintance.is_friend("takumi"), "pero no tiene su número")
+	ok(not await w.quedadas.meet_outing(aqui), "no se repite con el mismo plan")
+	igual(w.mode, WorldScreen.Mode.EXPLORE, "vuelve a explorar")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame

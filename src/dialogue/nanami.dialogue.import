@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ct2h23pph8ics"
+path="res://.godot/imported/nanami.dialogue-8975b0ae9413606e03bd4688ebfbe912.tres"
+
+[deps]
+
+source_file="res://src/dialogue/nanami.dialogue"
+dest_files=["res://.godot/imported/nanami.dialogue-8975b0ae9413606e03bd4688ebfbe912.tres"]
+
+[params]
+
+defaults=true

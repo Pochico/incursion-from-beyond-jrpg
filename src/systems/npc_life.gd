@@ -32,7 +32,7 @@ static var _rng := RandomNumberGenerator.new()
 ## amigos de sus amigos.
 static func cast() -> Array[String]:
 	var out: Array[String] = []
-	out.assign(LifeDB.PLANNERS + LifeDB.OFFSCREEN)
+	out.assign(LifeDB.PLANNERS + LifeDB.EXTRAS)
 	return out
 
 
@@ -189,8 +189,8 @@ static func outing_now(who: String) -> Dictionary:
 	return {}
 
 
-## Quién está ahora en `location_id` por un plan entre ellos (sin los que no salen
-## por el mapa).
+## Quién está ahora en `location_id` por un plan entre ellos (los extras también:
+## salen en el sitio si tienen retrato, pero sin menú).
 static func here_now(location_id: String) -> Array[String]:
 	var out: Array[String] = []
 	var slot := GameState.slot_id()
@@ -198,9 +198,53 @@ static func here_now(location_id: String) -> Array[String]:
 		if o.slot != slot or o.place != location_id:
 			continue
 		for w: String in o.who:
-			if not CharacterDB.is_offscreen(w) and not w in out:
+			if not w in out:
 				out.append(w)
 	return out
+
+
+# --- Encontrárselos --------------------------------------------------------------------
+
+## El plan entre ellos que hay ahora en `location_id` y con el que Ren aún no se
+## ha cruzado, si alguno de los que están conoce a Ren y le saluda. {} si no hay.
+static func encounter(location_id: String) -> Dictionary:
+	var slot := GameState.slot_id()
+	for o: Dictionary in today():
+		if o.slot == slot and o.place == location_id and not o.get("ren", false) and greeter(o) != "":
+			return o
+	return {}
+
+
+## Quién saluda a Ren en un plan: el primero que le conoce (no los extras).
+static func greeter(o: Dictionary) -> String:
+	for w: String in o.who:
+		if w in LifeDB.PLANNERS and Acquaintance.is_known(w):
+			return w
+	return ""
+
+
+## Quién le presenta a Ren un extra del plan: alguien que conoce a los dos (el que
+## saluda, si no).
+static func introducer(o: Dictionary, extra: String) -> String:
+	for w: String in o.who:
+		if w in LifeDB.PLANNERS and Acquaintance.is_known(w) and knows(w, extra):
+			return w
+	return greeter(o)
+
+
+## Los extras de un plan (a quienes Ren se encuentra allí).
+static func extras_in(o: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for w: String in o.who:
+		if CharacterDB.is_extra(w):
+			out.append(w)
+	return out
+
+
+## Ren ya se ha cruzado con este plan: no se repite la escena.
+static func mark_encountered(o: Dictionary) -> void:
+	o["ren"] = true
+	GameState.record("encuentro", CharacterDB.PROTAGONIST, greeter(o), {"activity": o.activity}, o.who.duplicate())
 
 
 ## `who` deja el plan que tenía ese día y franja (ha quedado con Ren). Si se
@@ -266,7 +310,7 @@ static func _random_outing(day: int, slots: Array[String]) -> void:
 	# Un amigo de fuera del grupo que el resto no conoce.
 	if _rng.randf() < LifeDB.BRING_STRANGER_CHANCE:
 		var outsiders := acquaintances(host).filter(func(w: String) -> bool:
-			return w in LifeDB.OFFSCREEN and not _busy(w, day, slot) and not feuds_with_any(w, group) \
+			return w in LifeDB.EXTRAS and not _busy(w, day, slot) and not feuds_with_any(w, group) \
 					and group.any(func(g: String) -> bool: return g != host and not knows(g, w)))
 		if not outsiders.is_empty():
 			group.append(outsiders[_rng.randi_range(0, outsiders.size() - 1)])
@@ -401,8 +445,9 @@ static func _tell_ren(news: Array[Dictionary]) -> void:
 				var teller := _teller(n.who)
 				if teller == "":
 					continue
-				# A quien Ren no conoce no se le nombra (los amigos de fuera, sí: se los presentan).
-				var others: Array = n.who.filter(func(w: String) -> bool: return w != teller and not Acquaintance.is_stranger(w))
+				# A quien Ren no conoce no se le nombra (los extras, sí: se los presentan).
+				var others: Array = n.who.filter(func(w: String) -> bool:
+					return w != teller and (CharacterDB.is_extra(w) or not Acquaintance.is_stranger(w)))
 				if others.is_empty():
 					continue
 				var pool: Array[String] = LifeDB.OUTING_GOOD if n.fun.get(teller, 0) >= 0 else LifeDB.OUTING_BAD
@@ -411,7 +456,7 @@ static func _tell_ren(news: Array[Dictionary]) -> void:
 			"met":
 				# Quien conoce a alguien que Ren no conoce se lo cuenta (a veces).
 				for side: Array in [[n.a, n.b], [n.b, n.a]]:
-					if not CharacterDB.is_offscreen(side[1]) or not _can_tell(side[0]) or _rng.randf() >= LifeDB.TELL_CHANCE:
+					if not CharacterDB.is_extra(side[1]) or not _can_tell(side[0]) or _rng.randf() >= LifeDB.TELL_CHANCE:
 						continue
 					var liked: bool = Social.value(side[0], side[1], "afecto") >= 0.0
 					GameState.add_message(side[0], side[0], _pick(LifeDB.MET_GOOD if liked else LifeDB.MET_BAD)

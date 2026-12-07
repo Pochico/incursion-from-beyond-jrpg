@@ -16,7 +16,7 @@ extends RefCounted
 ## hasta mañana no se le puede volver a pedir. Si dice que sí, `<id>_amistad` o
 ## `conocido_amistad`.
 ##
-## Quien no tiene `stranger_name` es amigo desde el principio.
+## Quien no tiene `stranger_name` es amigo desde el principio (salvo los extras).
 ## El estado se guarda en `GameState.acquaintance` (id -> estado).
 
 const STRANGER := "desconocido"
@@ -30,7 +30,9 @@ const BEFRIEND_ACTION := {"id": "befriend", "label": "Pedir el número", "icon":
 
 
 static func state(id: String) -> String:
-	if not CharacterDB.get_character(id).has("stranger_name"):
+	# Los extras van con su nombre (sin `stranger_name`), pero Ren no les conoce hasta
+	# que se los presentan (NpcLife.encounter) y nunca pasan de «presentado».
+	if not CharacterDB.get_character(id).has("stranger_name") and not CharacterDB.is_extra(id):
 		return FRIEND
 	return GameState.acquaintance.get(id, STRANGER)
 

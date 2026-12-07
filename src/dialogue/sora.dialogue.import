@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bwrdxs11teysf"
+path="res://.godot/imported/sora.dialogue-323a68249111ac0e32a2f8db74cf4e17.tres"
+
+[deps]
+
+source_file="res://src/dialogue/sora.dialogue"
+dest_files=["res://.godot/imported/sora.dialogue-323a68249111ac0e32a2f8db74cf4e17.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bphmlxfm07f0e"
+path="res://.godot/imported/hana.dialogue-a1067ec2201323eb2355218275433ee4.tres"
+
+[deps]
+
+source_file="res://src/dialogue/hana.dialogue"
+dest_files=["res://.godot/imported/hana.dialogue-a1067ec2201323eb2355218275433ee4.tres"]
+
+[params]
+
+defaults=true

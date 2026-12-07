@@ -1,0 +1,19 @@
+# NANAMI — extra: amiga de Rika desde la ESO, trabaja los findes en una tienda de Parquesur.
+# Cotilla, divertida y un poco liante. Ficha: src/data/contenido/personajes/nanami.json.
+# No se le habla directamente: solo sale cuando Ren se encuentra con un plan en el que está.
+
+~ nanami_encuentro
+{{Story.introducer_name()}}: Ren, esta es Nanami.
+Nanami: ¡Hombre! Tú eres Ren. Me han hablado de ti.
+Ren: ¿Bien o mal?
+Nanami: Depende de quién. Ya me contarás tu versión.
+=> END
+
+~ nanami_encuentro_otra
+%Nanami: ¡Ren! Justo estábamos hablando de ti. Mentira. Bueno, un poco.
+%Nanami: Ey, Ren. ¿Qué te cuentas? Algo tendrás.
+%
+	Nanami: Ren, esa sudadera... ¿Te la has comprado tú solo?
+	Ren: ¿Pasa algo?
+	Nanami: Nada, nada. Pásate un finde por la tienda.
+=> END

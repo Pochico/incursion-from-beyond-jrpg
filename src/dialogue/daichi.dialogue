@@ -1,0 +1,21 @@
+# DAICHI — extra: batería de la banda de Akane. Bonachón, despistado, siempre llega tarde.
+# Ficha: src/data/contenido/personajes/daichi.json. No se le habla directamente: solo sale
+# cuando Ren se encuentra con un plan en el que está (WorldOutings.meet_outing).
+
+~ daichi_encuentro
+{{Story.introducer_name()}}: Ren, este es Daichi. Toca la batería con Akane.
+Daichi: ¿Qué pasa, Ren? Encantado.
+Ren: Igualmente. ¿Batería, eh?
+Daichi: Lo intento. Akane dice que acelero.
+Ren: ¿Y aceleras?
+Daichi: Obvio. Como llego tarde a todos los ensayos, voy recuperando.
+=> END
+
+~ daichi_encuentro_otra
+%Daichi: ¡Ren! ¿Qué pasa, socio?
+%Daichi: Ey, Ren. ¿Has comido? Yo tengo un hambre...
+%
+	Daichi: Ren, ¿qué hora es?
+	Ren: Las... bastante tarde.
+	Daichi: No me jodas. Otra vez.
+=> END

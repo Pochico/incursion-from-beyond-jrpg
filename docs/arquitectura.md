@@ -123,9 +123,9 @@ Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la maña
 `src/data/tablas/life_db.gd` (`LifeDB`). Diseño en «La vida de los demás sin Ren»
 de `personajes_y_relaciones.md`.
 
-- **Quién**: `LifeDB.CAST` (el grupo) + `LifeDB.OFFSCREEN` (amigos de sus
-  amigos: `offscreen` en `CharacterDB`, ficha JSON sin retrato; no salen por el
-  mapa, `Social.person_candidates` los excluye). `GameState.npc_known`
+- **Quién**: `LifeDB.CAST` (el grupo) + `LifeDB.EXTRAS` (amigos de sus
+  amigos: `extra` en `CharacterDB`, `CharacterDB.is_extra`; retrato declarado
+  pero aún sin archivo; `Social.person_candidates` los excluye). `GameState.npc_known`
   («a|b» → día) dice quién se conoce (`LifeDB.KNOWN_AT_START`; Yuna solo conoce a
   Kenji y a Hana). `meet(a, b)` los presenta con una primera impresión según
   `affinity` (el `likes_in_people` de uno por los `traits` del otro).
@@ -138,6 +138,19 @@ de `personajes_y_relaciones.md`.
   `LocationDB.cast` los usa: quien está en un plan sale en su sitio y no en el
   suyo (`here_now`, `outing_now`). Si Ren queda con alguien a esa hora,
   `Invites.ren_invite` le saca del plan (`leave`).
+- **Encuentros** (`encounter(location_id)`, `greeter`, `introducer`,
+  `extras_in`, `mark_encountered`; escena en `WorldOutings.meet_outing`, llamada
+  desde `WorldScreen._travel` tras los planes y sucesos): al llegar a un sitio con
+  un plan de ahora que Ren no ha visto (`o.ren`) y alguien del plan que le conoce
+  (`Acquaintance.is_known`, de `PLANNERS`), saluda ese (momento `encuentro`,
+  `generico_encuentro` en general) y quien conoce a cada extra se lo presenta
+  (`<id>_encuentro` → `Acquaintance.introduce`; luego `<id>_encuentro_otra`).
+  `Story.outing` / `outing_name()` y `Story.introducer` / `introducer_name()` para
+  los diálogos; `GameState.scene_cast` = los del plan durante la escena. Registro
+  `encuentro`. Los extras salen en el sitio (`here_now`) si tienen retrato, sin
+  menú ni burbuja (`_spawn_cast`, `_set_cast_interactive`). `Acquaintance.state`:
+  un extra empieza desconocido (aunque no tenga `stranger_name`, va con su nombre)
+  y nunca pasa de presentado; los mensajes de `_tell_ren` sí los nombran.
 - **Resolver** (`morning()` → `resolve(o)` de los planes de días anteriores): se
   conocen, hablan (`pick_style` según `traits` y ánimo, `LifeDB.LINE_STYLES` /
   `MOOD_STYLES`; los demás reaccionan con `Social.on_line`), afinidad y diversión

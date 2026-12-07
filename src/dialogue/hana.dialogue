@@ -1,0 +1,18 @@
+# HANA — extra: compañera de taekwondo de Yuna desde pequeñas. Competitiva, directa y muy leal.
+# Ficha: src/data/contenido/personajes/hana.json. No se le habla directamente: solo sale
+# cuando Ren se encuentra con un plan en el que está (WorldOutings.meet_outing).
+
+~ hana_encuentro
+{{Story.introducer_name()}}: Ren, esta es Hana. Hace taekwondo.
+Hana: Hola. Ren, ¿no?
+Ren: El mismo.
+Hana: Te aviso: soy muy directa. Si algo no me gusta, lo digo.
+Ren: Me parece bien.
+Hana: Ya veremos.
+=> END
+
+~ hana_encuentro_otra
+%Hana: Ren. ¿Qué tal?
+%Hana: Hombre, Ren. ¿Tú entrenas algo? Tienes pinta de no entrenar nada.
+%Hana: Ey, Ren.
+=> END

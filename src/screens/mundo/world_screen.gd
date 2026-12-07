@@ -328,6 +328,9 @@ func _travel(location_id: String) -> void:
 		if beat != "":
 			await incursiones.run_beat(beat, StoryBeats.companion(ChapterDB.BEATS[beat], _cast(location_id)), "")
 			return
+	# Gente del grupo que ha quedado aquí sin Ren: le saludan (y le presentan a los extras).
+	if await quedadas.meet_outing(location_id):
+		return
 	GameState.save_game()
 	mode = Mode.EXPLORE
 	_update_empty_hint()
@@ -484,8 +487,11 @@ func _spawn_cast() -> void:
 			sprite.outline_screen_px = 2.0
 			sprite.glow_screen_px = 8.0
 			_poses[id] = pose.rect
-		sprite.interactive = true
-		sprite.activated.connect(_on_character_activated.bind(id))
+		# A los extras no se les habla: están, pero sin menú ni burbuja.
+		var extra := CharacterDB.is_extra(id)
+		sprite.interactive = not extra
+		if not extra:
+			sprite.activated.connect(_on_character_activated.bind(id))
 		sprite.focus_entered.connect(_set_tag_visible.bind(id, true))
 		sprite.focus_exited.connect(_set_tag_visible.bind(id, false))
 		_scenario.add_child(sprite)
@@ -493,6 +499,7 @@ func _spawn_cast() -> void:
 
 		var bubble := TalkIndicator.new()
 		bubble.color = data.color
+		bubble.visible = not extra
 		_scenario.add_child(bubble)
 		_bubbles[id] = bubble
 
@@ -582,13 +589,16 @@ func _place_marks(id: String, head: Vector2) -> void:
 func _set_cast_interactive(on: bool) -> void:
 	for id: String in _sprites:
 		var sprite: CharacterSprite = _sprites[id]
-		sprite.interactive = on
+		sprite.interactive = on and not CharacterDB.is_extra(id)
 		if _props.has(id):
 			sprite.glow_idle = PROP_GLOW if on else 0.0
 
 
 func _first_character() -> String:
-	return _sprites.keys()[0] if not _sprites.is_empty() else ""
+	for id: String in _sprites:
+		if not CharacterDB.is_extra(id):
+			return id
+	return ""
 
 
 func _focus_character(id: String) -> void:

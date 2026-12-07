@@ -25,13 +25,13 @@ extends RefCounted
 ##   accesible que es (`Acquaintance.gate(id, "pareja")`).
 ## Solo entre gente que se conoce (NpcLife) y según a quién le atrae cada uno
 ## (`identity.attracted_to` de la ficha). Entran también los amigos de sus amigos
-## que Ren no conoce (LifeDB.OFFSCREEN).
+## que Ren no conoce (LifeDB.EXTRAS).
 ## Lo nuevo queda en `pareja_nueva:<id>` / `ruptura_nueva:<id>` (vale el id del
 ## otro) hasta que Ren hable con ellos, y alguien se lo cuenta por el móvil.
 
 const PROTAGONIST := "ren"
 ## Quién entra en el juego de relaciones (los de la edad de Ren). Los rumbos son solo
-## entre ellos; los amigos de fuera (LifeDB.OFFSCREEN) se mueven por los planes.
+## entre ellos; los amigos de fuera (LifeDB.EXTRAS) se mueven por los planes.
 const CAST: Array[String] = LifeDB.CAST
 const DONE_FLAG := "vinculos_dia"
 

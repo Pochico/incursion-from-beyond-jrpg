@@ -114,14 +114,36 @@ const ALL := {
 		"face": Rect2(450, 140, 430, 430),
 		"scene": {"height": 780.0},
 	},
-	# Gente que Ren no conoce y que no sale por el mapa (sin retrato): amigos de sus
-	# amigos. Salen con ellos en los planes sin Ren (NpcLife) y pueden hacerse amigos,
-	# pelearse o salir con alguien del grupo. Ficha en contenido/personajes/<id>.json.
-	"daichi": {"name": "Daichi", "color": Color("d9a066"), "offscreen": true},
-	"nanami": {"name": "Nanami", "color": Color("ff8fc8"), "offscreen": true},
-	"sora": {"name": "Sora", "color": Color("8fd3ff"), "offscreen": true},
-	"takumi": {"name": "Takumi", "color": Color("ffd75e"), "offscreen": true},
-	"hana": {"name": "Hana", "color": Color("9be38f"), "offscreen": true},
+	# Extras: amigos de sus amigos (LifeDB.EXTRAS). Salen con ellos en los planes sin
+	# Ren (NpcLife) y pueden hacerse amigos, pelearse o salir con alguien del grupo.
+	# Si Ren llega al sitio del plan, se los encuentra (escena `<id>_encuentro`), pero
+	# no se les habla directamente: su figura no tiene menú. Salen en el sitio cuando
+	# exista su retrato (el usuario los genera). Ficha en contenido/personajes/<id>.json.
+	"daichi": {
+		"name": "Daichi", "color": Color("d9a066"), "extra": true,
+		"portrait": "res://assets/characters/daichi.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
+	"nanami": {
+		"name": "Nanami", "color": Color("ff8fc8"), "extra": true,
+		"portrait": "res://assets/characters/nanami.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
+	"sora": {
+		"name": "Sora", "color": Color("8fd3ff"), "extra": true,
+		"portrait": "res://assets/characters/sora.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
+	"takumi": {
+		"name": "Takumi", "color": Color("ffd75e"), "extra": true,
+		"portrait": "res://assets/characters/takumi.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
+	"hana": {
+		"name": "Hana", "color": Color("9be38f"), "extra": true,
+		"portrait": "res://assets/characters/hana.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
 	# Compañeros de clase de Ren (LifeDB.CLASSMATES). Ren no los conoce al principio
 	# (Acquaintance). Salen en el instituto por la mañana en cuanto exista su
 	# retrato (el usuario los genera); mientras, solo en los planes sin Ren.
@@ -428,9 +450,10 @@ static func id_from_name(character_name: String) -> String:
 	return ""
 
 
-## ¿Es alguien que no sale por el mapa (amigos de sus amigos, ver NpcLife)?
-static func is_offscreen(id: String) -> bool:
-	return get_character(id).get("offscreen", false)
+## ¿Es un extra (amigos de sus amigos, ver NpcLife)? Solo salen en escenas: no
+## se les habla directamente.
+static func is_extra(id: String) -> bool:
+	return get_character(id).get("extra", false)
 
 
 ## Nombre visible: el genérico (`stranger_name`) mientras Ren no le conoce
