@@ -95,3 +95,28 @@ func prueba_clase_del_dia_2() -> void:
 	soltar()
 	w.queue_free()
 	await arbol().process_frame
+
+
+## La grieta (plan investigacion_colinas): sus efectos «negro»/«vuelve» oscurecen
+## solo el escenario. Antes usaban la cortina de SceneRouter, que tapaba el cuadro
+## de diálogo y bloqueaba los clics: la escena se quedaba en negro.
+func prueba_descubrir_la_grieta() -> void:
+	GameState.set_phase("incursion_3")
+	GameState.advance_days(1)
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()
+	var estado := {"hecho": false}
+	var jugar := func() -> void:
+		await w._play_plan("investigacion_colinas")
+		estado.hecho = true
+	jugar.call()
+	ok(await esperar(estado), "el plan de la grieta termina pasando las escenas")
+	igual(GameState.phase, "grieta", "después, la fase es «grieta»")
+	ok(SceneRouter._curtain.modulate.a < 0.01, "la cortina no se queda puesta")
+	igual(w.mode, WorldScreen.Mode.EXPLORE, "vuelve a explorar")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame

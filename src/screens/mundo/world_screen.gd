@@ -814,10 +814,14 @@ func scene_effect(effect: String) -> void:
 			t.tween_property(flash, "color:a", 0.0, 0.45)
 			await t.finished
 			flash.queue_free()
+		# Solo el escenario: la cortina de SceneRouter taparía el cuadro de
+		# diálogo (y bloquearía los clics) y la escena se quedaría en negro.
 		"negro":
-			await SceneRouter.fade_out(0.6)
+			_fade_room(false, 0.6)
+			await get_tree().create_timer(0.6).timeout
 		"vuelve":
-			await SceneRouter.fade_in(0.6)
+			_fade_room(true, 0.6)
+			await get_tree().create_timer(0.6).timeout
 		_:
 			push_warning("Story.efecto: efecto desconocido «%s» (ver Story.SCENE_EFFECTS)" % effect)
 

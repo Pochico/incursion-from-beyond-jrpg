@@ -111,7 +111,7 @@ Yuna: Quiero ser enfermera. No lo sabe casi nadie. Kenji sí. Y ahora tú.
 - ¿Por qué no lo sabe nadie? [#curioso]
 	Yuna: Porque si lo digo en voz alta y luego no lo consigo, todo el mundo lo sabe. Si no lo digo, solo lo sé yo.
 	$> Story.change("yuna", "confianza", 2)
-Yuna: Kenji me contó lo de tu padre. Hace tiempo. Lo pasó muy mal por ti, ¿sabes? Pero te veo bien. Te veo... tú.
+Yuna: Kenji me contó lo de tu padre. Lo pasó muy mal por ti, ¿sabes? Yo te conozco de hace nada, pero te veo bien.
 - Estoy bien. Ya lo llevo mejor. [#franco]
 	Yuna: Se nota. Me alegro mucho.
 - Kenji es un exagerado. [#bromista]

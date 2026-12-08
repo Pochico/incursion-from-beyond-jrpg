@@ -325,6 +325,9 @@ y `Story.esperar(seg)`. Se escriben como `$> Story.efecto("temblor")` en los
 `scene_leave`, `scene_effect`; `ConversationView.stage_enter/stage_leave`; el
 fondo vuelve al cerrarse la vista, señal `closed`). Sin `stage` (mazmorra) no
 hacen nada. Las incursiones ya tiemblan así (`temblor`, `incursion_2_aparece`).
+`negro` y `vuelve` funden solo la ubicación (`_fade_room`), no la cortina de
+`SceneRouter`: esa está por encima de todo, taparía el cuadro de diálogo y
+bloquearía los clics (la grieta se quedaba en negro).
 Pon la puesta en escena en el diálogo, no en código: el editor de escenas la
 muestra como bloques. Si añades un efecto, añádelo a `SCENE_EFFECTS` y a
 `WorldScreen.scene_effect` (el editor lee la lista de `story.gd`).

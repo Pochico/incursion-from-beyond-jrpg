@@ -18,7 +18,7 @@ Yuna: Hola, Ren. Kenji no está. Ha ido a por pipas. Lleva veinte minutos. Creo 
 Yuna: ¿Puedo pedirte una cosa? Kenji duerme poco. Se queda grabando hasta las tantas y luego en clase no se entera de nada.
 Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
 - Te lo prometo. [#protector, #franco]
-	Yuna: Gracias. Sabía que podía contar contigo. Él dice que eres su hermano. Yo le creo.
+	Yuna: Gracias. Kenji dice que eres como su hermano. Ya veo por qué.
 	$> Story.change("yuna", "confianza", 3)
 - Seguro que no es nada. [#pragmático]
 	Yuna: Ojalá. Pero un día se va a quedar dormido en un examen.
@@ -389,7 +389,7 @@ Yuna: Solo... dame espacio. Mucho espacio.
 ~ yuna_hablar_rotos_dejada
 # cuando: hablar, flag dejado_por_ren_yuna, una vez
 Yuna: Kenji me ha dejado. Dice que es por ti. Que siente cosas por ti.
-Yuna: Tres años grabándole haciendo el tonto, Ren. Tengo dos mil vídeos en el móvil. ¿Qué hago ahora con ellos?
+Yuna: Todo el verano grabándole haciendo el tonto, Ren. Tengo mil vídeos en el móvil. ¿Qué hago ahora con ellos?
 - Lo siento mucho, Yuna. [#franco, #conciliador]
 	Yuna: No lo sientas. Haz algo que no te dé vergüenza, y ya.
 - Yo no le pedí nada. [#evasivo]
@@ -400,7 +400,7 @@ Yuna: Tres años grabándole haciendo el tonto, Ren. Tengo dos mil vídeos en el
 ~ yuna_hablar_rotos_deja
 # cuando: hablar, flag dejado_por_ren_kenji, una vez
 Yuna: Lo he hecho. He dejado a Kenji.
-Yuna: Ha llorado. No le había visto llorar nunca. Ni cuando se rompió el brazo.
+Yuna: Ha llorado. No le había visto llorar nunca.
 Yuna: No me digas nada bonito ahora, Ren. Ahora no.
 => END
 
@@ -417,7 +417,7 @@ Yuna: No me digas nada bonito ahora, Ren. Ahora no.
 ~ yuna_hablar_sospecha
 # cuando: hablar, flag pareja_yuna, flag sospecha_yuna
 $> Story.set_flag("sospecha_yuna", false)
-Yuna: ¿Dónde estuviste ayer? Y no me digas «por ahí», que te conozco.
+Yuna: ¿Dónde estuviste ayer? Y no me digas «por ahí», que no cuela.
 - Quedé con alguien. Una cita. Lo siento. [#franco]
 	$> Story.confess("yuna")
 	Yuna: (Se le cae la cara.) Al menos me lo dices tú. Que conste que eso lo valoro. Lo demás, no.
@@ -457,7 +457,7 @@ else
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
 	% Yuna: Bien. Llevo tenedor para ti. No preguntes de qué.
-	% Yuna: Genial. Puntual, ¿eh? Que te conozco.
+	% Yuna: Genial. Puntual, ¿eh? Que Kenji ya me ha avisado de ti.
 	% Yuna: Perfecto. Así Kenji tiene con quién hacer el tonto y yo descanso.
 	% Yuna: Bien. Me alegra, de verdad.
 	% Yuna: Vale. Te guardo sitio.

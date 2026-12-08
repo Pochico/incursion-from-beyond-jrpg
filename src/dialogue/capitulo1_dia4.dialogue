@@ -141,6 +141,7 @@ Westlake. La tarima de madera, el agua quieta y los patos de siempre pidiendo pa
 Yuna ha traído una tartera con tortilla y dos tenedores. Uno es de Hello Kitty.
 Yuna: El de Hello Kitty es el tuyo. No es negociable.
 Ren: Me parece justo.
+Yuna: Kenji no para de hablar de ti. Ya tocaba conocerte sin él delante.
 Os sentáis en el borde de la tarima, con los pies colgando sobre el agua. Yuna parte la tortilla en cuadraditos perfectos. Todos iguales.
 - ¿Los has medido? [#bromista]
 	Yuna: A ojo. Años de práctica.
@@ -154,7 +155,7 @@ Yuna: Y se lo creyó. Se lo enseñó a medio instituto.
 - Le diré que duerma más. Aunque no me hará caso. [#pragmático]
 	Yuna: A ti más que a mí. A mí me pone ojitos y se le pasa.
 - Le echaré un ojo. [#protector]
-	Yuna: Gracias. Sabía que dirías eso.
+	Yuna: Gracias. Kenji ya me dijo que dirías eso.
 	$> Story.change("yuna", "confianza", 2)
 Un pato se acerca. Mira la tortilla. Mira a Yuna. Yuna le mira a él. El pato se lo piensa mejor.
 Ren: ¿Cómo has hecho eso?
@@ -167,7 +168,7 @@ Yuna: Este sábado tengo combate. Una de Getafe que me ganó el año pasado. Est
 	Yuna: Si traes pancarta, me desconcentro y pierdo. Ven sin pancarta.
 	Yuna: ...O con una pequeña.
 	$> Story.change("yuna", "afecto", 2)
-Yuna: ¿Y tú qué? Siempre estás de broma. Nunca sé si te pasa algo o no.
+Yuna: ¿Y tú qué? Estás siempre de broma. Todavía no te pillo cuándo te pasa algo.
 - No me pasa nada. Soy así de majo. [#bromista]
 	Yuna: Ya. Eso dice Kenji de sí mismo. Y luego se duerme en el estuche.
 - Pues ahora mismo, que me encanta esta tortilla. [#franco]

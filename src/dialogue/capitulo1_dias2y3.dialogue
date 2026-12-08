@@ -277,7 +277,7 @@ if Story.incursion_with() != "yuna"
 Se hace un silencio. Solo se oye la cascada.
 Shiori: No ha salido en ninguna noticia. Lo he mirado todo esta mañana.
 Rika: Pues yo no quiero creérmelo. Lo siento.
-Yuna: Yo sí. Ren no se inventa estas cosas.
+Yuna: Yo sí. Hace nada que os conozco, pero esa cara no es de broma.
 Kenji: Ni Ren ni nadie de aquí.
 - Si vuelve a pasar, estamos juntos. Nadie se queda solo. [#protector, #decidido, #proteger_a_otros=si]
 	Kenji: Eso. Nadie solo.

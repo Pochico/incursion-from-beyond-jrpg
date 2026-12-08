@@ -64,9 +64,9 @@ Rika: Yo. Con mucho cariño.
 - La piña en la pizza es un crimen. [#franco, #alude=kenji]
 	Kenji: ¡Gracias! Por fin alguien con valores.
 	$> Story.change("kenji", "afecto", 2)
-Yuna: (Repartiendo servilletas.) Cada uno coge las que va a usar. No como el viernes pasado.
-Kenji: El viernes pasado no estábamos aquí, amor.
-Yuna: Por eso lo digo.
+Yuna: (Repartiendo servilletas.) Cada uno coge las que va a usar. Que Kenji me ha contado lo del viernes pasado.
+Kenji: Eso fue un accidente, amor.
+Rika: Fue medio paquete. Para él solo.
 if Story.phase("reunion")
 	Shiori: Antes de que se acabe la pizza, una cosa. He pasado a limpio las reglas de las Cloacas.
 	Akane: Hoy es viernes. Hoy no.
