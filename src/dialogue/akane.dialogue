@@ -97,6 +97,21 @@ Akane: Esta noche cierro yo. Si te pasas, igual te dejo echar una partida gratis
 		Akane: ¿Ves? Eso me gusta. Sinceridad. Te dejaría jugar gratis si jugaras.
 	- Yo sí era buenísimo. [#provocador, #atrevido]
 		Akane: Demuéstralo. Moneda en la máquina, ahora. ...¿No? Ya me parecía.
+% Akane: Anoche un crío se dejó la sudadera en la máquina de baile. Ahora es mía. Es la ley.
+% Akane: He dormido cuatro horas. No me hables muy alto.
+%
+	Akane: ¿Tú qué escuchas?
+	- De todo un poco. [#reservado]
+		Akane: «De todo un poco» es no escuchar nada. Te paso una lista.
+	- Lo que pone Kenji. [#bromista, #alude=kenji]
+		Akane: Pobre. Te paso una lista. Ya.
+	- Punk, obvio. [#atrevido]
+		Akane: (Te mira de arriba abajo.) Ya. Dime un grupo.
+		Ren: ...
+		Akane: Eso pensaba.
+% Akane: El jefe ha subido las fichas diez céntimos. La gente se ha vuelto loca.
+% Akane: Mañana ensayamos. Si suena fatal, es el batería. Siempre es el batería.
+% Akane: No me mires las botas. Ya sé que están rotas. Así es como me gustan.
 => END
 
 ~ akane_hablar_otra_vez_hoy
@@ -104,6 +119,10 @@ Akane: Esta noche cierro yo. Si te pasas, igual te dejo echar una partida gratis
 % Akane: ¿Tú otra vez? Esto no es una biblioteca, aquí se viene a jugar.
 % Akane: Si vas a venir tanto, por lo menos echa una moneda. Me pagan por cliente.
 % Akane: Hoy ya te he visto. Mi cupo de gente simpática está cubierto.
+% Akane: Otra vez tú. Vale.
+% Akane: Ya me has visto hoy. ¿Te ha gustado o qué?
+% Akane: Si vienes a por otra ficha gratis, no.
+% Akane: ¿Qué?
 => END
 
 ~ akane_hablar_maquina
@@ -202,6 +221,10 @@ Akane: Dicen que en la plaza ha pasado algo. Que hay vídeos. ¿Tú sabes algo?
 % Akane: He visto el vídeo de la plaza. Tres veces. No me ha gustado ninguna.
 % Akane: Mi jefe quiere cerrar antes por la noche. Por primera vez en la vida, estoy de acuerdo con él.
 % Akane: Ahora llevo una barra de hierro en la mochila. Para la moto. Ya. Para la moto.
+% Akane: Ya no cierro sola. No es por miedo. Es por sentido común.
+% Akane: Llevo una llave inglesa en la mochila. Por si acaso. No preguntes.
+% Akane: He escrito una canción sobre lo del otro día. Es muy corta y muy fuerte. Como tiene que ser.
+% Akane: Si alguno de vosotros está solo de noche, me escribe. Lo digo una vez.
 => END
 
 # =====================================================================================
@@ -278,7 +301,9 @@ Akane: Eso es que te he dado bien. Anda, toma, que te he visto la cara de necesi
 
 ~ akane_harto_hablar
 # cuando: harto_hablar
-Akane: Ren, tengo trabajo. Si no vas a jugar, déjame currar.
+% Akane: Ren, tengo trabajo. Si no vas a jugar, déjame currar.
+% Akane: Ya vale por hoy. Me piro.
+% Akane: Se me ha acabado la batería social. Mañana.
 => END
 
 ~ akane_harto_ligar
@@ -293,7 +318,9 @@ Akane: ¿Otra? No. Si sigo pegándote voy a acabar cogiéndote cariño, y eso no
 
 ~ akane_no_quiere
 # cuando: no_quiere
-Akane: Hoy no. No me hagas repetirlo.
+% Akane: Hoy no. No me hagas repetirlo.
+% Akane: Ahora no. Déjalo.
+% Akane: No estoy para nadie. Ni para ti.
 => END
 
 # =====================================================================================
@@ -337,6 +364,24 @@ $> Story.set_mood("akane", "irritado", 50)
 %
 	Ren: Ey.
 	Akane: Ey. Si es para que te cuele gratis en las recreativas, la respuesta es quizá.
+%
+	Ren: Ey.
+	Akane: Qué.
+%
+	Ren: ¿Qué haces?
+	Akane: Currar. ¿Tú?
+%
+	Ren: ¿Cómo vas?
+	Akane: Viva. Que no es poco.
+%
+	Ren: Buenas.
+	Akane: Buenas. Estoy en el ensayo. Escribe corto.
+%
+	Ren: Hola, Akane. Solo saludo.
+	Akane: Vale. Hola entonces.
+%
+	Ren: ¿Estás despierta?
+	Akane: Siempre. Turno de noche. ¿Tú qué haces despierto?
 => END
 
 ~ akane_movil_otra_vez
@@ -347,6 +392,15 @@ $> Story.set_mood("akane", "irritado", 50)
 %
 	Ren: ¿Sigues por ahí?
 	Akane: ¿Otra vez? Vale. Hola. Otra vez.
+%
+	Ren: Otra cosa.
+	Akane: Venga.
+%
+	Ren: Ey.
+	Akane: Dos mensajes. No te acostumbres.
+%
+	Ren: ¿Sigues?
+	Akane: Sigo. Me estás distrayendo y no me quejo. Apúntatelo.
 => END
 
 ~ akane_movil_bajon
@@ -465,6 +519,9 @@ Akane: Si vuelve a pasar algo, me escribes. A mí también.
 	Akane: He escrito una canción sobre las Cloacas. Se llama «Huele a hierro». Es la mejor que he hecho. Y la más corta.
 %
 	Akane: Si ves algo raro, avísame a mí primero. Los demás se asustan.
+% Akane: El grupo de las Cloacas suena mucho. Lo he silenciado. Pero lo miro.
+% Akane: Las Cloacas tienen buen eco. Algún día bajo el ampli.
+% Akane: Shiori me ha preguntado a qué hora salgo cada día. Lo ha apuntado. Me da miedo y me gusta.
 => END
 
 ~ akane_movil_reunion

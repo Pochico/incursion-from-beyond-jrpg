@@ -10,6 +10,8 @@ extends RefCounted
 
 const PLACE := "instituto"
 const SLOT := "manana"
+## Franja de después de la clase: los de clase se quedan en el instituto.
+const AFTER_SLOT := "dia"
 ## Día en que Ren fue a clase por última vez.
 const ATTENDED_FLAG := "clase_dia"
 ## Quién está en clase (reaccionan a las opciones de Ren).
@@ -51,3 +53,19 @@ static func present() -> Array[String]:
 		if Acquaintance.is_known(id):
 			out.append(id)
 	return out
+
+
+## ¿Ha ido Ren a clase hoy?
+static func attended_today() -> bool:
+	return int(GameState.get_flag(ATTENDED_FLAG, 0)) == GameState.day_number()
+
+
+## ¿Está `id` en el instituto ahora, después de la clase? (al mediodía de un día
+## de clase, haya ido Ren o no; LocationDB lo saca de su sitio de siempre y
+## NpcLife no le hace quedar con nadie a esa hora)
+static func staying(id: String) -> bool:
+	return stays(id, GameState.day_number(), GameState.slot_id())
+
+
+static func stays(id: String, day: int, slot: String) -> bool:
+	return id in CAST and slot == AFTER_SLOT and is_school_day(day)

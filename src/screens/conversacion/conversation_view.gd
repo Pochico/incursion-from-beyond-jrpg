@@ -476,6 +476,7 @@ func _show_choices(choices: Array) -> void:
 		b.subtle = true
 		b.slant = 18
 		b.custom_minimum_size = Vector2(0, 58)
+		b.ellipsis = true   # las que no caben en la columna, con «…»
 		b.pressed.connect(_on_choice_pressed.bind(idx))
 		_choices.add_child(b)
 		buttons.append(b)

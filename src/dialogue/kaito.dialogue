@@ -32,6 +32,13 @@ Kaito: Ya. Te sientas detrás de Rika. Kaito.
 	Kaito: Ey.
 %
 	Kaito: Emi se ha vuelto a dormir en Historia. Si la ves, despiértala tú, que a mí ya no me hace caso.
+% Kaito: Has llegado tarde. Lo he visto. No lo he apuntado.
+%
+	Kaito: ¿Me dejas pasar? Voy a la sala de profes.
+	Ren: Claro.
+	Kaito: Gracias.
+% Kaito: Hay excursión en noviembre. Ya os pasaré la autorización. Firmada por vuestros padres, no por vosotros.
+% Kaito: (Sin levantar la vista de los apuntes.) Hola.
 => END
 
 ~ kaito_amistad
@@ -73,6 +80,33 @@ Kaito: No es nada contigo. No se lo doy a cualquiera.
 %
 	Kaito: Emi dice que soy un aburrido. Puede que tenga razón.
 	Kaito: Pero yo apruebo.
+% Kaito: He bajado dos décimas en los cien. Dos. No se lo digas a nadie, que se gafa.
+%
+	Kaito: ¿Vienes mañana a la reunión de delegados? Necesito a alguien que no se duerma.
+	- Vale, voy. [#cariñoso]
+		Kaito: Gracias. Te guardo el sitio al lado del radiador.
+		$> Story.change("kaito", "afecto", 1)
+	- Ni loco. [#franco, #bromista]
+		Kaito: Ya. Nadie quiere. Por eso soy delegado desde primero.
+% Kaito: Me han puesto un siete en Física. Un siete. Estoy fatal.
+%
+	Kaito: Ren. ¿Tú cómo estudias?
+	- Con música. [#desenfadado]
+		Kaito: Yo no puedo. Me pongo a cantar.
+	- El día antes, como todo el mundo. [#bromista]
+		Kaito: Como todo el mundo no. Como Emi.
+	- Un poco cada día. [#pragmático]
+		Kaito: Bien. Por fin alguien con método.
+		$> Story.change("kaito", "respeto", 2)
+% Kaito: Hoy el entreno era a las seis y media. He visto amanecer desde la piscina. Bonito no era.
+% Kaito: Rika me ha pedido los apuntes de Historia. Por tercera vez. Se los he dado. Por tercera vez.
+% Kaito: Si necesitas algo de clase, dímelo. Para eso estoy. Bueno, para eso me eligieron.
+%
+	Kaito: ¿Te puedo preguntar algo? ¿Emi te ha dicho algo de mí?
+	- Que eres un aburrido. [#franco, #bromista]
+		Kaito: Ya. Eso me lo dice a mí también. A la cara.
+	- Nada, ¿por? [#curioso]
+		Kaito: Por nada. Lleva unos días que no me habla. Bueno, que me habla menos.
 => END
 
 ~ kaito_hablar_pillado_lio
@@ -85,4 +119,59 @@ Kaito: No me hables, Ren. De verdad. Hoy no.
 - No es lo que piensas. [#miente=cita]
 	Kaito: No me trates de tonto encima.
 	$> Story.change("kaito", "resentimiento", 5)
+=> END
+
+~ kaito_hablar_otra_vez_hoy
+# cuando: hablar, hoy >= 2
+% Kaito: Otra vez tú. ¿Necesitas algo de clase?
+% Kaito: Dime, que en cinco minutos me voy al entreno.
+% Kaito: Hola de nuevo, Ren.
+% Kaito: ¿Sí? Rápido, que tengo que pasar las faltas.
+=> END
+
+~ kaito_movil
+# cuando: movil
+%
+	Ren: Ey, Kaito.
+	Kaito: Hola. Estoy entrenando. Contesto luego.
+%
+	Ren: ¿Qué tal?
+	Kaito: Bien. Cansado. Lo normal.
+%
+	Ren: ¿Qué haces?
+	Kaito: Ordenar apuntes por colores. No te rías.
+%
+	Ren: Buenas.
+	Kaito: Buenas. Si es por lo de mañana, está en el grupo de clase.
+%
+	Ren: Hola. Solo saludo.
+	Kaito: Ah. Vale. Hola entonces.
+%
+	Ren: ¿Cómo ha ido la competición?
+	Kaito: Segundo. Por una décima. No quiero hablar de ello. Bueno, sí. Pero mañana.
+=> END
+
+~ kaito_movil_otra_vez
+# cuando: movil, veces >= 2
+%
+	Ren: Otra cosa.
+	Kaito: Dime.
+%
+	Ren: Ey.
+	Kaito: Sigo aquí. Tengo el móvil en la bolsa de la piscina. Contesto mojado.
+%
+	Ren: Perdona, una más.
+	Kaito: Tranquilo. Pregunta.
+=> END
+
+~ kaito_harto_hablar
+# cuando: harto_hablar
+% Kaito: Ren, tengo que estudiar. Mañana hablamos.
+% Kaito: Lo dejamos aquí por hoy, ¿vale?
+=> END
+
+~ kaito_no_quiere
+# cuando: no_quiere
+% Kaito: Ahora no puedo. Perdona.
+% Kaito: Hoy no estoy para charlas.
 => END

@@ -33,3 +33,19 @@ func prueba_todas_las_reglas_se_leen() -> void:
 	for who in ["kenji", "yuna", "rika", "shiori", "akane"]:
 		ok(not Story.pick(who, "hablar").is_empty(), "%s tiene algo que decir al hablar" % who)
 	ok(Story.has_cue("intro"), "existe el despertar (intro)")
+
+
+## Todos los contactos contestan al saludo del móvil con su propio diálogo (no el
+## de respaldo) y con variedad: el cue que sale tiene al menos 5 variantes.
+func prueba_todos_contestan_al_movil_con_variedad() -> void:
+	for id: String in CharacterDB.CONTACTS:
+		var entrada := Story.pick(id, "movil")
+		ok(str(entrada.get("cue", "")).begins_with(id + "_movil"), "%s contesta al móvil con lo suyo" % id)
+		var texto := FileAccess.get_file_as_string("res://src/dialogue/%s.dialogue" % id)
+		var bloque := texto.substr(texto.find("~ %s\n" % entrada.get("cue", "")))
+		bloque = bloque.substr(0, bloque.find("=> END"))
+		var variantes := 0
+		for linea in bloque.split("\n"):
+			if linea.begins_with("%"):
+				variantes += 1
+		ok(variantes >= 5, "%s tiene variedad al saludarle (%d)" % [id, variantes])

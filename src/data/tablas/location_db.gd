@@ -17,7 +17,9 @@ extends RefCounted
 ## Además (ver `cast`): quien ha quedado con otros sin Ren (NpcLife) está en el
 ## sitio del plan y no en el suyo; dos peleados no coinciden; y quien tiene
 ## `from_day` en CharacterDB no sale antes de ese día. Quien no tiene retrato todavía
-## no sale. `cast_when.<id>.weekdays` = solo de lunes a viernes.
+## no sale. `cast_when.<id>.weekdays` = solo de lunes a viernes; `after_class` = solo
+## al mediodía de un día de clase (School.staying; entonces no está
+## en ningún otro sitio).
 ## Mazmorras (hoy solo la grieta de Colinas: `dungeon_map` = mapa de
 ## src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
@@ -72,9 +74,11 @@ const ALL := {
 	"instituto": {
 		"name": "Instituto", "desc": "Donde estudian Ren, Rika y Shiori. Fuera de horario, el aula se queda vacía.",
 		"on_map": true, "pos": Vector2(0.50, 0.08), "safe": true,
-		# Los compañeros de clase nuevos, entre semana por la mañana (cuando tengan retrato).
-		"cast": ["kaito", "emi"],
-		"cast_when": {"kaito": {"slots": ["manana"], "weekdays": true}, "emi": {"slots": ["manana"], "weekdays": true}},
+		# Los de clase de Ren se quedan al mediodía después de la clase (School):
+		# al llegar por la mañana empieza la clase y pasa la franja; luego se les habla.
+		"cast": ["rika", "shiori", "kaito", "emi"], "capacity": 4,
+		"cast_when": {"rika": {"after_class": true}, "shiori": {"after_class": true},
+				"kaito": {"after_class": true}, "emi": {"after_class": true}},
 		"sky_top": Color("1a1430"), "sky_bottom": Color("c08aa8"), "trees": true,
 	},
 	"parque": {
@@ -190,9 +194,14 @@ static func cast(id: String) -> Array:
 		# Quien está en un plan con otros (NpcLife) está allí, no aquí.
 		if not NpcLife.outing_now(c).is_empty():
 			return false
+		# Después de clase, los de clase están en el instituto y no en su sitio.
+		if id != School.PLACE and School.staying(c):
+			return false
 		if not when.has(c):
 			return true
 		var w: Dictionary = when[c]
+		if w.get("after_class", false):
+			return School.staying(c)
 		if w.get("weekdays", false) and (GameState.day_number() - 1) % 7 >= 5:
 			return false
 		return GameState.day_number() >= int(w.get("from_day", 0)) and GameState.slot_id() in w.get("slots", [GameState.slot_id()]))

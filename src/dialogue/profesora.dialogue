@@ -93,6 +93,33 @@ Profesora: Ya lo sé. Le di clase en tercero de la ESO.
 	Profesora: Emi, ¿otra vez directo hasta las tantas?
 	Emi: Hasta las dos. Pero no me he dormido. Del todo. [#sarcástico]
 	Profesora: El año pasado decías lo mismo y luego me roncabas en Estadística.
+%
+	Profesora: Shiori, ¿qué lees debajo de la mesa?
+	Shiori: Un libro.
+	Profesora: Ya veo que es un libro. ¿Es de Matemáticas?
+	Shiori: No.
+	Profesora: Por lo menos eres sincera. Guárdalo, anda, que me lo sé desde primero.
+%
+	Profesora: El año pasado esta clase sacó la peor media del instituto en el primer examen.
+	Profesora: Y la mejor en el último. Así que no me asustéis ahora, que ya sé de lo que sois capaces.
+	Kaito: (Bajito.) Lo de la peor media fue culpa de Emi.
+	Emi: Te estoy oyendo.
+%
+	Profesora: Hoy viene Sayuri a hablaros de la selectividad. Estuvo sentada donde estás tú, Ren.
+	Ren: ¿Y aprobó?
+	Profesora: Con un nueve. Desde esa misma silla. Así que la silla no es excusa.
+%
+	Profesora: Rika, ¿qué es una integral?
+	Rika: Algo que se hace con mucho cariño y poca idea.
+	Profesora: Casi. Ponlo en la pizarra y vamos viendo cuánto cariño hay.
+%
+	Profesora: Os dejo diez minutos para el ejercicio. En silencio.
+	En el minuto dos, Emi ya se ha dormido. En el minuto cinco, Kaito ya ha acabado.
+	Rika te pasa un papelito por debajo de la mesa. Pone «¿el 2 da 7?». No da 7.
+%
+	Profesora: ¿Quién me trae corregido lo del viernes?
+	Silencio absoluto. Alguien tose al fondo.
+	Profesora: Lo mismo que el curso pasado. Hay cosas que no cambian. Ni las toses.
 => END
 
 # Después de la clase, sobre negro (pasa la franja).
@@ -100,4 +127,7 @@ Profesora: Ya lo sé. Le di clase en tercero de la ESO.
 % Tres horas más de clase. Por fin, suena el timbre.
 % El resto de la mañana se va entre fotocopias y bostezos. Suena el timbre.
 % Las horas siguientes se hacen eternas. Hasta que suena el timbre.
+% La profesora se va. Entra el de Historia. Se va el de Historia. Suena el timbre.
+% Dos exámenes anunciados y una excursión que nadie se cree. Suena el timbre.
+% Para la última hora ya no atiende nadie. Ni el profesor. Suena el timbre.
 => END

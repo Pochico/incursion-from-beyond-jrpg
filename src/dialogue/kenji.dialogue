@@ -48,6 +48,29 @@ Kenji: Y tráete algo de comer. El genio creativo no se alimenta del aire.
 		Kenji: ¿Bajar al parque sin móvil? Me da un poco de miedo, pero me apunto. El sábado.
 	- Eras igual de pesado entonces. [#bromista]
 		Kenji: Más. Era más pesado. He madurado mucho, gracias.
+% Kenji: Loco, ayer me quedé dormido con los cascos puestos. Me he despertado con la oreja cuadrada.
+% Kenji: Mi madre ha hecho croquetas para un regimiento. Pásate luego, que si no me las como yo y luego me arrepiento.
+% Kenji: He cambiado el nombre de la banda otra vez. Ahora es «Los Pepinos». Por el Lega. Obvio.
+%
+	Kenji: Socio, ¿a ti te parece normal que el autobús pase cuando le da la gana?
+	- Ni de broma. [#franco]
+		Kenji: Gracias. Alguien con valores en este barrio.
+	- Pues sal antes de casa, loco. [#bromista, #provocador]
+		Kenji: ¿Antes? ¿Más antes todavía? Tú no estás bien.
+%
+	Kenji: Oye, una cosa en serio. ¿Tú crees que Yuna se aburre conmigo?
+	- Qué va. Se le nota que está a gusto. [#cariñoso]
+		Kenji: ¿Sí? Vale. Vale. Ya respiro.
+		$> Story.change("kenji", "confianza", 1)
+	- Pregúntaselo a ella, my brodel. [#franco]
+		Kenji: Ya... Me da cosa. Pero tienes razón.
+% Kenji: ¿Me escuchas una base? Treinta segundos. Bueno, dos minutos. Bueno, entera.
+%
+	Kenji: Tío, ¿tú te acuerdas de cuando nos colamos en la piscina municipal?
+	- Y nos pilló el socorrista. [#bromista]
+		Kenji: ¡Y le dijiste que éramos del equipo de waterpolo! Con siete años. Leyenda.
+	- No me acuerdo de nada. [#evasivo]
+		Kenji: Mentira. Te pusiste rojo como un tomate. Lo sé yo y lo sabe el socorrista.
 => END
 
 ~ kenji_hablar_otra_vez_hoy
@@ -55,6 +78,10 @@ Kenji: Y tráete algo de comer. El genio creativo no se alimenta del aire.
 % Kenji: ¿Otra vez? Si me echas tanto de menos, vente a vivir conmigo y ya está.
 % Kenji: Tío, que nos hemos visto hace nada. ¿Te has olvidado algo o es que me quieres?
 % Kenji: Lo que sea que vengas a contarme, que sea bueno. Me estás cortando la inspiración.
+% Kenji: ¡Ey! Tú otra vez. Me alegra, ¿eh? Pero me alegra.
+% Kenji: Si vienes a por croquetas, se acabaron. Si vienes a por mí, aquí sigo.
+% Kenji: Dos veces en un día. Esto ya es una relación seria, socio.
+% Kenji: ¿Qué pasa, loco? ¿Se te ha olvidado decirme algo?
 => END
 
 ~ kenji_hablar_con_rika
@@ -156,6 +183,10 @@ Kenji: La gente dice que es un montaje. Yo no lo sé, tío. Se ve demasiado real
 % Kenji: He visto los vídeos de la plaza cincuenta veces. Sigo sin creérmelo.
 % Kenji: Mi madre ha puesto una estampita en la puerta. Dice que por si acaso. Yo ya no me río.
 % Kenji: Ya no voy solo a ningún lado. Ni a por pan. Yuna dice que exagero. Yo digo que no.
+% Kenji: Cada vez que suena un golpe fuerte miro para todos lados. Y luego me hago el loco.
+% Kenji: Le he hecho una base a lo del otro día. Suena fatal. Normal, fue fatal.
+% Kenji: Socio, si vuelve a salir algo, tú y yo juntos. Como siempre.
+% Kenji: Mi madre ya no me deja volver tarde. Y eso que no le he contado nada.
 => END
 
 # =====================================================================================
@@ -222,7 +253,10 @@ Kenji: Detalles técnicos. Anda, levanta. Te invito a una Pochicola, que me sien
 
 ~ kenji_harto_hablar
 # cuando: harto_hablar
-Kenji: Tío, te quiero, pero hoy necesito un rato para mí. Mañana te escribo, ¿vale? Y esta vez contestas.
+% Kenji: Tío, te quiero, pero hoy necesito un rato para mí. Mañana te escribo, ¿vale? Y esta vez contestas.
+% Kenji: Socio, hoy ya no doy más. Mañana me cuentas lo que sea, ¿vale?
+% Kenji: Tío, tengo la cabeza como un bombo. Luego hablamos.
+% Kenji: Ren, te quiero mucho, pero necesito estar un rato a mi bola.
 => END
 
 ~ kenji_harto_ligar
@@ -237,7 +271,9 @@ Kenji: Otra vez no. Me duelen hasta las rastas.
 
 ~ kenji_no_quiere
 # cuando: no_quiere
-Kenji: Hoy no, tío. De verdad. Mañana te cuento.
+% Kenji: Hoy no, tío. De verdad. Mañana te cuento.
+% Kenji: Ahora no, loco. No es por ti. Es que hoy estoy rayado.
+% Kenji: Déjame un rato, ¿vale? Luego te escribo.
 => END
 
 # =====================================================================================
@@ -279,6 +315,24 @@ $> Story.set_mood("kenji", "ansioso", 60)
 %
 	Ren: Hola.
 	Kenji: Holaaa. ¿Has cenado? Dime que has cenado algo que no sea de bolsa.
+%
+	Ren: ¿Qué pasa, socio?
+	Kenji: Nada, aquí con el bajo. Me duelen los dedos pero lo estoy petando.
+%
+	Ren: Ey, ¿estás?
+	Kenji: Siempre estoy. Bueno, menos cuando duermo. Que es poco.
+%
+	Ren: Buenas.
+	Kenji: Buenaaas. Justo te iba a escribir. Mentira. Pero me alegro.
+%
+	Ren: ¿Cómo va?
+	Kenji: Pues mira, bien. Yuna me ha hecho un táper. Soy un hombre afortunado.
+%
+	Ren: Loco.
+	Kenji: Loco. ¿Qué pasa? ¿Planazo o drama?
+%
+	Ren: ¿Qué haces?
+	Kenji: Viendo vídeos de gente que arregla bajos viejos. Es mi ASMR.
 => END
 
 ~ kenji_movil_otra_vez
@@ -289,6 +343,15 @@ $> Story.set_mood("kenji", "ansioso", 60)
 %
 	Ren: ¿Sigues por ahí?
 	Kenji: Jajaja vale, vale, ya te he leído. Sigo aquí.
+%
+	Ren: Una cosa más.
+	Kenji: Dime, dime. Tengo todo el día. Bueno, hasta la cena.
+%
+	Ren: Ey.
+	Kenji: Tío, me tienes contento hoy. Tres mensajes. Récord.
+%
+	Ren: ¿Sigues?
+	Kenji: Aquí sigo, socio. No me he movido del sofá. Literal.
 => END
 
 ~ kenji_movil_bajon
@@ -415,6 +478,9 @@ Kenji: Oye, Ren. Lo que dijiste allí abajo... Gracias. Me sentía solo con lo d
 	Kenji: Yuna me ha hecho un botiquín. Tiene tiritas de dinosaurios. Dice que son para la moral.
 %
 	Kenji: Ahora llevo el bajo a todas partes. Si sale otro bicho, por lo menos tengo con qué darle.
+% Kenji: He mirado el grupo cuarenta veces hoy. Nadie ha escrito nada raro. Mejor.
+% Kenji: Lo de las Cloacas me gusta. Tener un sitio nuestro, digo. Aunque huela a rayos.
+% Kenji: Shiori ha puesto normas en el grupo. Normas, Ren. Con números.
 => END
 
 ~ kenji_movil_reunion

@@ -94,6 +94,13 @@ var _chat_scroll := 0.0      ## px desplazados hacia arriba desde el final del c
 var _busy := false           ## el contacto está respondiendo
 var _typing := false
 var _reply_sel := 0          ## respuesta seleccionada con el teclado
+## Arrastre con el dedo (o el ratón): desplaza la lista o el chat en vez de
+## elegir. Si no se ha movido más de DRAG_SLOP al soltar, cuenta como toque.
+const DRAG_SLOP := 14.0
+var _press := false          ## botón/dedo pulsado sobre el móvil
+var _press_pos := Vector2.ZERO
+var _dragging := false
+var _drag_rest := 0.0        ## px arrastrados que aún no llegan a una fila entera
 var _propose := ""           ## «Proponer plan»: "" | "actividad" | id de la actividad elegida
 var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
@@ -467,7 +474,9 @@ func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse:
 		return
 	var p: Vector2 = event.position - _phone.position
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and _press:
+		_drag(p, event.relative.y)
+	elif event is InputEventMouseMotion:
 		var zone := _zone_at(p)
 		if zone != _hover:
 			_hover = zone
@@ -484,20 +493,57 @@ func _gui_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_wheel(1)
 			MOUSE_BUTTON_LEFT:
-				var zone := _zone_at(p)
-				if zone == "back":
-					_back()
-				elif zone == "send":
-					_greet()
-				elif zone.begins_with("reply"):
-					_reply(int(zone.substr(5)))
-				elif zone.begins_with("app"):
-					_open_app(int(zone.substr(3)))
-				elif zone.begins_with("row"):
-					_activate_row(int(zone.substr(3)))
-				elif not Rect2(Vector2.ZERO, BODY.size).has_point(p):
-					close()   # Clic fuera del móvil.
+				# Se decide al soltar: si se arrastra, es desplazar y no elegir.
+				_press = true
+				_press_pos = p
+				_dragging = false
+				_drag_rest = 0.0
 		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _press:
+		_press = false
+		if not _dragging:
+			_tap(_press_pos)
+		_dragging = false
+		accept_event()
+
+
+## Desplazar con el dedo: el chat, píxel a píxel; las listas, fila a fila.
+func _drag(p: Vector2, dy: float) -> void:
+	if not _dragging:
+		if p.distance_to(_press_pos) < DRAG_SLOP:
+			return
+		_dragging = true
+		dy = p.y - _press_pos.y
+	if _screen == "chat":
+		_scroll_chat(dy)
+	elif _screen != "home":
+		_drag_rest += dy
+		var step := _row_height() + 12.0
+		while _drag_rest <= -step * 0.5:
+			_drag_rest += step
+			_wheel(1)
+		while _drag_rest >= step * 0.5:
+			_drag_rest -= step
+			_wheel(-1)
+
+
+## Toque o clic (sin arrastre) en `p`.
+func _tap(p: Vector2) -> void:
+	var zone := _zone_at(p)
+	if zone == "back":
+		_back()
+	elif zone == "send":
+		_greet()
+	elif zone.begins_with("reply"):
+		_reply(int(zone.substr(5)))
+	elif zone.begins_with("app"):
+		_open_app(int(zone.substr(3)))
+	elif zone.begins_with("row") and _is_selectable(int(zone.substr(3))):
+		_selected = int(zone.substr(3))
+		_activate_row(_selected)
+	elif not Rect2(Vector2.ZERO, BODY.size).has_point(p):
+		close()   # Clic fuera del móvil.
+	_redraw()
 
 
 func _wheel(dir: int) -> void:
@@ -1110,12 +1156,7 @@ func _draw_city(c: Control, r: Rect2) -> void:
 
 ## Recorta `text` con «…» para que quepa en `width`.
 static func _fit(text: String, font: Font, font_size: int, width: float) -> String:
-	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
-		return text
-	var s := text
-	while s.length() > 1 and font.get_string_size(s + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
-		s = s.substr(0, s.length() - 1)
-	return s.strip_edges() + "…"
+	return UIStyle.fit_text(text, font, font_size, width)
 
 
 func _chevron(c: Control, center: Vector2, up: bool) -> void:

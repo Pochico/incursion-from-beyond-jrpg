@@ -264,6 +264,8 @@ static func _weekend(day: int) -> bool:
 static func _busy(who: String, day: int, slot: String) -> bool:
 	if Invites.busy_with(who, day, slot) != "":
 		return true   # un plan del guion o de Ren a esa hora
+	if School.stays(who, day, slot):
+		return true   # después de clase, en el instituto
 	for o: Dictionary in GameState.outings:
 		if int(o.day) == day and o.slot == slot and who in o.who:
 			return true

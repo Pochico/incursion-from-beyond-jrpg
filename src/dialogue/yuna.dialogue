@@ -44,6 +44,24 @@ Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
 		Yuna: Kenji ya se ha comido dos. Esta era la tuya desde el principio.
 %
 	Yuna: A veces pienso que la gente habla demasiado. Y luego me acuerdo de que salgo con Kenji. Y me río sola.
+% Yuna: Hoy Haruto me ha despertado para enseñarme un dinosaurio. A las seis y media.
+% Yuna: He entrenado antes de clase. Me duele todo. Estoy feliz.
+%
+	Yuna: ¿Kenji ha desayunado? Dímelo sin mentir.
+	- Un Chocopolvo. [#franco]
+		Yuna: (Suspira.) Ya.
+	- Algo ha comido, creo. [#evasivo, #alude=kenji]
+		Yuna: «Creo». Vale. Lo apunto.
+	- No le he visto. [#franco]
+		Yuna: Entonces no. Le llevo algo.
+% Yuna: En el bar de mis padres ha entrado un señor con un loro. El loro decía «una caña». Mi padre casi se la pone.
+% Yuna: Kenji me ha mandado un audio de nueve minutos. Era una base. Y luego un minuto explicándola. Me ha gustado.
+%
+	Yuna: Ren. ¿En tu clase también os ponen tantos deberes?
+	- Muchísimos. [#franco]
+		Yuna: Menos mal. Pensaba que era cosa de mi clase.
+	- Yo no los hago. [#bromista]
+		Yuna: Ya. Lo mismo dice Kenji. Y luego me los pide a mí.
 => END
 
 ~ yuna_hablar_otra_vez_hoy
@@ -51,6 +69,9 @@ Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
 % Yuna: ¿Otra vez por aquí? Kenji sigue sin volver de las pipas.
 % Yuna: Hola de nuevo. Si buscas conversación, Kenji tiene para los dos.
 % Yuna: Te noto con ganas de hablar hoy. Me gusta.
+% Yuna: Hola otra vez, Ren.
+% Yuna: ¿Buscas a Kenji? Ya sabes dónde está. Donde haya un enchufe.
+% Yuna: Dos veces hoy. Kenji se va a poner celoso. Es broma.
 => END
 
 ~ yuna_hablar_con_kenji
@@ -125,6 +146,10 @@ Yuna: ¿Has visto el vídeo de {{Story.incursion_place()}}? Kenji no deja de pon
 % Yuna: Le he cosido a Kenji un bolsillo secreto en la chaqueta. Dentro hay tiritas, una linterna y una foto mía. Por si se asusta.
 % Yuna: Ya no vuelvo sola a casa. Kenji me acompaña. Luego le acompaño yo a él. Damos muchas vueltas.
 % Yuna: Mi madre pregunta por qué estoy tan callada. Más de lo normal, quiero decir.
+% Yuna: He apuntado a Haruto a taekwondo. Por si acaso. Él cree que es por los dinosaurios.
+% Yuna: Kenji no duerme bien desde lo del otro día. Yo tampoco. Pero lo disimulo mejor.
+% Yuna: Si alguna vez tenéis que correr, corred. No os hagáis los valientes. Ninguno.
+% Yuna: Me he comprado un silbato. Es una tontería. Lo llevo igual.
 => END
 
 ~ yuna_hablar_reunion
@@ -148,6 +173,9 @@ Yuna: Y si Kenji se mete en algo raro, tú estás con él. Prométemelo.
 	Yuna: Tengo la ubicación de todos activada en el móvil. Si alguno se mete donde no debe, lo sabré. Os lo aviso para que no os enfadéis.
 %
 	Yuna: Shiori me ha pasado su cuaderno para que lo pase a limpio. Tiene una letra preciosa. Y da mucho miedo lo que pone.
+% Yuna: En el botiquín he metido chocolate. No cura nada, pero ayuda.
+% Yuna: He apuntado los cumpleaños de todos. Para tener algo normal que mirar en el calendario.
+% Yuna: Kenji quiere hacer camisetas del grupo. Le he dicho que no. Las va a hacer igual.
 => END
 
 # =====================================================================================
@@ -185,7 +213,9 @@ Yuna: Ay, perdona. ¿Te he hecho daño? Es que he visto mucho a Kenji jugar al T
 
 ~ yuna_harto_hablar
 # cuando: harto_hablar
-Yuna: Ren, me caes muy bien. Pero ya hemos hablado mucho hoy. Me voy a callar un rato. Es mi forma de descansar.
+% Yuna: Ren, me caes muy bien. Pero ya hemos hablado mucho hoy. Me voy a callar un rato. Es mi forma de descansar.
+% Yuna: Ren, hoy ya no puedo más. Mañana hablamos.
+% Yuna: Necesito un rato de silencio. Perdona.
 => END
 
 ~ yuna_harto_ligar
@@ -200,7 +230,9 @@ Yuna: No más. Me duelen los brazos. Y la dignidad.
 
 ~ yuna_no_quiere
 # cuando: no_quiere
-Yuna: Hoy no, Ren. Perdona. Mañana estoy mejor.
+% Yuna: Hoy no, Ren. Perdona. Mañana estoy mejor.
+% Yuna: Ahora no, Ren. No es nada contigo.
+% Yuna: Déjame un rato, porfa.
 => END
 
 # =====================================================================================
@@ -242,6 +274,24 @@ $> Story.set_mood("yuna", "ansioso", 60)
 %
 	Ren: Ey.
 	Yuna: Ey. Gracias por aguantar a mi osito. Sé que a veces es mucho.
+%
+	Ren: ¿Qué haces?
+	Yuna: Deberes con Haruto. Bueno, sus deberes. Los míos luego.
+%
+	Ren: Buenas.
+	Yuna: Buenas. Estoy en el bar. Escribo con una mano.
+%
+	Ren: ¿Cómo vas?
+	Yuna: Cansada. Bien. Las dos cosas.
+%
+	Ren: Hola.
+	Yuna: Hola. Si es por Kenji, está dormido. Lo sé porque no me ha escrito en diez minutos.
+%
+	Ren: ¿Estás?
+	Yuna: Estoy. Dime.
+%
+	Ren: ¿Qué tal el entreno?
+	Yuna: Bien. He ganado a un chico que me sacaba una cabeza. No le ha hecho gracia.
 => END
 
 ~ yuna_movil_otra_vez
@@ -252,6 +302,15 @@ $> Story.set_mood("yuna", "ansioso", 60)
 %
 	Ren: ¿Sigues por ahí?
 	Yuna: Sí, sí. Te leo.
+%
+	Ren: Otra cosa.
+	Yuna: Dime, que tengo un minuto.
+%
+	Ren: Ey.
+	Yuna: Sigo aquí. Haruto también. Te saluda.
+%
+	Ren: ¿Sigues?
+	Yuna: Sí. Hoy estás hablador, ¿eh?
 => END
 
 ~ yuna_movil_fria

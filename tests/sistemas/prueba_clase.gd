@@ -50,3 +50,30 @@ func prueba_misiones_y_planes() -> void:
 	ok(Quests.missions().is_empty(), "sin clase pendiente ni guion, no hay misiones")
 	GameState.story_step = "dia1_instituto"
 	igual(Quests.missions()[0].title, ChapterDB.step("dia1_instituto").objective, "el objetivo del guion es una misión")
+
+
+## Después de la clase, los de clase se quedan en el instituto al mediodía (y no
+## en su sitio de siempre); antes de ir a clase, no.
+func prueba_despues_de_clase_se_quedan() -> void:
+	GameState.advance_days(1)   # martes, día 2
+	GameState.time_slot = 1     # mediodía
+	GameState.outings = []
+	for id: String in School.CAST:
+		Acquaintance.introduce(id)
+	GameState.time_slot = 0
+	igual(LocationDB.cast("instituto"), [], "por la mañana, antes de la clase, no hay nadie fuera del aula")
+	GameState.time_slot = 1
+	School.attend()
+	var aqui := LocationDB.cast("instituto")
+	for id: String in ["rika", "shiori", "kaito", "emi"]:
+		# Salvo que haya quedado con otros a esa hora (NpcLife) o esté peleado con alguien que se queda.
+		var libre := NpcLife.outing_now(id).is_empty() and not NpcLife.feuds_with_any(id, aqui)
+		ok(id in aqui or not libre, "%s se queda después de clase" % id)
+	igual(aqui.size(), 4, "se quedan los cuatro")
+	if "shiori" in aqui:
+		ok(not "shiori" in LocationDB.cast("campus"), "y no está a la vez en su sitio")
+	GameState.advance_days(4)   # sábado
+	GameState.time_slot = 1
+	ok(LocationDB.cast("instituto").is_empty(), "el sábado no hay nadie")
+	GameState.time_slot = 2     # tarde
+	ok(LocationDB.cast("instituto").is_empty(), "por la tarde ya se han ido")

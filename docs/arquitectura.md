@@ -229,11 +229,25 @@ Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
   `tiempo.pass_time()`. `scene_cast` = `School.present()` (los de `CAST` que Ren
   conoce). `_play_plan` llama a `attend()` si el plan es en el instituto por la
   mañana (`is_class_plan`). `_show_objective` avisa de «ve a clase» si no hay paso.
+  Después de clase: `School.staying(id)` / `stays(id, day, slot)` = los de `CAST`
+  al mediodía (`AFTER_SLOT`) de un día lectivo. El instituto los lista con
+  `cast_when.<id>.after_class` (capacidad 4); `LocationDB.cast` los quita de los
+  demás sitios y `NpcLife._busy` no les hace quedar con nadie a esa hora.
 - **`Quests`** (`src/systems/quests.gd`): `missions()` (objetivo del paso, ir a
   clase, la grieta entre las fases `grieta` y `exploracion_1`) y `plans()`
   (`Invites.agenda_entries`, que también usa `agenda()` para el aviso). La app
   Misiones de `PhoneOverlay` (`_quest_rows`: filas «h|» apartado, «m|i», «p|i»,
   «e|» vacío; `_is_selectable` / `_next_selectable` saltan los apartados).
+- **Móvil**: `PhoneOverlay._gui_input` decide al soltar: si el dedo se ha movido
+  más de `DRAG_SLOP`, es arrastre (`_drag`: el chat píxel a píxel, las listas fila
+  a fila con `_wheel`) y no se elige nada; si no, `_tap`. `UIStyle.fit_text`
+  recorta con «…» (lo usan el móvil y `SlantButton.ellipsis`, que activan las
+  opciones de `ConversationView`).
+- Variedad: los momentos que se repiten (`<id>_hablar_rutina`, `_otra_vez_hoy`,
+  `_hablar_post`, `_movil`, `_movil_otra_vez`, `_harto_hablar`, `_no_quiere`…)
+  tienen muchas variantes `%` en el archivo de cada personaje, con su voz (no hay
+  criterio de personalidad en el selector). Prueba: todos los contactos contestan
+  al móvil con lo suyo y con 5 variantes o más.
 - Variantes de una línea en los `.dialogue`: `% Texto` con espacio (sin él, Dialogue
   Manager enseña el «%» o toma «%Rika» por un personaje); lo comprueba
   `prueba_contenido · prueba_variantes_de_una_linea`.

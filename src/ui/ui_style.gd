@@ -139,3 +139,13 @@ static func spaced_width(font: Font, text: String, size: int, spacing: float) ->
 	for ch in text:
 		w += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + spacing
 	return maxf(w - spacing, 0.0)
+
+
+## Recorta `text` con «…» para que quepa en `width` (si ya cabe, tal cual).
+static func fit_text(text: String, font: Font, font_size: int, width: float) -> String:
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	var s := text
+	while s.length() > 1 and font.get_string_size(s + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		s = s.substr(0, s.length() - 1)
+	return s.strip_edges() + "…"

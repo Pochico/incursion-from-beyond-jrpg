@@ -55,6 +55,25 @@ Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, 
 		Rika: Porque no has ido a una mía. Las mías son otra cosa.
 	- Solo si vienes tú conmigo. [#coqueto, #atrevido]
 		Rika: ...Vaya, vaya. Pues claro que voy, es la fiesta de mi amiga. Pero me lo apunto.
+% Rika: Hoy he venido sin desayunar y estoy de un humor... No me hables de mates.
+%
+	Rika: Ren, dime la verdad. ¿Este top es demasiado?
+	- Te queda genial. [#cariñoso, #coqueto]
+		Rika: Ay, ya lo sabía. Pero gracias, cielo.
+		$> Story.change("rika", "afecto", 1)
+	- Depende de para qué. [#bromista]
+		Rika: Para vivir, Ren. Para vivir.
+	- No entiendo de eso. [#franco]
+		Rika: Ya se nota. Ya.
+% Rika: He visto un vídeo de un gato que toca el piano y llevo toda la mañana riéndome sola. Shiori dice que es preocupante.
+%
+	Rika: ¿Tú en qué piensas cuando no estás pensando en nada?
+	- En comida. [#franco, #bromista]
+		Rika: ¿Ves? Por eso me caes bien.
+	- En nada, de verdad. [#reservado]
+		Rika: Mentira. Nadie piensa en nada. Yo pienso en cosas todo el rato. Es agotador.
+% Rika: Mi madre dice que si suspendo una más me quita el móvil. Así que hoy soy una estudiante ejemplar. Hasta las cinco.
+% Rika: ¿Has visto a Shiori? Le he hecho una trenza y no se ha dado cuenta. Lleva así desde el recreo.
 => END
 
 ~ rika_hablar_otra_vez_hoy
@@ -62,6 +81,10 @@ Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, 
 % Rika: ¿Otra vez tú? Me vas a gastar.
 % Rika: Dos veces en un día, Ren. La gente va a empezar a hablar.
 % Rika: Si vuelves es que me echabas de menos. No lo niegues.
+% Rika: ¡Otra vez tú! Ay, qué mono. Me echabas de menos.
+% Rika: Ren, cielo, que nos acabamos de ver. Que no me quejo, ¿eh?
+% Rika: ¿Vienes a contarme un cotilleo? Dime que sí.
+% Rika: Hola de nuevo. Ya me estaba aburriendo, llegas justo a tiempo.
 => END
 
 ~ rika_hablar_con_kenji
@@ -168,6 +191,10 @@ Rika: Mi grupo dice que era una peli. Una de esas campañas con proyecciones. Pe
 % Rika: Ahora miro dos veces antes de cruzar la plaza. Antes solo miraba si había alguien guapo.
 % Rika: He metido en el bolso un espray de pimienta. No sé si sirve contra un monstruo, pero me da seguridad.
 % Rika: Mi madre dice que vuelva antes de que anochezca. Por primera vez en mi vida, le hago caso.
+% Rika: Ahora miro debajo de los coches antes de cruzar. Como una loca. Pero miro.
+% Rika: Le he dicho a mi madre que estoy rara por los exámenes. Se lo ha creído.
+% Rika: Hoy no quiero hablar de bichos. Hoy quiero hablar de uñas. ¿Vale?
+% Rika: Por la noche me pongo una serie de fondo. Para no estar en silencio, ya sabes.
 => END
 
 # =====================================================================================
@@ -252,7 +279,9 @@ Rika: Maquillaje, cargador, tres pintalabios y un peluche. Lo justo para sobrevi
 
 ~ rika_harto_hablar
 # cuando: harto_hablar
-Rika: Ren, me encanta charlar contigo, pero hoy ya me has gastado la batería social. Mañana más, ¿vale?
+% Rika: Ren, me encanta charlar contigo, pero hoy ya me has gastado la batería social. Mañana más, ¿vale?
+% Rika: Cielo, hoy ya no me quedan palabras. Y mira que tengo muchas.
+% Rika: Ren, mañana seguimos, ¿vale? Que hoy estoy frita.
 => END
 
 ~ rika_harto_ligar
@@ -268,7 +297,9 @@ Rika: ¿Otra vez? No, gracias. Ya me he despeinado bastante por hoy.
 
 ~ rika_no_quiere
 # cuando: no_quiere
-Rika: Hoy no, Ren. En serio. No estoy para nadie.
+% Rika: Hoy no, Ren. En serio. No estoy para nadie.
+% Rika: Ahora no, Ren. No estoy de humor.
+% Rika: Déjame un ratito. No es contigo, te lo prometo.
 => END
 
 ~ rika_no_quiere_irritada
@@ -316,6 +347,24 @@ $> Story.set_mood("rika", "ansioso", 65)
 %
 	Ren: Ey.
 	Rika: Eyyy. ¿Me escribes para copiar los apuntes de mates? Porque te cobro en bubble tea.
+%
+	Ren: Ey.
+	Rika: ¡Ren! Justo estaba pensando en ti. Bueno, en mis cosas. Pero tú salías.
+%
+	Ren: ¿Qué haces?
+	Rika: Probándome ropa que no me voy a poner. Es un hobby.
+%
+	Ren: Buenas.
+	Rika: Buenaaas, cielo. ¿Qué tal tu día? Cuéntamelo todo.
+%
+	Ren: ¿Cómo vas?
+	Rika: Fatal. Me he comido un yogur caducado. Bueno, de ayer. Pero lo noto.
+%
+	Ren: Hola.
+	Rika: Holi. Estoy de compras con una amiga. Si me ves en una foto con un sombrero, no es lo que parece.
+%
+	Ren: ¿Estás?
+	Rika: Estoy. Siempre estoy. Es mi maldición.
 => END
 
 ~ rika_movil_otra_vez
@@ -326,6 +375,15 @@ $> Story.set_mood("rika", "ansioso", 65)
 %
 	Ren: ¿Sigues por ahí?
 	Rika: Te he leído, eh. No me hagas spam, que me lo creo.
+%
+	Ren: Otra cosa.
+	Rika: Dime, que hoy estás muy hablador. Me gusta.
+%
+	Ren: Ey.
+	Rika: Jajaja ¿tú no tenías nada que hacer? Mejor, así me entretienes.
+%
+	Ren: ¿Sigues ahí?
+	Rika: Aquí sigo, cielo. Con la mascarilla puesta. No me hagas reír que se agrieta.
 => END
 
 ~ rika_movil_bajon
@@ -452,6 +510,9 @@ Rika: Tenía miedo de que me dejarais fuera por ser la que no sabe hacer nada.
 	Rika: Me he apuntado a defensa personal. Primera clase el jueves. Si un monstruo me ataca, le haré una llave. Supongo.
 %
 	Rika: El viernes hay pizza en las Cloacas. Ya he encargado una sin piña para Kenji y otra con piña para molestarle.
+% Rika: Lo de las Cloacas está bien, pero la próxima reunión la hacemos en un sitio con aire acondicionado. Exijo.
+% Rika: He puesto en el grupo un sticker de un gato asustado. Me representa.
+% Rika: Shiori me ha mandado un audio de seis minutos. Lo he puesto a doble velocidad. Sigue siendo largo.
 => END
 
 ~ rika_movil_reunion

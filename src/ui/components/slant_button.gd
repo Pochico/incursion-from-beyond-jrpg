@@ -28,6 +28,14 @@ extends Button
 		update_minimum_size()
 		queue_redraw()
 
+## Si el texto no cabe en el ancho que le da su contenedor, se corta con «…»
+## (y el botón no pide más ancho por el texto).
+@export var ellipsis: bool = false:
+	set(value):
+		ellipsis = value
+		update_minimum_size()
+		queue_redraw()
+
 ## Texto de ayuda que la pantalla puede mostrar al seleccionar el botón.
 @export_multiline var description: String = ""
 
@@ -129,7 +137,7 @@ func _set_highlight(value: float) -> void:
 
 func _get_minimum_size() -> Vector2:
 	var font := UIStyle.FONT_ITALIC
-	var w := slant + PADDING * 2.0 + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var w := slant + PADDING * 2.0 + (font_size * 4.0 if ellipsis else font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 	if index_label != "":
 		w += font.get_string_size(index_label, HORIZONTAL_ALIGNMENT_LEFT, -1, _index_size()).x + INDEX_GAP
 	if icon_name != "":
@@ -189,8 +197,11 @@ func _draw() -> void:
 		UIIcons.draw_named(self, icon_name, Vector2(x + font_size * 0.5, size.y * 0.5), font_size * 1.0, text_color)
 		x += font_size + INDEX_GAP
 
-	draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color)
-	var text_end := x + font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var shown := label
+	if ellipsis:
+		shown = UIStyle.fit_text(label, font, font_size, size.x - slant * 2.0 - PADDING - x)
+	draw_string(font, Vector2(x, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color)
+	var text_end := x + font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 	# Marca «///» al final cuando está seleccionado (solo si cabe sin pisar el texto).
 	if h > 0.01 and text_end < size.x - slant - 66.0 - 12.0:

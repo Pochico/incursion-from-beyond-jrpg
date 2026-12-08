@@ -16,6 +16,23 @@
 %
 	Ren: Ey.
 	Mamá: «Ey». Te he parido yo, ¿sabes? Un «hola, mamá» no cuesta tanto. Te quiero.
+%
+	Ren: ¿Qué haces, mamá?
+	Mamá: Comiendo un bocadillo en diez minutos de descanso. ¿Tú has comido? Dime la verdad.
+%
+	Ren: ¿A qué hora vuelves?
+	Mamá: Tarde, cariño. Hay lentejas en la nevera. Caliéntalas bien, que te conozco.
+%
+	Ren: Te quiero.
+	Mamá: ¿Qué has roto?
+	Ren: Nada.
+	Mamá: Ay, entonces yo también te quiero. Muchísimo.
+%
+	Ren: Buenas.
+	Mamá: Buenas. Que suenas a Kenji, hijo. Bueno, escribes como Kenji.
+%
+	Ren: Mamá.
+	Mamá: Dime, cariño. Si es para pedirme algo, ahora te digo que sí y luego ya veremos.
 => END
 
 ~ madre_ren_movil_otra_vez
@@ -26,6 +43,12 @@
 %
 	Ren: ¿Sigues ahí?
 	Mamá: Siempre, cariño. Estoy en el trabajo, luego te llamo.
+%
+	Ren: Otra cosa, mamá.
+	Mamá: Dime, que estoy en la puerta del súper. ¿Te traigo algo?
+%
+	Ren: Ey.
+	Mamá: Tres mensajes, Ren. ¿Seguro que estás bien? Que me preocupo.
 => END
 
 ~ madre_ren_movil_tras_incursion
@@ -117,12 +140,15 @@ Mamá: Hay una de papá y tú en la playa con un cubo en la cabeza. Tú tenías 
 
 ~ madre_ren_harto_hablar
 # cuando: harto_hablar
-Mamá: Cariño, te quiero mucho, pero tengo que acabar esto. Luego hablamos, ¿vale?
+% Mamá: Cariño, te quiero mucho, pero tengo que acabar esto. Luego hablamos, ¿vale?
+% Mamá: Cariño, me caigo de sueño. Mañana me cuentas, ¿vale? Y te escucho entero.
+% Mamá: Ren, déjame un ratito tranquila con la serie, que es lo único que tengo.
 => END
 
 ~ madre_ren_no_quiere
 # cuando: no_quiere
-Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
+% Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
+% Mamá: Hoy he tenido un día... Déjame un rato, mi niño. No es contigo.
 => END
 
 # --- Planes: respuestas por el móvil y plantones (Invites) --------------------------

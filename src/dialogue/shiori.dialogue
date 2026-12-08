@@ -52,6 +52,26 @@ Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 		$> Story.change("shiori", "afecto", 1)
 	- ¿Tan bueno es? [#curioso]
 		Shiori: Es un hombre que lleva cuarenta años escribiendo cartas al ayuntamiento por una farola. Es excelente.
+% Shiori: Estoy leyendo sobre un tranvía de Leganés que nunca llegó a funcionar. Lo dejaron a medias en 1931. Fascinante.
+% Shiori: Me he dejado el libro en casa. Llevo todo el día de mal humor por eso.
+%
+	Shiori: ¿Has leído algo últimamente? Que no sea el móvil.
+	- Un cómic. [#franco]
+		Shiori: Cuenta. Los cómics cuentan.
+	- No tengo tiempo. [#evasivo]
+		Shiori: Tienes. Lo gastas en otras cosas. No te juzgo. Un poco sí.
+		$> Story.change("shiori", "respeto", -1)
+	- ¿Me recomiendas algo? [#curioso]
+		Shiori: Sí. Te traigo uno mañana. Si lo doblas, me lo devuelves nuevo.
+		$> Story.change("shiori", "afecto", 1)
+% Shiori: Rika ha escrito «haber» en vez de «a ver» en el grupo. No he dicho nada. Me ha costado.
+% Shiori: Hoy en la biblioteca un señor ha estornudado encima de un libro de 1920. He tenido que salir.
+%
+	Shiori: Pregunta. ¿Té o café?
+	- Café. [#decidido]
+		Shiori: Bien. Respuesta correcta.
+	- Cola Cao. [#bromista]
+		Shiori: ...Vale. Eso también es una respuesta.
 => END
 
 ~ shiori_hablar_otra_vez_hoy
@@ -59,6 +79,10 @@ Shiori: Se te ha acabado el minuto, Ren. ...Pero no ha estado mal.
 % Shiori: ¿Has olvidado algo? Porque yo no he olvidado que ya hemos hablado hoy.
 % Shiori: Segunda visita. Empiezo a sospechar que te intereso como objeto de estudio.
 % Shiori: Si es otra vez por los apuntes, sigue siendo no.
+% Shiori: Otra vez aquí. ¿Te has dejado algo?
+% Shiori: Hola. Sí, sigo leyendo. No, no me molestas. Mucho.
+% Shiori: Dos veces en un día. Lo apunto.
+% Shiori: ¿Sí?
 => END
 
 # --- Ánimo y relación ----------------------------------------------------------------
@@ -138,6 +162,10 @@ Shiori: ¿Tú sabes algo, Ren?
 % Shiori: He empezado un cuaderno nuevo. «Avistamientos». De momento tiene una entrada. Espero que siga teniendo solo una.
 % Shiori: He visto los vídeos de la plaza fotograma a fotograma. No sale nada que no viéramos ya.
 % Shiori: He dejado de leer antes de dormir. Es la primera vez en mi vida. No me gusta.
+% Shiori: Llevo un cuaderno solo para lo que ha pasado. Ya va por la página cuarenta.
+% Shiori: Duermo con la luz del pasillo encendida. No lo comentes.
+% Shiori: He mirado todos los periódicos. Nada. Ni una línea.
+% Shiori: Estoy bien. Si no lo estuviera, te lo diría. Probablemente.
 => END
 
 # =====================================================================================
@@ -213,7 +241,9 @@ Shiori: Te he dado con conocimiento. Hay una diferencia sutil. ...Ponte hielo.
 
 ~ shiori_harto_hablar
 # cuando: harto_hablar
-Shiori: Ren. Mi cupo de conversación de hoy está agotado. Mañana se renueva. Probablemente.
+% Shiori: Ren. Mi cupo de conversación de hoy está agotado. Mañana se renueva. Probablemente.
+% Shiori: Por hoy ya está, Ren. Necesito silencio.
+% Shiori: Mañana. Hoy tengo el cupo de gente lleno.
 => END
 
 ~ shiori_harto_ligar
@@ -228,7 +258,9 @@ Shiori: No. Tengo agujetas en sitios que no sabía que tenía.
 
 ~ shiori_no_quiere
 # cuando: no_quiere
-Shiori: Necesito estar sola. No es contigo.
+% Shiori: Necesito estar sola. No es contigo.
+% Shiori: Ahora no. Estoy en mitad de un capítulo.
+% Shiori: Prefiero no hablar ahora. No es por ti.
 => END
 
 # =====================================================================================
@@ -270,6 +302,24 @@ $> Story.set_mood("shiori", "ansioso", 55)
 %
 	Ren: Ey.
 	Shiori: «Ey» no es una frase completa. Pero lo acepto.
+%
+	Ren: Ey, Shiori.
+	Shiori: Hola.
+%
+	Ren: Buenas.
+	Shiori: «Buenas» ¿qué? ¿Días, tardes, noches? Precisa.
+%
+	Ren: ¿Cómo estás?
+	Shiori: Bien. Gracias por preguntar. Casi nadie pregunta.
+%
+	Ren: Hola.
+	Shiori: Hola, Ren. Estoy en la biblioteca. Contesto bajito.
+%
+	Ren: ¿Qué lees?
+	Shiori: Un libro de leyendas de Madrid. La del gato del puente es la mejor. Te la cuento un día.
+%
+	Ren: ¿Estás ocupada?
+	Shiori: Siempre. Pero puedo leerte y leer a la vez.
 => END
 
 ~ shiori_movil_otra_vez
@@ -280,6 +330,15 @@ $> Story.set_mood("shiori", "ansioso", 55)
 %
 	Ren: ¿Sigues por ahí?
 	Shiori: Sigo leyendo. Te contesto cuando acabe el capítulo.
+%
+	Ren: Otra cosa.
+	Shiori: Dime. Te leo.
+%
+	Ren: Ey.
+	Shiori: Sigo aquí. No me he ido a ningún sitio.
+%
+	Ren: Perdona, una más.
+	Shiori: No pidas perdón por escribir. Escribe.
 => END
 
 ~ shiori_movil_bajon
@@ -406,6 +465,9 @@ Shiori: Y hay una cosa que no dije allí abajo. Tengo miedo. No me gusta decirlo
 	Shiori: Kenji me ha preguntado si tengo miedo. Le he dicho que no. Le he mentido.
 %
 	Shiori: «Cloacas FC». Sigo sin votarlo. Pero he hecho un logotipo. Por si acaso.
+% Shiori: He pasado a limpio las normas del grupo. Son siete. Nadie las ha leído.
+% Shiori: En las Cloacas hay cobertura en el tercer escalón. Solo en ese. Lo he comprobado.
+% Shiori: Si alguien ve algo, al grupo. No a mí por privado. Al grupo.
 => END
 
 ~ shiori_movil_reunion

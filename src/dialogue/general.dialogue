@@ -143,8 +143,20 @@ Todo se vuelve negro. Cuando abres los ojos, la figura ya no está.
 
 ~ generico_hablar
 # cuando: hablar
-{{Story.speaker}}: ¿Qué tal, Ren?
-Ren: Aquí, dando guerra.
+%
+	{{Story.speaker}}: ¿Qué tal, Ren?
+	Ren: Aquí, dando guerra.
+%
+	{{Story.speaker}}: Hombre, Ren. ¿Qué te cuentas?
+	Ren: Poca cosa. ¿Y tú?
+	{{Story.speaker}}: Aquí, tirando.
+%
+	{{Story.speaker}}: Ey. ¿Todo bien?
+	Ren: Todo bien.
+%
+	{{Story.speaker}}: ¿Qué pasa, Ren? Cuánto tiempo.
+	Ren: Si nos vimos ayer.
+	{{Story.speaker}}: Pues eso. Cuánto tiempo.
 => END
 
 ~ generico_ligar
@@ -166,7 +178,12 @@ Ren: ¿Echamos un combate?
 
 ~ generico_harto
 # cuando: harto_hablar
-{{Story.speaker}}: Ya está bien por hoy, ¿no?
+%
+	{{Story.speaker}}: Ya está bien por hoy, ¿no?
+%
+	{{Story.speaker}}: Lo dejamos aquí por hoy, que estoy frito.
+%
+	{{Story.speaker}}: Mañana seguimos, ¿vale?
 => END
 
 ~ generico_harto_ligar
@@ -181,7 +198,12 @@ Ren: ¿Echamos un combate?
 
 ~ generico_no_quiere
 # cuando: no_quiere
-{{Story.speaker}}: Ahora no me apetece hablar.
+%
+	{{Story.speaker}}: Ahora no me apetece hablar.
+%
+	{{Story.speaker}}: Hoy no estoy para charlas, perdona.
+%
+	{{Story.speaker}}: Déjame un rato, ¿vale?
 => END
 
 ~ generico_alarma
@@ -254,8 +276,10 @@ Ren: No lo sé.
 
 ~ generico_cita_no
 # cuando: cita_pide, resultado = no|pareja|animo|gustos|afecto
-% {{Story.speaker}}: ¿Una cita? No, gracias.
-% {{Story.speaker}}: (Se ríe.) Qué gracioso eres. No.
+%
+	{{Story.speaker}}: ¿Una cita? No, gracias.
+%
+	{{Story.speaker}}: (Se ríe.) Qué gracioso eres. No.
 => END
 
 ~ generico_cita_si

@@ -29,6 +29,9 @@ Emi: (Abre un ojo.) Hola, Ren. Emi. Ayer estuve en directo hasta las cuatro.
 	Emi: Kaito ya me ha echado la bronca por llegar tarde. Me la sé de memoria.
 %
 	Emi: Qué sueño tengo, loco.
+% Emi: (Bosteza.) Perdona. No es por ti. Es por la vida.
+% Emi: ¿Qué hora es? ¿Ya es el recreo? Dime que sí.
+% Emi: Si la profe pregunta, estoy atendiendo. Con los ojos cerrados se atiende mejor.
 => END
 
 ~ emi_amistad
@@ -66,6 +69,27 @@ Emi: Otro día, ¿vale?
 		$> Story.change("emi", "afecto", 2)
 %
 	Emi: Ayer me escribieron en el directo que si tenía novio. Les dije que depende del día.
+% Emi: Anoche me mató un zombi con un casco de obra. En directo. Lo están compartiendo. Soy famosa por fracasar.
+%
+	Emi: Ren, una pregunta. ¿Me corto el flequillo?
+	- Sí, que te tapa los ojos. [#franco]
+		Emi: Ya, pero así no se ve que duermo en clase.
+	- Ni se te ocurra. [#bromista]
+		Emi: Vale. Me lo corto esta noche.
+	- Te quedaría bien. [#coqueto]
+		Emi: Uy. Apuntado.
+		$> Story.change("emi", "atraccion", 1)
+% Emi: Tengo tanto sueño que acabo de saludar a una papelera.
+% Emi: Kaito me ha hecho un horario de estudio. Con colores. Lo he puesto de fondo de pantalla. No lo he mirado.
+%
+	Emi: ¿Me haces un favor? Escribe algo en mi directo esta noche. Lo que sea.
+	- Vale. Pondré «hola». [#cariñoso]
+		Emi: Perfecto. Con eso subo el chat un veinte por ciento.
+		$> Story.change("emi", "afecto", 1)
+	- Ni de broma. [#franco]
+		Emi: Aburrido. Bueno, ya caerás.
+% Emi: He desayunado un donut y he almorzado otro. La dieta del streamer.
+% Emi: Me he pasado el juego de zombis. Ahora no sé qué hacer con mi vida. Igual estudio. Es broma.
 => END
 
 ~ emi_ligar
@@ -126,4 +150,59 @@ Emi: No sé qué quieres que te diga, Ren. Pasó.
 Emi: Así que tú y {{Story.flag_name("pillado_lio_emi")}}. Muy bien, Ren.
 $> Story.set_flag("pillado_lio_emi", false)
 Emi: No me esperaba esto de ti.
+=> END
+
+~ emi_hablar_otra_vez_hoy
+# cuando: hablar, hoy >= 2
+% Emi: Otra vez tú. ¿Me estás siguiendo? Me gusta.
+% Emi: Hola de nuevo. Sigo despierta, por si te lo preguntabas.
+% Emi: ¿Ya me echas de menos? Qué rápido, ¿eh?
+% Emi: Dime, que me estoy quedando dormida otra vez.
+=> END
+
+~ emi_movil
+# cuando: movil
+%
+	Ren: Ey.
+	Emi: Ey. Estoy en directo. Saluda al chat. Bueno, ya les he dicho que eres tú.
+%
+	Ren: ¿Qué haces?
+	Emi: Perder. Al juego de zombis. Mucho.
+%
+	Ren: Buenas.
+	Emi: Buenas. ¿Es una cita o un saludo? Pregunto para organizarme.
+%
+	Ren: ¿Cómo vas?
+	Emi: Dormida. Escribo en sueños. Soy así de buena.
+%
+	Ren: Hola, Emi.
+	Emi: Holaaa. Me aburría. Llegas en el momento justo.
+%
+	Ren: ¿Estás despierta?
+	Emi: Obvio. Son las dos y tengo veinte personas mirándome comer patatas. Es mi vida.
+=> END
+
+~ emi_movil_otra_vez
+# cuando: movil, veces >= 2
+%
+	Ren: Otra cosa.
+	Emi: Dispara.
+%
+	Ren: Ey.
+	Emi: Dos mensajes. Ya somos íntimos.
+%
+	Ren: ¿Sigues?
+	Emi: Sigo. El chat dice que te conteste más rápido. Les hago caso a ellos, no a ti.
+=> END
+
+~ emi_harto_hablar
+# cuando: harto_hablar
+% Emi: Me aburro, Ren. Y no eres tú. Bueno, un poco sí. Mañana.
+% Emi: Ya está, me voy a dormir. Literal. Aquí mismo.
+=> END
+
+~ emi_no_quiere
+# cuando: no_quiere
+% Emi: Ahora no. Estoy de mal humor y lo pago con cualquiera.
+% Emi: Hoy no, Ren.
 => END
