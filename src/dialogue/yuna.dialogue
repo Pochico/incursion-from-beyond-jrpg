@@ -8,22 +8,22 @@
 
 ~ yuna_hablar_primera
 # cuando: hablar, una vez, fase = rutina
-Yuna: Hola, Ren. Kenji no está. Ha ido a por pipas. Lleva veinte minutos. Creo que se ha perdido en el quiosco.
-- ¿Le esperamos juntos? [#cariñoso]
+Yuna: Hola, Ren. ¿Todo bien? ¿Sabes algo de Kenji?
+- Creía que estaba contigo. ¿Le esperamos juntos? [#cariñoso]
 	Yuna: Vale. Pero no hace falta que hables si no quieres. Yo tampoco hablo mucho.
-- Se habrá entretenido hablando con alguien. [#bromista]
+- ¿No está aquí? A saber dónde anda, este se habrá perdido. [#bromista]
 	Yuna: Seguro. Con el quiosquero. Le estará contando su vida. O la tuya.
-- Vale, ya le veré luego. [#reservado]
+- No, la verdad... ¿Pasa algo? [#reservado]
 	Yuna: Espera. Ya que estás.
 Yuna: ¿Puedo pedirte una cosa? Kenji duerme poco. Se queda grabando hasta las tantas y luego en clase no se entera de nada.
-Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
+Yuna: A mí no me hace caso. ¿Te importaría decirle algo? Empieza a ser preocupante...
 - Te lo prometo. [#protector, #franco]
-	Yuna: Gracias. Kenji dice que eres como su hermano. Ya veo por qué.
+	Yuna: Gracias Ren. Ya me vas diciendo, ¿Vale?
 	$> Story.change("yuna", "confianza", 3)
-- Seguro que no es nada. [#pragmático]
+- Nah, lo habrá pillado con ganas y ya. Hasta que se canse. [#pragmático]
 	Yuna: Ojalá. Pero un día se va a quedar dormido en un examen.
 - No quiero ser su madre. [#independiente]
-	Yuna: Ya tiene una. Pero vale. Lo entiendo.
+	Yuna: ¿Ahora las madres son las únicas que se preocupan? ¿Los amigos no se preocupan por sus amigos? Cómo sois los tíos...
 	$> Story.change("yuna", "afecto", -1)
 => END
 
