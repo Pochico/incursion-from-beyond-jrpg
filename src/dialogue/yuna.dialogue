@@ -44,16 +44,16 @@ Yuna: A mí no me hace caso. ¿Te importaría decirle algo? Empieza a ser preocu
 		Yuna: Kenji ya se ha comido dos. Esta era la tuya desde el principio.
 %
 	Yuna: A veces pienso que la gente habla demasiado. Y luego me acuerdo de que salgo con Kenji. Y me río sola.
-% Yuna: Hoy Haruto me ha despertado para enseñarme un dinosaurio. A las seis y media.
+% Yuna: Hoy Haruto me ha despertado para enseñarme que han descubierto una cosa nueva del espinosaurio. Cuanto más descubren más feo me parece, es increíble... Pobre criatura
 % Yuna: He entrenado antes de clase. Me duele todo. Estoy feliz.
 %
-	Yuna: ¿Kenji ha desayunado? Dímelo sin mentir.
+	Yuna: Holita, ¿Sabes si Kenji ha desayunado algo?
 	- Un Chocopolvo. [#franco]
-		Yuna: (Suspira.) Ya.
+		Yuna: (Suspira.) Ya... ¿Sabes? A veces... Bueno, a menudo más bien, me gustaría que dejase de comer como un niño pequeño.
 	- Algo ha comido, creo. [#evasivo, #alude=kenji]
-		Yuna: «Creo». Vale. Lo apunto.
+		Yuna: Joder, siempre igual...
 	- No le he visto. [#franco]
-		Yuna: Entonces no. Le llevo algo.
+		Yuna: Eso es que no. Bueno, él sabrá.
 % Yuna: En el bar de mis padres ha entrado un señor con un loro. El loro decía «una caña». Mi padre casi se la pone.
 % Yuna: Kenji me ha mandado un audio de nueve minutos. Era una base. Y luego un minuto explicándola. Me ha gustado.
 %
