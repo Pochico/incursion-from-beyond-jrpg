@@ -406,6 +406,47 @@ def traducir_en_lote(cliente, modelo: dict, sistema: str, grupos: list[list[dict
 	return pendientes
 
 
+# --- Traducción a mano (sin API) ----------------------------------------------
+
+def _linea(s: str) -> str:
+	return s.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
+
+
+def _deslinea(s: str) -> str:
+	return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), s)
+
+
+def exportar_a_mano(ruta: Path, pendientes: list[dict]) -> None:
+	"""Lo que falta, una frase por línea, para traducirlo fuera (n, quién, texto)."""
+	ruta.write_text("".join(f"{n}\t{f.get('quien', '')}\t{_linea(f['texto'])}\n"
+			for n, f in enumerate(pendientes)), encoding="utf-8")
+	print(f"  exportadas {len(pendientes)} frases a {ruta}")
+
+
+def importar_a_mano(ruta: Path) -> dict[str, str]:
+	"""Lee «n<TAB>traducción» (ruta) contra su exportación (ruta sin .hecho)."""
+	origen = {}
+	export = ruta.with_name(ruta.name.replace(".hecho", ""))
+	for linea in export.read_text(encoding="utf-8").splitlines():
+		n, _, texto = linea.split("\t", 2)
+		origen[n] = _deslinea(texto)
+	buenas, malas = {}, []
+	for linea in ruta.read_text(encoding="utf-8").splitlines():
+		if "\t" not in linea:
+			continue
+		n, t = linea.split("\t", 1)
+		texto = origen.get(n.strip())
+		if texto is None:
+			continue
+		t = _deslinea(t)
+		if traduccion_valida(texto, t):
+			buenas[texto] = texto[:len(texto) - len(texto.lstrip())] + t.strip() + texto[len(texto.rstrip()):]
+		else:
+			malas.append(n)
+	print(f"  importadas {len(buenas)}; con marcas cambiadas (no se guardan): {malas}")
+	return buenas
+
+
 # --- Programa -----------------------------------------------------------------
 
 def _agrupar(frases: list[dict], tam: int) -> list[list[dict]]:
@@ -430,6 +471,10 @@ def main() -> int:
 	ap.add_argument("--max-frases", type=int, default=0, help="tope de frases por idioma en esta pasada")
 	ap.add_argument("--espera", type=int, default=120, help="minutos máximos esperando un lote")
 	ap.add_argument("--dialogos", help="JSON ya extraído de los diálogos (sin lanzar Godot)")
+	ap.add_argument("--exportar", metavar="ARCHIVO",
+			help="traducción a mano: escribe lo que falta («n<TAB>quién<TAB>texto») sin llamar a la API")
+	ap.add_argument("--importar", metavar="ARCHIVO",
+			help="traducción a mano: lee «n<TAB>traducción» de un archivo hecho con --exportar")
 	args = ap.parse_args()
 
 	config = json.loads((AQUI / "config.json").read_text(encoding="utf-8"))
@@ -471,6 +516,16 @@ def main() -> int:
 			for m in sorted(config["modelos"], key=lambda m: m["entrada"] + m["salida"]):
 				d = (e * m["entrada"] + s * m["salida"]) / 1e6
 				print(f"    {m['id']}: ~{d:.3f} $ directo, ~{d / 2:.3f} $ en lote")
+			continue
+		if args.exportar:
+			exportar_a_mano(Path(args.exportar), unicas)
+			continue
+		if args.importar:
+			nuevas = importar_a_mano(Path(args.importar))
+			for f in frases:
+				if f["texto"] in nuevas:
+					hechas[f["clave"]] = nuevas[f["texto"]]
+			escribir_po(ruta, idioma, frases, hechas)
 			continue
 		if args.comprobar or not unicas:
 			if not args.comprobar:

@@ -380,6 +380,7 @@ El juego está escrito en español y se traduce solo a los idiomas de `tools/tra
 - **Qué traduce**: todas las líneas y respuestas de los `.dialogue` (las saca Godot con el compilador de Dialogue Manager) y los textos de la interfaz (`.gd` y `.tscn` de `src/`, sin las herramientas).
 - **Coste mínimo**: usa el modelo más barato disponible (Claude Haiku 5.5) y solo pasa al siguiente (Sonnet, luego Opus) las frases que el barato no deje bien (marcas `{{…}}`, `%s`, `[if …]`… cambiadas o respuesta incompleta); frases en grupos de 120 con las instrucciones en caché, API de lotes (mitad de precio) a partir de 300 frases y pensamiento al mínimo. Traducir el juego entero al inglés sale por unos céntimos (`--estimar` lo calcula sin llamar a la API).
 - **En local**: `pip install anthropic`, credenciales con `ant auth login` (o `ANTHROPIC_API_KEY`) y `GODOT=/ruta/a/godot tools/traduccion/traducir.sh`. `--comprobar` cuenta lo que falta, `--estimar` da el coste por modelo, `--idiomas en,fr` elige idiomas, `--modelo <id>` fuerza uno y `--simular` prueba el proceso sin API.
+- **Sin clave (a mano)**: `--exportar pendientes.tsv` saca lo que falta y `--importar pendientes.hecho.tsv` mete las traducciones escritas a mano (comprueba las marcas). El **inglés ya está completo** así.
 - **Otro idioma**: añádelo en `idiomas` de `config.json` (código de Godot: `fr`, `pt_BR`…) y lanza la acción. Las traducciones a mano en el `.po` se respetan mientras no cambie el texto en español.
 
 ### Copia organizada de las imágenes (`tools/assets/`)
