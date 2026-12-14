@@ -1,8 +1,12 @@
 class_name PhoneOverlay
 extends Control
-## Móvil de Ren («Terminal»), superpuesto al escenario (ver docs/ui/referencias/06_movil*.webp).
+## Móvil de Ren, superpuesto al escenario (ver docs/ui/referencias/06_movil*.webp).
+## (Las «terminales» son otra cosa: los ordenadores de las mazmorras.)
 ##
 ## Oscurece lo que haya detrás, como la pantalla de estado. Solo se abre fuera de combate.
+## Se dibuja sobre BODY (468×900) y se escala para ocupar casi todo el alto
+## (`_k`, hasta MAX_SCALE): en el móvil se lee mejor. Las coordenadas de los
+## dibujos y las zonas son siempre las de BODY; la entrada se pasa a ellas.
 ## Pantallas:
 ##  - Inicio: rejilla de apps sobre el fondo de pantalla.
 ##  - Contactos: la agenda (CharacterDB.CONTACTS); al elegir uno se abre el chat.
@@ -20,7 +24,13 @@ extends Control
 ##  - Equipo: arma, accesorio y módulo de Ren y sus compañeros.
 ## En versiones de depuración, tocar a alguien en Relaciones abre `DebugRelations`
 ## (barras para editar en directo sus relaciones y su ánimo).
-##  - Ajustes: «Salir al menú principal» (`quit_requested`; WorldScreen pregunta y guarda).
+##  - Ajustes: las opciones de Ajustes (las mismas que Opciones del menú de inicio:
+##    volumen, visualización, velocidad del texto...; izquierda/derecha o «‹ ›»
+##    las cambian), «Guardar partida» y «Salir al menú principal» (`quit_requested`;
+##    WorldScreen pregunta y guarda).
+##  - Agenda: los próximos 7 días (Quests.agenda): clases y planes.
+##  - Mapa: abre el mapa de la ciudad (`map_requested`).
+##  - Música: elegir una canción (Music.pin) o dejar la de cada momento.
 ##  - Criaturas: las derrotadas o capturadas (Bestiary); al elegir una se abre su
 ##    ficha (StatusPanel.open_card) con lo que se sabe de ella.
 ##  - Misiones: dos apartados, «Misiones» (lo que hay que hacer: el objetivo del
@@ -35,25 +45,36 @@ signal app_unavailable(id: String)
 signal notice(text: String)
 ## Ajustes → «Salir al menú principal».
 signal quit_requested
+## App Mapa: WorldScreen cierra el móvil y abre el mapa.
+signal map_requested
 
-const BODY := Rect2(726, 40, 468, 1000)
+const BODY := Rect2(726, 90, 468, 900)
+## Escala máxima del móvil (cabe a lo alto con un margen de MARGIN).
+const MAX_SCALE := 1.2
+const MARGIN := 14.0
 const SCREEN_INSET := 12.0
 const APPS := [
 	{"id": "messages", "label": "Mensajes", "icon": "speech"},
 	{"id": "contacts", "label": "Contactos", "icon": "people"},
 	{"id": "relations", "label": "Relaciones", "icon": "heart"},
 	{"id": "quests", "label": "Misiones", "icon": "bookmark"},
+	{"id": "agenda", "label": "Agenda", "icon": "calendar"},
+	{"id": "map", "label": "Mapa", "icon": "map"},
 	{"id": "gear", "label": "Equipo", "icon": "bag"},
 	{"id": "inventory", "label": "Inventario", "icon": "boxes"},
-	{"id": "settings", "label": "Ajustes", "icon": "gear"},
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
+	{"id": "music", "label": "Música", "icon": "music"},
+	{"id": "settings", "label": "Ajustes", "icon": "gear"},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
-	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas"}
+	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas",
+	"agenda": "Agenda", "music": "Música"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
-const READY_APPS := ["messages", "contacts", "relations", "quests", "inventory", "gear", "settings", "creatures"]
-## Opciones de Ajustes: id → texto y explicación.
+const READY_APPS := ["messages", "contacts", "relations", "quests", "inventory", "gear", "settings", "creatures",
+	"agenda", "map", "music"]
+## Acciones de Ajustes (después de las opciones de Ajustes): id → texto y explicación.
 const SETTINGS := {
+	"guardar": {"label": "Guardar partida", "desc": "Guarda ahora. También se guarda sola."},
 	"salir": {"label": "Salir al menú principal", "desc": "Se guarda la partida antes de salir."},
 }
 const TIER_NAMES := {"hostil": "Hostil", "fria": "Fría", "neutral": "Neutral", "cercana": "Cercana", "intima": "Íntima"}
@@ -64,16 +85,16 @@ const MOOD_NAMES := {"alegre": "Alegre", "tranquilo": "Tranquilo", "curioso": "C
 ## Dimensiones que solo se muestran si destacan (de 0 a 100).
 const EXTRA_DIMS := {"atraccion": "Atracción", "miedo": "Miedo", "asco": "Asco", "resentimiento": "Resentimiento"}
 const GRID_X := 22.0       ## relativo al cuerpo del móvil
-const GRID_Y := 272.0
-const CELL := Vector2(206, 76)
-const GAP := Vector2(16, 26)
+const GRID_Y := 256.0
+const CELL := Vector2(206, 68)
+const GAP := Vector2(16, 14)
 const LIST_X := 22.0
 const LIST_Y := 250.0
 const LIST_W := 424.0
-const LIST_BOTTOM := 950.0
+const LIST_BOTTOM := 840.0
 const BACK := Rect2(30, 118, 54, 44)
-const CHAT_AREA := Rect2(SCREEN_INSET + 6, 240, 468 - SCREEN_INSET * 2 - 12, 620)
-const SEND := Rect2(34, 890, 400, 58)
+const CHAT_AREA := Rect2(SCREEN_INSET + 6, 240, 468 - SCREEN_INSET * 2 - 12, 520)
+const SEND := Rect2(34, 784, 400, 58)
 const REPLY_STEP := 64.0   ## alto de cada botón de respuesta más la separación
 const BUBBLE_W := 290.0
 const BUBBLE_FONT := 19
@@ -106,6 +127,8 @@ var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
 var _debug: DebugRelations
 var _card: StatusPanel        ## ficha de una criatura (app Criaturas)
+var _k := 1.0                 ## escala del móvil (ver MAX_SCALE)
+var _origin := BODY.position  ## dónde queda el móvil en pantalla
 
 
 func _ready() -> void:
@@ -143,13 +166,17 @@ func open() -> void:
 	_go("home")
 	_hover = ""
 	size = get_parent_area_size()
+	# Lo más grande que quepa a lo alto (centrado).
+	_k = clampf((size.y - MARGIN * 2) / BODY.size.y, 0.6, MAX_SCALE)
+	_phone.scale = Vector2(_k, _k)
+	_origin = ((size - BODY.size * _k) * 0.5).round()
 	queue_redraw()
 	visible = true
 	modulate.a = 0.0
-	_phone.position = BODY.position + Vector2(0, 60)
+	_phone.position = _origin + Vector2(0, 60)
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "modulate:a", 1.0, 0.2)
-	t.tween_property(_phone, "position", BODY.position, 0.28)
+	t.tween_property(_phone, "position", _origin, 0.28)
 
 
 func close() -> void:
@@ -164,7 +191,7 @@ func close() -> void:
 func _go(screen: String, selected := 0) -> void:
 	_screen = screen
 	_selected = selected
-	if screen == "quests":
+	if screen == "quests" or screen == "agenda":
 		_selected = _next_selectable(-1, 1)
 	_scroll = 0
 	_chat_scroll = 0.0
@@ -188,7 +215,9 @@ func _back() -> void:
 func _open_app(i: int) -> void:
 	_selected = i
 	var id: String = APPS[i].id
-	if id in READY_APPS:
+	if id == "map":
+		map_requested.emit()
+	elif id in READY_APPS:
 		_go(id)
 	else:
 		_redraw()
@@ -217,7 +246,11 @@ func _rows() -> Array:
 		"gear":
 			return [CharacterDB.PROTAGONIST] + Acquaintance.friends(CharacterDB.COMPANIONS)
 		"settings":
-			return SETTINGS.keys()
+			return Ajustes.visibles().map(func(o: Dictionary) -> String: return o.id) + SETTINGS.keys()
+		"agenda":
+			return _agenda_rows()
+		"music":
+			return [""] + Music.songs().map(func(s: Dictionary) -> String: return s.path)
 		"creatures":
 			return Bestiary.all().filter(Bestiary.is_listed)
 		"quests":
@@ -243,11 +276,24 @@ func _quest_rows() -> Array:
 	return out
 
 
+## Filas de Agenda: «h|cabecera» por día y «a|título|detalle» por cosa que hay.
+func _agenda_rows() -> Array:
+	var out: Array = []
+	for day: Dictionary in Quests.agenda():
+		out.append("h|" + String(day.header))
+		for e: Dictionary in day.entries:
+			out.append("a|%s|%s" % [Idioma.t(e.title), Idioma.t(e.detail)])
+		if day.entries.is_empty():
+			out.append("e|Libre.")
+	return out
+
+
 func _is_selectable(i: int) -> bool:
-	if _screen != "quests":
+	if _screen != "quests" and _screen != "agenda":
 		return true
 	var rows := _rows()
-	return i >= 0 and i < rows.size() and (String(rows[i]).begins_with("m|") or String(rows[i]).begins_with("p|"))
+	return i >= 0 and i < rows.size() and (String(rows[i]).begins_with("m|") or String(rows[i]).begins_with("p|") \
+			or String(rows[i]).begins_with("a|"))
 
 
 ## La siguiente fila que se puede elegir desde `from` en la dirección `dir` (o la
@@ -284,8 +330,17 @@ func _activate_row(i: int) -> void:
 		_card.open_card(Battle.new(CharacterDB.PROTAGONIST, rows[i]), Battle.ENEMY)
 	elif _screen == "settings" and rows[i] == "salir":
 		quit_requested.emit()
+	elif _screen == "settings" and rows[i] == "guardar":
+		GameState.save_game()
+		notice.emit("Partida guardada.")
+	elif _screen == "settings":
+		Ajustes.cambiar(rows[i], 1)
+		_redraw()
+	elif _screen == "music":
+		Music.pin(rows[i])
+		_redraw()
 	elif _screen == "relations" and DebugRelations.enabled():
-		_debug.open(rows[i], BODY.position + Vector2(18, 50))
+		_debug.open(rows[i], _origin + Vector2(18, 50))
 	else:
 		_redraw()
 
@@ -444,7 +499,10 @@ func _input(event: InputEvent) -> void:
 			_scroll_chat(-60)
 	else:
 		var n := _rows().size()
-		if event.is_action_pressed("ui_accept"):
+		var setting := _screen == "settings" and _selected < n and not SETTINGS.has(_rows()[_selected])
+		if setting and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+			Ajustes.cambiar(_rows()[_selected], -1 if event.is_action_pressed("ui_left") else 1)
+		elif event.is_action_pressed("ui_accept"):
 			_activate_row(_selected)
 		elif event.is_action_pressed("ui_up") and n > 0:
 			_selected = _next_selectable(_selected, -1)
@@ -473,9 +531,9 @@ func _input_home(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if not event is InputEventMouse:
 		return
-	var p: Vector2 = event.position - _phone.position
+	var p: Vector2 = (event.position - _phone.position) / _k   # a coordenadas de BODY
 	if event is InputEventMouseMotion and _press:
-		_drag(p, event.relative.y)
+		_drag(p, event.relative.y / _k)
 	elif event is InputEventMouseMotion:
 		var zone := _zone_at(p)
 		if zone != _hover:
@@ -540,7 +598,11 @@ func _tap(p: Vector2) -> void:
 		_open_app(int(zone.substr(3)))
 	elif zone.begins_with("row") and _is_selectable(int(zone.substr(3))):
 		_selected = int(zone.substr(3))
-		_activate_row(_selected)
+		var row: Variant = _rows()[_selected]
+		# Ajustes: «‹ ›» y la barra del volumen cambian el valor; el resto, el siguiente.
+		if not (_screen == "settings" and not SETTINGS.has(row) \
+				and OptionsPanel.tap_value(_setting_value_rect(_row_rect(_selected)), row, p)):
+			_activate_row(_selected)
 	elif not Rect2(Vector2.ZERO, BODY.size).has_point(p):
 		close()   # Clic fuera del móvil.
 	_redraw()
@@ -591,7 +653,14 @@ func _app_rect(i: int) -> Rect2:
 
 
 func _row_height() -> float:
-	return 124.0 if _screen == "gear" or _screen == "relations" else 96.0
+	match _screen:
+		"gear", "relations":
+			return 124.0
+		"settings":
+			return 92.0
+		"music", "agenda":
+			return 78.0
+	return 96.0
 
 
 func _visible_rows() -> int:
@@ -637,7 +706,7 @@ func _draw_phone() -> void:
 	if _screen == "home":
 		_draw_wallpaper(c, screen)
 	elif _screen != "chat":
-		_draw_city(c, Rect2(SCREEN_INSET + 2, 700, w - SCREEN_INSET * 2 - 4, h - 700 - SCREEN_INSET - 30))
+		_draw_city(c, Rect2(SCREEN_INSET + 2, 620, w - SCREEN_INSET * 2 - 4, h - 620 - SCREEN_INSET - 30))
 	UIStyle.draw_outline(c, screen, Color(UIStyle.WHITE, 0.35), 1.5)
 	# Acento violeta en la esquina superior izquierda.
 	c.draw_line(Vector2(8, 46), Vector2(46, 8), UIStyle.VIOLET, 5.0)
@@ -647,7 +716,7 @@ func _draw_phone() -> void:
 	_draw_status_bar(c, w)
 	match _screen:
 		"home":
-			_draw_header(c, w, "Terminal", false)
+			_draw_header(c, w, "Móvil", false)
 			for i in APPS.size():
 				_draw_app(c, i)
 		"chat":
@@ -764,7 +833,7 @@ func _draw_list(c: Control) -> void:
 		if r.size.y == 0:
 			continue
 		var selected := i == _selected
-		if _screen == "quests" and not _is_selectable(i):
+		if (_screen == "quests" or _screen == "agenda") and not _is_selectable(i):
 			_draw_quest_label(c, r, rows[i])
 			continue
 		_draw_row_frame(c, r, selected)
@@ -785,6 +854,10 @@ func _draw_list(c: Control) -> void:
 				_draw_creature_row(c, r, rows[i], selected)
 			"quests":
 				_draw_quest_row(c, r, rows[i], selected)
+			"agenda":
+				_draw_agenda_row(c, r, rows[i], selected)
+			"music":
+				_draw_music_row(c, r, rows[i], selected)
 	# Indicadores de que hay más filas.
 	if _scroll > 0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
@@ -904,13 +977,59 @@ func _draw_quest_label(c: Control, r: Rect2, key: String) -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, 18, -1, Color(UIStyle.WHITE, 0.7))
 
 
+## Una opción de Ajustes: nombre arriba y «‹ valor ›» debajo; las acciones
+## (guardar, salir), con icono y explicación.
 func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	if not SETTINGS.has(id):
+		_row_title(c, Vector2(r.position.x + 20, r.position.y + 34), Ajustes.opcion(id).label, selected, r.size.x - 40)
+		OptionsPanel.draw_value(c, _setting_value_rect(r), id, selected, 20)
+		return
 	var box := _icon_box(c, r)
-	_app_icon(c, "gear", box.get_center(), UIStyle.WHITE)
+	_app_icon(c, "save" if id == "guardar" else "exit", box.get_center(), UIStyle.WHITE)
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), SETTINGS[id].label, selected, r.end.x - x - 20)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			Idioma.t(_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+func _setting_value_rect(r: Rect2) -> Rect2:
+	return Rect2(r.position.x + 16, r.position.y + 46, r.size.x - 32, 38)
+
+
+## Agenda: una cosa del día («a|título|detalle»).
+func _draw_agenda_row(c: Control, r: Rect2, key: String, selected: bool) -> void:
+	var parts := key.split("|")
+	var school := parts[1] == Idioma.t("Clase")
+	var box := Rect2(r.position + Vector2(12, 12), Vector2(r.size.y - 24, r.size.y - 24))
+	UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [10.0, 10.0, 10.0, 10.0]), Color(UIStyle.WHITE, 0.6), 1.5)
+	_app_icon(c, "bookmark" if school else "people", box.get_center() + Vector2(0, 2), UIStyle.LIME if school else UIStyle.WHITE)
+	var x := box.end.x + 16
+	_row_title(c, Vector2(x, r.position.y + 32), parts[1], selected, r.end.x - x - 14)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 60),
+			_fit(parts[2] if parts.size() > 2 else "", UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Música: «La de cada momento» o una canción, con la elegida y la que suena marcadas.
+func _draw_music_row(c: Control, r: Rect2, path: String, selected: bool) -> void:
+	var box := Rect2(r.position + Vector2(12, 12), Vector2(r.size.y - 24, r.size.y - 24))
+	var chosen := Music.pinned == path
+	UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [10.0, 10.0, 10.0, 10.0]), UIStyle.LIME if chosen else Color(UIStyle.WHITE, 0.6), 1.5)
+	_app_icon(c, "music" if path != "" else "orbit", box.get_center(), UIStyle.LIME if chosen else UIStyle.WHITE)
+	var x := box.end.x + 16
+	var title := Music.title_of(path) if path != "" else Idioma.t("La de cada momento")
+	_row_title(c, Vector2(x, r.position.y + 32), title, selected, r.end.x - x - 50)
+	var detail := ""
+	if path == "":
+		detail = Idioma.t("Según la hora y si hay combate.")
+	else:
+		for s: Dictionary in Music.songs():
+			if s.path == path:
+				detail = Idioma.t({"world": "De día", "night": "De noche", "combat": "Combate"}.get(s.list, ""))
+	if Music.current_track() == path and path != "":
+		detail += Idioma.t(" · sonando")
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 60), detail, HORIZONTAL_ALIGNMENT_LEFT, r.end.x - x - 14, 17, Color(UIStyle.WHITE, 0.8))
+	if chosen:
+		c.draw_circle(Vector2(r.end.x - 26, r.get_center().y), 7, UIStyle.LIME)
 
 
 func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
@@ -1222,6 +1341,29 @@ func _app_icon(c: Control, icon: String, p: Vector2, col: Color) -> void:
 				c.draw_rect(b, col, false, 2.0)
 				c.draw_line(b.position, b.end, col, 1.5)
 				c.draw_line(Vector2(b.end.x, b.position.y), Vector2(b.position.x, b.end.y), col, 1.5)
+		"calendar":
+			UIIcons.calendar(c, p, 34, col)
+		"map":
+			var pts := PackedVector2Array([p + Vector2(-18, -12), p + Vector2(-6, -17), p + Vector2(6, -12),
+					p + Vector2(18, -17), p + Vector2(18, 13), p + Vector2(6, 18), p + Vector2(-6, 13), p + Vector2(-18, 18)])
+			UIStyle.draw_outline(c, pts, col, 2.5)
+			c.draw_line(p + Vector2(-6, -17), p + Vector2(-6, 13), col, 2.0)
+			c.draw_line(p + Vector2(6, -12), p + Vector2(6, 18), col, 2.0)
+		"music":
+			c.draw_circle(p + Vector2(-9, 12), 6, col)
+			c.draw_circle(p + Vector2(11, 8), 6, col)
+			c.draw_line(p + Vector2(-4, 12), p + Vector2(-4, -14), col, 3.0)
+			c.draw_line(p + Vector2(16, 8), p + Vector2(16, -18), col, 3.0)
+			c.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, -14), p + Vector2(17, -19), p + Vector2(17, -12), p + Vector2(-5, -7)]), col)
+		"save":
+			var b := Rect2(p - Vector2(15, 15), Vector2(30, 30))
+			UIStyle.draw_outline(c, UIStyle.chamfer_rect(b, [0.0, 7.0, 0.0, 0.0]), col, 2.5)
+			c.draw_rect(Rect2(p + Vector2(-8, -15), Vector2(14, 9)), col, false, 2.0)
+			c.draw_rect(Rect2(p + Vector2(-9, 3), Vector2(18, 12)), col)
+		"exit":
+			c.draw_polyline(PackedVector2Array([p + Vector2(2, -16), p + Vector2(-14, -16), p + Vector2(-14, 16), p + Vector2(2, 16)]), col, 2.5)
+			c.draw_line(p + Vector2(-4, 0), p + Vector2(16, 0), col, 2.5)
+			c.draw_polyline(PackedVector2Array([p + Vector2(9, -7), p + Vector2(16, 0), p + Vector2(9, 7)]), col, 2.5)
 		"orbit":
 			for k in 3:
 				var pts := PackedVector2Array()
@@ -1247,7 +1389,7 @@ func _sun(c: Control, p: Vector2, col: Color) -> void:
 		c.draw_line(p + d * 8, p + d * 11, col, 2.0)
 
 
-## Emblema de la terminal: tridente afilado dentro de un escudo.
+## Emblema del móvil: tridente afilado dentro de un escudo.
 func _emblem(c: Control, p: Vector2, col: Color) -> void:
 	c.draw_polyline(PackedVector2Array([p + Vector2(-26, -30), p + Vector2(-16, 8), p + Vector2(0, 30),
 			p + Vector2(16, 8), p + Vector2(26, -30)]), col, 2.5, true)

@@ -25723,6 +25723,26 @@ msgid "No puedes llevar más (máximo %d)."
 msgstr "You can't carry any more (maximum %d)."
 
 #: autoload/game_state.gd
+msgid "PV"
+msgstr "HP"
+
+#: autoload/game_state.gd
+msgid "RES"
+msgstr "RES"
+
+#: autoload/game_state.gd
+msgid "PM"
+msgstr "MP"
+
+#: autoload/game_state.gd
+msgid "INT"
+msgstr "INT"
+
+#: autoload/game_state.gd
+msgid "VOL"
+msgstr "WIL"
+
+#: autoload/game_state.gd
 msgid "¡%s sube al nivel %d!"
 msgstr "%s reaches level %d!"
 
@@ -26333,18 +26353,6 @@ msgstr "STR"
 #: data/tablas/character_db.gd
 msgid "TEC"
 msgstr "TEC"
-
-#: data/tablas/character_db.gd
-msgid "INT"
-msgstr "INT"
-
-#: data/tablas/character_db.gd
-msgid "VOL"
-msgstr "WIL"
-
-#: data/tablas/character_db.gd
-msgid "RES"
-msgstr "RES"
 
 #: data/tablas/character_db.gd
 msgid "AGI"
@@ -28706,14 +28714,6 @@ msgstr "FREE"
 msgid "Nivel %d"
 msgstr "Level %d"
 
-#: screens/combate/combatant_card.gd
-msgid "PV"
-msgstr "HP"
-
-#: screens/combate/combatant_card.gd
-msgid "PM"
-msgstr "MP"
-
 #: screens/combate/mini_map.gd
 msgid "Mapa"
 msgstr "Map"
@@ -28887,14 +28887,6 @@ msgid "Automapa de la planta: lo que ya has recorrido.  [M]"
 msgstr "Automap of the floor: what you've already explored.  [M]"
 
 #: screens/mazmorra/dungeon_screen.gd
-msgid "Vista"
-msgstr "View"
-
-#: screens/mazmorra/dungeon_screen.gd
-msgid "Cambia el estilo visual: normal, PS2 o PS1.  [V]"
-msgstr "Changes the visual style: normal, PS2 or PS1.  [V]"
-
-#: screens/mazmorra/dungeon_screen.gd
 msgid "Salir"
 msgstr "Exit"
 
@@ -28985,10 +28977,6 @@ msgstr "Keep exploring"
 #: screens/mazmorra/dungeon_screen.gd
 msgid "Zona de extracción segura: te llevas todo lo que has conseguido."
 msgstr "Safe extraction zone: you keep everything you've got."
-
-#: screens/mazmorra/dungeon_screen.gd
-msgid "Estilo visual: %s"
-msgstr "Visual style: %s"
 
 #: screens/mazmorra/dungeon_screen.gd
 msgid "%s  ·  %d carga"
@@ -29219,8 +29207,8 @@ msgid "%s / Zona: %s / %s"
 msgstr "%s / Zone: %s / %s"
 
 #: screens/mazmorra/dungeon_screen.gd
-msgid "[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado  [V] Vista"
-msgstr "[WASD] Move  [Q E] Strafe  [Space] Use  [F] Scanner  [M] Map  [Tab] Status  [V] View"
+msgid "[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado"
+msgstr "[WASD] Move  [Q E] Strafe  [Space] Use  [F] Scanner  [M] Map  [Tab] Status"
 
 #: screens/mazmorra/dungeon_screen.gd
 msgid "Examinar  ·  Consola de acceso"
@@ -29347,16 +29335,32 @@ msgid "Misiones"
 msgstr "Quests"
 
 #: screens/movil/phone_overlay.gd
+msgid "Agenda"
+msgstr "Calendar"
+
+#: screens/movil/phone_overlay.gd
 msgid "Inventario"
 msgstr "Inventory"
+
+#: screens/movil/phone_overlay.gd
+msgid "Criaturas"
+msgstr "Creatures"
+
+#: screens/movil/phone_overlay.gd
+msgid "Música"
+msgstr "Music"
 
 #: screens/movil/phone_overlay.gd
 msgid "Ajustes"
 msgstr "Settings"
 
 #: screens/movil/phone_overlay.gd
-msgid "Criaturas"
-msgstr "Creatures"
+msgid "Guardar partida"
+msgstr "Save game"
+
+#: screens/movil/phone_overlay.gd
+msgid "Guarda ahora. También se guarda sola."
+msgstr "Saves now. It also saves on its own."
 
 #: screens/movil/phone_overlay.gd
 msgid "Salir al menú principal"
@@ -29403,8 +29407,16 @@ msgid "e|Ningún plan. Proponle uno a alguien desde Contactos."
 msgstr "e|No plans. Suggest one to someone from Contacts."
 
 #: screens/movil/phone_overlay.gd
+msgid "e|Libre."
+msgstr "e|Free."
+
+#: screens/movil/phone_overlay.gd
 msgid "El escáner se usa en las mazmorras (pulso, [F]) y en combate (Analizar)."
 msgstr "The scanner is used in dungeons (pulse, [F]) and in combat (Analyse)."
+
+#: screens/movil/phone_overlay.gd
+msgid "Partida guardada."
+msgstr "Game saved."
 
 #: screens/movil/phone_overlay.gd
 msgid "Saludar"
@@ -29423,8 +29435,8 @@ msgid "Cancelar"
 msgstr "Cancel"
 
 #: screens/movil/phone_overlay.gd
-msgid "Terminal"
-msgstr "Terminal"
+msgid "Móvil"
+msgstr "Phone"
 
 #: screens/movil/phone_overlay.gd
 msgid "Depuración: toca a alguien para editarlo"
@@ -29453,6 +29465,46 @@ msgstr "You: "
 #: screens/movil/phone_overlay.gd
 msgid "Derrotada · %d/%d descubierto"
 msgstr "Defeated · %d/%d discovered"
+
+#: screens/movil/phone_overlay.gd
+msgid "Clase"
+msgstr "Class"
+
+#: screens/movil/phone_overlay.gd
+msgid "La de cada momento"
+msgstr "Whatever fits the moment"
+
+#: screens/movil/phone_overlay.gd
+msgid "Según la hora y si hay combate."
+msgstr "Depends on the time of day and whether there's a fight."
+
+#: screens/movil/phone_overlay.gd
+msgid "world"
+msgstr "world"
+
+#: screens/movil/phone_overlay.gd
+msgid "De día"
+msgstr "Daytime"
+
+#: screens/movil/phone_overlay.gd
+msgid "night"
+msgstr "night"
+
+#: screens/movil/phone_overlay.gd
+msgid "De noche"
+msgstr "Night-time"
+
+#: screens/movil/phone_overlay.gd
+msgid "combat"
+msgstr "combat"
+
+#: screens/movil/phone_overlay.gd
+msgid "Combate"
+msgstr "Combat"
+
+#: screens/movil/phone_overlay.gd
+msgid " · sonando"
+msgstr " · playing"
 
 #: screens/movil/phone_overlay.gd
 msgid "ARMA"
@@ -29541,10 +29593,6 @@ msgstr "You'll keep it in mind: %s can raise your %s (once a week)"
 #: screens/mundo/mundo_entreno.gd
 msgid "Esta semana ya has entrenado %s"
 msgstr "You've already trained %s this week"
-
-#: screens/mundo/mundo_incursiones.gd
-msgid "%s suben al nivel %d"
-msgstr "%s go up to level %d"
 
 #: screens/mundo/mundo_mazmorras.gd
 msgid "Al final %s no se animan a entrar hoy."
@@ -29806,14 +29854,6 @@ msgstr "New game: which slot?"
 msgid "Cargar partida"
 msgstr "Load game"
 
-#: screens/titulo/title_screen.gd
-msgid "Las opciones todavía no están disponibles."
-msgstr "Options aren't available yet."
-
-#: screens/titulo/title_screen.gd
-msgid "Idioma: %s"
-msgstr "Language: %s"
-
 #: screens/titulo/title_screen.tscn
 msgid "Nueva partida"
 msgstr "New game"
@@ -29839,8 +29879,8 @@ msgid "Opciones"
 msgstr "Options"
 
 #: screens/titulo/title_screen.tscn
-msgid "Ajustes de vídeo, audio y controles."
-msgstr "Video, audio and control settings."
+msgid "Volumen, visualización, velocidad del texto e idioma."
+msgstr "Volume, display, text speed and language."
 
 #: screens/titulo/title_screen.tscn
 msgid "Cierra el juego."
@@ -29865,6 +29905,118 @@ msgstr "Ask for their number"
 #: systems/acquaintance.gd
 msgid "Haceros amigos e intercambiar contactos."
 msgstr "Become friends and swap contacts."
+
+#: systems/ajustes.gd
+msgid "Musica"
+msgstr "Musica"
+
+#: systems/ajustes.gd
+msgid "Efectos"
+msgstr "Efectos"
+
+#: systems/ajustes.gd
+msgid "Volumen general"
+msgstr "Master volume"
+
+#: systems/ajustes.gd
+msgid "El volumen de todo el juego."
+msgstr "The volume of the whole game."
+
+#: systems/ajustes.gd
+msgid "El volumen de la música."
+msgstr "The volume of the music."
+
+#: systems/ajustes.gd
+msgid "Efectos de sonido"
+msgstr "Sound effects"
+
+#: systems/ajustes.gd
+msgid "El volumen de los efectos (golpes, menús, pasos...)."
+msgstr "The volume of the effects (hits, menus, footsteps...)."
+
+#: systems/ajustes.gd
+msgid "Visualización"
+msgstr "Display"
+
+#: systems/ajustes.gd
+msgid "Estilo de la vista 3D de las mazmorras: normal, como en PS2 o como en PS1."
+msgstr "Style of the 3D view in dungeons: normal, PS2-style or PS1-style."
+
+#: systems/ajustes.gd
+msgid "Velocidad del texto"
+msgstr "Text speed"
+
+#: systems/ajustes.gd
+msgid "Lo rápido que se escriben las frases de las conversaciones."
+msgstr "How fast lines are written out in conversations."
+
+#: systems/ajustes.gd
+msgid "Lenta"
+msgstr "Slow"
+
+#: systems/ajustes.gd
+msgid "Rápida"
+msgstr "Fast"
+
+#: systems/ajustes.gd
+msgid "Al momento"
+msgstr "Instant"
+
+#: systems/ajustes.gd
+msgid "Temblores de pantalla"
+msgstr "Screen shake"
+
+#: systems/ajustes.gd
+msgid "Que la pantalla tiemble con los golpes y los terremotos."
+msgstr "Make the screen shake with hits and earthquakes."
+
+#: systems/ajustes.gd
+msgid "Sí"
+msgstr "Yes"
+
+#: systems/ajustes.gd
+msgid "No"
+msgstr "No"
+
+#: systems/ajustes.gd
+msgid "Vibración"
+msgstr "Vibration"
+
+#: systems/ajustes.gd
+msgid "Que el móvil vibre al recibir golpes en combate."
+msgstr "Make the phone vibrate when you take hits in combat."
+
+#: systems/ajustes.gd
+msgid "Pantalla completa"
+msgstr "Fullscreen"
+
+#: systems/ajustes.gd
+msgid "Ventana o pantalla completa (también con F11)."
+msgstr "Windowed or fullscreen (also with F11)."
+
+#: systems/ajustes.gd
+msgid "Idioma"
+msgstr "Language"
+
+#: systems/ajustes.gd
+msgid "El idioma de los textos del juego."
+msgstr "The language of the game's text."
+
+#: systems/ajustes.gd
+msgid "idioma"
+msgstr "idioma"
+
+#: systems/ajustes.gd
+msgid "nombres"
+msgstr "nombres"
+
+#: systems/ajustes.gd
+msgid "valores"
+msgstr "valores"
+
+#: systems/ajustes.gd
+msgid "Master"
+msgstr "Master"
 
 #: systems/battle.gd
 msgid "Ataque"
@@ -30170,6 +30322,18 @@ msgstr "today is the last day"
 msgid "quedan %d días"
 msgstr "%d days left"
 
+#: systems/quests.gd
+msgid " · ya has ido"
+msgstr " · already attended"
+
+#: systems/quests.gd
+msgid "Hoy · %s"
+msgstr "Today · %s"
+
+#: systems/quests.gd
+msgid "Mañana · %s"
+msgstr "Tomorrow · %s"
+
 #: systems/romance.gd
 msgid "¿Hoy nos vemos? Aunque sea un rato. Dime sitio."
 msgstr "Shall we meet up today? Even just for a bit. Tell me where."
@@ -30241,6 +30405,22 @@ msgstr "Skip"
 #: ui/components/dialogue_box.gd
 msgid "Auto"
 msgstr "Auto"
+
+#: ui/components/level_up_panel.gd
+msgid "¡SUBIDA DE NIVEL!"
+msgstr "LEVEL UP!"
+
+#: ui/components/level_up_panel.gd
+msgid "Toca o pulsa cualquier tecla para seguir."
+msgstr "Tap or press any key to continue."
+
+#: ui/components/level_up_panel.gd
+msgid "NV %d"
+msgstr "LV %d"
+
+#: ui/components/options_panel.gd
+msgid "Vuelve al menú de inicio."
+msgstr "Back to the title menu."
 
 #: ui/components/region_header.gd
 msgid "REGIÓN"

@@ -39,7 +39,6 @@ const PERSON_PLACEHOLDER := "{persona}"
 
 enum State { IDLE, TYPING, WAITING, CHOOSING }
 
-const CHARS_PER_SECOND := 48.0
 const AUTO_DELAY := 1.4
 const SPEAKING_DIM := 0.0
 const LISTENING_DIM := 0.55
@@ -404,7 +403,9 @@ func _show_line(line: Dictionary) -> void:
 	_pending_choices = line.get("choices", [])
 	if _type_tween:
 		_type_tween.kill()
-	var duration := maxf(label.text.length() / CHARS_PER_SECOND, 0.05)
+	# Velocidad de Opciones (Ajustes); «Al momento» = 0: sale entera.
+	var cps := Ajustes.letras_por_segundo()
+	var duration := 0.01 if cps <= 0.0 else maxf(label.text.length() / cps, 0.05)
 	_type_tween = create_tween()
 	_type_tween.tween_property(label, "visible_ratio", 1.0, duration)
 	_type_tween.finished.connect(_finish_typing)

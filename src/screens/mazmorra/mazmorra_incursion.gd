@@ -19,6 +19,11 @@ func explore_xp(amount: int, what: String) -> void:
 	if not world.is_inside_tree():
 		return
 	world._log(Idioma.f("%s: + %d EXP.%s", [what, amount, ("  " + ups) if ups != "" else ""]))
+	if ups != "":
+		var was_busy: bool = world._busy
+		world._busy = true
+		await LevelUpPanel.show_in(world, results)
+		world._busy = was_busy
 
 
 ## Primera vez en una planta (en esta partida): EXP por explorar.

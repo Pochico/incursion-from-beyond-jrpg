@@ -106,7 +106,7 @@ layout_mode = 2
 script = ExtResource("6_btn")
 label = "Opciones"
 index_label = "04"
-description = "Ajustes de vídeo, audio y controles."
+description = "Volumen, visualización, velocidad del texto e idioma."
 
 [node name="Quit" type="Button" parent="Menu"]
 unique_name_in_owner = true

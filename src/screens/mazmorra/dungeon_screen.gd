@@ -15,7 +15,7 @@ extends Control
 ##    espera y se cambia con «Equipo», nunca en combate. Antes de cada combate,
 ##    alguno puede no querer pelear (Team.wants_to_fight). Clic en una ficha (o
 ##    Tab) abre su pantalla de estado.
-##  - Fila de comandos: Usar, Habilidades, Objetos, Escáner, Equipo, Mapa, Vista, Salir.
+##  - Fila de comandos: Usar, Habilidades, Objetos, Escáner, Equipo, Mapa, Salir. (El estilo visual, normal/PS2/PS1, se elige en Opciones: Ajustes.)
 ##  - Fila de opciones + descripción / registro.
 ##
 ## El mapa es `dungeon_map` de la ubicación actual (LocationDB). El progreso
@@ -61,7 +61,6 @@ const COMMANDS := [
 	{"id": "pulse", "label": "Escáner", "icon": "alert", "desc": "Lanza un pulso que delata paredes secretas; con una criatura delante, la escanea. Gasta una carga.  [F]"},
 	{"id": "team", "label": "Equipo", "icon": "swords", "desc": "Quién lucha y quién espera. Luchan Ren y tres más; los cambios, solo fuera del combate."},
 	{"id": "map", "label": "Mapa", "icon": "calendar", "desc": "Automapa de la planta: lo que ya has recorrido.  [M]"},
-	{"id": "look", "label": "Vista", "icon": "play", "desc": "Cambia el estilo visual: normal, PS2 o PS1.  [V]"},
 	{"id": "exit", "label": "Salir", "icon": "run", "desc": "Volver a la calle. Desde una zona de extracción (círculo cian) te llevas lo conseguido."},
 ]
 const EXIT_WARNING := "Si sales ahora perderás todo lo que hayas conseguido. Hay zonas de extracción segura. ¿Quieres salir?"
@@ -475,9 +474,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F:
 			if not key.echo:
 				_use_resonator()
-		KEY_V:
-			if not key.echo:
-				_next_look()
 		KEY_ESCAPE:
 			if _big_map.visible:
 				_toggle_map()
@@ -544,8 +540,6 @@ func _on_command(id: String) -> void:
 			_show_team()
 		"pulse":
 			_use_resonator()
-		"look":
-			_next_look()
 		"exit":
 			_clear_options()
 			if _explorer.at_extraction():
@@ -554,12 +548,6 @@ func _on_command(id: String) -> void:
 				_log("Zona de extracción segura: te llevas todo lo que has conseguido.")
 			else:
 				incursion.ask_exit()
-
-
-func _next_look() -> void:
-	DungeonLook.next()
-	DungeonLook.apply(_view, _explorer)
-	_log(Idioma.f("Estilo visual: %s", DungeonLook.label(_view)))
 
 
 ## Maqueta a lo ancho: la base es 1920×1080; en pantallas más alargadas el visor
@@ -1079,7 +1067,7 @@ func _draw_info() -> void:
 	var div_x := 960.0
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	if _options.get_child_count() == 0 and not App.is_touch():
-		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), Idioma.t("[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado  [V] Vista"),
+		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), Idioma.t("[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado"),
 				HORIZONTAL_ALIGNMENT_LEFT, div_x - 50, 19, Color(UIStyle.WHITE, 0.6))
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
 	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), Idioma.t(_info_text), HORIZONTAL_ALIGNMENT_LEFT,

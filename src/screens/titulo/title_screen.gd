@@ -179,15 +179,16 @@ func _on_load() -> void:
 		SceneRouter.go_to(WORLD_SCREEN)
 
 
-## De momento, Opciones solo cambia el idioma (los que tengan traducción).
+## Opciones (Ajustes): volumen, visualización, velocidad del texto, idioma...
 func _on_options() -> void:
-	if Idioma.disponibles().size() < 2:
-		_info.text = "Las opciones todavía no están disponibles."
-		return
-	Idioma.siguiente()
-	_info.text = Idioma.f("Idioma: %s", Idioma.nombre(Idioma.actual()))
+	await OptionsPanel.open(self)
+	# Por si ha cambiado el idioma: los botones dibujan su texto traducido.
 	for button: SlantButton in _buttons():
 		button.queue_redraw()
+	_continue.description = Idioma.f("Retoma la última partida guardada: %s.", SlotPicker.describe(GameState.latest_slot())) \
+			if not _continue.disabled else _continue.description
+	_info.text = _options.description
+	_options.grab_focus()
 
 
 func _on_quit() -> void:

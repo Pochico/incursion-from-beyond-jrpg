@@ -7,7 +7,7 @@ extends Control
 ##  - La interfaz de escenario: personajes interactuables con silueta de color.
 ##  - La interfaz de conversación (ConversationView).
 ##  - El mapa superpuesto (tecla M) y el menú de interacción.
-##  - El móvil («Terminal», tecla T). Solo fuera de combate.
+##  - El móvil (tecla T). Solo fuera de combate.
 ##
 ## Flujo: introducción en negro → libre (casa) → mapa → ubicación → personajes.
 ##
@@ -98,6 +98,10 @@ func _ready() -> void:
 	_phone.notice.connect(func(text: String) -> void:
 		Toast.show_in(self, text, UIStyle.LIME, 2.6))
 	_phone.quit_requested.connect(_quit_to_title)
+	# App Mapa: se cierra el móvil (vuelve a explorar) y se abre el mapa.
+	_phone.map_requested.connect(func() -> void:
+		_phone.close()
+		_open_map())
 	_hint_bar.item_pressed.connect(_on_hint_pressed)
 	_interaction.action_chosen.connect(_on_action_chosen)
 	_interaction.closed.connect(_on_interaction_closed)
@@ -188,7 +192,7 @@ func _show_hud(full: bool) -> void:
 func _refresh_hints() -> void:
 	var items := [
 		{"id": "menu", "key": "Esc", "label": "Título"},
-		{"id": "phone", "key": "T", "label": "Terminal"},
+		{"id": "phone", "key": "T", "label": "Móvil"},
 		{"id": "map", "key": "M", "label": "Mapa"},
 	]
 	if grieta.has_rift():
@@ -851,6 +855,8 @@ func _quake() -> void:
 
 
 func _shake_screen(strength: float, duration: float) -> void:
+	if not Ajustes.activo("temblor"):
+		return
 	var origin := position
 	var steps := int(duration / 0.03)
 	var t := create_tween()

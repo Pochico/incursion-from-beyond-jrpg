@@ -4,6 +4,7 @@ extends Node
 
 func _ready() -> void:
 	Idioma.aplicar_guardado()
+	Ajustes.aplicar_guardado()
 	get_tree().root.theme = UIStyle.get_theme()
 
 
@@ -49,3 +50,4 @@ func toggle_fullscreen() -> void:
 		win.mode = Window.MODE_WINDOWED
 	else:
 		win.mode = Window.MODE_FULLSCREEN
+	Ajustes.establecer("pantalla_completa", "si" if win.mode == Window.MODE_FULLSCREEN else "no")

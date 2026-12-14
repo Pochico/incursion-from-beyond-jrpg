@@ -1098,6 +1098,7 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 	var card := _card(ev.target)
 	AttackFx.play(self, card.position + card.size * 0.5, kind, 0.3)
 	_shake(self, 16.0 if kind == "mechanical" else 10.0)
+	Ajustes.vibrar(120 if kind == "mechanical" else 70)
 	_card(ev.target).flash(UIStyle.RED)
 	_card(ev.target).animate_pv(_battle.fighter(ev.target).pv)
 	DamagePopup.spawn(self, _card(ev.target).position + Vector2(_card(ev.target).size.x * 0.55, 30), str(ev.amount), Color("ff6b7d"), false)
@@ -1273,6 +1274,7 @@ func _show_result() -> void:
 	_result_sub = ""
 	_result_levels = ""
 	var gains: Array[String] = []
+	var results: Array = []
 	var money := _battle.reward()
 	if money > 0:
 		GameState.add_money(money)
@@ -1281,7 +1283,7 @@ func _show_result() -> void:
 	var xp := _battle.xp_reward()
 	if xp > 0:
 		# Quien ha caído se lleva una parte (ProgressionDB.FALLEN_SHARE) y vuelve con 1 PV.
-		var results := GameState.grant_xp(_battle.standing_ids(), xp, _battle.fallen_ids())
+		results = GameState.grant_xp(_battle.standing_ids(), xp, _battle.fallen_ids())
 		gains.append(Idioma.f("+ %d EXP", xp))
 		_result_levels = GameState.level_up_text(results)
 		for i in _battle.party.size():
@@ -1311,6 +1313,9 @@ func _show_result() -> void:
 		_result_t = v
 		_fx.queue_redraw(), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tw.finished
+	# Quien haya subido de nivel: su pantalla (antes de poder continuar).
+	await get_tree().create_timer(0.5).timeout
+	await LevelUpPanel.show_in(self, results)
 	_state = State.RESULT
 
 
@@ -1324,6 +1329,8 @@ func _flash_enemy(who: String) -> void:
 
 
 func _shake(node: Control, strength: float) -> void:
+	if not Ajustes.activo("temblor"):
+		return
 	var origin := node.position
 	var t := create_tween()
 	for i in 6:

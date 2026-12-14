@@ -278,9 +278,12 @@ func xp_of(id: String) -> int:
 	return levels.get(id, {}).get("xp", 0)
 
 
-## Suma EXP a `id` y sube los niveles que toque. Devuelve {id, xp, from, to}.
+## Suma EXP a `id` y sube los niveles que toque. Devuelve {id, xp, from, to}
+## y, si sube, `before` y `after` (combat_stats de antes y de después, para la
+## pantalla de subida de nivel, LevelUpPanel).
 func add_xp(id: String, amount: int) -> Dictionary:
 	var from := level_of(id)
+	var before := combat_stats(id)
 	var lv := from
 	var xp := xp_of(id) + maxi(amount, 0)
 	var gains: Dictionary = levels.get(id, {}).get("gains", {})
@@ -294,7 +297,26 @@ func add_xp(id: String, amount: int) -> Dictionary:
 		xp = 0
 	levels[id] = {"level": lv, "xp": xp, "gains": gains}
 	changed.emit()
-	return {"id": id, "xp": amount, "from": from, "to": lv}
+	var out := {"id": id, "xp": amount, "from": from, "to": lv}
+	if lv > from:
+		out.before = before
+		out.after = combat_stats(id)
+	return out
+
+
+## Atributos de combate de `id` a su nivel (con los puntos al azar y los
+## entrenados) y sus PV y PM máximos: {"FUE": 12, ..., "PV": 80, "PM": 30}.
+## Lo mismo que calcula Battle al crear al luchador (sin el arma).
+func combat_stats(id: String) -> Dictionary:
+	var c: Dictionary = CharacterDB.get_character(id).get("combat", {})
+	var level := level_of(id)
+	var stats := ProgressionDB.stats_at(c.get("stats", {}), level, c.get("growth"))
+	var extra := stat_extras(id)
+	for attr: String in extra:
+		stats[attr] = int(stats.get(attr, 0)) + int(extra[attr])
+	stats["PV"] = SkillDB.pv_max(level, stats.get("RES", 10))
+	stats["PM"] = SkillDB.pm_max(level, stats.get("INT", 10), stats.get("VOL", 10))
+	return stats
 
 
 ## Subida de nivel de quien crece al azar (Ren): RANDOM_GAINS_PER_LEVEL puntos

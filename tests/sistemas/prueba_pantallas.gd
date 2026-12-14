@@ -88,7 +88,9 @@ func prueba_movil_se_desplaza_arrastrando() -> void:
 			e = InputEventMouseButton.new()
 			(e as InputEventMouseButton).button_index = MOUSE_BUTTON_LEFT
 			(e as InputEventMouseButton).pressed = kind == "pulsar"
-		e.position = pos + m._phone.position
+		e.position = pos * m._k + m._phone.position   # el móvil va escalado (PhoneOverlay._k)
+		if e is InputEventMouseMotion:
+			(e as InputEventMouseMotion).relative = rel * m._k
 		m._gui_input(e)
 	raton.call("pulsar", Vector2(x, y))
 	for k in 10:
@@ -102,4 +104,51 @@ func prueba_movil_se_desplaza_arrastrando() -> void:
 	raton.call("soltar", Vector2(x, y + 300.0))
 	ok(m._scroll < antes, "arrastrar hacia abajo la sube")
 	m.queue_free()
+	await _arbol().process_frame
+
+
+## Móvil: las apps nuevas abren su pantalla y Ajustes lista las opciones.
+func prueba_movil_apps_y_ajustes() -> void:
+	var m := PhoneOverlay.new()
+	_arbol().root.add_child(m)
+	m.open()
+	ok(m._k >= 1.0, "el móvil sale algo más grande que su dibujo (escala %.2f)" % m._k)
+	var ids: Array = PhoneOverlay.APPS.map(func(a: Dictionary) -> String: return a.id)
+	for app: String in ["agenda", "map", "music", "settings"]:
+		ok(app in ids, "está la app " + app)
+	var pedido := [false]
+	m.map_requested.connect(func() -> void: pedido[0] = true)
+	m._open_app(ids.find("map"))
+	ok(pedido[0], "la app Mapa pide abrir el mapa")
+	m._go("settings")
+	var filas := m._rows()
+	ok("volumen_musica" in filas and "visualizacion" in filas and "salir" in filas, "Ajustes tiene las opciones y Salir")
+	m._go("agenda")
+	ok(String(m._rows()[0]).begins_with("h|"), "la agenda empieza con la cabecera de hoy")
+	m._go("music")
+	igual(m._rows()[0], "", "la primera de Música es «la de cada momento»")
+	m.queue_free()
+	await _arbol().process_frame
+
+
+## Subida de nivel: sin nadie que suba no se abre; con alguien, sí, y se cierra al tocar.
+func prueba_pantalla_de_subida_de_nivel() -> void:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_arbol().root.add_child(c)
+	await LevelUpPanel.show_in(c, [{"id": "ren", "from": 2, "to": 2}])
+	igual(c.get_child_count(), 0, "si nadie sube, no sale nada")
+	var r := GameState.level_up(CharacterDB.PROTAGONIST)
+	LevelUpPanel.show_in(c, [r])
+	await _arbol().process_frame
+	igual(c.get_child_count(), 1, "si alguien sube, sale la pantalla")
+	var panel := c.get_child(0) as LevelUpPanel
+	panel._ready_at = 0
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	panel._gui_input(e)
+	await _arbol().process_frame
+	igual(c.get_child_count(), 0, "un toque la cierra")
+	c.queue_free()
 	await _arbol().process_frame

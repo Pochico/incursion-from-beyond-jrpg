@@ -11,7 +11,7 @@ cotidiano y ligeramente futurista atravesado por entidades de cinco naturalezas
 (biológica, mecánica, digital, psíquica y ARQ/mística). Referencias: *Persona*,
 *Shin Megami Tensei*, *Digimon*, cyberpunk; exploración tipo *Dragon Ruins*.
 Protagonista: **Ren**. Capítulo 1 jugable, mundo libre por ubicaciones, combate
-por turnos, móvil («Terminal»), relaciones, mapa 3D de la ciudad y modo
+por turnos, móvil (las «terminales» son los ordenadores de las mazmorras), relaciones, mapa 3D de la ciudad y modo
 mazmorra en la grieta de Colinas. **No hay ninguna torre** (ni en el mapa ni en
 los diálogos): el usuario la quitó; no la vuelvas a meter.
 
@@ -47,6 +47,7 @@ trabajar».
 - **Clases**: Ren, Rika, Shiori, Kaito y Emi son de 2.º B; Kenji y Yuna, de 2.º A. Solo coinciden en Matemáticas II (juntan las clases); en el resto, Kenji y Yuna se asoman desde el pasillo. Después de clase (mediodía de días lectivos) los de 2.º B se quedan en el instituto (`School.staying`).
 - **Variedad**: los momentos que se repiten llevan muchas variantes `%` en el archivo de cada personaje, con su voz; al añadir un personaje con móvil, dale `<id>_movil` con 5 variantes o más (hay prueba).
 - **Traducciones**: el español es la clave. Diálogos e interfaz se traducen solos (`.github/workflows/traducir.yml` + `tools/traduccion/traducir.py`, con Haiku 5.5 por coste y subida a otro modelo solo de lo que falle; secreto `ANTHROPIC_API_KEY`) a `src/data/traducciones/<idioma>.po`. Texto nuevo de interfaz que se dibuje o se componga: `Idioma.t(...)` / `Idioma.f(formato, valores)`, con frases enteras (sin plurales pegados tipo «carga%s»). Detalle en `docs/arquitectura.md` («Idiomas y traducciones»).
+- **Móvil y terminales**: en la interfaz el teléfono de Ren es «Móvil»; «terminal» es solo un ordenador de las mazmorras (puntos de guardado, consolas). No los mezcles.
 - **Ren**: perdió a su padre hace tiempo y lo está superando. Es alegre, bromista y algo sarcástico; el padre sale poco y con cariño (la foto de la entrada, la gorra del Lega), sin dramatizar. Los demás **no** le tratan de ermitaño ni insisten en «sacarle de casa».
 
 ## Dónde va cada cosa
@@ -59,7 +60,7 @@ actualízalo allí.
 | Carpeta | Contenido | Reglas |
 |---|---|---|
 | `src/autoload/` | `App`, `GameState` (estado; guardado en 4 ranuras `user://partida_<n>.json`, la en uso es `save_slot`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. Las pruebas guardan en la ranura 99 y la borran. |
-| `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `NpcLife` (planes de los demás sin Ren, gente que Ren no conoce, peleas, encuentros al llegar al sitio de un plan; datos en `LifeDB`), `Fidelity` (fiel/normal/infiel y líos), `Battle`, `Capture`, `Bestiary` (lo que se sabe de cada criatura), `Team` (criaturas en el equipo, quién lucha y negativas), `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones), `School` (clases de lunes a viernes por la mañana: escena de la profesora y pasa la franja), `Quests` (lo que lista la app Misiones: misiones y planes de hoy), `Idioma` (idioma y traducción de textos dibujados o compuestos) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
+| `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `NpcLife` (planes de los demás sin Ren, gente que Ren no conoce, peleas, encuentros al llegar al sitio de un plan; datos en `LifeDB`), `Fidelity` (fiel/normal/infiel y líos), `Battle`, `Capture`, `Bestiary` (lo que se sabe de cada criatura), `Team` (criaturas en el equipo, quién lucha y negativas), `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones), `School` (clases de lunes a viernes por la mañana: escena de la profesora y pasa la franja), `Quests` (lo que lista la app Misiones: misiones y planes de hoy; y la Agenda de 7 días), `Idioma` (idioma y traducción de textos dibujados o compuestos), `Ajustes` (opciones: volumen, visualización, velocidad del texto, temblores, vibración, pantalla completa, idioma; las enseñan Opciones del título y el móvil) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
 | `src/data/` | `tablas/` (las `*_db.gd`: balance **provisional**, centralizado aquí; `ChapterDB` es la puerta de entrada del guion), `capitulo1/` (pasos, planes, sucesos y mensajes del capítulo 1, que expone `ChapterDB`) y `contenido/` (fichas `personajes/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json`) | Datos, no lógica de juego. Los editores web leen y guardan en estas rutas. |
 | `src/dialogue/` | `.dialogue`: uno por personaje (las clases, en `profesora`) + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`vuelta` (días 1–7, la vuelta a clase), `dia1` (día 8), `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `amistad`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
 | `src/screens/` | `titulo`, `mundo` (con sus partes `mundo_*.gd`), `mazmorra` (con `mazmorra_*.gd`), `combate`, `conversacion`, `movil`, `mapa` | En `mundo`, fondo, objetos y personajes van en `Backdrop`; se muestran u ocultan con `_fade_room` / `_fade_cast`, nunca tocando `modulate` a mano. |
@@ -238,6 +239,6 @@ secretas, compañeros con comentarios), dos momentos con cada personaje (uno lig
 más hondo después, `after_plan`, en `capitulo1_amistad.dialogue`),
 editores de mazmorras, relieve, mapa y Estudio de texturas.
 
-Pendiente: el resto del capítulo 1, por fases en `docs/diseno/capitulo_1_hoja_de_ruta.md`; opciones, misiones y criaturas del móvil, asimilación y naturalezas
+Pendiente: el resto del capítulo 1, por fases en `docs/diseno/capitulo_1_hoja_de_ruta.md`; efectos de sonido (bus `Efectos` ya creado) y controles en Opciones, asimilación y naturalezas
 completas, equipo con efecto en combate, fondos y mapas definitivos. El detalle
 está en el README («Pendiente»).
