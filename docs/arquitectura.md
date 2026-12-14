@@ -316,9 +316,21 @@ Escenas `layout` de cada lugar (casa, cloacas, lago): sitio de los objetos y de 
 
 **Reglas:** Poses en `assets/poses/<lugar>/<personaje>.png` (`LocationDB.pose`); en `world_screen` van en `Scenario` como los demás personajes. Las del lago (`lago`, «Westlake») se recortaron de una ilustración de grupo con la segmentación de personas de macOS (Vision) y cortes a mano, y se llevaron al encuadre del fondo vacío (`assets/backgrounds/lago.png`) con una homografía: si se rehacen, el fondo y las poses deben seguir en el mismo encuadre.
 
+### Idiomas y traducciones (`Idioma`, `tools/traduccion/`)
+
+El texto original (español) es la clave de las traducciones: `src/data/traducciones/<idioma>.po`, registradas en `internationalization/locale/translations` de `project.godot` (las genera y registra `tools/traduccion/traducir.py`; la acción `traducir.yml` lo lanza sola). Tres caminos:
+
+- **Diálogos**: Dialogue Manager llama a `tr(texto, "dialogue")` (sin ids estáticos: no hace falta tocar los `.dialogue`); en el `.po` van con `msgctxt "dialogue"`. El extractor (`extraer_dialogos.gd`) usa su compilador para que la clave sea exactamente la del juego.
+- **Label, Button, RichTextLabel**: Godot traduce su `text` solo (auto-traducción, heredada de la raíz).
+- **Texto dibujado a mano o compuesto**: `Idioma.t(texto)` y `Idioma.f(formato, valores)` (= `t(formato) % valores`, traduciendo también los textos que se meten dentro: nombres de habilidades, objetos…). Los `draw_string`, `get_string_size` y `UIStyle.fit_text`/`draw_spaced` reciben ya el texto traducido (mide y dibuja lo mismo).
+
+`Idioma` (`src/systems/idioma.gd`): `aplicar_guardado()` al arrancar (`App`), `siguiente()` para «Opciones» del título, `disponibles()`, `actual()`. Las pruebas fuerzan el español (`tests/ejecutar.gd`); `prueba_idioma` comprueba los tres caminos con una traducción de prueba.
+
+**Reglas:** Al escribir texto nuevo de interfaz que se dibuje o se componga, pásalo por `Idioma.t`/`Idioma.f` y escribe el formato **entero** (nada de plurales pegados: «carga%s» → `"Queda %d carga." if n == 1 else "Quedan %d cargas."`), porque se traduce la frase completa. Los ids y claves no se traducen nunca (el extractor los descarta: minúsculas con guiones bajos, rutas, colores). No edites los `.po` a mano salvo para corregir una traducción.
+
 ### Scripts externos (`tools/`)
 
-Scripts **externos** (Python, Node, git…). `tools/modelos/carpeta.py` + `.github/workflows/modelos.yml`: carpeta de modelos en GitHub Releases (`modelos-enemigos/-objetos/-personajes/-escenarios/-otros`, fuera del historial): copia `assets/models` con nombre `enemigo-<naturaleza>-<id>.glb`/`objeto-<id>.glb`, renombra lo que suba el usuario (corrige prefijos mal escritos), borra lo subido que repite el nombre de un modelo del juego (queda solo el animado) y lista cada carpeta; cada hora y al cambiar los modelos. Desde Claude Code no se pueden crear ni editar releases (403): solo con la acción. `tools/assets/organizar.sh`: copia ordenada de las imágenes en `~/Documents/assets-game` del usuario (Personajes, Enemigos/<tipo>, Ubicaciones/<lugar>/<momento>)
+Scripts **externos** (Python, Node, git…). `tools/modelos/carpeta.py` + `.github/workflows/modelos.yml`: carpeta de modelos en GitHub Releases (`modelos-enemigos/-objetos/-personajes/-escenarios/-otros`, fuera del historial): copia `assets/models` con nombre `enemigo-<naturaleza>-<id>.glb`/`objeto-<id>.glb`, renombra lo que suba el usuario (corrige prefijos mal escritos), borra lo subido que repite el nombre de un modelo del juego (queda solo el animado) y lista cada carpeta; cada hora y al cambiar los modelos. Desde Claude Code no se pueden crear ni editar releases (403): solo con la acción. `tools/traduccion/`: traducción automática (ver «Idiomas y traducciones»). `tools/assets/organizar.sh`: copia ordenada de las imágenes en `~/Documents/assets-game` del usuario (Personajes, Enemigos/<tipo>, Ubicaciones/<lugar>/<momento>)
 
 **Reglas:** Tiene `.gdignore`: Godot no lo ve. No poner escenas aquí. Si cambias nombres o rutas de imágenes, el organizador las clasifica por las convenciones del README.
 

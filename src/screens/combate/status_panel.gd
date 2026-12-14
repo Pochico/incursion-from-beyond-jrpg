@@ -167,7 +167,7 @@ func _load_member() -> void:
 			_entries.append({"name": "???", "icon": "lock", "cost": -1, "power": "?", "target": "?", "cd": 0,
 				"desc": "Sin descubrir. Escanéala en combate para ir sabiendo más, o captúrala para saberlo todo."})
 			continue
-		var tier: String = (" (tier %d)" % sk.tier) if sk.get("tier", 0) > 0 else ""
+		var tier: String = (Idioma.f(" (tier %d)", sk.tier)) if sk.get("tier", 0) > 0 else ""
 		_entries.append({
 			"name": sk.name, "icon": sk.get("icon", "sparkle"),
 			"cost": _battle.skill_cost(who, id), "desc": sk.desc + tier,
@@ -330,9 +330,9 @@ func _draw_front(c: Control) -> void:
 	var f := _fighter()
 	# Nombre y nivel.
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(624, 82, 12, 56), 8), UIStyle.LIME)
-	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(656, 134), f.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 60, UIStyle.WHITE)
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(664, 172), "Nv.", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.85))
-	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(704, 172), str(f.level), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(656, 134), Idioma.t(f.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 60, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(664, 172), Idioma.t("Nv."), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.85))
+	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(704, 172), Idioma.t(str(f.level)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
 	_draw_nature_tag(c, f)
 	if _tab == 0:
 		_draw_stats(c, f)
@@ -389,7 +389,7 @@ func _draw_tabs(c: Control) -> void:
 			_person_icon(c, icon_c, col)
 		else:
 			_book_icon(c, icon_c, col)
-		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(96, 35), tabs[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, col)
+		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(96, 35), Idioma.t(tabs[i][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, col)
 	# Cerrar.
 	var close_shape := UIStyle.chamfer_rect(CLOSE, [0.0, 10.0, 0.0, 10.0])
 	c.draw_colored_polygon(close_shape, UIStyle.INK)
@@ -410,7 +410,7 @@ func _draw_nature_tag(c: Control, f: Dictionary) -> void:
 	c.draw_polyline(PackedVector2Array([Vector2(r.position.x - 300, r.end.y), Vector2(r.position.x, r.end.y),
 			r.position + Vector2(40, 0), Vector2(r.end.x, r.position.y)]), UIStyle.LINE, 1.5, true)
 	UIIcons.sparkle(c, r.position + Vector2(84, 26), 26, col)
-	c.draw_string(UIStyle.FONT_ITALIC, r.position + Vector2(112, 35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_ITALIC, r.position + Vector2(112, 35), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 	UIStyle.draw_stripes(c, Vector2(r.end.x - 56, r.position.y + 34), 3, Vector2(10, 12), 4, UIStyle.WHITE)
 
 
@@ -425,11 +425,11 @@ func _draw_stats(c: Control, f: Dictionary) -> void:
 		var y := b.position.y + 46 + i * 56
 		var bar: Array = bars[i]
 		UIIcons.draw_named(c, bar[4], Vector2(b.position.x + 36, y - 6), 26, UIStyle.WHITE)
-		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), bar[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
+		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), Idioma.t(bar[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
 		if not _known(bar[5]):
 			bar[1] = 0
 		var value := ("%d / %d" % [bar[1], bar[2]]) if _known(bar[5]) else "??? / ???"
-		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), value, HORIZONTAL_ALIGNMENT_RIGHT, 334, 24, UIStyle.WHITE)
+		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(b.position.x + 66, y), Idioma.t(value), HORIZONTAL_ALIGNMENT_RIGHT, 334, 24, UIStyle.WHITE)
 		var track := Rect2(b.position.x + 66, y + 10, 334, 9)
 		c.draw_rect(track, Color(UIStyle.WHITE, 0.15))
 		c.draw_rect(Rect2(track.position, Vector2(track.size.x * clampf(float(bar[1]) / maxf(bar[2], 1), 0, 1), track.size.y)), bar[3])
@@ -441,9 +441,9 @@ func _draw_stats(c: Control, f: Dictionary) -> void:
 			var stat: Array = STATS[col * 3 + row]
 			var y := b.position.y + 40 + row * 40
 			UIIcons.draw_named(c, stat[2], Vector2(x + 14, y - 8), 22, UIStyle.WHITE)
-			c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x + 40, y), stat[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
+			c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x + 40, y), Idioma.t(stat[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
 			var stat_text := str(int(f.stats.get(stat[0], 0))) if _known("stat:" + stat[0]) else "??"
-			c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 40, y), stat_text, HORIZONTAL_ALIGNMENT_RIGHT, 220, 24, UIStyle.WHITE)
+			c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 40, y), Idioma.t(stat_text), HORIZONTAL_ALIGNMENT_RIGHT, 220, 24, UIStyle.WHITE)
 			# Entrenada esta semana (Training): marca lima junto al valor.
 			if f.get("id", "") == CharacterDB.PROTAGONIST and Training.trained_this_week(stat[0]):
 				c.draw_colored_polygon(PackedVector2Array([Vector2(x + 232, y - 2), Vector2(x + 246, y - 2), Vector2(x + 239, y - 16)]), UIStyle.LIME)
@@ -453,8 +453,8 @@ func _draw_stats(c: Control, f: Dictionary) -> void:
 
 func _section_title(c: Control, pos: Vector2, text: String, line_to: float) -> void:
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(pos.x, pos.y - 26, 8, 30), 6), UIStyle.LIME)
-	c.draw_string(UIStyle.FONT_ITALIC, pos + Vector2(24, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
-	var w := UIStyle.FONT_ITALIC.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	c.draw_string(UIStyle.FONT_ITALIC, pos + Vector2(24, 0), Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	var w := UIStyle.FONT_ITALIC.get_string_size(Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	c.draw_line(Vector2(pos.x + 40 + w, pos.y + 10), Vector2(line_to, pos.y + 10), Color(UIStyle.WHITE, 0.3), 1.5)
 
 
@@ -470,12 +470,12 @@ func _draw_skills(c: Control) -> void:
 			UIStyle.draw_outline(c, shape, Color(UIStyle.WHITE, 0.8), 1.5)
 		var col := UIStyle.INK if selected else UIStyle.WHITE
 		UIIcons.draw_named(c, e.icon, r.position + Vector2(36, 24), 26, col)
-		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(70, 33), e.name, HORIZONTAL_ALIGNMENT_LEFT, 300, 25, col)
-		c.draw_string(UIStyle.FONT_REGULAR, r.position + Vector2(r.size.x - 86, 31), "PM", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col)
-		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(r.size.x - 70, 33), str(e.cost) if e.cost >= 0 else "?", HORIZONTAL_ALIGNMENT_RIGHT, 52, 25, col)
+		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(70, 33), Idioma.t(e.name), HORIZONTAL_ALIGNMENT_LEFT, 300, 25, col)
+		c.draw_string(UIStyle.FONT_REGULAR, r.position + Vector2(r.size.x - 86, 31), Idioma.t("PM"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, col)
+		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(r.size.x - 70, 33), Idioma.t(str(e.cost) if e.cost >= 0 else "?"), HORIZONTAL_ALIGNMENT_RIGHT, 52, 25, col)
 	if _entries.size() > SKILL_ROWS:
 		c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(SKILL_X, SKILL_Y + SKILL_ROWS * SKILL_STEP + 4),
-				"+%d más" % (_entries.size() - SKILL_ROWS), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.GRAY)
+				Idioma.f("+%d más", (_entries.size() - SKILL_ROWS)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.GRAY)
 	_draw_detail(c)
 
 
@@ -488,9 +488,9 @@ func _draw_detail(c: Control) -> void:
 	c.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(c, shape, UIStyle.LINE, 1.5)
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(b.position.x + 26, b.position.y + 18, 8, 30), 6), UIStyle.LIME)
-	c.draw_string(UIStyle.FONT_ITALIC, b.position + Vector2(48, 44), e.name, HORIZONTAL_ALIGNMENT_LEFT, 330, 28, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_ITALIC, b.position + Vector2(48, 44), Idioma.t(e.name), HORIZONTAL_ALIGNMENT_LEFT, 330, 28, UIStyle.WHITE)
 	c.draw_line(b.position + Vector2(26, 60), b.position + Vector2(b.size.x - 120, 60), Color(UIStyle.WHITE, 0.3), 1.0)
-	c.draw_multiline_string(UIStyle.FONT_REGULAR, b.position + Vector2(28, 92), e.desc, HORIZONTAL_ALIGNMENT_LEFT,
+	c.draw_multiline_string(UIStyle.FONT_REGULAR, b.position + Vector2(28, 92), Idioma.t(e.desc), HORIZONTAL_ALIGNMENT_LEFT,
 			b.size.x - 150, 20, 4, Color(UIStyle.WHITE, 0.9))
 	# Tajos decorativos.
 	var sc := b.position + Vector2(b.size.x - 64, 90)
@@ -522,12 +522,12 @@ func _draw_discovery(c: Control, f: Dictionary) -> void:
 		_star(c, r.position + Vector2(34, 23), 14, GOLD)
 	else:
 		UIIcons.sparkle(c, r.position + Vector2(34, 23), 22, col)
-	c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(60, 31), "Capturada" if captured else "Derrotada",
+	c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(60, 31), Idioma.t("Capturada" if captured else "Derrotada"),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
 	var all := Bestiary.pieces(f.id).size()
 	var known := all - Bestiary.unknown(f.id).size()
-	var line := "Lo sabes todo." if known >= all else "Descubierto: %d de %d. El escáner en combate descubre más." % [known, all]
-	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.end.x + 30, r.position.y + 31), line, HORIZONTAL_ALIGNMENT_LEFT,
+	var line := "Lo sabes todo." if known >= all else Idioma.f("Descubierto: %d de %d. El escáner en combate descubre más.", [known, all])
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.end.x + 30, r.position.y + 31), Idioma.t(line), HORIZONTAL_ALIGNMENT_LEFT,
 			PANEL.size.x - r.end.x - 70, 21, Color(UIStyle.WHITE, 0.85))
 
 
@@ -542,10 +542,10 @@ func _star(c: Control, center: Vector2, radius: float, col: Color) -> void:
 
 ## Dibuja «Etiqueta: valor» y devuelve la x final.
 func _draw_pair(c: Control, pos: Vector2, label: String, value: String) -> float:
-	c.draw_string(UIStyle.FONT_REGULAR, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UIStyle.WHITE)
-	var lw := UIStyle.FONT_REGULAR.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-	c.draw_string(UIStyle.FONT_SEMIBOLD, pos + Vector2(lw + 8, 2), value, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.LIME)
-	return pos.x + lw + 8 + UIStyle.FONT_SEMIBOLD.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	c.draw_string(UIStyle.FONT_REGULAR, pos, Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UIStyle.WHITE)
+	var lw := UIStyle.FONT_REGULAR.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+	c.draw_string(UIStyle.FONT_SEMIBOLD, pos + Vector2(lw + 8, 2), Idioma.t(value), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.LIME)
+	return pos.x + lw + 8 + UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(value), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 
 
 func _draw_statuses(c: Control, f: Dictionary) -> void:
@@ -562,7 +562,7 @@ func _draw_statuses(c: Control, f: Dictionary) -> void:
 	_status_rects.clear()
 	var x := 600.0
 	for pill: Dictionary in pills:
-		var w := 60.0 + UIStyle.FONT_MEDIUM.get_string_size(pill.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 30
+		var w := 60.0 + UIStyle.FONT_MEDIUM.get_string_size(Idioma.t(pill.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 30
 		w = maxf(w, 180.0)
 		var r := Rect2(x, 718, w, 46)
 		if pill.status != "":
@@ -579,7 +579,7 @@ func _draw_statuses(c: Control, f: Dictionary) -> void:
 			c.draw_line(ic + Vector2(0, -7), ic + Vector2(0, 7), UIStyle.INK, 3.0)
 		else:
 			UIIcons.sparkle(c, ic, 22, col)
-		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(60, 31), pill.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+		c.draw_string(UIStyle.FONT_MEDIUM, r.position + Vector2(60, 31), Idioma.t(pill.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 				UIStyle.WHITE if pill.on else Color(UIStyle.WHITE, 0.55))
 		x += w + 18
 
@@ -594,15 +594,15 @@ func _draw_status_tooltip(c: Control, f: Dictionary) -> void:
 	var st: Dictionary = f.statuses[status]
 	var title: String = SkillDB.STATUS_NAMES.get(status, status)
 	var desc: String = SkillDB.STATUS_DESC.get(status, "")
-	var turns := "Quedan %d turno%s." % [st.turns, "" if st.turns == 1 else "s"]
+	var turns := Idioma.f("Queda %d turno." if st.turns == 1 else "Quedan %d turnos.", st.turns)
 	if st.get("tick", 0) > 0:
-		turns = "Pierdes ~%d PV por turno. %s" % [st.tick, turns]
+		turns = Idioma.f("Pierdes ~%d PV por turno. %s", [st.tick, turns])
 	elif st.get("regen", 0) > 0:
-		turns = "Recuperas %d PV por turno. %s" % [st.regen, turns]
+		turns = Idioma.f("Recuperas %d PV por turno. %s", [st.regen, turns])
 	var w := 460.0
 	var body_w := w - 44
 	var font := UIStyle.FONT_REGULAR
-	var desc_h := font.get_multiline_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, body_w, 19).y
+	var desc_h := font.get_multiline_string_size(Idioma.t(desc), HORIZONTAL_ALIGNMENT_LEFT, body_w, 19).y
 	var h := 70.0 + desc_h + 40.0
 	var anchor: Rect2 = _status_rects[status]
 	var r := Rect2(anchor.position.x, anchor.position.y - h - 12, w, h)
@@ -610,11 +610,11 @@ func _draw_status_tooltip(c: Control, f: Dictionary) -> void:
 	c.draw_colored_polygon(shape, Color(UIStyle.INK, 0.97))
 	UIStyle.draw_outline(c, shape, UIStyle.VIOLET, 2.0)
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(r.position.x + 20, r.position.y + 18, 7, 28), 5), UIStyle.VIOLET)
-	c.draw_string(UIStyle.FONT_ITALIC, r.position + Vector2(38, 42), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_ITALIC, r.position + Vector2(38, 42), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 	c.draw_line(r.position + Vector2(20, 58), r.position + Vector2(w - 20, 58), Color(UIStyle.WHITE, 0.25), 1.0)
-	c.draw_multiline_string(font, r.position + Vector2(22, 84), desc, HORIZONTAL_ALIGNMENT_LEFT, body_w, 19, -1,
+	c.draw_multiline_string(font, r.position + Vector2(22, 84), Idioma.t(desc), HORIZONTAL_ALIGNMENT_LEFT, body_w, 19, -1,
 			Color(UIStyle.WHITE, 0.9))
-	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(r.position.x + 22, r.end.y - 18), turns, HORIZONTAL_ALIGNMENT_LEFT,
+	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(r.position.x + 22, r.end.y - 18), Idioma.t(turns), HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 18, UIStyle.LIME)
 
 
@@ -624,7 +624,7 @@ func _draw_story(c: Control, f: Dictionary) -> void:
 	var bio: String = data.get("bio", CharacterDB.profile(f.id).get("identity", {}).get("role", ""))
 	if bio == "":
 		bio = "Todavía no sabes mucho de esta criatura." if CharacterDB.is_enemy(f.id) else "Todavía no sabes mucho de esta persona."
-	c.draw_multiline_string(UIStyle.FONT_REGULAR, Vector2(624, 300), bio, HORIZONTAL_ALIGNMENT_LEFT, 920, 26, -1,
+	c.draw_multiline_string(UIStyle.FONT_REGULAR, Vector2(624, 300), Idioma.t(bio), HORIZONTAL_ALIGNMENT_LEFT, 920, 26, -1,
 			Color(UIStyle.WHITE, 0.92))
 	var nature: String = SkillDB.NATURE_NAMES.get(f.nature, "—") if _known("nature") else "???"
 	_draw_pair(c, Vector2(624, 560), "Naturaleza:", nature)
@@ -632,7 +632,7 @@ func _draw_story(c: Control, f: Dictionary) -> void:
 	if f.id in GameState.levelled_ids():
 		var next := ProgressionDB.xp_to_next(f.level)
 		_draw_pair(c, Vector2(624, 652), "Experiencia:",
-				"%d / %d para el nivel %d" % [GameState.xp_of(f.id), next, f.level + 1] if next > 0 else "Nivel máximo")
+				Idioma.f("%d / %d para el nivel %d", [GameState.xp_of(f.id), next, f.level + 1]) if next > 0 else "Nivel máximo")
 
 
 # --- Iconos pequeños ----------------------------------------------------------------------

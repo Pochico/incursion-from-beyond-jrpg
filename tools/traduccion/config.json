@@ -1,0 +1,29 @@
+{
+	"_ayuda": "Configuración de tools/traduccion/traducir.py. idiomas: códigos de Godot (en, fr, pt_BR...). modelos: precios en dólares por millón de tokens (entrada, salida); el script usa el más barato disponible y solo sube al siguiente para las frases que el barato no deja bien. Revisa los precios si cambian.",
+	"idiomas": {
+		"en": "inglés"
+	},
+	"modelos": [
+		{"id": "claude-haiku-5-5", "entrada": 0.10, "salida": 0.50},
+		{"id": "claude-sonnet-5-5", "entrada": 2.00, "salida": 10.00},
+		{"id": "claude-opus-5-5", "entrada": 4.00, "salida": 20.00}
+	],
+	"frases_por_peticion": 120,
+	"lote_a_partir_de": 300,
+	"glosario": {
+		"INCURSION / FROM BEYOND": "título del juego (Incursion From Beyond): no se traduce",
+		"Leganés": "Leganés (no se traduce)",
+		"Lega": "el Lega: el equipo de fútbol de Leganés (no se traduce)",
+		"Pidl": "Pidl: el supermercado (no se traduce)",
+		"Colinas": "las Colinas: un barrio/parque de Leganés (no se traduce el nombre)",
+		"Cloacas": "las Cloacas: sitio del juego; traducir como «the Sewers»",
+		"la grieta": "la grieta: la brecha dimensional; «the Rift»",
+		"Terminal": "el móvil de Ren se llama Terminal en la interfaz; «Terminal»",
+		"instituto": "instituto de secundaria; «high school»",
+		"2.º A / 2.º B": "grupos de 2.º de bachillerato; «Class 2-A / Class 2-B»",
+		"Matemáticas II": "«Maths II»",
+		"Mamá": "«Mum»",
+		"ARQ": "naturaleza ARQ (mística); se deja «ARQ»",
+		"PSY, BIO, CYBER, MECH": "siglas de naturalezas; no se traducen"
+	}
+}

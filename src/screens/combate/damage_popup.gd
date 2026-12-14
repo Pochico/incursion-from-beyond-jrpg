@@ -25,7 +25,7 @@ static func spawn(parent: Control, at: Vector2, value_text: String, value_color:
 
 func _draw() -> void:
 	var f := UIStyle.FONT_HEAVY_ITALIC
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var w := f.get_string_size(Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var pos := Vector2(-w * 0.5, 0)
-	draw_string_outline(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 12, UIStyle.INK)
-	draw_string(f, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	draw_string_outline(f, pos, Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 12, UIStyle.INK)
+	draw_string(f, pos, Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

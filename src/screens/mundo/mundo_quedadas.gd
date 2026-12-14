@@ -15,7 +15,7 @@ func _init(screen: WorldScreen) -> void:
 ## «Quedar»: el menú pasa a las actividades que Ren puede proponer (ChapterDB.REN_ACTIVITIES).
 func open_plan_activities(id: String) -> void:
 	if GameState.story_step != "":
-		Toast.show_in(world, "Ahora no. Objetivo: %s" % ChapterDB.step(GameState.story_step).get("objective", ""), UIStyle.LIME, 3.0, 170.0)
+		Toast.show_in(world, Idioma.f("Ahora no. Objetivo: %s", ChapterDB.step(GameState.story_step).get("objective", "")), UIStyle.LIME, 3.0, 170.0)
 		world.mode = WorldScreen.Mode.EXPLORE
 		world._set_cast_interactive(true)
 		world._focus_character(id)
@@ -65,7 +65,7 @@ func run_ren_invite(id: String, activity: String, day: int, slot: String) -> voi
 func open_date_places(id: String) -> void:
 	var why := ""
 	if GameState.story_step != "":
-		why = "Ahora no. Objetivo: %s" % ChapterDB.step(GameState.story_step).get("objective", "")
+		why = Idioma.f("Ahora no. Objetivo: %s", ChapterDB.step(GameState.story_step).get("objective", ""))
 	elif GameState.slot_id() == "noche":
 		why = "Es muy tarde para una cita."
 	elif Romance.dated_today():
@@ -79,7 +79,7 @@ func open_date_places(id: String) -> void:
 	var actions: Array = []
 	for place in Romance.DATE_PLACES:
 		actions.append({"id": InteractionMenu.DATE_PREFIX + place, "label": LocationDB.display_name(place),
-				"icon": "heart", "desc": "Invitarle a %s." % LocationDB.display_name(place)})
+				"icon": "heart", "desc": Idioma.f("Invitarle a %s.", LocationDB.display_name(place))})
 	var sprite: CharacterSprite = world._sprites[id]
 	var img := sprite.image_rect()
 	world._interaction.open(id, Rect2(sprite.position + img.position, img.size), "¿Adónde?", CharacterDB.color(id), actions)
@@ -107,7 +107,7 @@ func run_date(id: String, place: String) -> void:
 		world._spawn_cast()
 		GameState.scene_cast = [id]
 		await SceneRouter.fade_in(0.5)
-		world._banner.play(LocationDB.display_name(place), "Cita con %s" % CharacterDB.display_name(id))
+		world._banner.play(LocationDB.display_name(place), Idioma.f("Cita con %s", CharacterDB.display_name(id)))
 		await world._conversation.play(Story.pick(id, "cita"), id)
 		GameState.scene_cast = []
 		Romance.finish_date(id)

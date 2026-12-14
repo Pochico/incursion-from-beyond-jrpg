@@ -119,14 +119,14 @@ func _draw_frame() -> void:
 	UIStyle.draw_outline(_frame, body, UIStyle.LINE, 1.5)
 	UIStyle.draw_stripes(_frame, Vector2(300, 30), 4, Vector2(14, 8), 4, Color(UIStyle.WHITE, 0.35))
 	_frame.draw_colored_polygon(UIStyle.slanted_rect(Rect2(28, 50, 14, 38), 6), UIStyle.LIME)
-	_frame.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(56, 82), "Mapa", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
+	_frame.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(56, 82), Idioma.t("Mapa"), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
 	# Día y franja (la luz del mapa la sigue).
-	_frame.draw_string(UIStyle.FONT_MEDIUM, Vector2(176, 80), "%s %d  ·  %s" % [GameState.weekday_long(), int(GameState.date.day), GameState.slot_name()],
+	_frame.draw_string(UIStyle.FONT_MEDIUM, Vector2(176, 80), Idioma.t("%s %d  ·  %s" % [GameState.weekday_long(), int(GameState.date.day), GameState.slot_name()]),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.6))
 	var hint := "Toca un sitio para ir   /   Pellizca para acercar" if App.is_touch() \
 			else "[← →] Elegir   /   [Enter] Ir   /   [Rueda, + −] Zoom   /   [M] Cerrar"
-	var hw := UIStyle.FONT_REGULAR.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	_frame.draw_string(UIStyle.FONT_REGULAR, Vector2(s.x - 200 - hw, 76), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.75))
+	var hw := UIStyle.FONT_REGULAR.get_string_size(Idioma.t(hint), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	_frame.draw_string(UIStyle.FONT_REGULAR, Vector2(s.x - 200 - hw, 76), Idioma.t(hint), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.75))
 	# Brújula (el mapa sale siempre con el norte arriba), a la izquierda del botón de cerrar.
 	var n := Vector2(s.x - 140, 60)
 	_frame.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -22), n + Vector2(12, 10), n + Vector2(0, 2), n + Vector2(-12, 10)]), UIStyle.WHITE)

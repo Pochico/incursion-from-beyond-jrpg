@@ -3,6 +3,7 @@ extends Node
 
 
 func _ready() -> void:
+	Idioma.aplicar_guardado()
 	get_tree().root.theme = UIStyle.get_theme()
 
 

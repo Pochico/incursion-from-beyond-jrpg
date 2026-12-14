@@ -12,13 +12,13 @@ static func missions() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var step := ChapterDB.step(GameState.story_step)
 	if not step.is_empty():
-		out.append({"title": step.objective, "detail": "Historia · %s" % LocationDB.display_name(step.target)})
+		out.append({"title": step.objective, "detail": Idioma.f("Historia · %s", LocationDB.display_name(step.target))})
 	if School.pending():
-		out.append({"title": "Ve a clase", "detail": "%s · por la mañana" % LocationDB.display_name(School.PLACE)})
+		out.append({"title": "Ve a clase", "detail": Idioma.f("%s · por la mañana", LocationDB.display_name(School.PLACE))})
 	if GameState.phase_at_least(Pressure.PHASE) and not GameState.phase_at_least("exploracion_1"):
 		var days := Pressure.LIMIT_DAYS - Pressure.days_since()
 		out.append({"title": "Decidid si entráis en la grieta",
-			"detail": "Colinas · %s" % ("hoy es el último día" if days <= 1 else "quedan %d días" % days)})
+			"detail": "Colinas · %s" % ("hoy es el último día" if days <= 1 else Idioma.f("quedan %d días", days))})
 	return out
 
 

@@ -123,7 +123,7 @@ func _ready() -> void:
 	if GameState.intro_done:
 		# Partida cargada: directamente a la ubicación guardada.
 		_enter_explore()
-		_banner.play(LocationDB.display_name(GameState.location_id), "Región · %s" % GameState.region_name)
+		_banner.play(LocationDB.display_name(GameState.location_id), Idioma.f("Región · %s", GameState.region_name))
 		_show_objective(false)
 		tiempo.announce_plans()
 		tiendas.first_capture_scene()
@@ -149,10 +149,10 @@ func _show_objective(with_map_hint: bool) -> void:
 	var step := ChapterDB.step(GameState.story_step)
 	var y := 170.0
 	if not step.is_empty():
-		Toast.show_in(self, "Objetivo: %s" % step.objective, UIStyle.LIME, 5.0, y)
+		Toast.show_in(self, Idioma.f("Objetivo: %s", step.objective), UIStyle.LIME, 5.0, y)
 		y += 70.0
 	elif School.pending():
-		Toast.show_in(self, "Objetivo: ve a clase (%s)" % LocationDB.display_name(School.PLACE), UIStyle.LIME, 5.0, y)
+		Toast.show_in(self, Idioma.f("Objetivo: ve a clase (%s)", LocationDB.display_name(School.PLACE)), UIStyle.LIME, 5.0, y)
 		y += 70.0
 	if with_map_hint:
 		_hint_toast = Toast.show_in(self, "Pulsa  [M]  para abrir el mapa", UIStyle.LIME, 5.0, y)
@@ -303,7 +303,7 @@ func _travel(location_id: String) -> void:
 	var step := ChapterDB.step(GameState.story_step)
 	if not step.is_empty() and location_id != step.target:
 		# El mapa sigue abierto: solo se avisa de adónde hay que ir.
-		Toast.show_in(self, "Ahora no. Objetivo: %s" % step.objective, UIStyle.LIME, 2.6)
+		Toast.show_in(self, Idioma.f("Ahora no. Objetivo: %s", step.objective), UIStyle.LIME, 2.6)
 		return
 	mode = Mode.TRAVEL
 	await _map.close()
@@ -315,7 +315,7 @@ func _travel(location_id: String) -> void:
 	_spawn_cast()
 	await get_tree().process_frame
 	await SceneRouter.fade_in(0.35)
-	_banner.play(LocationDB.display_name(location_id), "Región · %s" % GameState.region_name)
+	_banner.play(LocationDB.display_name(location_id), Idioma.f("Región · %s", GameState.region_name))
 	GameState.record("visit", CharacterDB.PROTAGONIST, location_id, {}, Social.present())
 	if not step.is_empty():
 		await _play_story_step()
@@ -683,7 +683,7 @@ func _on_character_activated(id: String) -> void:
 				"desc": "%s (%s)." % [TrainingDB.activity(activity).name, TrainingDB.STAT_NAMES[TrainingDB.activity(activity).stat]]}]
 	if Capture.can_repair(id):
 		actions = actions + [{"id": "reparar", "label": "Arreglar capturador", "icon": "sparkle",
-				"desc": "Que lo lleve a reparar: ¥ %s, listo mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND)}]
+				"desc": Idioma.f("Que lo lleve a reparar: ¥ %s, listo mañana.", UIStyle.format_money(Capture.REPAIR_FRIEND))}]
 	_interaction.open(id, Rect2(sprite.position + img.position, img.size), "", Color(0, 0, 0, 0), actions)
 
 
@@ -775,7 +775,7 @@ func _talk_to_acquaintance(id: String, action: String) -> void:
 		Acquaintance.introduce(id)
 	elif answer == "si":
 		Acquaintance.befriend(id)
-		Toast.show_in(self, "%s ya está en tus contactos" % CharacterDB.display_name(id), UIStyle.LIME, 3.0, 170.0)
+		Toast.show_in(self, Idioma.f("%s ya está en tus contactos", CharacterDB.display_name(id)), UIStyle.LIME, 3.0, 170.0)
 	_spawn_cast()   # su nombre en la etiqueta
 
 

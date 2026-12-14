@@ -1,0 +1,96 @@
+# Traduce los textos nuevos del juego (diálogos e interfaz) con
+# tools/traduccion/traducir.py y sube los .po de src/data/traducciones/ a main.
+# Se lanza al subir a main (también los guardados del editor de diálogos web),
+# cada noche (por si algo quedó a medias) y a mano desde la pestaña Actions.
+# Requisito: el secreto ANTHROPIC_API_KEY del repositorio (Settings → Secrets
+# and variables → Actions). Sin él, solo cuenta lo que falta.
+name: Traducir textos nuevos
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**/*.dialogue"
+      - "src/**/*.gd"
+      - "src/**/*.tscn"
+      - "tools/traduccion/**"
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      idiomas:
+        description: "Idiomas separados por comas (vacío: los de config.json)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: traducir
+  cancel-in-progress: false
+env:
+  GODOT_VERSION: "4.7"
+  TIENE_CLAVE: ${{ secrets.ANTHROPIC_API_KEY != '' && 'si' || 'no' }}
+
+jobs:
+  traducir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: SDK de Anthropic
+        run: pip install --quiet anthropic
+
+      - name: Godot (caché)
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-editor
+          key: godot-${{ env.GODOT_VERSION }}-editor
+      - name: Descargar Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          mkdir -p ~/godot-editor
+          curl -sSLo /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot-editor
+          mv ~/godot-editor/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot-editor/godot
+      - name: Importar el proyecto
+        run: |
+          ~/godot-editor/godot --headless --import >/dev/null 2>&1 || true
+          ~/godot-editor/godot --headless --import >/dev/null 2>&1
+
+      - name: Traducir lo que falte
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IDIOMAS: ${{ github.event.inputs.idiomas }}
+        run: |
+          export GODOT=~/godot-editor/godot
+          opciones=()
+          [ -n "$IDIOMAS" ] && opciones+=(--idiomas "$IDIOMAS")
+          if [ "$TIENE_CLAVE" != "si" ]; then
+            echo "::warning::Falta el secreto ANTHROPIC_API_KEY: solo se cuenta lo que falta."
+            python tools/traduccion/traducir.py --comprobar "${opciones[@]}" | tee -a "$GITHUB_STEP_SUMMARY" || true
+            exit 0
+          fi
+          python tools/traduccion/traducir.py "${opciones[@]}" | tee /tmp/traducir.log
+          { echo '```'; cat /tmp/traducir.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir las traducciones a main
+        if: env.TIENE_CLAVE == 'si'
+        run: |
+          git add src/data/traducciones project.godot
+          if git diff --cached --quiet; then
+            echo "Nada nuevo que subir."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          resumen=$(grep -E '^\[|^Gasto' /tmp/traducir.log | sed 's/^/- /')
+          git commit -q -m "Traducciones: textos nuevos [contexto-ok]" -m "$resumen"
+          for intento in 1 2 3 4; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep $((intento * 15))
+          done
+          echo "::error::No se pudieron subir las traducciones."
+          exit 1

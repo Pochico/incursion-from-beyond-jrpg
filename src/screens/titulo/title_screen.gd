@@ -29,7 +29,7 @@ func _ready() -> void:
 	_continue.disabled = not GameState.any_save()
 	_load.disabled = _continue.disabled
 	if not _continue.disabled:
-		_continue.description = "Retoma la última partida guardada: %s." % SlotPicker.describe(GameState.latest_slot())
+		_continue.description = Idioma.f("Retoma la última partida guardada: %s.", SlotPicker.describe(GameState.latest_slot()))
 
 	for button: SlantButton in _buttons():
 		button.focus_entered.connect(_on_button_focused.bind(button))
@@ -84,7 +84,7 @@ func _add_test_saves() -> void:
 		if not data is Dictionary:
 			continue
 		var b := PillButton.new()
-		b.label = "Prueba: " + String(data.get("titulo", file.get_basename()))
+		b.label = Idioma.t("Prueba: ") + String(data.get("titulo", file.get_basename()))
 		b.icon_name = "play"
 		b.font_size = 20
 		b.pressed.connect(_load_test_save.bind(path))
@@ -120,8 +120,8 @@ func _pick_slot_to_write(title_text: String) -> int:
 	var slot: int = await SlotPicker.ask(self, title_text, false)
 	if slot == 0 or not GameState.has_save(slot):
 		return slot
-	var ok: bool = await ConfirmPopup.ask(self, "¿Sobrescribir la ranura %d?" % slot,
-			"Ya hay una partida: %s. Se perderá." % SlotPicker.describe(slot), "Sobrescribir", "Volver")
+	var ok: bool = await ConfirmPopup.ask(self, Idioma.f("¿Sobrescribir la ranura %d?", slot),
+			Idioma.f("Ya hay una partida: %s. Se perderá.", SlotPicker.describe(slot)), "Sobrescribir", "Volver")
 	return slot if ok else 0
 
 
@@ -179,9 +179,15 @@ func _on_load() -> void:
 		SceneRouter.go_to(WORLD_SCREEN)
 
 
+## De momento, Opciones solo cambia el idioma (los que tengan traducción).
 func _on_options() -> void:
-	# TODO: pantalla de opciones.
-	_info.text = "Las opciones todavía no están disponibles."
+	if Idioma.disponibles().size() < 2:
+		_info.text = "Las opciones todavía no están disponibles."
+		return
+	Idioma.siguiente()
+	_info.text = Idioma.f("Idioma: %s", Idioma.nombre(Idioma.actual()))
+	for button: SlantButton in _buttons():
+		button.queue_redraw()
 
 
 func _on_quit() -> void:

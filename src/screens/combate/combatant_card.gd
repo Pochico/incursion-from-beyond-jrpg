@@ -137,15 +137,15 @@ func _draw() -> void:
 	# Textos.
 	var x := thumb.end.x + 18
 	var right := s.x - 70
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(x, 30), "%02d" % slot, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(x + 30, 31), CharacterDB.display_name(character_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
-	draw_string(UIStyle.FONT_REGULAR, Vector2(x, 31), "Nivel %d" % level, HORIZONTAL_ALIGNMENT_RIGHT, right - x, 19, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(x, 30), Idioma.t("%02d" % slot), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(x + 30, 31), Idioma.t(CharacterDB.display_name(character_id)), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_REGULAR, Vector2(x, 31), Idioma.f("Nivel %d", level), HORIZONTAL_ALIGNMENT_RIGHT, right - x, 19, UIStyle.WHITE)
 	if status_text != "":
-		var sw := UIStyle.FONT_MEDIUM.get_string_size(status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		var sw := UIStyle.FONT_MEDIUM.get_string_size(Idioma.t(status_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		var pill := Rect2(Vector2(s.x - sw - 34, -7), Vector2(sw + 20, 18))
 		var pill_col := StatusBadges.debuff_color(statuses)
 		draw_colored_polygon(UIStyle.slanted_rect(pill, 6), pill_col if pill_col.a > 0.0 else UIStyle.VIOLET)
-		draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(10, 14), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.WHITE)
+		draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(10, 14), Idioma.t(status_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.WHITE)
 
 	_bar(Vector2(x, 44), right - x, "PV", pv, pv_max, UIStyle.LIME)
 	_bar(Vector2(x, 72), right - x, "PM", pm, pm_max, PM_COLOR)
@@ -155,9 +155,9 @@ func _draw() -> void:
 
 
 func _bar(pos: Vector2, width: float, label: String, value: float, max_value: int, color: Color) -> void:
-	draw_string(UIStyle.FONT_MEDIUM, pos + Vector2(0, 14), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
+	draw_string(UIStyle.FONT_MEDIUM, pos + Vector2(0, 14), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, color)
 	var txt := "%d / %d" % [roundi(value), max_value]
-	draw_string(UIStyle.FONT_MEDIUM, pos + Vector2(0, 14), txt, HORIZONTAL_ALIGNMENT_RIGHT, width, 17, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, pos + Vector2(0, 14), Idioma.t(txt), HORIZONTAL_ALIGNMENT_RIGHT, width, 17, UIStyle.WHITE)
 	var bar := Rect2(pos + Vector2(0, 19), Vector2(width, 5))
 	draw_rect(bar, Color(UIStyle.WHITE, 0.15))
 	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(value / max_value, 0.0, 1.0), bar.size.y)), color)

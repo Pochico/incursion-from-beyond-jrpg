@@ -21,7 +21,7 @@ func repair_capturer() -> void:
 	world.mode = WorldScreen.Mode.MENU
 	world._set_cast_interactive(false)
 	var ok := await ConfirmPopup.ask(world, "Reparar el capturador",
-			"Te pasas un buen rato con el soldador. Cuesta ¥ %s en piezas y una franja del día." % UIStyle.format_money(Capture.REPAIR_HOME),
+			Idioma.f("Te pasas un buen rato con el soldador. Cuesta ¥ %s en piezas y una franja del día.", UIStyle.format_money(Capture.REPAIR_HOME)),
 			"Reparar", "Ahora no", UIStyle.LIME)
 	if ok:
 		var problem := Capture.repair_home()
@@ -41,12 +41,12 @@ func repair_capturer() -> void:
 ## Pedirle a `who` que lleve el capturador a reparar: el doble, listo mañana.
 func ask_repair(who: String) -> void:
 	world.mode = WorldScreen.Mode.MENU
-	var ok := await ConfirmPopup.ask(world, "Que %s lo lleve a arreglar" % CharacterDB.display_name(who),
-			"Cuesta ¥ %s (el doble que en casa), pero no pierdes tiempo. Te lo devuelve mañana por la mañana." % UIStyle.format_money(Capture.REPAIR_FRIEND),
+	var ok := await ConfirmPopup.ask(world, Idioma.f("Que %s lo lleve a arreglar", CharacterDB.display_name(who)),
+			Idioma.f("Cuesta ¥ %s (el doble que en casa), pero no pierdes tiempo. Te lo devuelve mañana por la mañana.", UIStyle.format_money(Capture.REPAIR_FRIEND)),
 			"Dárselo", "Ahora no", UIStyle.LIME)
 	if ok:
 		var problem := Capture.ask_repair(who)
-		Toast.show_in(world, problem if problem != "" else "%s se lleva el capturador" % CharacterDB.display_name(who),
+		Toast.show_in(world, problem if problem != "" else Idioma.f("%s se lleva el capturador", CharacterDB.display_name(who)),
 				UIStyle.RED if problem != "" else UIStyle.LIME, 3.5, 250.0)
 		if problem == "":
 			GameState.save_game()

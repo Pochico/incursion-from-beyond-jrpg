@@ -88,9 +88,9 @@ func _draw() -> void:
 	UIStyle.draw_outline(self, shape, UIStyle.LINE, 1.5)
 	var p := _panel.position
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(p + Vector2(48, 44), Vector2(10, 40)), 8), accent)
-	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), title, HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
 	for i in 3:
 		var sx := _panel.end.x - 110 + i * 16
 		draw_line(Vector2(sx, p.y + 70), Vector2(sx + 14, p.y + 46), Color(accent, 0.9), 3.0, true)
-	draw_multiline_string(UIStyle.FONT_REGULAR, p + Vector2(52, 140), text, HORIZONTAL_ALIGNMENT_LEFT,
+	draw_multiline_string(UIStyle.FONT_REGULAR, p + Vector2(52, 140), Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT,
 			_panel.size.x - 104, 25, -1, Color(UIStyle.WHITE, 0.9))

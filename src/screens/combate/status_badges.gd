@@ -48,7 +48,7 @@ static func draw_row(ci: CanvasItem, pos: Vector2, list: Array, font_size: int =
 	var h := font_size + 8.0
 	for s: Dictionary in list:
 		var label := "%s %d" % [String(SkillDB.STATUS_NAMES.get(s.id, s.id)).to_upper(), s.turns]
-		var tw := UIStyle.FONT_SEMIBOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var w := tw + 22.0
 		if x + w - pos.x > max_w:
 			break
@@ -56,11 +56,11 @@ static func draw_row(ci: CanvasItem, pos: Vector2, list: Array, font_size: int =
 		var shape := UIStyle.slanted_rect(Rect2(x, pos.y, w, h), 6)
 		if is_debuff(s.id):
 			ci.draw_colored_polygon(shape, col)
-			ci.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 11, pos.y + h - 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.INK)
+			ci.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 11, pos.y + h - 6), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.INK)
 		else:
 			ci.draw_colored_polygon(shape, Color(UIStyle.INK, 0.85))
 			UIStyle.draw_outline(ci, shape, col, 1.5)
-			ci.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 11, pos.y + h - 6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
+			ci.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x + 11, pos.y + h - 6), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
 		x += w + 4.0
 	return x - pos.x
 

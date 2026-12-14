@@ -244,19 +244,19 @@ static func proposal_slots(activity: String) -> Array[Dictionary]:
 	for i in range(GameState.time_slot + 1, GameState.TIME_SLOTS.size()):
 		var s: String = GameState.TIME_SLOTS[i].id
 		if s in allowed:
-			out.append({"day": today, "slot": s, "label": "Hoy " + SLOT_PHRASES[s]})
+			out.append({"day": today, "slot": s, "label": Idioma.t("Hoy ") + SLOT_PHRASES[s]})
 	if out.size() < 2:
 		for s: String in allowed:
 			if out.size() >= 3:
 				break
-			out.append({"day": today + 1, "slot": s, "label": "Mañana " + SLOT_PHRASES[s]})
+			out.append({"day": today + 1, "slot": s, "label": Idioma.t("Mañana ") + SLOT_PHRASES[s]})
 	return out
 
 
 ## «hoy por la tarde», «mañana a mediodía», «el sábado por la noche».
 static func when_phrase(day: int, slot: String) -> String:
 	var today := GameState.day_number()
-	var d := "hoy" if day == today else ("mañana" if day == today + 1 else "el día %d" % day)
+	var d := "hoy" if day == today else ("mañana" if day == today + 1 else Idioma.f("el día %d", day))
 	if slot == "manana" and day == today + 1:
 		return "mañana por la mañana"
 	return "%s %s" % [d, SLOT_PHRASES.get(slot, slot)]
@@ -457,13 +457,13 @@ static func replies(contact: String) -> Array[Dictionary]:
 	if q.kind == "invite":
 		out.append({"label": "Me apunto", "reply": "si", "other": ""})
 		for other in conflicts(q.plan):
-			out.append({"label": "Ya he quedado: %s" % ChapterDB.plan(other).title, "reply": "otro", "other": other})
+			out.append({"label": Idioma.f("Ya he quedado: %s", ChapterDB.plan(other).title), "reply": "otro", "other": other})
 		out.append({"label": "Esta vez paso", "reply": "no", "other": ""})
 	else:
 		out.append({"label": "Perdona, lo siento", "reply": "perdon", "other": ""})
 		var instead := done_instead(q.plan)
 		if instead != "":
-			out.append({"label": "Estaba en: %s" % ChapterDB.plan(instead).title, "reply": "otro", "other": instead})
+			out.append({"label": Idioma.f("Estaba en: %s", ChapterDB.plan(instead).title), "reply": "otro", "other": instead})
 		out.append({"label": "Se me olvidó", "reply": "olvido", "other": ""})
 	return out
 
@@ -507,13 +507,13 @@ static func agenda_entries() -> Array[Dictionary]:
 		var label := ChapterDB.plan_label(id)
 		var status := ""
 		if is_ren(id):
-			label = "Tu plan con %s · %s" % [guest_names(id), label]
-			status = "Tu plan con %s" % guest_names(id)
+			label = Idioma.f("Tu plan con %s · %s", [guest_names(id), label])
+			status = Idioma.f("Tu plan con %s", guest_names(id))
 		elif said_yes(id):
-			label = "Has quedado · " + label
+			label = Idioma.t("Has quedado · ") + label
 			status = "Has quedado"
 		elif p.has("invite"):
-			label = "Sin contestar · " + label
+			label = Idioma.t("Sin contestar · ") + label
 			status = "Sin contestar"
 		var where := ChapterDB.plan_label(id).trim_prefix(String(p.title) + " · ")
 		out.append({"id": id, "label": label, "title": p.title,

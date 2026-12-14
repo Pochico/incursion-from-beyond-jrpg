@@ -91,17 +91,17 @@ static func on_defeated(id: String, rng: RandomNumberGenerator = null) -> String
 ## Lo que dice el escáner de la pieza `piece` del luchador `f` («34 / 34 PV»…).
 static func describe(f: Dictionary, piece: String) -> String:
 	if piece.begins_with("skill:"):
-		return "habilidad %s" % SkillDB.display_name(piece.substr(6))
+		return Idioma.f("habilidad %s", SkillDB.display_name(piece.substr(6)))
 	if piece.begins_with("stat:"):
 		var stat := piece.substr(5)
 		return "%s %d" % [stat, int(f.stats.get(stat, 0))]
 	match piece:
 		"pv":
-			return "%d / %d PV" % [f.pv, f.pv_max]
+			return Idioma.f("%d / %d PV", [f.pv, f.pv_max])
 		"pm":
-			return "%d / %d PM" % [f.pm, f.pm_max]
+			return Idioma.f("%d / %d PM", [f.pm, f.pm_max])
 		"nature":
-			return "naturaleza: %s" % SkillDB.NATURE_NAMES.get(f.nature, "ninguna")
+			return Idioma.f("naturaleza: %s", SkillDB.NATURE_NAMES.get(f.nature, "ninguna"))
 	return piece
 
 

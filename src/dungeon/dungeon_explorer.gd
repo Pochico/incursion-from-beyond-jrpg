@@ -397,7 +397,7 @@ func front() -> Dictionary:
 		var k := DungeonMap.edge_key(cell, dir)
 		var open := door_open(k)
 		var door: Node3D = _model.get_node("Puertas").get_node_or_null(k)
-		var t := {"kind": "door", "cell": ahead, "key": k, "name": "Puerta %s" % ("abierta" if open else "cerrada"),
+		var t := {"kind": "door", "cell": ahead, "key": k, "name": Idioma.f("Puerta %s", ("abierta" if open else "cerrada")),
 				"verb": "Cerrar" if open else "Abrir", "node": door.get_node("Hueco") if door else null}
 		# La consola de este lado (la más cercana): se puede señalar aparte.
 		if door:
@@ -425,7 +425,7 @@ func front() -> Dictionary:
 				"node": _model.get_node("Interruptores").get_node_or_null(nk)}
 	if map.thing(ahead).get("type", "") == DungeonMap.CAPTIVE:
 		var who: String = map.thing(ahead).enemy
-		return {"kind": "captive", "cell": ahead, "enemy": who, "name": "%s (capturado)" % CharacterDB.display_name(who),
+		return {"kind": "captive", "cell": ahead, "enemy": who, "name": Idioma.f("%s (capturado)", CharacterDB.display_name(who)),
 				"verb": "Hablar", "node": _model.get_node("Enemigos").get_node_or_null(nk)}
 	if map.thing(ahead).get("type", "") == DungeonMap.SAVE:
 		return {"kind": "save", "cell": ahead, "name": "Punto de guardado", "verb": "Guardar",
@@ -573,7 +573,7 @@ func ride(to: int) -> void:
 	_build_level()
 	place(cell, dir)
 	level_changed.emit(map.level)
-	message.emit("El ascensor %s · %s" % ["sube" if up else "baja", map.level_name()])
+	message.emit(Idioma.f("El ascensor %s · %s", ["sube" if up else "baja", map.level_name()]))
 
 
 ## Lleva al grupo a otra planta y casilla de golpe (tras una escena: «bajáis a la
@@ -618,7 +618,7 @@ func _interact() -> void:
 			var th := map.thing(t.cell)
 			var n: int = th.get("count", 1)
 			if not GameState.has_room(th.item):   # máximo ItemDB.MAX_STACK de cada cosa
-				message.emit("No te cabe más: %s (máximo %d)." % [t.name, ItemDB.MAX_STACK])
+				message.emit(Idioma.f("No te cabe más: %s (máximo %d).", [t.name, ItemDB.MAX_STACK]))
 				return
 			state.taken[_ck(t.cell)] = true
 			if ItemDB.is_box(th.item):
@@ -629,7 +629,7 @@ func _interact() -> void:
 			else:
 				GameState.add_item(th.item, n)
 				item_taken.emit(th.item, n)
-				message.emit("Coges: %s" % t.name)
+				message.emit(Idioma.f("Coges: %s", t.name))
 				update_door_locks()   # una tarjeta pone en verde sus puertas
 			var node: Node3D = t.node
 			if node:
@@ -674,7 +674,7 @@ func _use_door(k: String) -> void:
 	var is_open := door_open(k)
 	var req: String = info.get("requires", "")
 	if not is_open and req != "" and GameState.item_count(req) <= 0:
-		message.emit("Está cerrada. Hace falta: %s" % ItemDB.get_item(req).get("name", req))
+		message.emit(Idioma.f("Está cerrada. Hace falta: %s", ItemDB.get_item(req).get("name", req)))
 		noticed.emit("locked")
 		return
 	if not is_open and info.get("switch_only", false):
@@ -733,7 +733,7 @@ func _use_switch(c: Vector2i, node: Node3D) -> void:
 	var open := not door_open(doors[0])
 	if node:
 		DungeonBuilder.set_switch_on(node, open)
-	message.emit("Se oye un mecanismo: %s." % ("algo se abre" if open else "algo se cierra"))
+	message.emit(Idioma.f("Se oye un mecanismo: %s.", ("algo se abre" if open else "algo se cierra")))
 	noticed.emit("switch")
 	for k: String in doors:
 		_set_door(k, open)

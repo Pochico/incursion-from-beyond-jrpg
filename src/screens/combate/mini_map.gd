@@ -51,7 +51,7 @@ func _draw() -> void:
 	# Pestaña «Mapa» y norte.
 	var tab := Rect2(area.position + Vector2(-2, -2), Vector2(96, 36))
 	draw_rect(tab, Color(UIStyle.INK, 0.95))
-	draw_string(UIStyle.FONT_MEDIUM, tab.position + Vector2(12, 26), "Mapa", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, tab.position + Vector2(12, 26), Idioma.t("Mapa"), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
 	var n := Vector2(s.x - 46, 52)
 	draw_string(UIStyle.FONT_MEDIUM, n + Vector2(-7, -14), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.WHITE)
 	draw_colored_polygon(PackedVector2Array([n + Vector2(0, -8), n + Vector2(11, 18), n + Vector2(0, 11), n + Vector2(-11, 18)]), UIStyle.WHITE)

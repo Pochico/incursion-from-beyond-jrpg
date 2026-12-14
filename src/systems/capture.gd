@@ -97,7 +97,7 @@ static func captive_in(map_id: String) -> Dictionary:
 ## Reparación en casa. Devuelve un problema ("" si se ha hecho).
 static func repair_home() -> String:
 	if GameState.money < REPAIR_HOME:
-		return "No tienes bastante dinero (¥ %s)." % UIStyle.format_money(REPAIR_HOME)
+		return Idioma.f("No tienes bastante dinero (¥ %s).", UIStyle.format_money(REPAIR_HOME))
 	GameState.money -= REPAIR_HOME
 	GameState.capturer.charged = true
 	return ""
@@ -106,7 +106,7 @@ static func repair_home() -> String:
 ## Se lo das a `who` para que lo lleve a reparar: listo mañana por la mañana.
 static func ask_repair(who: String) -> String:
 	if GameState.money < REPAIR_FRIEND:
-		return "No tienes bastante dinero (¥ %s)." % UIStyle.format_money(REPAIR_FRIEND)
+		return Idioma.f("No tienes bastante dinero (¥ %s).", UIStyle.format_money(REPAIR_FRIEND))
 	GameState.money -= REPAIR_FRIEND
 	GameState.capturer.ready_day = GameState.day_number() + 1
 	GameState.capturer.by = who

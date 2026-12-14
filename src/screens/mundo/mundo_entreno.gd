@@ -30,9 +30,9 @@ func run_training(activity_id: String, partner: String = "") -> void:
 	var result := Training.perform(activity_id, partner)
 	var stat: String = TrainingDB.STAT_NAMES[a.stat]
 	if result.first:
-		Toast.show_in(world, "Lo tendrás en cuenta: %s puede subir tu %s (una vez por semana)" % [a.name, stat], UIStyle.VIOLET, 5.0, 250.0)
+		Toast.show_in(world, Idioma.f("Lo tendrás en cuenta: %s puede subir tu %s (una vez por semana)", [a.name, stat]), UIStyle.VIOLET, 5.0, 250.0)
 	elif result.repeated:
-		Toast.show_in(world, "Esta semana ya has entrenado %s" % stat, UIStyle.VIOLET, 4.0, 250.0)
+		Toast.show_in(world, Idioma.f("Esta semana ya has entrenado %s", stat), UIStyle.VIOLET, 4.0, 250.0)
 	else:
 		var names: Array = result.gained.keys().map(func(w: String) -> String: return CharacterDB.display_name(w))
 		Toast.show_in(world, "%s +%d · %s" % [stat, TrainingDB.STAT_GAIN, ", ".join(names)], UIStyle.LIME, 5.0, 250.0)

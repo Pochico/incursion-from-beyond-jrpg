@@ -44,7 +44,7 @@ El ratón también funciona: pasar por encima selecciona y el clic confirma (tam
 
 ## Qué se puede jugar (v0.3.0)
 
-1. **Menú de inicio** → «Nueva partida», «Continuar», «Cargar partida», «Opciones», «Salir». Hay **4 ranuras de guardado** (`user://partida_1.json` … `_4.json`; `SlotPicker`): «Nueva partida» pregunta en cuál (y si ya tiene una, si la sobrescribes), «Continuar» carga la que se guardó más recientemente y «Cargar partida» deja elegir; cada ranura dice la fecha del juego, la franja, el sitio, el nivel de Ren y cuándo se guardó. El guardado automático va siempre a la ranura en uso. Las partidas de prueba también preguntan ranura. La partida de antes de las ranuras (`partida.json`) pasa sola a la ranura 1.
+1. **Menú de inicio** → «Nueva partida», «Continuar», «Cargar partida», «Opciones», «Salir». «Opciones», de momento, cambia el **idioma** entre los que tengan traducción (se guarda en `user://ajustes.cfg`; sin elegir, el del sistema si está traducido). Hay **4 ranuras de guardado** (`user://partida_1.json` … `_4.json`; `SlotPicker`): «Nueva partida» pregunta en cuál (y si ya tiene una, si la sobrescribes), «Continuar» carga la que se guardó más recientemente y «Cargar partida» deja elegir; cada ranura dice la fecha del juego, la franja, el sitio, el nivel de Ren y cuándo se guardó. El guardado automático va siempre a la ranura en uso. Las partidas de prueba también preguntan ranura. La partida de antes de las ranuras (`partida.json`) pasa sola a la ranura 1.
 2. **Capítulo 1, semana de la vuelta a clase (días 1 a 7, del lunes 7 al domingo 13 de septiembre de 2026)**. Primer día de 2.º de Bachillerato (`capitulo1_vuelta.dialogue`, cues `vuelta_*`). Los días con guion (`ChapterDB.GUIDED_DAYS`: el 1 y el 8) tienen su propio despertar y pasos: un aviso dice el objetivo, en el mapa solo se puede ir a ese destino (los demás responden «Ahora no») y no hay combates ni gente suelta por el mapa.
    - **Día 1**: Mamá te despierta para el primer día; Kenji escribe que en su clase hay novedades. *Instituto*: Rika te ha guardado sitio y te cuenta el verano; Shiori le corta y Rika le contesta (la primera pullita entre ellas); la tutora avisa de que Matemáticas II con 2.º A (la de Kenji) empieza el lunes siguiente. A la salida, Kenji te cuenta que sale con **Yuna** desde las fiestas de Butarque y que es nueva en el instituto, en su clase. En casa, Mamá y la lista de libros.
    - **Días 2 a 7**: planes opcionales, como los de la semana siguiente: *Comprar los libros con Rika* (Parquesur; te habla de su amiga Nanami), *Sacarse el carnet de la biblioteca con Shiori* (Egaleo; el club de lectura de Sora), *Escuchar lo que ha grabado Kenji en verano* (Ribera; Takumi rapeará encima), *Historia a primera hora* (Rika y Shiori, a la gresca), *Pipas en Colinas* (Kenji, Rika y Shiori: ya conocen a Yuna de la optativa), *Comer con mamá, que libra* y *Recreativas con Kenji y Rika* (la chica de la chupa del mostrador, que aún no conoces). Mensajes sueltos de Mamá y Kenji.
@@ -175,7 +175,7 @@ Durante un objetivo del guion la cama responde «Ahora no». Al pasar al día si
 - ⬜ Interfaz de estado de personaje.
 - ⬜ Mapa y fondos definitivos (los actuales son provisionales, generados por código).
 - ✅ Guardado automático y «Continuar» (al llegar a una ubicación y tras cada interacción), con 4 ranuras.
-- ⬜ Opciones.
+- ⬜ Opciones (de momento solo el idioma).
 - ⬜ Relaciones, ánimo y cansancio de los personajes ([borrador](docs/diseno/personajes_y_relaciones.md)).
 - ⬜ Sistema de naturalezas y asimilación ([documento de diseño](docs/diseno/sistema_de_naturalezas_y_asimilacion_parte_1.md)).
 - ⬜ **Arreglar los diálogos** (apuntado por el usuario el 7-12-2026):
@@ -371,6 +371,16 @@ App web en `https://pochico.github.io/incursion-from-beyond-jrpg/editor-dialogos
   - *Repository access* → *Only select repositories* → este repositorio.
   - *Permissions* → botón **+** → marca **Contents** → cambia su acceso de *Read-only* a **Read and write**. *Metadata* (solo lectura) se añade sola; no hace falta nada más.
   - Pégalo en la app en ⋯ → Ajustes. Se guarda solo en ese navegador.
+
+### Traducción automática (`tools/traduccion/`)
+
+El juego está escrito en español y se traduce solo a los idiomas de `tools/traduccion/config.json` (de momento, inglés):
+
+- **Cuándo**: la acción «Traducir textos nuevos» (`.github/workflows/traducir.yml`) se lanza al subir a `main` cambios de diálogos o código (también los guardados del editor de diálogos web), cada noche y a mano desde *Actions*. Traduce **solo lo nuevo o cambiado** y sube `src/data/traducciones/<idioma>.po` a `main`. **Necesita el secreto `ANTHROPIC_API_KEY`** del repositorio (*Settings → Secrets and variables → Actions → New repository secret*); sin él, solo cuenta lo que falta.
+- **Qué traduce**: todas las líneas y respuestas de los `.dialogue` (las saca Godot con el compilador de Dialogue Manager) y los textos de la interfaz (`.gd` y `.tscn` de `src/`, sin las herramientas).
+- **Coste mínimo**: usa el modelo más barato disponible (Claude Haiku 5.5) y solo pasa al siguiente (Sonnet, luego Opus) las frases que el barato no deje bien (marcas `{{…}}`, `%s`, `[if …]`… cambiadas o respuesta incompleta); frases en grupos de 120 con las instrucciones en caché, API de lotes (mitad de precio) a partir de 300 frases y pensamiento al mínimo. Traducir el juego entero al inglés sale por unos céntimos (`--estimar` lo calcula sin llamar a la API).
+- **En local**: `pip install anthropic`, credenciales con `ant auth login` (o `ANTHROPIC_API_KEY`) y `GODOT=/ruta/a/godot tools/traduccion/traducir.sh`. `--comprobar` cuenta lo que falta, `--estimar` da el coste por modelo, `--idiomas en,fr` elige idiomas, `--modelo <id>` fuerza uno y `--simular` prueba el proceso sin API.
+- **Otro idioma**: añádelo en `idiomas` de `config.json` (código de Godot: `fr`, `pt_BR`…) y lanza la acción. Las traducciones a mano en el `.po` se respetan mientras no cambie el texto en español.
 
 ### Copia organizada de las imágenes (`tools/assets/`)
 

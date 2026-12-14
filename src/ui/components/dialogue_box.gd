@@ -123,7 +123,7 @@ func _notification(what: int) -> void:
 func _tab_right() -> float:
 	var w := 0.0
 	if speaker_name != "":
-		w = UIStyle.FONT_ITALIC.get_string_size(speaker_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+		w = UIStyle.FONT_ITALIC.get_string_size(Idioma.t(speaker_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 	return maxf(150.0 + w + 150.0, 520.0)
 
 
@@ -169,7 +169,7 @@ func _draw() -> void:
 		var bar := UIStyle.slanted_rect(Rect2(Vector2(78, 16), Vector2(18, 46)), 8)
 		draw_colored_polygon(bar, speaker_color)
 		var font := UIStyle.FONT_ITALIC
-		draw_string(font, Vector2(112, 56), speaker_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, UIStyle.WHITE)
+		draw_string(font, Vector2(112, 56), Idioma.t(speaker_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 44, UIStyle.WHITE)
 		UIStyle.draw_stripes(self, Vector2(tab_r - 110, 56), 3, Vector2(14, 12), 5, Color(UIStyle.WHITE, 0.9))
 
 	# --- Indicador de continuar y «///» -------------------------------------------

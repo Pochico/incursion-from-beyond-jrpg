@@ -233,7 +233,7 @@ func buy(shop_id: String, item_id: String) -> String:
 	if money < price:
 		return "No te llega el dinero."
 	if not has_room(item_id):
-		return "No puedes llevar más (máximo %d)." % ItemDB.MAX_STACK
+		return Idioma.f("No puedes llevar más (máximo %d).", ItemDB.MAX_STACK)
 	money -= price
 	add_item(item_id)
 	if left > 0:
@@ -343,7 +343,7 @@ static func level_up_text(results: Array) -> String:
 	var parts: Array[String] = []
 	for r: Dictionary in results:
 		if r.to > r.from:
-			parts.append("¡%s sube al nivel %d!" % [CharacterDB.display_name(r.id), r.to])
+			parts.append(Idioma.f("¡%s sube al nivel %d!", [CharacterDB.display_name(r.id), r.to]))
 	return "  ".join(parts)
 
 

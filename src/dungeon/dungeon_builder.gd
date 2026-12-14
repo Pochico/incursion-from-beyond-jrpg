@@ -829,7 +829,7 @@ static func _door(key: String, open: bool) -> Node3D:
 	for face in 2:
 		var sgn := 1.0 if face == 0 else -1.0
 		var pad := Node3D.new()
-		pad.name = "Consola" + ("A" if face == 0 else "B")
+		pad.name = Idioma.t("Consola") + ("A" if face == 0 else "B")
 		pad.position = Vector3(sgn * PAD_X, PAD_Y, sgn * (WALL_THICK * 0.5 + 0.015))
 		pad.rotation.y = 0.0 if face == 0 else PI
 		var plate := MeshInstance3D.new()
@@ -864,7 +864,7 @@ static func _door(key: String, open: bool) -> Node3D:
 		pad.add_child(text)
 		node.add_child(pad)
 		var lamp := MeshInstance3D.new()
-		lamp.name = "Luz" + ("A" if face == 0 else "B")
+		lamp.name = Idioma.t("Luz") + ("A" if face == 0 else "B")
 		var lb := BoxMesh.new()
 		lb.size = Vector3(0.26, 0.05, 0.03)
 		lamp.mesh = lb

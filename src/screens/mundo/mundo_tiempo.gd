@@ -18,7 +18,7 @@ func announce_plans() -> void:
 	var y := 250.0
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(world, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 6.0, y)
+		Toast.show_in(world, Idioma.f("Mensajes nuevos: %s (T)", ", ".join(names)), UIStyle.LIME, 6.0, y)
 		y += 62.0
 	var agenda := Invites.agenda()
 	if agenda.is_empty():
@@ -37,12 +37,12 @@ func pass_time() -> void:
 		return
 	world._backdrop.set_location(GameState.location_id)   # fondo de la nueva franja, si lo hay
 	world._spawn_cast()   # quién está aquí depende de la franja (p. ej. Mamá en casa)
-	Toast.show_in(world, "Ahora: %s" % GameState.slot_name(), UIStyle.VIOLET, 3.0, 250.0)
+	Toast.show_in(world, Idioma.f("Ahora: %s", GameState.slot_name()), UIStyle.VIOLET, 3.0, 250.0)
 	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
 	var senders: Array = step.senders
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(world, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 5.0, 312.0)
+		Toast.show_in(world, Idioma.f("Mensajes nuevos: %s (T)", ", ".join(names)), UIStyle.LIME, 5.0, 312.0)
 
 
 ## Ren duerme hasta la mañana siguiente (desde cualquier franja): fundido,
@@ -92,7 +92,7 @@ func go_to_next_morning(narration: String = "") -> void:
 	GameState.save_game()
 	world._enter_explore()
 	if repaired_by != "":
-		Toast.show_in(world, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
+		Toast.show_in(world, Idioma.f("%s te devuelve el capturador arreglado", CharacterDB.display_name(repaired_by)), UIStyle.LIME, 5.0, 250.0)
 	await morning_news()
 	world._show_objective(true)
 	announce_plans()
@@ -137,7 +137,7 @@ func morning_news() -> void:
 func use_bed(id: String, action: String) -> void:
 	var step := ChapterDB.step(GameState.story_step)
 	if not step.is_empty():
-		Toast.show_in(world, "Ahora no. Objetivo: %s" % step.objective, UIStyle.LIME, 3.0, 170.0)
+		Toast.show_in(world, Idioma.f("Ahora no. Objetivo: %s", step.objective), UIStyle.LIME, 3.0, 170.0)
 		world.mode = WorldScreen.Mode.EXPLORE
 		world._set_cast_interactive(true)
 		world._focus_character(id)

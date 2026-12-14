@@ -287,7 +287,7 @@ func _place_labels() -> void:
 	for p in points:
 		taken.append(Rect2(p - Vector2(18, 18), Vector2(36, 36)))
 	for i: int in order:
-		var w := UIStyle.FONT_BOLD_ITALIC.get_string_size(locations[i].name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + 34
+		var w := UIStyle.FONT_BOLD_ITALIC.get_string_size(Idioma.t(locations[i].name), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + 34
 		var best := Rect2()
 		var best_overlap := INF
 		for spot: Vector2 in LABEL_SPOTS:
@@ -342,18 +342,18 @@ func _draw_layer() -> void:
 		c.draw_colored_polygon(box, accent if is_sel else Color(UIStyle.INK, 0.85))
 		if not is_sel:
 			UIStyle.draw_outline(c, box, Color(UIStyle.WHITE, 0.5), 1.0)
-		c.draw_string(font, lp + Vector2(8, 0), loc.name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE,
+		c.draw_string(font, lp + Vector2(8, 0), Idioma.t(loc.name), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE,
 				UIStyle.INK if is_sel else UIStyle.WHITE)
 
 		# Marca de posición actual.
 		if loc.id == current_id:
 			var tri := PackedVector2Array([p + Vector2(0, 22), p + Vector2(-14, 46), p + Vector2(14, 46)])
 			c.draw_colored_polygon(tri, UIStyle.LIME)
-			c.draw_string(UIStyle.FONT_BOLD, p + Vector2(-26, 70), "AQUÍ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.LIME)
+			c.draw_string(UIStyle.FONT_BOLD, p + Vector2(-26, 70), Idioma.t("AQUÍ"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.LIME)
 
 	# Atribución de los datos del mapa (licencia ODbL).
 	var credit := "© colaboradores de OpenStreetMap"
-	var cw := UIStyle.FONT_MEDIUM.get_string_size(credit, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var cw := UIStyle.FONT_MEDIUM.get_string_size(Idioma.t(credit), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	c.draw_rect(Rect2(size.x - cw - 20, size.y - 28, cw + 20, 28), Color(UIStyle.INK, 0.6))
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(size.x - cw - 10, size.y - 9), credit, HORIZONTAL_ALIGNMENT_LEFT,
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(size.x - cw - 10, size.y - 9), Idioma.t(credit), HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 15, Color(UIStyle.WHITE, 0.6))

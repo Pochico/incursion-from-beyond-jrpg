@@ -172,7 +172,7 @@ static func begin_interaction(target: String, action: String, force: bool = fals
 			for ev in GameState.events.find({"kind": action, "target": target, "date": GameState.date}):
 				if ev.data.get("result", OK) == TIRED:
 					excess += 1
-			_apply(target, fed_up.get(action, {}), float(excess), "harto de " + action)
+			_apply(target, fed_up.get(action, {}), float(excess), Idioma.t("harto de ") + action)
 			set_mood(target, fed_up.get("mood", "irritado"), maxf(m.intensity, 40.0) + 15.0 * excess)
 		REFUSED:
 			# Insistir en un mal día lo empeora.
@@ -209,7 +209,7 @@ static func on_choice(target: String, choice: Dictionary) -> Dictionary:
 		for topic: String in stance:
 			_add(deltas, _for_mood(reactions.get("stances", {}).get(topic, {}).get(stance[topic], {}), mood_id))
 		var weight := factor if who == target else (1.0 if who in mentions else OBSERVER_WEIGHT)
-		var final := _apply(who, deltas, weight, "opción «%s»" % choice.get("text", ""))
+		var final := _apply(who, deltas, weight, Idioma.f("opción «%s»", choice.get("text", "")))
 		if not final.is_empty():
 			out[who] = final
 	return out

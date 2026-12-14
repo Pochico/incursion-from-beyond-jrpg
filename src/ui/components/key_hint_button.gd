@@ -42,14 +42,14 @@ func _ready() -> void:
 func _badge_width() -> float:
 	if icon_name != "":
 		return BADGE
-	var w := UIStyle.FONT_BOLD.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var w := UIStyle.FONT_BOLD.get_string_size(Idioma.t(key_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	return maxf(BADGE, w + 18.0)
 
 
 ## Button calcula su tamaño mínimo a partir de su propio texto (vacío), así que
 ## fijamos custom_minimum_size con el tamaño de nuestro dibujo.
 func _update_size() -> void:
-	var tw := UIStyle.FONT_REGULAR.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+	var tw := UIStyle.FONT_REGULAR.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 	custom_minimum_size = Vector2(_badge_width() + GAP + tw, 44)
 	queue_redraw()
 
@@ -67,7 +67,7 @@ func _draw() -> void:
 		sb.set_corner_radius_all(int(BADGE * 0.5) if key_text.length() == 1 else 8)
 		draw_style_box(sb, Rect2(Vector2(0, cy - BADGE * 0.5), Vector2(bw, BADGE)))
 		var kf := UIStyle.FONT_BOLD
-		var kw := kf.get_string_size(key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		draw_string(kf, Vector2((bw - kw) * 0.5, cy + 6.5), key_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.INK)
-	draw_string(UIStyle.FONT_REGULAR, Vector2(bw + GAP, cy + 9), label, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		var kw := kf.get_string_size(Idioma.t(key_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		draw_string(kf, Vector2((bw - kw) * 0.5, cy + 6.5), Idioma.t(key_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.INK)
+	draw_string(UIStyle.FONT_REGULAR, Vector2(bw + GAP, cy + 9), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1,
 			FONT_SIZE, color)

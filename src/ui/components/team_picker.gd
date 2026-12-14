@@ -54,7 +54,7 @@ func _build() -> void:
 	for i in candidates.size():
 		var id: String = candidates[i]
 		var t := PillButton.new()
-		t.label = "%s  ·  Nv %d" % [CharacterDB.display_name(id), GameState.level_of(id)]
+		t.label = Idioma.f("%s  ·  Nv %d", [CharacterDB.display_name(id), GameState.level_of(id)])
 		t.icon_name = ""
 		t.toggle_mode = true
 		t.selectable = true
@@ -127,12 +127,12 @@ func _draw() -> void:
 	UIStyle.draw_outline(self, shape, UIStyle.LINE, 1.5)
 	var p := _panel.position
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(p + Vector2(48, 44), Vector2(10, 40)), 8), UIStyle.LIME)
-	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), title, HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
 	for i in 3:
 		var sx := _panel.end.x - 110 + i * 16
 		draw_line(Vector2(sx, p.y + 70), Vector2(sx + 14, p.y + 46), Color(UIStyle.LIME, 0.9), 3.0, true)
 	var line := note % [limit, _picked.size(), limit]
-	draw_string(UIStyle.FONT_REGULAR, p + Vector2(52, 140), line, HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 104, 25, Color(UIStyle.WHITE, 0.9))
+	draw_string(UIStyle.FONT_REGULAR, p + Vector2(52, 140), Idioma.t(line), HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 104, 25, Color(UIStyle.WHITE, 0.9))
 	if show_ren:
-		draw_string(UIStyle.FONT_SEMIBOLD, p + Vector2(60, 186), "%s  ·  Nv %d  ·  siempre va" % [CharacterDB.display_name(CharacterDB.PROTAGONIST),
-			GameState.level_of(CharacterDB.PROTAGONIST)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.LIME)
+		draw_string(UIStyle.FONT_SEMIBOLD, p + Vector2(60, 186), Idioma.f("%s  ·  Nv %d  ·  siempre va", [CharacterDB.display_name(CharacterDB.PROTAGONIST),
+			GameState.level_of(CharacterDB.PROTAGONIST)]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.LIME)

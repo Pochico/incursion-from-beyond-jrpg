@@ -53,11 +53,11 @@ func enter_rift(forced: bool = false) -> bool:
 		if roll.ok.is_empty():
 			RiftCall.clear()
 			GameState.set_flag(Pressure.DECIDED, false)
-			Toast.show_in(world, "Al final %s no se anima%s a entrar hoy." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""],
+			Toast.show_in(world, Idioma.f("Al final %s no se animan a entrar hoy." if roll.no.size() > 1 else "Al final %s no se anima a entrar hoy.", Team.names(roll.no)),
 					UIStyle.VIOLET, 3.0)
 			return false
 		if not roll.no.is_empty():
-			Team.entry_notes.append("%s al final no ha%s querido entrar." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""])
+			Team.entry_notes.append(Idioma.f("%s al final no han querido entrar." if roll.no.size() > 1 else "%s al final no ha querido entrar.", Team.names(roll.no)))
 		team = roll.ok
 	await pick_creatures()
 	RiftCall.clear()
@@ -82,5 +82,5 @@ func pick_creatures() -> void:
 		return
 	var roll := Team.roll_enter(picked)
 	if not roll.no.is_empty():
-		Team.entry_notes.append("%s no ha%s querido entrar." % [Team.names(roll.no), "n" if roll.no.size() > 1 else ""])
+		Team.entry_notes.append(Idioma.f("%s no han querido entrar." if roll.no.size() > 1 else "%s no ha querido entrar.", Team.names(roll.no)))
 	GameState.expedition_creatures = roll.ok

@@ -18,7 +18,7 @@ func explore_xp(amount: int, what: String) -> void:
 	await world.get_tree().create_timer(2.6).timeout
 	if not world.is_inside_tree():
 		return
-	world._log("%s: + %d EXP.%s" % [what, amount, ("  " + ups) if ups != "" else ""])
+	world._log(Idioma.f("%s: + %d EXP.%s", [what, amount, ("  " + ups) if ups != "" else ""]))
 
 
 ## Primera vez en una planta (en esta partida): EXP por explorar.
@@ -34,7 +34,7 @@ func first_visit_xp() -> void:
 ## Fuera de una zona de extracción: aviso antes de salir.
 func ask_exit() -> void:
 	world._busy = true
-	var ok := await ConfirmPopup.ask(world, "¿Salir de %s?" % world._place_name(),
+	var ok := await ConfirmPopup.ask(world, Idioma.f("¿Salir de %s?", world._place_name()),
 			world.EXIT_WARNING, "Salir", "Continuar explorando")
 	world._busy = false
 	if ok:

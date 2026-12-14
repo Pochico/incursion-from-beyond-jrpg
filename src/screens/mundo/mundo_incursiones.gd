@@ -78,7 +78,7 @@ func run_incursion(npc_id: String, action: String) -> void:
 			if GameState.level_of(pair[i]) == before[i]:
 				GameState.level_up(pair[i])
 			up.append(CharacterDB.display_name(pair[i]))
-		Toast.show_in(world, "%s suben al nivel %d" % [" y ".join(up), GameState.level_of(npc_id)], UIStyle.LIME, 4.0, 170.0)
+		Toast.show_in(world, Idioma.f("%s suben al nivel %d", [" y ".join(up), GameState.level_of(npc_id)]), UIStyle.LIME, 4.0, 170.0)
 	GameState.incursion_done = true
 	GameState.set_flag("con_incursion_1", npc_id)
 	# Todos los presentes lo han visto: a partir de aquí saben que existen las criaturas.

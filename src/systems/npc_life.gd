@@ -376,7 +376,7 @@ static func resolve(o: Dictionary) -> Array[Dictionary]:
 		var style := pick_style(speaker)
 		var listeners := who.filter(func(w: String) -> bool: return w != speaker)
 		var target: String = listeners[_rng.randi_range(0, listeners.size() - 1)]
-		Social.on_line(speaker, [style], listeners, [target], LifeDB.LINE_WEIGHT, "plan «%s»" % o.activity)
+		Social.on_line(speaker, [style], listeners, [target], LifeDB.LINE_WEIGHT, Idioma.f("plan «%s»", o.activity))
 	for a: String in who:
 		for b: String in who:
 			if a == b:

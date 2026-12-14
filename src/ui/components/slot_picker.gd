@@ -33,14 +33,14 @@ static func ask(parent: Control, title_text: String, saved_only: bool) -> int:
 static func describe(slot: int) -> String:
 	var s := GameState.slot_summary(slot)
 	if s.is_empty():
-		return "Ranura %d  ·  Vacía" % slot
+		return Idioma.f("Ranura %d  ·  Vacía", slot)
 	if s.get("broken", false):
-		return "Ranura %d  ·  Partida dañada" % slot
+		return Idioma.f("Ranura %d  ·  Partida dañada", slot)
 	var d: Dictionary = s.date
 	var saved := Time.get_datetime_dict_from_unix_time(int(s.saved) + Time.get_time_zone_from_system().bias * 60)
-	return "Ranura %d  ·  %d %s  ·  %s  ·  %s  ·  Nv %d  ·  %02d/%02d %02d:%02d" % [slot, d.day,
+	return Idioma.f("Ranura %d  ·  %d %s  ·  %s  ·  %s  ·  Nv %d  ·  %02d/%02d %02d:%02d", [slot, d.day,
 		GameState.MONTHS_SHORT[int(d.month) - 1], GameState.TIME_SLOTS[clampi(int(s.time_slot), 0, 3)].name,
-		LocationDB.display_name(s.location), s.level, saved.day, saved.month, saved.hour, saved.minute]
+		LocationDB.display_name(s.location), s.level, saved.day, saved.month, saved.hour, saved.minute])
 
 
 func _build() -> void:
@@ -102,7 +102,7 @@ func _draw() -> void:
 	UIStyle.draw_outline(self, shape, UIStyle.LINE, 1.5)
 	var p := _panel.position
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(p + Vector2(48, 44), Vector2(10, 40)), 8), UIStyle.LIME)
-	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), title, HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, _panel.size.x - 120, 38, UIStyle.WHITE)
 	for i in 3:
 		var sx := _panel.end.x - 110 + i * 16
 		draw_line(Vector2(sx, p.y + 70), Vector2(sx + 14, p.y + 46), Color(UIStyle.LIME, 0.9), 3.0, true)

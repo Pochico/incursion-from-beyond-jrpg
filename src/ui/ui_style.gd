@@ -128,7 +128,7 @@ static func hex_pill(rect: Rect2, tip: float) -> PackedVector2Array:
 static func draw_spaced(ci: CanvasItem, font: Font, pos: Vector2, text: String, size: int,
 		spacing: float, color: Color) -> float:
 	var x := pos.x
-	for ch in text:
+	for ch in Idioma.t(text):
 		ci.draw_string(font, Vector2(x, pos.y), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 		x += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + spacing
 	return x - pos.x - spacing
@@ -136,7 +136,7 @@ static func draw_spaced(ci: CanvasItem, font: Font, pos: Vector2, text: String, 
 
 static func spaced_width(font: Font, text: String, size: int, spacing: float) -> float:
 	var w := 0.0
-	for ch in text:
+	for ch in Idioma.t(text):
 		w += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + spacing
 	return maxf(w - spacing, 0.0)
 

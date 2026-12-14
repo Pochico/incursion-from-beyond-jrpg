@@ -133,7 +133,7 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	if _map == null:
-		_log("No se encuentra el mapa «%s» (src/data/contenido/mazmorras/)." % _map_id)
+		_log(Idioma.f("No se encuentra el mapa «%s» (src/data/contenido/mazmorras/).", _map_id))
 		return
 	if _rift:
 		_party = GameState.expedition.duplicate()
@@ -156,7 +156,7 @@ func _ready() -> void:
 	_set_info(COMMANDS[0].desc)
 	var names: Array = _party.map(func(w: String) -> String: return CharacterDB.display_name(w))
 	_log("Entras en %s%s.%s" % [_place_name(),
-			(" con " + _group_name(_party)) if not names.is_empty() else " a solas",
+			(Idioma.t(" con ") + _group_name(_party)) if not names.is_empty() else " a solas",
 			"".join(Team.entry_notes.map(func(n: String) -> String: return " " + n))])
 	Team.entry_notes.clear()
 	if _rift and GameState.phase_at_least("exploracion_1") and GameState.item_count(ItemDB.SCANNER) <= 0:
@@ -359,7 +359,7 @@ func _pick_member(who: String) -> void:
 			_active.erase(who)
 			_after_team_change()
 			return
-		_log("¿Quién entra por %s?" % CharacterDB.display_name(who))
+		_log(Idioma.f("¿Quién entra por %s?", CharacterDB.display_name(who)))
 		for b: String in bench:
 			_add_option(CharacterDB.display_name(b), _swap.bind(who, b))
 		_add_option("Nadie", func() -> void:
@@ -369,7 +369,7 @@ func _pick_member(who: String) -> void:
 		_active.append(who)
 		_after_team_change()
 	else:
-		_log("¿Por quién entra %s?" % CharacterDB.display_name(who))
+		_log(Idioma.f("¿Por quién entra %s?", CharacterDB.display_name(who)))
 		for a: String in _active:
 			_add_option(CharacterDB.display_name(a), _swap.bind(a, who))
 
@@ -390,7 +390,7 @@ func _after_team_change() -> void:
 func _log_team() -> void:
 	var bench := _party.filter(func(w: String) -> bool: return not w in _active)
 	_log("Luchan: %s.%s" % [_group_name([CharacterDB.PROTAGONIST] + _active),
-			(" Esperan: %s." % _group_name(bench)) if not bench.is_empty() else ""])
+			(Idioma.f(" Esperan: %s.", _group_name(bench))) if not bench.is_empty() else ""])
 
 
 func _update_cards() -> void:
@@ -559,7 +559,7 @@ func _on_command(id: String) -> void:
 func _next_look() -> void:
 	DungeonLook.next()
 	DungeonLook.apply(_view, _explorer)
-	_log("Estilo visual: %s" % DungeonLook.label(_view))
+	_log(Idioma.f("Estilo visual: %s", DungeonLook.label(_view)))
 
 
 ## Maqueta a lo ancho: la base es 1920×1080; en pantallas más alargadas el visor
@@ -653,7 +653,7 @@ func _show_items() -> void:
 			continue
 		any = true
 		var name_text := ItemDB.display_name(id)
-		var label := ("%s  ·  %d carga%s" % [name_text, _charges, "" if _charges == 1 else "s"]) if id == ItemDB.SCANNER \
+		var label := (Idioma.f("%s  ·  %d carga" if _charges == 1 else "%s  ·  %d cargas", [name_text, _charges])) if id == ItemDB.SCANNER \
 				else ("%s  ·  %s" % [name_text, "cargado" if Capture.charged() else "descargado"]) if id == Capture.ITEM \
 				else "%s  ×%d" % [name_text, n]
 		_add_option(label, func() -> void:
@@ -669,9 +669,9 @@ func _show_items() -> void:
 			elif ItemDB.is_weapon(id):
 				_choose_weapon_carrier(id)
 			elif ItemDB.is_attack(id) or id == Capture.ITEM:
-				_log("%s: solo sirve en combate." % name_text)
+				_log(Idioma.f("%s: solo sirve en combate.", name_text))
 			else:
-				_log("%s: lo llevas encima; abrirá alguna puerta." % name_text))
+				_log(Idioma.f("%s: lo llevas encima; abrirá alguna puerta.", name_text)))
 	if not any:
 		_log("No llevas nada.")
 
@@ -681,12 +681,12 @@ func _choose_weapon_carrier(item_id: String) -> void:
 	_clear_options()
 	for who: String in [CharacterDB.PROTAGONIST] + _people():
 		var current := GameState.weapon_of(who)
-		_add_option("%s%s" % [CharacterDB.display_name(who), (" (deja %s)" % ItemDB.display_name(current).to_lower()) if current != "" else ""],
+		_add_option("%s%s" % [CharacterDB.display_name(who), (Idioma.f(" (deja %s)", ItemDB.display_name(current).to_lower())) if current != "" else ""],
 			func() -> void:
 				GameState.equip(who, item_id)
 				_clear_options()
 				_refresh_party()
-				_log("%s lleva %s." % [CharacterDB.display_name(who), ItemDB.display_name(item_id).to_lower()]))
+				_log(Idioma.f("%s lleva %s.", [CharacterDB.display_name(who), ItemDB.display_name(item_id).to_lower()])))
 
 
 ## Cabina de ascensor: a qué planta ir (o quedarse en esta).
@@ -737,7 +737,7 @@ func _use_resonator() -> void:
 	if _charges <= 0:
 		_log("El escáner está sin carga. Hace falta una batería (las traen las cajas).")
 		if GameState.item_count("bateria") > 0:
-			_add_option("Poner una batería  ×%d" % GameState.item_count("bateria"), _use_battery.bind("bateria"))
+			_add_option(Idioma.f("Poner una batería  ×%d", GameState.item_count("bateria")), _use_battery.bind("bateria"))
 		return
 	_charges -= 1
 	# Con una criatura delante, el escáner la analiza a ella (una cosa al azar, Bestiary).
@@ -745,11 +745,11 @@ func _use_resonator() -> void:
 		var foe: String = _target.enemy
 		var piece := Bestiary.scan(foe)
 		var f := Battle.new(CharacterDB.PROTAGONIST, foe, "", [], _map.creature_level()).fighter(Battle.ENEMY)
-		_log("Escaneas a %s: %s. (Queda%s %d carga%s)" % [CharacterDB.display_name(foe),
-				Bestiary.describe(f, piece) if piece != "" else "ya no queda nada por saber",
-				"" if _charges == 1 else "n", _charges, "" if _charges == 1 else "s"])
+		_log(Idioma.f("Escaneas a %s: %s. (Queda %d carga)" if _charges == 1 else "Escaneas a %s: %s. (Quedan %d cargas)",
+				[CharacterDB.display_name(foe), Bestiary.describe(f, piece) if piece != "" else "ya no queda nada por saber", _charges]))
 		return
-	_log("Activas el escáner. Un pulso rosado recorre los pasillos… (quedan %d carga%s)" % [_charges, "" if _charges == 1 else "s"])
+	_log(Idioma.f("Activas el escáner. Un pulso rosado recorre los pasillos… (queda %d carga)" if _charges == 1
+			else "Activas el escáner. Un pulso rosado recorre los pasillos… (quedan %d cargas)", _charges))
 	_explorer.pulse()
 
 
@@ -759,18 +759,18 @@ func _use_battery(id: String) -> void:
 	if not GameState.use_item(id):
 		return
 	_charges += ItemDB.charges(id)
-	_log("Encajas la batería en el escáner. Cargas: %d." % _charges)
+	_log(Idioma.f("Encajas la batería en el escáner. Cargas: %d.", _charges))
 
 
 ## Caja recién cogida: abrirla ya o guardarla para luego.
 func _offer_box(id: String, count: int) -> void:
 	_clear_options()
 	var name_text := ItemDB.display_name(id)
-	_log("Coges: %s%s. ¿La abres ya o la guardas?" % [name_text, " ×%d" % count if count > 1 else ""])
+	_log(Idioma.f("Coges: %s%s. ¿La abres ya o la guardas?", [name_text, " ×%d" % count if count > 1 else ""]))
 	_add_option("Abrir ya", _open_box.bind(id))
 	_add_option("Guardar", func() -> void:
 		_clear_options()
-		_log("Guardas %s. Puedes abrirla cuando quieras desde Objetos o el móvil." % name_text.to_lower()))
+		_log(Idioma.f("Guardas %s. Puedes abrirla cuando quieras desde Objetos o el móvil.", name_text.to_lower())))
 
 
 func _open_box(id: String) -> void:
@@ -778,21 +778,21 @@ func _open_box(id: String) -> void:
 	var got := GameState.open_box(id)
 	if got == "":
 		return
-	_log("Abres: %s. Dentro hay: %s." % [ItemDB.display_name(id), got])
+	_log(Idioma.f("Abres: %s. Dentro hay: %s.", [ItemDB.display_name(id), got]))
 	if GameState.item_count(id) > 0:
-		_add_option("Abrir otra  ×%d" % GameState.item_count(id), _open_box.bind(id))
+		_add_option(Idioma.f("Abrir otra  ×%d", GameState.item_count(id)), _open_box.bind(id))
 		_add_option("Guardar", _clear_options)
 
 
 func _on_pulse_finished(found: int) -> void:
 	_on_moved()
-	var left := " Quedan %d carga%s." % [_charges, "" if _charges == 1 else "s"]
+	var left := Idioma.f(" Queda %d carga." if _charges == 1 else " Quedan %d cargas.", _charges)
 	if found == 0:
-		_log("El pulso se apaga. Nada ha respondido." + left)
+		_log(Idioma.t("El pulso se apaga. Nada ha respondido.") + left)
 	elif found == 1:
-		_log("Algo ha respondido al pulso: una pared brilla. Cuanto más intenso el brillo, más cerca estaba." + left)
+		_log(Idioma.t("Algo ha respondido al pulso: una pared brilla. Cuanto más intenso el brillo, más cerca estaba.") + left)
 	else:
-		_log(("%d paredes han respondido al pulso. Cuanto más intenso el brillo, más cerca estaban." % found) + left)
+		_log((Idioma.f("%d paredes han respondido al pulso. Cuanto más intenso el brillo, más cerca estaban.", found)) + left)
 
 
 ## Objeto que cura: a quién del grupo se le da.
@@ -802,14 +802,14 @@ func _choose_item_target(item_id: String) -> void:
 	var pm_item: bool = ItemDB.get_item(item_id).get("heal", 0) <= 0
 	for who in _party_battle.party:
 		var f := _party_battle.fighter(who)
-		_add_option(("%s  %d/%d PM" % [f.name, f.pm, f.pm_max]) if pm_item else ("%s  %d/%d PV" % [f.name, f.pv, f.pv_max]), func() -> void:
+		_add_option((Idioma.f("%s  %d/%d PM", [f.name, f.pm, f.pm_max])) if pm_item else (Idioma.f("%s  %d/%d PV", [f.name, f.pv, f.pv_max])), func() -> void:
 			if (f.pm >= f.pm_max) if pm_item else (f.pv >= f.pv_max):
-				_log("%s ya está al máximo." % f.name)
+				_log(Idioma.f("%s ya está al máximo.", f.name))
 				return
 			var events := _party_battle.field_use_item(who, item_id)
-			_after_field_action(events, "%s se toma: %s." % [f.name, name_text]))
+			_after_field_action(events, Idioma.f("%s se toma: %s.", [f.name, name_text])))
 	_add_option("Volver", _show_items)
-	_log("¿A quién se lo das? (%s)" % name_text)
+	_log(Idioma.f("¿A quién se lo das? (%s)", name_text))
 
 
 ## Habilidades de cada miembro que sirven fuera del combate (Battle.is_field_skill).
@@ -824,14 +824,14 @@ func _show_skills() -> void:
 			any = true
 			var skill := SkillDB.get_skill(id)
 			var cost := _party_battle.skill_cost(who, id)
-			_add_option("%s · %s  %d PM" % [f.name, skill.name, cost], func() -> void:
-				_set_info("%s %s. Coste: %d PM." % [skill.desc, _party_battle.skill_summary(who, id), cost])
+			_add_option(Idioma.f("%s · %s  %d PM", [f.name, skill.name, cost]), func() -> void:
+				_set_info(Idioma.f("%s %s. Coste: %d PM.", [skill.desc, _party_battle.skill_summary(who, id), cost]))
 				var problem := _party_battle.skill_problem(who, id)
 				if problem != "":
 					_log(problem)
 					return
 				var events := _party_battle.field_use_skill(who, id)
-				_after_field_action(events, "%s usa %s." % [f.name, skill.name]))
+				_after_field_action(events, Idioma.f("%s usa %s.", [f.name, skill.name])))
 	if not any:
 		_log("Nadie del grupo tiene habilidades que sirvan fuera del combate (curar o recuperar PM).")
 
@@ -846,9 +846,9 @@ func _after_field_action(events: Array, intro: String) -> void:
 		var who_name: String = _party_battle.fighter(ev.target).name if ev.has("target") else ""
 		match ev.type:
 			"heal", "restore":
-				parts.append("%s +%d PV" % [who_name, ev.amount])
+				parts.append(Idioma.f("%s +%d PV", [who_name, ev.amount]))
 			"pm_restore":
-				parts.append("%s +%d PM" % [who_name, ev.amount])
+				parts.append(Idioma.f("%s +%d PM", [who_name, ev.amount]))
 	_vitals = _party_battle.party_vitals()
 	_update_cards()
 	_clear_options()
@@ -904,7 +904,7 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 	var fight := Team.roll_fight(_active)
 	var fighters: Array = fight.ok
 	if not fight.no.is_empty():
-		_log("%s no quiere%s pelear esta vez." % [Team.names(fight.no), "n" if fight.no.size() > 1 else ""])
+		_log(Idioma.f("%s no quieren pelear esta vez." if fight.no.size() > 1 else "%s no quiere pelear esta vez.", Team.names(fight.no)))
 		await get_tree().create_timer(1.6).timeout
 	await SceneRouter.fade_out(0.25)
 	# Un encuentro puede ser un grupo (`group`: los que acompañan al líder) y el jefe (`boss`).
@@ -937,12 +937,12 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 		var drop := _explorer.drop_at(cell)
 		if drop != "":
 			var kept := GameState.add_item(drop) > 0
-			_log("¡%s derrotado%s! Al caer suelta algo: %s. %s" % [_group_name(ids), "s" if ids.size() > 1 else "", ItemDB.display_name(drop),
-					"Lo guardas." if kept else "No te cabe más."])
+			_log(Idioma.f("¡%s derrotados! Al caer suelta algo: %s. %s" if ids.size() > 1 else "¡%s derrotado! Al caer suelta algo: %s. %s", [_group_name(ids), ItemDB.display_name(drop),
+					"Lo guardas." if kept else "No te cabe más."]))
 		else:
-			_log("¡%s derrotado%s!" % [_group_name(ids), "s" if ids.size() > 1 else ""])
+			_log(Idioma.f("¡%s derrotados!" if ids.size() > 1 else "¡%s derrotado!", _group_name(ids)))
 	else:
-		_log("Retrocedes. %s sigue%s ahí." % [_group_name(ids), "n" if ids.size() > 1 else ""])
+		_log(Idioma.f("Retrocedes. %s siguen ahí." if ids.size() > 1 else "Retrocedes. %s sigue ahí.", _group_name(ids)))
 		await _explorer.act("back")
 	queue_redraw()
 	if Capture.pending_scene() != "":
@@ -1041,10 +1041,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), UIStyle.INK)
 
 	draw_rect(Rect2(28, 16, 12, 50), ACCENT)
-	var title := "Mazmorra - %s" % ("La grieta" if _rift else _place_name())
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(70, 46), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.WHITE)
+	var title := Idioma.f("Mazmorra - %s", ("La grieta" if _rift else _place_name()))
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(70, 46), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.WHITE)
 	var lvl := _map.level_name() if _map else ""
-	var sub := "%s / Zona: %s / %s" % [GameState.region_name, LocationDB.display_name(GameState.location_id), lvl]
+	var sub := Idioma.f("%s / Zona: %s / %s", [GameState.region_name, LocationDB.display_name(GameState.location_id), lvl])
 	UIStyle.draw_spaced(self, UIStyle.FONT_REGULAR, Vector2(72, 74), sub, 18, 1.5, Color(UIStyle.WHITE, 0.9))
 
 	var e := _extra
@@ -1056,9 +1056,9 @@ func _draw() -> void:
 	var hdr := PackedVector2Array([Vector2(1440 + e, 40), Vector2(1470 + e, 6), Vector2(1790 + e, 6), Vector2(1760 + e, 40)])
 	draw_colored_polygon(hdr, Color(UIStyle.INK, 1.0))
 	UIIcons.calendar(self, Vector2(1490 + e, 26), 26, UIStyle.WHITE)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(1516 + e, 36), GameState.weekday_short().capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(1516 + e, 36), Idioma.t(GameState.weekday_short().capitalize()), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
 	draw_line(Vector2(1592 + e, 14), Vector2(1592 + e, 40), UIStyle.WHITE, 1.5)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(1608 + e, 36), "¥ %s" % UIStyle.format_money(GameState.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(1608 + e, 36), Idioma.t("¥ %s" % UIStyle.format_money(GameState.money)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
 	for i in 7:
 		var sx := w - 120 + i * 14
 		draw_line(Vector2(sx, 40), Vector2(sx + 16, 6), UIStyle.WHITE, 2.5, true)
@@ -1079,10 +1079,10 @@ func _draw_info() -> void:
 	var div_x := 960.0
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	if _options.get_child_count() == 0 and not App.is_touch():
-		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), "[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado  [V] Vista",
+		_info.draw_string(UIStyle.FONT_REGULAR, Vector2(30, 44), Idioma.t("[WASD] Moverte  [Q E] De lado  [Espacio] Usar  [F] Escáner  [M] Mapa  [Tab] Estado  [V] Vista"),
 				HORIZONTAL_ALIGNMENT_LEFT, div_x - 50, 19, Color(UIStyle.WHITE, 0.6))
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
-	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), _info_text, HORIZONTAL_ALIGNMENT_LEFT,
+	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), Idioma.t(_info_text), HORIZONTAL_ALIGNMENT_LEFT,
 			r.size.x - div_x - 80, 21, UIStyle.WHITE)
 
 
@@ -1099,13 +1099,13 @@ func _draw_target(rect: Rect2, label: String, hover: bool, accent: Color) -> voi
 		_fx.draw_line(corner[0], corner[0] + corner[2] * k, col, lw)
 	var font := UIStyle.FONT_BOLD_ITALIC
 	var fs := 26
-	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw := font.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var tag_pos := Vector2(clampf(r.get_center().x - tw * 0.5 - 24, 10, vs.x - tw - 60), maxf(r.position.y - 54, 12))
 	var tag := UIStyle.slanted_rect(Rect2(tag_pos, Vector2(tw + 48, 44)), 12)
 	_fx.draw_colored_polygon(tag, Color(UIStyle.INK, 0.85))
 	UIStyle.draw_outline(_fx, tag, col, 1.5)
 	_fx.draw_colored_polygon(UIStyle.slanted_rect(Rect2(tag_pos + Vector2(14, 10), Vector2(7, 24)), 5), accent)
-	_fx.draw_string(font, tag_pos + Vector2(30, 32), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
+	_fx.draw_string(font, tag_pos + Vector2(30, 32), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
 
 
 func _draw_fx() -> void:
@@ -1124,7 +1124,7 @@ func _draw_fx() -> void:
 		var cpos := Vector2(vs.x - 60, 52)
 		_fx.draw_circle(cpos, 30, Color(UIStyle.INK, 0.75))
 		_fx.draw_arc(cpos, 30, 0, TAU, 32, UIStyle.LINE, 1.5)
-		_fx.draw_string(UIStyle.FONT_BOLD_ITALIC, cpos + Vector2(-14, 10), names[_explorer.dir], HORIZONTAL_ALIGNMENT_CENTER, 28, 26, UIStyle.LIME)
+		_fx.draw_string(UIStyle.FONT_BOLD_ITALIC, cpos + Vector2(-14, 10), Idioma.t(names[_explorer.dir]), HORIZONTAL_ALIGNMENT_CENTER, 28, 26, UIStyle.LIME)
 
 	# Registro: última acción, abajo del visor (como en el combate).
 	var ty := vs.y - 50
@@ -1135,7 +1135,7 @@ func _draw_fx() -> void:
 	var lx := 48.0
 	if _log_who != "":
 		var who := CharacterDB.display_name(_log_who) + ":  "
-		_fx.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(lx, ty + 34), who, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CharacterDB.color(_log_who))
-		lx += UIStyle.FONT_BOLD_ITALIC.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+		_fx.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(lx, ty + 34), Idioma.t(who), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CharacterDB.color(_log_who))
+		lx += UIStyle.FONT_BOLD_ITALIC.get_string_size(Idioma.t(who), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
 	var line := "«%s»" % _log_text if _log_who != "" else _log_text
-	_fx.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(lx, ty + 34), line, HORIZONTAL_ALIGNMENT_LEFT, vs.x - lx - 70, 21, UIStyle.WHITE)
+	_fx.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(lx, ty + 34), Idioma.t(line), HORIZONTAL_ALIGNMENT_LEFT, vs.x - lx - 70, 21, UIStyle.WHITE)

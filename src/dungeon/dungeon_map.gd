@@ -119,7 +119,7 @@ func creature_level(i: int = level) -> int:
 
 
 func level_name(i: int = level) -> String:
-	return "Planta %d" % (i - ground)
+	return Idioma.f("Planta %d", (i - ground))
 
 
 ## Añade una planta vacía encima (`above`) o debajo de todas. Devuelve su índice.

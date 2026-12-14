@@ -25,7 +25,7 @@ func first_capture_here() -> void:
 	await SceneRouter.fade_out(0.4)
 	world._explorer.relocate(spot.level, spot.stand, spot.facing)
 	await SceneRouter.fade_in(0.4)
-	world._log("Dejáis a %s en la sala de la terminal, dentro del capturador. Volveréis a por respuestas." % CharacterDB.display_name(creature))
+	world._log(Idioma.f("Dejáis a %s en la sala de la terminal, dentro del capturador. Volveréis a por respuestas.", CharacterDB.display_name(creature)))
 
 
 ## Conversación dentro de la mazmorra, con el grupo como presentes y la vista detrás oscurecida.

@@ -660,7 +660,7 @@ func _draw_phone() -> void:
 			_draw_header(c, w, TITLES[_screen], true)
 			_draw_list(c)
 			if _screen == "relations" and DebugRelations.enabled():
-				c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(LIST_X, LIST_Y - 12), "Depuración: toca a alguien para editarlo",
+				c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(LIST_X, LIST_Y - 12), Idioma.t("Depuración: toca a alguien para editarlo"),
 						HORIZONTAL_ALIGNMENT_LEFT, LIST_W, 14, Color(UIStyle.LIME, 0.75))
 	# Indicador de inicio.
 	c.draw_line(Vector2(w * 0.5 - 26, h - 34), Vector2(w * 0.5 + 26, h - 34), UIStyle.LIME, 5.0)
@@ -687,7 +687,7 @@ func _draw_wallpaper(c: Control, screen: PackedVector2Array) -> void:
 
 func _draw_status_bar(c: Control, w: float) -> void:
 	var t := Time.get_time_dict_from_system()
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(44, 78), "%02d:%02d" % [t.hour, t.minute], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(44, 78), Idioma.t("%02d:%02d" % [t.hour, t.minute]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
 	# Cobertura.
 	for i in 4:
 		var bh := 6.0 + i * 4.0
@@ -717,17 +717,17 @@ func _draw_header(c: Control, w: float, title: String, back: bool) -> void:
 		x = BACK.end.x + 18
 	# Título (se encoge si no cabe).
 	var font_size := 44
-	while font_size > 26 and UIStyle.FONT_HEAVY_ITALIC.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w - x - 150:
+	while font_size > 26 and UIStyle.FONT_HEAVY_ITALIC.get_string_size(Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w - x - 150:
 		font_size -= 2
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(x, 122, 12, 38), 7), UIStyle.LIME)
-	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(x + 24, 156), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(x + 24, 156), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.WHITE)
 	# Píldora del clima.
 	var pill := Rect2(x, 174, 208, 36)
 	var shape := UIStyle.chamfer_rect(pill, [10.0, 10.0, 10.0, 10.0])
 	c.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(c, shape, Color(UIStyle.WHITE, 0.8), 1.5)
 	_sun(c, pill.position + Vector2(24, 18), UIStyle.WHITE)
-	c.draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(46, 25), "Clima: %s" % weather, HORIZONTAL_ALIGNMENT_LEFT, 156, 17, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(46, 25), Idioma.f("Clima: %s", weather), HORIZONTAL_ALIGNMENT_LEFT, 156, 17, UIStyle.WHITE)
 	# Línea de separación con escalón.
 	c.draw_polyline(PackedVector2Array([Vector2(SCREEN_INSET, 228), Vector2(x + 202, 228),
 			Vector2(x + 216, 214), Vector2(w - SCREEN_INSET, 214)]), Color(UIStyle.WHITE, 0.3), 1.5)
@@ -741,12 +741,12 @@ func _draw_app(c: Control, i: int) -> void:
 	UIStyle.draw_outline(c, shape, UIStyle.LIME if selected else Color(UIStyle.WHITE, 0.85), 1.5)
 	var col := UIStyle.INK if selected else UIStyle.WHITE
 	var label: String = APPS[i].label
-	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	# Icono + texto centrados en la caja.
 	var total := 44.0 + 16.0 + tw
 	var x0 := r.position.x + (r.size.x - total) * 0.5
 	_app_icon(c, APPS[i].icon, Vector2(x0 + 22, r.get_center().y), col)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 
 
 # --- Dibujo: listas -----------------------------------------------------------------------
@@ -756,7 +756,7 @@ func _draw_list(c: Control) -> void:
 	if rows.is_empty():
 		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" \
 				else "Aún no has derrotado a ninguna criatura." if _screen == "creatures" else "No hay nada."
-		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), msg,
+		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), Idioma.t(msg),
 				HORIZONTAL_ALIGNMENT_CENTER, LIST_W, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
 	for i in rows.size():
@@ -820,7 +820,7 @@ func _row_title(c: Control, pos: Vector2, text: String, selected: bool, max_w: f
 	if selected:
 		c.draw_circle(Vector2(x + 7, pos.y - 9), 6, UIStyle.LIME)
 		x += 22
-	c.draw_string(UIStyle.FONT_ITALIC, Vector2(x, pos.y), _fit(text, UIStyle.FONT_ITALIC, 26, max_w - (x - pos.x)),
+	c.draw_string(UIStyle.FONT_ITALIC, Vector2(x, pos.y), Idioma.t(_fit(text, UIStyle.FONT_ITALIC, 26, max_w - (x - pos.x))),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 
 
@@ -829,7 +829,7 @@ func _draw_contact_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 240)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(CharacterDB.tagline(id), UIStyle.FONT_REGULAR_ITALIC, 18, 240), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(CharacterDB.tagline(id), UIStyle.FONT_REGULAR_ITALIC, 18, 240)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
 	# Burbuja de «escribir» a la derecha.
 	var col := UIStyle.LIME if selected else UIStyle.WHITE
 	UIIcons.speech(c, Vector2(r.end.x - 40, r.get_center().y), 34, Color(0, 0, 0, 0), col, col)
@@ -840,11 +840,11 @@ func _draw_message_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	var x := r.position.x + 112
 	var last: Dictionary = GameState.messages[id].back()
 	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 200)
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 38), last.time,
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 38), Idioma.t(last.time),
 			HORIZONTAL_ALIGNMENT_RIGHT, 72, 17, Color(UIStyle.WHITE, 0.7))
 	var preview: String = ("Tú: " if last.from == CharacterDB.PROTAGONIST else "") + last.text
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(preview, UIStyle.FONT_REGULAR_ITALIC, 18, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(preview, UIStyle.FONT_REGULAR_ITALIC, 18, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
 
 
 func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
@@ -853,10 +853,10 @@ func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 	UIIcons.draw_named(c, item.get("icon", "can"), box.get_center(), 40, UIStyle.WHITE)
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), item.get("name", id), selected, 230)
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 40), "x%d" % GameState.item_count(id),
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 40), Idioma.t("x%d" % GameState.item_count(id)),
 			HORIZONTAL_ALIGNMENT_RIGHT, 70, 24, UIStyle.WHITE)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
 
 
 ## Criatura: cara, nombre y si está capturada (en dorado) o cuánto se sabe.
@@ -871,7 +871,7 @@ func _draw_creature_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 		UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [12.0, 12.0, 12.0, 12.0]), StatusPanel.GOLD, 3.0)
 		_star(c, Vector2(r.end.x - 40, r.get_center().y), 16, StatusPanel.GOLD)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			"Capturada" if Bestiary.is_captured(id) else "Derrotada · %d/%d descubierto" % [known, all],
+			Idioma.t("Capturada" if Bestiary.is_captured(id) else Idioma.f("Derrotada · %d/%d descubierto", [known, all])),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, StatusPanel.GOLD if Bestiary.is_captured(id) else Color(UIStyle.WHITE, 0.8))
 
 
@@ -887,7 +887,7 @@ func _draw_quest_row(c: Control, r: Rect2, key: String, selected: bool) -> void:
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), list[i].title, selected, r.end.x - x - 20)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(list[i].detail, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(list[i].detail, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
 
 
 ## Título de un apartado de Misiones (o el aviso de que está vacío).
@@ -896,11 +896,11 @@ func _draw_quest_label(c: Control, r: Rect2, key: String) -> void:
 	if key.begins_with("h|"):
 		var y := r.position.y + r.size.y - 24
 		c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(r.position.x + 4, y - 26, 10, 32), 6), UIStyle.VIOLET)
-		c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(r.position.x + 26, y), text.to_upper(),
+		c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(r.position.x + 26, y), Idioma.t(text.to_upper()),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 		c.draw_line(Vector2(r.position.x + 4, y + 12), Vector2(r.end.x, y + 12), Color(UIStyle.WHITE, 0.3), 1.5)
 	else:
-		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.position.x + 14, r.position.y + 40), text,
+		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.position.x + 14, r.position.y + 40), Idioma.t(text),
 				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, 18, -1, Color(UIStyle.WHITE, 0.7))
 
 
@@ -910,7 +910,7 @@ func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), SETTINGS[id].label, selected, r.end.x - x - 20)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
 
 
 func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
@@ -934,11 +934,11 @@ func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 		c.draw_colored_polygon(cs, Color(UIStyle.INK, 0.85))
 		UIStyle.draw_outline(c, cs, Color(UIStyle.WHITE, 0.6), 1.2)
 		_slot_icon(c, slots[k][0], chip.position + Vector2(14, 16), Color(UIStyle.WHITE, 0.85))
-		c.draw_string(UIStyle.FONT_MEDIUM, chip.position + Vector2(26, 21), slots[k][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(UIStyle.WHITE, 0.6))
+		c.draw_string(UIStyle.FONT_MEDIUM, chip.position + Vector2(26, 21), Idioma.t(slots[k][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(UIStyle.WHITE, 0.6))
 		var value: String = gear[slots[k][0]]
 		var empty := value == ""
 		c.draw_multiline_string(UIStyle.FONT_MEDIUM_ITALIC if empty else UIStyle.FONT_MEDIUM, chip.position + Vector2(8, 40),
-				"Vacío" if empty else value, HORIZONTAL_ALIGNMENT_LEFT, cw - 14, 14, 2,
+				Idioma.t("Vacío" if empty else value), HORIZONTAL_ALIGNMENT_LEFT, cw - 14, 14, 2,
 				Color(UIStyle.WHITE, 0.45) if empty else UIStyle.WHITE)
 
 
@@ -957,17 +957,17 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	var tier := Social.tier(id, CharacterDB.PROTAGONIST)
 	var tier_col: Color = TIER_COLORS[tier]
 	var label: String = TIER_NAMES[tier]
-	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22
+	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22
 	var pill := Rect2(r.end.x - tw - 14, r.position.y + 14, tw, 26)
 	var ps := UIStyle.chamfer_rect(pill, [7.0, 7.0, 7.0, 7.0])
 	c.draw_colored_polygon(ps, Color(tier_col, 0.18))
 	UIStyle.draw_outline(c, ps, tier_col, 1.5)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, pill.position + Vector2(11, 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tier_col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, pill.position + Vector2(11, 19), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tier_col)
 	var mood: Dictionary = Social.mood(id)
 	var mood_text: String = MOOD_NAMES.get(mood.id, mood.id)
-	var mw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(mood_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var mw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(Idioma.t(mood_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(pill.position.x - 10 - mw, r.position.y + 33),
-			mood_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(UIStyle.WHITE, 0.6))
+			Idioma.t(mood_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(UIStyle.WHITE, 0.6))
 	_row_title(c, Vector2(x, r.position.y + 34), CharacterDB.display_name(id), selected, pill.position.x - mw - x - 24)
 	# Afecto, confianza y respeto.
 	var rel := Social.relation(id, CharacterDB.PROTAGONIST)
@@ -977,7 +977,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	for k in 3:
 		var y := r.position.y + 58 + k * 20
 		var v: float = rel.get(dims[k][0], 0.0)
-		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x, y + 5), dims[k][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UIStyle.WHITE, 0.7))
+		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x, y + 5), Idioma.t(dims[k][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UIStyle.WHITE, 0.7))
 		var track := Rect2(bar_x, y - 3, bar_w, 6)
 		c.draw_rect(track, Color(UIStyle.WHITE, 0.12))
 		var mid := track.position.x + track.size.x * 0.5
@@ -991,7 +991,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 		if rel.get(dim, 0.0) >= 15.0:
 			extras.append(EXTRA_DIMS[dim])
 	if not extras.is_empty():
-		c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(x, r.end.y - 4), _fit(" · ".join(extras), UIStyle.FONT_MEDIUM_ITALIC, 13, r.end.x - x - 16),
+		c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(x, r.end.y - 4), Idioma.t(_fit(" · ".join(extras), UIStyle.FONT_MEDIUM_ITALIC, 13, r.end.x - x - 16)),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.MAGENTA)
 
 
@@ -999,7 +999,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 
 ## Tamaño de una burbuja con su texto.
 func _bubble_size(text: String) -> Vector2:
-	var s := UIStyle.FONT_REGULAR.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, BUBBLE_W - 28, BUBBLE_FONT)
+	var s := UIStyle.FONT_REGULAR.get_multiline_string_size(Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, BUBBLE_W - 28, BUBBLE_FONT)
 	return Vector2(minf(s.x + 28, BUBBLE_W), s.y + 22)
 
 
@@ -1018,7 +1018,7 @@ func _draw_chat() -> void:
 	var list: Array = GameState.messages.get(_chat_with, [])
 	if list.is_empty() and not _typing:
 		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(0, 80),
-				"Todavía no habéis hablado por aquí.", HORIZONTAL_ALIGNMENT_CENTER, CHAT_AREA.size.x, 20, -1, Color(UIStyle.WHITE, 0.7))
+				Idioma.t("Todavía no habéis hablado por aquí."), HORIZONTAL_ALIGNMENT_CENTER, CHAT_AREA.size.x, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
 	var y := c.size.y - 10 + _chat_scroll
 	if _typing:
@@ -1037,9 +1037,9 @@ func _draw_chat() -> void:
 		var shape := UIStyle.chamfer_rect(r, [0.0, 10.0, 0.0, 10.0] if mine else [10.0, 0.0, 10.0, 0.0])
 		c.draw_colored_polygon(shape, Color("232a0c", 0.97) if mine else Color(ROW_FILL, 0.97))
 		UIStyle.draw_outline(c, shape, UIStyle.LIME if mine else Color(UIStyle.WHITE, 0.75), 1.5)
-		c.draw_multiline_string(UIStyle.FONT_REGULAR, r.position + Vector2(14, 28), m.text, HORIZONTAL_ALIGNMENT_LEFT,
+		c.draw_multiline_string(UIStyle.FONT_REGULAR, r.position + Vector2(14, 28), Idioma.t(m.text), HORIZONTAL_ALIGNMENT_LEFT,
 				BUBBLE_W - 28, BUBBLE_FONT, -1, UIStyle.WHITE)
-		c.draw_string(UIStyle.FONT_REGULAR, Vector2(r.end.x - 60 if mine else r.position.x, r.end.y + 18), m.time,
+		c.draw_string(UIStyle.FONT_REGULAR, Vector2(r.end.x - 60 if mine else r.position.x, r.end.y + 18), Idioma.t(m.time),
 				HORIZONTAL_ALIGNMENT_RIGHT if mine else HORIZONTAL_ALIGNMENT_LEFT, 60, 14, Color(UIStyle.WHITE, 0.5))
 		if not mine:
 			_mini_face(c, Vector2(4, r.end.y - 36), m.from)
@@ -1080,8 +1080,8 @@ func _draw_replies(c: Control) -> void:
 		UIStyle.draw_outline(c, shape, UIStyle.LIME if on else Color(UIStyle.WHITE, 0.5), 1.5)
 		var col := UIStyle.INK if on else UIStyle.WHITE
 		# Si no cabe, primero letra algo más pequeña y, solo si aún no cabe, «…».
-		var fs := 20 if UIStyle.FONT_SEMIBOLD.get_string_size(replies[i].label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= r.size.x - 44 else 16
-		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(22, 34), _fit(replies[i].label, UIStyle.FONT_SEMIBOLD, fs, r.size.x - 44),
+		var fs := 20 if UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(replies[i].label), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= r.size.x - 44 else 16
+		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(22, 34), Idioma.t(_fit(replies[i].label, UIStyle.FONT_SEMIBOLD, fs, r.size.x - 44)),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -1095,11 +1095,11 @@ func _draw_send(c: Control) -> void:
 	var col := UIStyle.INK if on else Color(UIStyle.WHITE, 0.6)
 	var label := "Saludar"
 	if not on:
-		label = "%s está escribiendo..." % CharacterDB.display_name(_chat_with) if _typing else "Enviando..."
+		label = Idioma.f("%s está escribiendo...", CharacterDB.display_name(_chat_with)) if _typing else "Enviando..."
 	UIIcons.speech(c, SEND.position + Vector2(40, SEND.size.y * 0.5), 30, Color(0, 0, 0, 0), col, col)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, SEND.position + Vector2(72, 37), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, SEND.position + Vector2(72, 37), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 	if on:
-		c.draw_string(UIStyle.FONT_MEDIUM, SEND.position + Vector2(SEND.size.x - 92, 36), "Enter", HORIZONTAL_ALIGNMENT_RIGHT, 72, 16, Color(UIStyle.INK, 0.6))
+		c.draw_string(UIStyle.FONT_MEDIUM, SEND.position + Vector2(SEND.size.x - 92, 36), Idioma.t("Enter"), HORIZONTAL_ALIGNMENT_RIGHT, 72, 16, Color(UIStyle.INK, 0.6))
 
 
 # --- Dibujo: decoración ---------------------------------------------------------------------
@@ -1156,7 +1156,7 @@ func _draw_city(c: Control, r: Rect2) -> void:
 
 ## Recorta `text` con «…» para que quepa en `width`.
 static func _fit(text: String, font: Font, font_size: int, width: float) -> String:
-	return UIStyle.fit_text(text, font, font_size, width)
+	return UIStyle.fit_text(Idioma.t(text), font, font_size, width)
 
 
 func _chevron(c: Control, center: Vector2, up: bool) -> void:

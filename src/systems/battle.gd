@@ -303,21 +303,21 @@ func skill_problem(who: String, skill_id: String) -> String:
 		return "No conoce esa habilidad."
 	if skill_cooldown(who, skill_id) > 0:
 		var cd := skill_cooldown(who, skill_id)
-		return "Recargando: disponible en %d turno%s." % [cd, "" if cd == 1 else "s"]
+		return Idioma.f("Recargando: disponible en %d turno." if cd == 1 else "Recargando: disponible en %d turnos.", cd)
 	if f.pm < skill_cost(who, skill_id):
 		return "No hay PM suficientes."
 	if not SkillDB.compatible(f.tags, skill.get("caster_requires", [])):
-		return "%s no tiene con qué usarla." % f.name
+		return Idioma.f("%s no tiene con qué usarla.", f.name)
 	if not skill.get("caster_natures", []).is_empty() and not f.nature in skill.caster_natures:
-		return "Solo la puede usar alguien de tipo %s." % " o ".join(
-				skill.caster_natures.map(func(n: String) -> String: return SkillDB.NATURE_NAMES.get(n, n)))
+		return Idioma.f("Solo la puede usar alguien de tipo %s.", " o ".join(
+				skill.caster_natures.map(func(n: String) -> String: return SkillDB.NATURE_NAMES.get(n, n))))
 	if _has_flag(f, "psy_only") and skill.nature != "psychic":
 		return "Fuera del cuerpo solo valen las habilidades psíquicas."
 	if _has_flag(f, "no_physical") and SkillDB.is_physical(skill_id):
 		return "Inmovilizado: no puede dar golpes físicos."
 	for st: String in skill.get("exclusive", []):
 		if f.statuses.has(st):
-			return "No se puede combinar con %s." % SkillDB.STATUS_NAMES.get(st, st)
+			return Idioma.f("No se puede combinar con %s.", SkillDB.STATUS_NAMES.get(st, st))
 	if _targets(who, skill_id).is_empty():
 		return "No hay un objetivo válido." if skill.target != "link" else "Necesita a dos miembros del grupo en pie."
 	return ""
@@ -353,18 +353,18 @@ func skill_summary(who: String, skill_id: String) -> String:
 			"damage":
 				return "~%d" % SkillDB.round_half_up(op.mult * SkillDB.base_damage(f.level, _stat(f, op.attr), _stat(dst, op.defense)))
 			"heal":
-				return "+%d PV" % SkillDB.round_half_up(op.mult * SkillDB.base_restore(f.level, _stat(f, op.attr)))
+				return Idioma.f("+%d PV", SkillDB.round_half_up(op.mult * SkillDB.base_restore(f.level, _stat(f, op.attr))))
 			"recover_pm":
-				return "+%d PM" % SkillDB.pm_recovery(op, f.level, _stat(f, op.attr))
+				return Idioma.f("+%d PM", SkillDB.pm_recovery(op, f.level, _stat(f, op.attr)))
 			"status":
 				if op.has("regen"):
 					var r: Dictionary = op.regen
-					return "+%d PV/turno ×%d" % [SkillDB.round_half_up(r.mult * SkillDB.base_restore(f.level, _stat(f, r.attr))), op.turns]
+					return Idioma.f("+%d PV/turno ×%d", [SkillDB.round_half_up(r.mult * SkillDB.base_restore(f.level, _stat(f, r.attr))), op.turns])
 				return "%s · %d t." % [SkillDB.STATUS_NAMES.get(op.status, op.status), _turns_for(op, f.level)]
 			"cleanse":
-				return "Limpia %d" % SkillDB.by_level(op.count, op.get("count_from", {}), f.level)
+				return Idioma.f("Limpia %d", SkillDB.by_level(op.count, op.get("count_from", {}), f.level))
 			"reduce_cd":
-				return "Espera −%d" % int(op.amount)
+				return Idioma.f("Espera −%d", int(op.amount))
 	return "—"
 
 
