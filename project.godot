@@ -30,6 +30,7 @@ GameState="*res://src/autoload/game_state.gd"
 Story="*res://src/autoload/story.gd"
 SceneRouter="*res://src/autoload/scene_router.gd"
 Music="*res://src/autoload/music.gd"
+Sfx="*res://src/autoload/sfx.gd"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 
 [display]

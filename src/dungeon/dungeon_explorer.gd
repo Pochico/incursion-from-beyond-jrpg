@@ -228,6 +228,7 @@ func pulse() -> void:
 	var origin := _camera.global_position
 	_pulse_t = 0.0
 	_pulse_found = 0
+	Sfx.play("pulso", 0.0)
 	_pulse_pending.clear()
 	# Distancia (en casillas) del centro de la casilla al centro de cada pared secreta.
 	for k: String in _secret_mats:
@@ -541,6 +542,7 @@ func _step(d: int) -> void:
 			encounter.emit(enemy_at(target), target)
 		return
 	cell = target
+	Sfx.play("paso", 0.15, -8.0)
 	var exit := map.stairs_exit(cell)
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var to := DungeonBuilder.cell_center(cell) + Vector3.UP * EYE_H
@@ -563,6 +565,7 @@ func ride(to: int) -> void:
 		return
 	_busy = true
 	var up := to > map.level
+	Sfx.play("ascensor", 0.0)
 	var from := _camera.position
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for i in 3:   # traqueteo de la cabina
@@ -624,10 +627,12 @@ func _interact() -> void:
 			if ItemDB.is_box(th.item):
 				# Caja: va al inventario; la pantalla pregunta si se abre ya o se guarda.
 				GameState.add_item(th.item, n)
+				Sfx.play("objeto")
 				item_taken.emit(th.item, n)
 				box_found.emit(th.item, n)
 			else:
 				GameState.add_item(th.item, n)
+				Sfx.play("objeto")
 				item_taken.emit(th.item, n)
 				message.emit(Idioma.f("Coges: %s", t.name))
 				update_door_locks()   # una tarjeta pone en verde sus puertas
@@ -641,6 +646,7 @@ func _interact() -> void:
 		"switch":
 			await _use_switch(t.cell, t.node)
 		"save":
+			Sfx.play("guardar", 0.0)
 			save_point_used.emit(t.cell)
 		"captive":
 			captive_spoken.emit(t.enemy, t.cell)
@@ -661,6 +667,7 @@ func _interact() -> void:
 
 
 func _open_secret(k: String) -> void:
+	Sfx.play("pared_secreta", 0.0)
 	if _secret_mats.has(k):
 		var mat: ShaderMaterial = _secret_mats[k]
 		create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter("glow", v),
@@ -674,10 +681,12 @@ func _use_door(k: String) -> void:
 	var is_open := door_open(k)
 	var req: String = info.get("requires", "")
 	if not is_open and req != "" and GameState.item_count(req) <= 0:
+		Sfx.play("puerta_cerrada")
 		message.emit(Idioma.f("Está cerrada. Hace falta: %s", ItemDB.get_item(req).get("name", req)))
 		noticed.emit("locked")
 		return
 	if not is_open and info.get("switch_only", false):
+		Sfx.play("puerta_cerrada")
 		message.emit("No se abre a mano. Habrá algún mecanismo.")
 		noticed.emit("locked")
 		return
@@ -686,6 +695,7 @@ func _use_door(k: String) -> void:
 		if side != cell:
 			message.emit("Está abierta. Se maneja desde el otro lado." if is_open else "No se abre desde este lado.")
 			if not is_open:
+				Sfx.play("puerta_cerrada")
 				noticed.emit("locked")
 			return
 		if is_open:
@@ -716,11 +726,14 @@ func _set_door(k: String, open: bool) -> void:
 	open_doors[k] = open
 	update_door_locks()
 	var node: Node3D = _model.get_node("Puertas").get_node_or_null(k)
+	if node and not node.has_meta("secret"):
+		Sfx.play("puerta_abrir")
 	if node:
 		await DungeonBuilder.set_door_open(node, open).finished
 
 
 func _use_switch(c: Vector2i, node: Node3D) -> void:
+	Sfx.play("palanca")
 	var doors: Array = []
 	for k: String in map.thing(c).get("doors", []):
 		if map.edges.get(k, {}).get("type", "") == DungeonMap.DOOR:

@@ -71,6 +71,7 @@ func _change(i: int, step: int) -> void:
 		_close()
 		return
 	Ajustes.cambiar(_ids[i], step)
+	Sfx.play("ui_mover")
 	queue_redraw()
 
 
@@ -155,11 +156,14 @@ func _key(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 	if event.is_action_pressed("ui_cancel"):
+		Sfx.play("ui_atras")
 		_close()
 	elif event.is_action_pressed("ui_up"):
 		_selected = posmod(_selected - 1, _ids.size())
+		Sfx.play("ui_mover")
 	elif event.is_action_pressed("ui_down"):
 		_selected = posmod(_selected + 1, _ids.size())
+		Sfx.play("ui_mover")
 	elif event.is_action_pressed("ui_left"):
 		_change(_selected, -1)
 	elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_accept"):

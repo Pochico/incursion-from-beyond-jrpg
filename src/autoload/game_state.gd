@@ -424,6 +424,8 @@ func add_message(contact: String, from: String, text: String) -> void:
 		messages[contact] = []
 	messages[contact].append({"from": from, "text": text,
 		"time": "%02d:%02d" % [t.hour, t.minute], "date": date.duplicate()})
+	if from != CharacterDB.PROTAGONIST:
+		Sfx.play("movil_mensaje", 0.02)   # el aviso del móvil (varios a la vez suenan una vez)
 
 
 ## Contactos con conversación, de la más reciente a la más antigua.

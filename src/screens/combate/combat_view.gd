@@ -282,6 +282,7 @@ func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], 
 	else:
 		_log(Idioma.f("¡%s acepta el duelo!", who))
 	visible = true
+	Sfx.play("combate_inicio", 0.0)
 	queue_redraw()
 	_fx.queue_redraw()
 
@@ -624,12 +625,14 @@ func _input(event: InputEvent) -> void:
 		if step != 0:
 			var alive := _battle.alive_foes()
 			_set_target(alive[wrapi(alive.find(_target_foe) + step, 0, alive.size())])
+			Sfx.play("ui_mover")
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("ui_accept"):
 			get_viewport().set_input_as_handled()
 			_confirm_target()
 		elif event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
+			Sfx.play("ui_atras")
 			_cancel_target()
 
 
@@ -931,6 +934,7 @@ func _play_events(events: Array) -> void:
 				else:
 					await _anim_enemy_hits(ev)
 			"miss":
+				Sfx.play("fallo")
 				_log(Idioma.f("%s falla: %s no alcanza a %s.", [_fighter_name(ev.source), ev.move, _fighter_name(ev.target)]))
 				_popup(ev.target, "FALLO", UIStyle.GRAY)
 				await get_tree().create_timer(0.7).timeout
@@ -947,17 +951,20 @@ func _play_events(events: Array) -> void:
 				_log(Idioma.f("%s: %s recupera %d PM.", [SkillDB.display_name(ev.skill), _fighter_name(ev.target), ev.amount]))
 				if not Battle.is_enemy(ev.target):
 					_card(ev.target).animate_pm(_battle.fighter(ev.target).pm)
+				Sfx.play("curacion")
 				_popup(ev.target, Idioma.f("+%d PM", ev.amount), CombatantCard.PM_COLOR)
 				await get_tree().create_timer(0.7).timeout
 			"regen":
 				_log(Idioma.f("%s: %s recupera %d PV.", [SkillDB.STATUS_NAMES.get(ev.status, ev.status), _fighter_name(ev.target), ev.amount]))
 				_refresh_pv(ev.target)
+				Sfx.play("curacion")
 				_popup(ev.target, "+%d" % ev.amount, UIStyle.LIME)
 				await get_tree().create_timer(0.6).timeout
 			"cleanse":
 				var names: Array = ev.statuses.map(func(s: String) -> String: return SkillDB.STATUS_NAMES.get(s, s).to_lower())
 				_log(Idioma.f("%s se libra de %s.", [_fighter_name(ev.target), ", ".join(names)]) if not names.is_empty()
 						else Idioma.f("%s no tenía nada que quitarse.", _fighter_name(ev.target)))
+				Sfx.play("estado_bueno")
 				_update_status_tags()
 				await get_tree().create_timer(0.6).timeout
 			"skip":
@@ -985,11 +992,13 @@ func _play_events(events: Array) -> void:
 				await get_tree().create_timer(0.6).timeout
 			"defend":
 				_card(ev.target).guarding = true
+				Sfx.play("defensa")
 				_log(Idioma.f("%s se pone en guardia.", _fighter_name(ev.target)))
 				await get_tree().create_timer(0.6).timeout
 			"analyze":
 				# Una pieza al azar de cada uno (Bestiary); a una persona, sus PV.
 				var whos: Array = [ev.target] if ev.get("target", "") != "" else _battle.alive_foes()
+				Sfx.play("escaner")
 				var parts: Array[String] = []
 				for who: String in whos:
 					var e := _battle.fighter(who)
@@ -1011,6 +1020,7 @@ func _play_events(events: Array) -> void:
 			"retreat":
 				var id: String = _battle.fighter(ev.target).id
 				var line := DungeonBanter.line(id, "retreat")
+				Sfx.play("huida")
 				_log("%s: %s" % [_fighter_name(ev.target), line] if line != "" else "El grupo se retira.")
 				await get_tree().create_timer(2.2).timeout
 		for who in _battle.party:
@@ -1027,6 +1037,7 @@ func _anim_player_hits(ev: Dictionary) -> void:
 		_log(Idioma.f("%s usa %s. %s recibe %d de daño.", [_fighter_name(ev.source), ev.move, e.name, ev.amount]))
 	# Animación del tipo de golpe sobre el rival (ver AttackFx).
 	var kind := AttackFx.kind_for(ev.skill)
+	_hit_sound(ev.skill, kind)
 	var fx := AttackFx.play(_fx, _foe_point(ev.target, 260), kind)
 	await get_tree().create_timer(AttackFx.DURATION[kind] * 0.6).timeout
 	_flash_enemy(ev.target)
@@ -1050,9 +1061,11 @@ func _anim_capture(ev: Dictionary) -> void:
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", Color(1.4, 1.8, 0.6), 0.25)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+	Sfx.play("captura")
 	await t.finished
 	await get_tree().create_timer(0.4).timeout
 	if not ev.ok:
+		Sfx.play("ui_error")
 		_shake(sprite, 18.0)
 		_popup(who, "SE SUELTA", UIStyle.GRAY)
 		_log(Idioma.f("¡%s se suelta! El capturador se queda sin carga.", _fighter_name(who)))
@@ -1080,6 +1093,16 @@ func _anim_foe_down(who: String) -> void:
 	_sprite(who).glow_idle = 0.0
 
 
+## Sonido del golpe: uno por naturaleza (ataque_<naturaleza>, ver SfxDB) y
+## explosión si la habilidad hace daño explosivo.
+func _hit_sound(skill_id: String, kind: String) -> void:
+	for op: Dictionary in SkillDB.get_skill(skill_id).get("ops", []) if skill_id != "" else []:
+		if op.get("kind", "") == "explosivo":
+			Sfx.play("explosion")
+			return
+	Sfx.play("ataque_" + kind)
+
+
 func _anim_enemy_hits(ev: Dictionary) -> void:
 	var e := _battle.fighter(ev.source) if Battle.is_enemy(ev.source) else _battle.enemy()
 	var sprite := _sprite(ev.source)
@@ -1095,6 +1118,7 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 	await get_tree().create_timer(0.12).timeout
 	# Animación del tipo de golpe sobre la ficha de quien lo recibe.
 	var kind := AttackFx.kind_for(ev.skill, e.get("nature", ""))
+	_hit_sound(ev.skill, kind)
 	var card := _card(ev.target)
 	AttackFx.play(self, card.position + card.size * 0.5, kind, 0.3)
 	_shake(self, 16.0 if kind == "mechanical" else 10.0)
@@ -1106,6 +1130,7 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 
 
 func _anim_heal(ev: Dictionary) -> void:
+	Sfx.play("curacion")
 	var item_name: String = ItemDB.get_item(ev.item).get("name", "objeto")
 	var pm: int = ev.get("pm", 0)
 	var gain := (Idioma.f("%d PM", pm)) if pm > 0 and ev.amount <= 0 else (Idioma.f("%d PV", ev.amount))
@@ -1148,6 +1173,7 @@ func _anim_skill(ev: Dictionary) -> void:
 
 
 func _anim_restore(ev: Dictionary) -> void:
+	Sfx.play("curacion")
 	var skill_name := SkillDB.display_name(ev.skill)
 	if not Battle.is_enemy(ev.target):
 		_log(Idioma.f("%s: %s recupera %d PV.", [skill_name, _fighter_name(ev.target), ev.amount]))
@@ -1167,6 +1193,8 @@ func _anim_status(ev: Dictionary) -> void:
 	var who := _fighter_name(ev.target)
 	var debuff: bool = SkillDB.status(ev.status).get("debuff", false)
 	var turns := Idioma.f("%d turno" if ev.turns == 1 else "%d turnos", ev.turns)
+	if ev.applied and not ev.get("immune", false):
+		Sfx.play("estado_malo" if debuff else "estado_bueno")
 	if ev.get("immune", false):
 		_log(Idioma.f("A %s no le afecta: %s.", [who, status_name.to_lower()]))
 	elif ev.applied and debuff:
@@ -1184,6 +1212,7 @@ func _anim_status(ev: Dictionary) -> void:
 
 
 func _anim_tick(ev: Dictionary) -> void:
+	Sfx.play("estado_malo", 0.08, -4.0)
 	var status_name: String = SkillDB.STATUS_NAMES.get(ev.status, ev.status)
 	_log(Idioma.f("%s: %s pierde %d PV.", [status_name, _fighter_name(ev.target), ev.amount]))
 	if not Battle.is_enemy(ev.target):
@@ -1269,6 +1298,7 @@ func _skill_banner(text: String, color: Color) -> void:
 
 func _show_result() -> void:
 	var won := _battle.player_won()
+	Sfx.play("victoria" if won else ("huida" if _battle.retreated else "derrota"), 0.0)
 	_result_text = "VICTORIA" if won else ("RETIRADA" if _battle.retreated else "DERROTA")
 	_result_color = UIStyle.LIME if won else (UIStyle.VIOLET if _battle.retreated else UIStyle.RED)
 	_result_sub = ""

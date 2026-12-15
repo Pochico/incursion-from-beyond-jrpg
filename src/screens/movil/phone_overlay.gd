@@ -174,6 +174,7 @@ func open() -> void:
 	visible = true
 	modulate.a = 0.0
 	_phone.position = _origin + Vector2(0, 60)
+	Sfx.play("movil_abrir", 0.0)
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "modulate:a", 1.0, 0.2)
 	t.tween_property(_phone, "position", _origin, 0.28)
@@ -200,6 +201,7 @@ func _go(screen: String, selected := 0) -> void:
 
 
 func _back() -> void:
+	Sfx.play("ui_atras")
 	match _screen:
 		"home":
 			close()
@@ -213,6 +215,7 @@ func _back() -> void:
 
 
 func _open_app(i: int) -> void:
+	Sfx.play("ui_aceptar")
 	_selected = i
 	var id: String = APPS[i].id
 	if id == "map":
@@ -314,6 +317,7 @@ func _activate_row(i: int) -> void:
 	var rows := _rows()
 	if i >= rows.size():
 		return
+	Sfx.play("ui_aceptar")
 	if _screen == "contacts" or _screen == "messages":
 		_open_chat(rows[i], _screen)
 	elif _screen == "inventory" and ItemDB.is_box(rows[i]):
@@ -460,6 +464,8 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 			await get_tree().create_timer(clampf(0.5 + line.text.length() * 0.02, 0.7, 1.8)).timeout
 			_typing = false
 		GameState.add_message(who, from, line.text)
+		if from == CharacterDB.PROTAGONIST:
+			Sfx.play("movil_enviar", 0.02)   # los que llegan suenan en GameState.add_message
 		_chat_scroll = 0.0
 		_redraw()
 		first = false
@@ -476,6 +482,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
+	var before := [_selected, _reply_sel]
 	if event.is_action_pressed("open_phone"):
 		close()
 	elif event.is_action_pressed("ui_cancel"):
@@ -502,6 +509,7 @@ func _input(event: InputEvent) -> void:
 		var setting := _screen == "settings" and _selected < n and not SETTINGS.has(_rows()[_selected])
 		if setting and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 			Ajustes.cambiar(_rows()[_selected], -1 if event.is_action_pressed("ui_left") else 1)
+			Sfx.play("ui_mover")
 		elif event.is_action_pressed("ui_accept"):
 			_activate_row(_selected)
 		elif event.is_action_pressed("ui_up") and n > 0:
@@ -510,6 +518,8 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_down") and n > 0:
 			_selected = _next_selectable(_selected, 1)
 			_keep_visible()
+	if visible and before != [_selected, _reply_sel]:
+		Sfx.play("ui_mover")
 	_redraw()
 	get_viewport().set_input_as_handled()
 

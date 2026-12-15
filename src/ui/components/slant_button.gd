@@ -95,6 +95,13 @@ func _init() -> void:
 
 func _ready() -> void:
 	focus_entered.connect(_animate_highlight)
+	if not Engine.is_editor_hint():
+		var born := Engine.get_process_frames()
+		# El foco que se pone solo al abrir una pantalla no suena; el del jugador, sí.
+		focus_entered.connect(func() -> void:
+			if Engine.get_process_frames() - born > 2 and is_visible_in_tree():
+				Sfx.play("ui_mover"))
+		pressed.connect(func() -> void: Sfx.play("ui_aceptar"))
 	focus_exited.connect(_animate_highlight)
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_animate_highlight)

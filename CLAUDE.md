@@ -25,8 +25,9 @@ trabajar».
 - Ventana base 1920×1080, `stretch canvas_items` + `aspect expand`: las interfaces se maquetan sobre 1920×1080 con anclajes.
 - **GDScript con tipos** e indentación con tabuladores (`.editorconfig`).
 - Plugin **Dialogue Manager 4.2** en `addons/dialogue_manager/` (autoload `DialogueManager`). No modificar el addon.
-- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `DialogueManager`.
+- Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `Sfx`, `DialogueManager`.
 - **Música** (`Music`, `src/autoload/music.gd`): `assets/music/world/` (de día, una al azar tras otra), `night/` (franja de noche, en bucle) y `combat/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
+- **Efectos de sonido** (`Sfx`, `src/autoload/sfx.gd`): sintetizados al vuelo desde las recetas de `src/data/tablas/sfx_db.gd` (sin archivos), bus `Efectos`. `Sfx.play("id")`; uno por naturaleza de ataque (`ataque_<naturaleza>`). Un archivo `assets/sfx/<id>.ogg|wav|mp3` sustituye al sintetizado.
 - Acciones de entrada propias en `project.godot`: `open_map` (M), `open_phone` (T).
 - El usuario trabaja en **macOS** (atajos con Cmd: ejecutar proyecto Cmd+B, escena actual Cmd+R).
 
@@ -59,7 +60,7 @@ actualízalo allí.
 
 | Carpeta | Contenido | Reglas |
 |---|---|---|
-| `src/autoload/` | `App`, `GameState` (estado; guardado en 4 ranuras `user://partida_<n>.json`, la en uso es `save_slot`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music` | El estado global, solo en `GameState`. Las pruebas guardan en la ranura 99 y la borran. |
+| `src/autoload/` | `App`, `GameState` (estado; guardado en 4 ranuras `user://partida_<n>.json`, la en uso es `save_slot`), `Story` (lo que ven los diálogos), `SceneRouter`, `Music`, `Sfx` (efectos de sonido) | El estado global, solo en `GameState`. Las pruebas guardan en la ranura 99 y la borran. |
 | `src/systems/` | Lógica sin interfaz: `Social`, `Romance`, `Lies`, `Invites`, `Acquaintance`, `StoryBeats`, `Training`, `Pressure`, `RelationEvents`, `Bonds`, `NpcLife` (planes de los demás sin Ren, gente que Ren no conoce, peleas, encuentros al llegar al sitio de un plan; datos en `LifeDB`), `Fidelity` (fiel/normal/infiel y líos), `Battle`, `Capture`, `Bestiary` (lo que se sabe de cada criatura), `Team` (criaturas en el equipo, quién lucha y negativas), `Merchants`, `RiftCall`, `DayCycle` (paso del tiempo), `StoryRules` (selector de conversaciones), `School` (clases de lunes a viernes por la mañana: escena de la profesora y pasa la franja), `Quests` (lo que lista la app Misiones: misiones y planes de hoy; y la Agenda de 7 días), `Idioma` (idioma y traducción de textos dibujados o compuestos), `Ajustes` (opciones: volumen, visualización, velocidad del texto, temblores, vibración, pantalla completa, idioma; las enseñan Opciones del título y el móvil) | Devuelven datos o eventos; la vista los anima. Nada de interfaz aquí. |
 | `src/data/` | `tablas/` (las `*_db.gd`: balance **provisional**, centralizado aquí; `ChapterDB` es la puerta de entrada del guion), `capitulo1/` (pasos, planes, sucesos y mensajes del capítulo 1, que expone `ChapterDB`) y `contenido/` (fichas `personajes/<id>.json`, `mazmorras/*.json`, `mapa3d.json`, `partidas_prueba/*.json`) | Datos, no lógica de juego. Los editores web leen y guardan en estas rutas. |
 | `src/dialogue/` | `.dialogue`: uno por personaje (las clases, en `profesora`) + `general` + `mazmorra` + la historia del capítulo 1 en `capitulo1_*.dialogue` (`vuelta` (días 1–7, la vuelta a clase), `dia1` (día 8), `dias2y3`, `incursiones`, `grieta`, `entreno`, `dia4`, `amistad`, `finde`) | Cada conversación con su regla `# cuando:`. Todo texto que diga un personaje va aquí, no en código. |
@@ -70,7 +71,7 @@ actualízalo allí.
 | `src/tools/` | Herramientas en Godot: `texture_studio`, `editor_relieve`, `editor_mapa` y `editor_mazmorras` (en su rama) | Se abren con F6 o desde el menú de inicio (solo desde el editor). |
 | `tests/` | Pruebas sin ventana (`tests/ejecutar.sh`), paridad del editor y generadores de partidas de prueba | Ver «Cómo probar los cambios». |
 | `tools/` | Scripts externos (Python, Node, git…; `traduccion/`: traducción automática) | Tiene `.gdignore`. No poner escenas aquí. |
-| `assets/` | Por tipo y con nombres en inglés: `characters/`, `enemies/`, `backgrounds/`, `poses/<lugar>/`, `props/`, `items/`, `phone/`, `dungeon/` (puertas y consolas), `models/{enemies,items}/`, `textures/<tema>/`, `music/{world,night,combat}/`, `fonts/`, `map/` | Medidas de texturas en `src/data/tablas/texture_formats.gd`. Nombres de carpeta en inglés; los de los archivos, como están (ids del juego). |
+| `assets/` | Por tipo y con nombres en inglés: `characters/`, `enemies/`, `backgrounds/`, `poses/<lugar>/`, `props/`, `items/`, `phone/`, `dungeon/` (puertas y consolas), `models/{enemies,items}/`, `textures/<tema>/`, `music/{world,night,combat}/`, `sfx/` (opcional: un archivo `<id>` sustituye al efecto sintetizado), `fonts/`, `map/` | Medidas de texturas en `src/data/tablas/texture_formats.gd`. Nombres de carpeta en inglés; los de los archivos, como están (ids del juego). |
 | `docs/` | Diseño, arquitectura, referencias de UI, capturas, portada de Pages | Tiene `.gdignore`. |
 
 ## Documentos de diseño (`docs/diseno/`)
@@ -239,6 +240,6 @@ secretas, compañeros con comentarios), dos momentos con cada personaje (uno lig
 más hondo después, `after_plan`, en `capitulo1_amistad.dialogue`),
 editores de mazmorras, relieve, mapa y Estudio de texturas.
 
-Pendiente: el resto del capítulo 1, por fases en `docs/diseno/capitulo_1_hoja_de_ruta.md`; efectos de sonido (bus `Efectos` ya creado) y controles en Opciones, asimilación y naturalezas
+Pendiente: el resto del capítulo 1, por fases en `docs/diseno/capitulo_1_hoja_de_ruta.md`; controles en Opciones, asimilación y naturalezas
 completas, equipo con efecto en combate, fondos y mapas definitivos. El detalle
 está en el README («Pendiente»).

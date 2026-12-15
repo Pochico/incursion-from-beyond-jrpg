@@ -45,6 +45,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 50
 	grab_focus.call_deferred()
+	Sfx.play("subir_nivel", 0.0)
 	_ready_at = Time.get_ticks_msec() + int(MIN_TIME * 1000)
 	create_tween().tween_method(func(v: float) -> void:
 		_t = v
