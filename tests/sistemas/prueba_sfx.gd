@@ -15,17 +15,21 @@ func prueba_todas_las_recetas_dan_sonido() -> void:
 		ok(peak > 1500, "%s se oye (pico %d)" % [id, peak])
 
 
-func prueba_un_sonido_por_naturaleza_y_distintos() -> void:
-	var seen := {}
-	for kind: String in AttackFx.KINDS:
-		var id := "ataque_" + kind
-		ok(SfxDB.has(id), "hay sonido para %s" % kind)
-		ok(Sfx.stream_of(id) != null, "%s tiene sonido" % id)
-		var wav := Sfx.synth(SfxDB.SOUNDS[id])
-		ok(not seen.has(wav.data), "%s sintetizado no suena igual que otro" % id)
-		seen[wav.data] = true
-	for id in ["explosion", "curacion", "combate_inicio", "puerta_abrir", "movil_mensaje", "subir_nivel"]:
-		ok(SfxDB.has(id), "hay sonido «%s»" % id)
+func prueba_cada_golpe_suena_segun_lo_que_es() -> void:
+	for id: String in SfxDB.HITS:
+		ok(Sfx.stream_of(id) != null, "hay sonido para «%s»" % id)
+	igual(SfxDB.hit_for("arma_disparo", "", ""), "disparo", "la pistola suena a disparo")
+	igual(SfxDB.hit_for("esc_obus", "", "mechanical"), "explosion", "el obús es explosivo")
+	igual(SfxDB.hit_for("esc_tiro_certero", "", "mechanical"), "disparo", "un tiro, a disparo")
+	igual(SfxDB.hit_for("esc_rayo_ocular", "", "mechanical"), "laser", "el rayo del ojo, a láser")
+	igual(SfxDB.hit_for("", "Zarpazo", "biological"), "corte", "un zarpazo corta")
+	igual(SfxDB.hit_for("", "Cañón rotativo", "mechanical"), "canonazo", "un cañón retumba")
+	igual(SfxDB.hit_for("", "Mordisco", "biological"), "mordisco", "un mordisco cruje")
+	igual(SfxDB.hit_for("", "Puñetazo", ""), "golpe", "un puñetazo es un golpe")
+	igual(SfxDB.hit_for("psi_disonancia", "", "psychic"), "mental", "lo psíquico sin palabra clave, por naturaleza")
+	igual(SfxDB.hit_for("", "Algo raro", "mystic"), "arcano", "y lo místico, a campanas")
+	for id in ["movil_abrir", "movil_mensaje", "movil_enviar", "movil_mover", "movil_aceptar", "movil_atras"]:
+		ok(Sfx.stream_of(id) != null, "el móvil tiene «%s»" % id)
 
 
 func prueba_play_y_hueco_entre_repeticiones() -> void:
@@ -37,7 +41,7 @@ func prueba_play_y_hueco_entre_repeticiones() -> void:
 
 
 func prueba_archivos_con_variantes() -> void:
-	var golpe := Sfx.file_of("ataque_fisico")
+	var golpe := Sfx.file_of("golpe")
 	ok(golpe is AudioStreamRandomizer, "el golpe físico tiene variantes que se alternan")
 	if golpe is AudioStreamRandomizer:
 		ok((golpe as AudioStreamRandomizer).streams_count >= 2, "al menos dos")

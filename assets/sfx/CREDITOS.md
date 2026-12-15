@@ -1,15 +1,19 @@
 # Efectos de sonido
 
-Los `.ogg` de esta carpeta salen de packs de **Kenney** (www.kenney.nl), con
-licencia **CC0** (dominio público: se pueden usar en proyectos comerciales sin
-pedir permiso; citar a Kenney es opcional):
+Los `.ogg` de esta carpeta los genera `tools/sonido/disenar_sfx.py` (una función
+por sonido; para cambiar uno, se toca su función y se vuelve a ejecutar):
 
-- Impact Sounds — golpes, metal, campana, pasos, placa, roca.
-- Interface Sounds — mover, aceptar, atrás, error, abrir el móvil.
-- RPG Audio — tela (fallo), cerrojo, palanca, cuero (objeto), crujido.
-- Sci-Fi Sounds — explosiones, puertas, slime, campo de fuerza, motor, ordenador.
-- Digital Audio — zap, salto de fase, power-up, phaser.
+- **Diseñados por capas** (numpy/scipy, sin muestras de nadie): golpes, golpes
+  de metal, cortes, mordiscos, disparos, cañonazos, explosiones, descargas,
+  ataques digitales, psíquicos y místicos, todo el móvil (cristal y destellos)
+  y la terminal de guardado.
+- **Con sonidos de Kenney** (www.kenney.nl, licencia **CC0**: dominio público,
+  uso comercial sin permiso; citarle es opcional), recortados y mezclados:
+  láser y ácido (llevan además capas propias), interfaz, curación, estados,
+  fallo, guardia, escáner, captura, pasos, puertas, palanca, ascensor, objeto
+  y pared secreta. Packs: Impact Sounds, Interface Sounds, RPG Audio, Sci-Fi
+  Sounds y Digital Audio.
 
-Se recortaron, mezclaron por capas, igualaron de volumen y pasaron a OGG mono.
 El nombre es el id de `SfxDB` (`<id>.ogg`, variantes `<id>_2.ogg`…). Los ids
-sin archivo (fanfarrias, mensajes del móvil, pulso, guardar…) se sintetizan.
+sin archivo (fanfarrias de victoria, derrota y subida de nivel, inicio del
+combate, pulso, huida) se sintetizan en el juego.

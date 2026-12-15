@@ -5,11 +5,11 @@ extends Node
 ## receta de `SfxDB` (ondas simples, estilo retro). Se preparan todos en un hilo
 ## al arrancar y se quedan en memoria, para que el primer golpe no espere.
 ##
-##   Sfx.play("ataque_digital")         suena con una pizca de variación de tono
+##   Sfx.play("disparo")                suena con una pizca de variación de tono
 ##   Sfx.play("paso", 0.1, -6.0)        más variación y más bajo
 ##
-## Todo va por el bus «Efectos» (su volumen, en Opciones). Los archivos de ahora
-## salen de packs CC0 de Kenney (ver assets/sfx/CREDITOS.md).
+## Todo va por el bus «Efectos» (su volumen, en Opciones). Los archivos los
+## genera tools/sonido/disenar_sfx.py (ver assets/sfx/CREDITOS.md).
 
 const RATE := 22050
 const DIR := "res://assets/sfx/"

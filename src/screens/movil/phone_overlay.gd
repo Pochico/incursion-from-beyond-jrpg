@@ -201,7 +201,7 @@ func _go(screen: String, selected := 0) -> void:
 
 
 func _back() -> void:
-	Sfx.play("ui_atras")
+	Sfx.play("movil_atras")
 	match _screen:
 		"home":
 			close()
@@ -215,7 +215,7 @@ func _back() -> void:
 
 
 func _open_app(i: int) -> void:
-	Sfx.play("ui_aceptar")
+	Sfx.play("movil_aceptar")
 	_selected = i
 	var id: String = APPS[i].id
 	if id == "map":
@@ -317,7 +317,7 @@ func _activate_row(i: int) -> void:
 	var rows := _rows()
 	if i >= rows.size():
 		return
-	Sfx.play("ui_aceptar")
+	Sfx.play("movil_aceptar")
 	if _screen == "contacts" or _screen == "messages":
 		_open_chat(rows[i], _screen)
 	elif _screen == "inventory" and ItemDB.is_box(rows[i]):
@@ -509,7 +509,7 @@ func _input(event: InputEvent) -> void:
 		var setting := _screen == "settings" and _selected < n and not SETTINGS.has(_rows()[_selected])
 		if setting and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
 			Ajustes.cambiar(_rows()[_selected], -1 if event.is_action_pressed("ui_left") else 1)
-			Sfx.play("ui_mover")
+			Sfx.play("movil_mover")
 		elif event.is_action_pressed("ui_accept"):
 			_activate_row(_selected)
 		elif event.is_action_pressed("ui_up") and n > 0:
@@ -519,7 +519,7 @@ func _input(event: InputEvent) -> void:
 			_selected = _next_selectable(_selected, 1)
 			_keep_visible()
 	if visible and before != [_selected, _reply_sel]:
-		Sfx.play("ui_mover")
+		Sfx.play("movil_mover")
 	_redraw()
 	get_viewport().set_input_as_handled()
 

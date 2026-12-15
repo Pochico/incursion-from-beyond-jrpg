@@ -1037,7 +1037,7 @@ func _anim_player_hits(ev: Dictionary) -> void:
 		_log(Idioma.f("%s usa %s. %s recibe %d de daño.", [_fighter_name(ev.source), ev.move, e.name, ev.amount]))
 	# Animación del tipo de golpe sobre el rival (ver AttackFx).
 	var kind := AttackFx.kind_for(ev.skill)
-	_hit_sound(ev.skill, kind)
+	_hit_sound(ev)
 	var fx := AttackFx.play(_fx, _foe_point(ev.target, 260), kind)
 	await get_tree().create_timer(AttackFx.DURATION[kind] * 0.6).timeout
 	_flash_enemy(ev.target)
@@ -1093,14 +1093,10 @@ func _anim_foe_down(who: String) -> void:
 	_sprite(who).glow_idle = 0.0
 
 
-## Sonido del golpe: uno por naturaleza (ataque_<naturaleza>, ver SfxDB) y
-## explosión si la habilidad hace daño explosivo.
-func _hit_sound(skill_id: String, kind: String) -> void:
-	for op: Dictionary in SkillDB.get_skill(skill_id).get("ops", []) if skill_id != "" else []:
-		if op.get("kind", "") == "explosivo":
-			Sfx.play("explosion")
-			return
-	Sfx.play("ataque_" + kind)
+## Sonido del golpe según lo que es: disparo, zarpazo, puñetazo… (SfxDB.hit_for).
+func _hit_sound(ev: Dictionary) -> void:
+	var nature: String = _battle.fighters.get(ev.get("source", ""), {}).get("nature", "")
+	Sfx.play(SfxDB.hit_for(ev.get("skill", ""), ev.get("move", ""), nature))
 
 
 func _anim_enemy_hits(ev: Dictionary) -> void:
@@ -1118,7 +1114,7 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 	await get_tree().create_timer(0.12).timeout
 	# Animación del tipo de golpe sobre la ficha de quien lo recibe.
 	var kind := AttackFx.kind_for(ev.skill, e.get("nature", ""))
-	_hit_sound(ev.skill, kind)
+	_hit_sound(ev)
 	var card := _card(ev.target)
 	AttackFx.play(self, card.position + card.size * 0.5, kind, 0.3)
 	_shake(self, 16.0 if kind == "mechanical" else 10.0)

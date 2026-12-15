@@ -12,8 +12,9 @@ class_name SfxDB
 ##   arp  [[segundo, multiplicador], ...]: saltos de tono (arpegios)
 ##   lp   filtro paso bajo (0–1; 1 = sin filtrar), para quitar aspereza
 ##   dec  forma de la caída (1 = recta, 2 = rápida al principio; por defecto 2)
-## Si existe `res://assets/sfx/<id>.ogg|.wav|.mp3`, suena ese archivo en su lugar:
-## así se puede cambiar cualquiera por uno de una librería sin tocar código.
+## Si existe `res://assets/sfx/<id>.ogg|.wav|.mp3`, suena ese archivo en su lugar
+## (casi todos lo tienen: los diseña tools/sonido/disenar_sfx.py). Lo de aquí
+## queda para los que no tienen archivo (fanfarrias, inicio del combate…).
 
 const SOUNDS := {
 	# ── Interfaz ────────────────────────────────────────────────────────────────
@@ -49,38 +50,6 @@ const SOUNDS := {
 		{"w": "sq", "f": [110, 110], "d": 0.5, "v": 0.22, "lp": 0.5, "arp": [[0.12, 1.5], [0.24, 2.0]]},
 		{"w": "saw", "f": [220, 880], "d": 0.35, "at": 0.05, "v": 0.18, "lp": 0.5},
 		{"w": "sq", "f": [440, 440], "d": 0.35, "at": 0.36, "v": 0.18, "duty": 0.3, "lp": 0.5, "vib": [12, 0.02]},
-	],
-	"ataque_fisico": [   # puñetazo: chasquido seco + golpe grave
-		{"w": "noi", "f": [6000, 800], "d": 0.12, "v": 0.5, "lp": 0.55},
-		{"w": "sin", "f": [180, 50], "d": 0.16, "v": 0.6},
-	],
-	"ataque_mechanical": [   # metal: impacto y resonancia de chapa
-		{"w": "noi", "f": [8000, 2500], "d": 0.08, "v": 0.4, "lp": 0.7},
-		{"w": "sq", "f": [320, 300], "d": 0.3, "v": 0.2, "duty": 0.15, "lp": 0.6, "vib": [38, 0.03]},
-		{"w": "sq", "f": [523, 515], "d": 0.25, "at": 0.02, "v": 0.12, "duty": 0.1, "lp": 0.7},
-		{"w": "sin", "f": [140, 60], "d": 0.15, "v": 0.4},
-	],
-	"ataque_digital": [  # chirridos de bits: arpegio rápido y glitch
-		{"w": "sq", "f": [880, 880], "d": 0.26, "v": 0.22, "duty": 0.5, "lp": 0.7,
-				"arp": [[0.03, 2.0], [0.06, 0.75], [0.09, 3.0], [0.12, 1.25], [0.15, 4.0], [0.18, 0.5]]},
-		{"w": "noi", "f": [12000, 12000], "d": 0.2, "at": 0.04, "v": 0.08, "lp": 0.9},
-		{"w": "sq", "f": [2400, 300], "d": 0.12, "at": 0.14, "v": 0.14, "duty": 0.125},
-	],
-	"ataque_psychic": [  # onda que vibra y se aleja
-		{"w": "sin", "f": [300, 900], "d": 0.45, "a": 0.08, "v": 0.32, "vib": [9, 0.12]},
-		{"w": "tri", "f": [604, 1806], "d": 0.45, "a": 0.1, "v": 0.18, "vib": [7, 0.15]},
-		{"w": "sin", "f": [1200, 400], "d": 0.3, "at": 0.15, "a": 0.05, "v": 0.12, "vib": [14, 0.08]},
-	],
-	"ataque_biological": [   # algo húmedo: chapoteo grave y siseo
-		{"w": "noi", "f": [1800, 400], "d": 0.25, "v": 0.38, "lp": 0.3, "vib": [18, 0.5]},
-		{"w": "sin", "f": [220, 70], "d": 0.22, "v": 0.45, "vib": [22, 0.2]},
-		{"w": "noi", "f": [7000, 5000], "d": 0.18, "at": 0.06, "v": 0.08, "lp": 0.8},
-	],
-	"ataque_mystic": [   # campanas y brillo
-		{"w": "sin", "f": [1046, 1046], "d": 0.6, "v": 0.22, "dec": 1.4},
-		{"w": "sin", "f": [1568, 1568], "d": 0.55, "at": 0.06, "v": 0.18, "dec": 1.4},
-		{"w": "sin", "f": [2093, 2093], "d": 0.5, "at": 0.12, "v": 0.15, "dec": 1.4, "vib": [6, 0.01]},
-		{"w": "noi", "f": [3000, 200], "d": 0.15, "v": 0.2, "lp": 0.35},
 	],
 	"explosion": [
 		{"w": "noi", "f": [2200, 120], "d": 0.75, "a": 0.005, "v": 0.6, "lp": 0.45, "dec": 1.6},
@@ -187,6 +156,54 @@ const LEVEL := {
 	"explosion": 0.95, "combate_inicio": 0.85,
 }
 const DEFAULT_LEVEL := 0.75
+
+
+## Sonido de cada golpe en combate, por lo que es (no por la naturaleza): los
+## archivos los diseña tools/sonido/disenar_sfx.py.
+const HITS := ["golpe", "golpe_metal", "corte", "mordisco", "disparo", "canonazo", "explosion",
+		"laser", "descarga", "glitch", "mental", "arcano", "acido"]
+
+## Habilidades cuyo nombre no basta para saber cómo suenan.
+const SKILL_HITS := {
+	"arma_tuberia": "golpe_metal", "mec_impacto_cinetico": "golpe_metal", "esc_embestida": "golpe_metal",
+	"esc_pisoton": "golpe_metal", "esc_rafaga_garras": "corte", "esc_rayo_ocular": "laser",
+	"esc_pulso_emp": "descarga", "bio_secrecion_caustica": "acido", "mec_proyeccion_fragmentos": "disparo",
+}
+
+## Palabras del nombre del ataque → sonido (la primera que aparezca, en este orden).
+const HIT_WORDS := [
+	["disparo", "disparo"], ["tiro", "disparo"], ["ráfaga", "disparo"], ["flecha", "disparo"],
+	["metralla", "disparo"], ["cañón", "canonazo"], ["cañonazo", "canonazo"], ["obús", "canonazo"],
+	["bombardeo", "canonazo"], ["rayo", "laser"], ["láser", "laser"], ["emp", "descarga"],
+	["descarga", "descarga"], ["eléctric", "descarga"], ["garra", "corte"], ["zarpa", "corte"],
+	["tijeret", "corte"], ["pinza", "corte"], ["cuchill", "corte"], ["tajo", "corte"],
+	["mordisco", "mordisco"], ["dentellada", "mordisco"], ["tubería", "golpe_metal"],
+	["patada", "golpe"], ["puñetazo", "golpe"], ["golpe", "golpe"], ["tortazo", "golpe"],
+	["codazo", "golpe"], ["rodillazo", "golpe"], ["coz", "golpe"], ["embestida", "golpe"],
+	["tablazo", "golpe"], ["batazo", "golpe"], ["secreción", "acido"], ["tóxic", "acido"],
+	["ácido", "acido"], ["veneno", "acido"], ["datos", "glitch"], ["corrup", "glitch"],
+]
+
+## Si el nombre no dice nada, la naturaleza de quien ataca.
+const NATURE_HITS := {"fisico": "golpe", "biological": "golpe", "mechanical": "golpe_metal",
+		"digital": "glitch", "psychic": "mental", "mystic": "arcano"}
+
+
+## El sonido de un golpe: por la habilidad (`skill_id`), el nombre del ataque
+## (`move`, el básico de cada uno) o, si nada lo dice, la naturaleza.
+static func hit_for(skill_id: String, move: String, nature: String) -> String:
+	if SKILL_HITS.has(skill_id):
+		return SKILL_HITS[skill_id]
+	var name := move.to_lower()
+	if skill_id != "":
+		name = String(SkillDB.get_skill(skill_id).get("name", "")).to_lower()
+		for op: Dictionary in SkillDB.get_skill(skill_id).get("ops", []):
+			if op.get("kind", "") == "explosivo":
+				return "explosion"
+	for pair: Array in HIT_WORDS:
+		if name.contains(pair[0]):
+			return pair[1]
+	return NATURE_HITS.get(nature, "golpe")
 
 
 static func level_of(id: String) -> float:
