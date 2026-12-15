@@ -1,15 +1,15 @@
 extends Node
-## Efectos de sonido (autoload `Sfx`). Sin archivos: cada sonido se sintetiza a
-## partir de su receta de `SfxDB` (ondas simples, estilo retro) la primera vez que
-## hace falta y se queda en memoria. Al arrancar se van preparando todos en un
-## hilo aparte, para que el primer golpe no tenga que esperar.
+## Efectos de sonido (autoload `Sfx`). Cada id suena con su archivo de
+## `assets/sfx/<id>.ogg` (o .wav/.mp3; con variantes `<id>_2`, `<id>_3`… que se
+## alternan al azar) y, si no tiene, con un sonido sintetizado a partir de su
+## receta de `SfxDB` (ondas simples, estilo retro). Se preparan todos en un hilo
+## al arrancar y se quedan en memoria, para que el primer golpe no espere.
 ##
 ##   Sfx.play("ataque_digital")         suena con una pizca de variación de tono
 ##   Sfx.play("paso", 0.1, -6.0)        más variación y más bajo
 ##
-## Para cambiar uno por un sonido de verdad, deja `assets/sfx/<id>.ogg` (o .wav
-## o .mp3): suena ese archivo en lugar del sintetizado. Todo va por el bus
-## «Efectos» (su volumen, en Opciones).
+## Todo va por el bus «Efectos» (su volumen, en Opciones). Los archivos de ahora
+## salen de packs CC0 de Kenney (ver assets/sfx/CREDITOS.md).
 
 const RATE := 22050
 const DIR := "res://assets/sfx/"
@@ -33,6 +33,12 @@ func _ready() -> void:
 		p.bus = Ajustes.BUS_EFECTOS
 		add_child(p)
 		_players.append(p)
+	# Los archivos, aquí (cargar recursos desde otro hilo deja objetos sueltos al
+	# salir); en el hilo, solo la síntesis de los que no tienen archivo.
+	for id: String in SfxDB.ids():
+		var file := file_of(id)
+		if file != null:
+			_cache[id] = file
 	_task = WorkerThreadPool.add_task(_prepare_all, false, "Sfx: preparar sonidos")
 
 
@@ -41,6 +47,10 @@ func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	for p in _players:
+		p.stop()
+		p.stream = null
+	_cache.clear()
 
 
 ## Hace sonar un efecto. `pitch_var`: variación al azar del tono (0.05 = ±5 %),
@@ -69,9 +79,7 @@ func stream_of(id: String) -> AudioStream:
 	_mutex.unlock()
 	if s != null:
 		return s
-	s = _file_of(id)
-	if s == null and SfxDB.has(id):
-		s = synth(SfxDB.SOUNDS[id], SfxDB.level_of(id))
+	s = _build(id)
 	if s != null:
 		_mutex.lock()
 		_cache[id] = s
@@ -79,12 +87,38 @@ func stream_of(id: String) -> AudioStream:
 	return s
 
 
-func _file_of(id: String) -> AudioStream:
-	for ext in ["ogg", "wav", "mp3"]:
-		var path := "%s%s.%s" % [DIR, id, ext]
-		if ResourceLoader.exists(path):
-			return load(path)
-	return null
+## El archivo de assets/sfx si lo hay (con sus variantes) o, si no, el sintetizado.
+static func _build(id: String) -> AudioStream:
+	var s := file_of(id)
+	if s == null and SfxDB.has(id):
+		s = synth(SfxDB.SOUNDS[id], SfxDB.level_of(id))
+	return s
+
+
+## `assets/sfx/<id>.ogg` (o .wav/.mp3) y sus variantes `<id>_2`, `<id>_3`…: con
+## varias, cada vez suena una al azar (sin repetir la anterior).
+static func file_of(id: String) -> AudioStream:
+	var found: Array[AudioStream] = []
+	for n in range(1, 10):
+		var name := id if n == 1 else "%s_%d" % [id, n]
+		var stream: AudioStream = null
+		for ext in ["ogg", "wav", "mp3"]:
+			var path := "%s%s.%s" % [DIR, name, ext]
+			if ResourceLoader.exists(path):
+				stream = load(path)
+				break
+		if stream == null:
+			break
+		found.append(stream)
+	if found.size() <= 1:
+		return found[0] if found.size() == 1 else null
+	var r := AudioStreamRandomizer.new()
+	r.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	r.random_pitch = 1.0
+	r.random_volume_offset_db = 0.0
+	for stream in found:
+		r.add_stream(-1, stream)
+	return r
 
 
 func _prepare_all() -> void:

@@ -27,7 +27,7 @@ trabajar».
 - Plugin **Dialogue Manager 4.2** en `addons/dialogue_manager/` (autoload `DialogueManager`). No modificar el addon.
 - Autoloads: `App`, `GameState`, `Story`, `SceneRouter`, `Music`, `Sfx`, `DialogueManager`.
 - **Música** (`Music`, `src/autoload/music.gd`): `assets/music/world/` (de día, una al azar tras otra), `night/` (franja de noche, en bucle) y `combat/` (mientras se ve un `CombatView`, que se mete en el grupo `Music.COMBAT_GROUP`; una al azar en bucle). Fundido al cambiar. Para añadir canciones basta con dejarlas en su carpeta.
-- **Efectos de sonido** (`Sfx`, `src/autoload/sfx.gd`): sintetizados al vuelo desde las recetas de `src/data/tablas/sfx_db.gd` (sin archivos), bus `Efectos`. `Sfx.play("id")`; uno por naturaleza de ataque (`ataque_<naturaleza>`). Un archivo `assets/sfx/<id>.ogg|wav|mp3` sustituye al sintetizado.
+- **Efectos de sonido** (`Sfx`, `src/autoload/sfx.gd`): `Sfx.play("id")`, bus `Efectos`; uno por naturaleza de ataque (`ataque_<naturaleza>`). Suena `assets/sfx/<id>.ogg` (variantes `<id>_2`… al azar; ahora, packs **CC0 de Kenney**, ver `assets/sfx/CREDITOS.md`) y, si no hay, la receta sintetizada de `src/data/tablas/sfx_db.gd`. Solo sonidos con licencia libre (CC0 o similar), con su procedencia en `CREDITOS.md`.
 - Acciones de entrada propias en `project.godot`: `open_map` (M), `open_phone` (T).
 - El usuario trabaja en **macOS** (atajos con Cmd: ejecutar proyecto Cmd+B, escena actual Cmd+R).
 
@@ -71,7 +71,7 @@ actualízalo allí.
 | `src/tools/` | Herramientas en Godot: `texture_studio`, `editor_relieve`, `editor_mapa` y `editor_mazmorras` (en su rama) | Se abren con F6 o desde el menú de inicio (solo desde el editor). |
 | `tests/` | Pruebas sin ventana (`tests/ejecutar.sh`), paridad del editor y generadores de partidas de prueba | Ver «Cómo probar los cambios». |
 | `tools/` | Scripts externos (Python, Node, git…; `traduccion/`: traducción automática) | Tiene `.gdignore`. No poner escenas aquí. |
-| `assets/` | Por tipo y con nombres en inglés: `characters/`, `enemies/`, `backgrounds/`, `poses/<lugar>/`, `props/`, `items/`, `phone/`, `dungeon/` (puertas y consolas), `models/{enemies,items}/`, `textures/<tema>/`, `music/{world,night,combat}/`, `sfx/` (opcional: un archivo `<id>` sustituye al efecto sintetizado), `fonts/`, `map/` | Medidas de texturas en `src/data/tablas/texture_formats.gd`. Nombres de carpeta en inglés; los de los archivos, como están (ids del juego). |
+| `assets/` | Por tipo y con nombres en inglés: `characters/`, `enemies/`, `backgrounds/`, `poses/<lugar>/`, `props/`, `items/`, `phone/`, `dungeon/` (puertas y consolas), `models/{enemies,items}/`, `textures/<tema>/`, `music/{world,night,combat}/`, `sfx/` (efectos `<id>.ogg` y variantes `<id>_2`…; sin archivo, se sintetiza), `fonts/`, `map/` | Medidas de texturas en `src/data/tablas/texture_formats.gd`. Nombres de carpeta en inglés; los de los archivos, como están (ids del juego). |
 | `docs/` | Diseño, arquitectura, referencias de UI, capturas, portada de Pages | Tiene `.gdignore`. |
 
 ## Documentos de diseño (`docs/diseno/`)
