@@ -639,3 +639,39 @@ else
 	% Emi: Ay. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué dolor.
 	% Emi: Pobre {{Story.tejos_from_name()}}. Eso ha sido un fail en directo.
 => END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Emi ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ emi_ve_tejos
+if Story.jealousy_kind("emi") == "inseguro"
+	if Story.jealousy_level("emi") == "aviso"
+		%
+			Emi se baja la capucha hasta los ojos.
+			Emi: Ah. Vale. No pasa nada. Yo me pongo aquí con el móvil.
+	else
+		%
+			Emi: Me voy, ¿vale? Ya me voy. Pasadlo bien.
+elif Story.jealousy_level("emi") == "aviso"
+	if Story.flirt_by_partner("emi")
+		%
+			Emi: (A voces.) ¡Eh, gente! Mi pareja, {{Story.flirt_from_name("emi")}}, ligando con {{Story.flirt_target_name("emi")}}. Esto es contenido.
+	else
+		%
+			Emi: (A voces.) ¡Eh, gente! ¿Habéis visto? {{Story.flirt_from_name("emi")}} está ligando con {{Story.flirt_target_name("emi")}}. Delante de mí. Que es mi pareja.
+else
+	if Story.flirt_by_partner("emi")
+		%
+			Emi saca el móvil y graba a {{Story.flirt_from_name("emi")}}.
+			Emi: Mirad, mirad. Mi pareja. Muy bonito todo. Venga va.
+	else
+		%
+			Emi saca el móvil y empieza a grabar.
+			Emi: Saludad al chat. Esto es lo que pasa cuando te das la vuelta un segundo.
+		if Story.flirt_follows("emi")
+			% Emi: Tú también sales, {{Story.flirt_target_name("emi")}}. Sonríe.
+if Story.flirt_broke_up("emi")
+	% Emi: Y ya de paso: lo dejamos. En directo. GG.
+=> END

@@ -258,6 +258,18 @@ func prueba_las_escenas_se_dicen() -> void:
 				Jealousy.seen["akane"] = {"target": "emi", "level": level, "follows": true, "partner_is_ren": false,
 					"broke_up": level == "descarado", "kind": k, "from": "rika", "partner_is_flirter": by_partner}
 				ok(await _recorrer("generico_ve_tejos", 0) > 0, "generico_ve_tejos (%s, %s) se dice" % [k, level])
+	# Cada uno con los suyos (todos sus caracteres de celos, nivel, quién liga y si le siguen el rollo).
+	for w in GENTE:
+		ok(Story.has_cue(w + "_ve_tejos"), "%s tiene sus celos cuando liga otra persona" % w)
+		for k in JealousyDB.KINDS:
+			for level in ["aviso", "descarado"]:
+				for by_partner in [true, false]:
+					for follows in [true, false]:
+						Jealousy.current = w
+						Jealousy.seen[w] = {"target": "emi" if w != "emi" else "akane", "level": level, "follows": follows,
+							"partner_is_ren": false, "broke_up": follows and level == "descarado", "kind": k,
+							"from": "rika" if w != "rika" else "kenji", "partner_is_flirter": by_partner}
+						ok(await _recorrer(w + "_ve_tejos", 0) > 0, "%s_ve_tejos (%s, %s) se dice" % [w, k, level])
 	for sees in [["rika", "yuna"], ["yuna", "kaito"]]:
 		GameState.partners = {"ren": "yuna", "yuna": "ren"}
 		Flirting.last = {"from": sees[0], "to": sees[1], "tone": "sutil", "couple": false, "follows": true}

@@ -1365,3 +1365,48 @@ else
 	% Rika: Uy. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué cara.
 	% Rika: Pobre {{Story.tejos_from_name()}}. Cielo, eso ha dolido.
 => END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Rika ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ rika_ve_tejos
+if Story.jealousy_kind("rika") == "inseguro"
+	if Story.jealousy_level("rika") == "aviso"
+		%
+			Rika: (Se ríe muy alto.) ¡Ay, qué graciosos! Seguid, seguid, que yo no molesto.
+			Rika se queda un poco apartada, mirando el móvil sin mirarlo.
+	else
+		%
+			Rika: Vale. Ya está. Me voy a casa, que me duele la cabeza.
+elif Story.jealousy_kind("rika") == "territorial"
+	if Story.jealousy_level("rika") == "aviso"
+		%
+			Rika se planta delante con los brazos cruzados.
+			Rika: Hola, cielo. ¿De qué habláis? Que yo también quiero reírme.
+	else
+		%
+			Rika: {{Story.flirt_from_name("rika")}}, vete a la mierda. Con cariño, pero vete.
+elif Story.jealousy_level("rika") == "aviso"
+	if Story.flirt_by_partner("rika")
+		%
+			Rika se mete entre {{Story.flirt_from_name("rika")}} y {{Story.flirt_target_name("rika")}}. Le coloca bien la ropa a {{Story.flirt_from_name("rika")}}. Mucho rato.
+			Rika: Es que lo lleva siempre mal. Yo se lo arreglo. Porque es {{Story.g(Story.flirt_from("rika"), "mía", "mío")}}.
+	else
+		%
+			Rika se cuelga del cuello de {{Story.flirt_target_name("rika")}} y le da un beso enorme. Mirando a {{Story.flirt_from_name("rika")}}.
+			Rika: Ya está. Seguid, cielo.
+else
+	if Story.flirt_by_partner("rika")
+		%
+			Rika: Vale. Si tú ligas, yo también.
+			Rika: (Al primero que pasa.) ¡Hola! Me encanta tu chaqueta. ¿Me la dejas?
+	else
+		%
+			Rika: {{Story.flirt_from_name("rika")}}, cielo, búscate a otra persona, que esta está cogida.
+		if Story.flirt_follows("rika")
+			% Rika: Y tú, {{Story.flirt_target_name("rika")}}, hoy ni me mires.
+if Story.flirt_broke_up("rika")
+	% Rika: Bueno, ni hoy ni nunca. Lo dejamos, cielo.
+=> END

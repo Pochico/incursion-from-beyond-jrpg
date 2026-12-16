@@ -276,8 +276,8 @@ se los pone su pareja. Sin interfaz; valores provisionales en `src/data/tablas/h
   (`Social.present()` siempre incluye a Ren). `seen[w].from` → `Story.flirt_from`,
   `flirt_from_name`, `flirt_by_partner`.
 - Escenas en el mundo: `WorldFlirts` (`mundo_tejos.gd`): `flirt_in_front_cue`,
-  `play_jealousy(watchers, from)` (`<id>_ve_ligar` si liga Ren; `<id>_ve_tejos` o
-  `generico_ve_tejos` si no), con la vista abierta (`keep_open`) y
+  `play_jealousy(watchers, from)` (`<id>_ve_ligar` si liga Ren; `<id>_ve_tejos`, que
+  tienen los 7, o `generico_ve_tejos` si no), con la vista abierta (`keep_open`) y
   `ConversationView.close()` al final.
 - Prueba: `tests/sistemas/prueba_desamor.gd` (celos, chivatazo, Akane descarada y
   todas las escenas con cada carácter y nivel).

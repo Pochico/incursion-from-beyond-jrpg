@@ -1183,3 +1183,40 @@ else
 		Shiori: {{Story.tejos_to_name()}} le ha dicho que no a {{Story.tejos_from_name()}}.
 		Shiori: Ha sido incómodo. Lo he apuntado igual.
 => END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Shiori ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ shiori_ve_tejos
+if Story.jealousy_kind("shiori") == "controlador"
+	if Story.jealousy_level("shiori") == "aviso"
+		%
+			Shiori: {{Story.flirt_from_name("shiori")}}. {{Story.flirt_target_name("shiori")}}. Teníamos que irnos. Son las cinco menos diez.
+	else
+		%
+			Shiori: Nos vamos. Ahora. Y no me hagas repetirlo. No repito las cosas.
+elif Story.jealousy_level("shiori") == "aviso"
+	if Story.flirt_by_partner("shiori")
+		%
+			Shiori: {{Story.flirt_from_name("shiori")}}. Te estoy viendo.
+			Shiori no dice nada más. Sigue mirando.
+	else
+		%
+			Shiori os mira. Saca la libreta. Apunta algo.
+			Shiori: Continuad. No quería interrumpir.
+else
+	if Story.flirt_by_partner("shiori")
+		%
+			Shiori: Esto lo hablamos luego, {{Story.flirt_from_name("shiori")}}. O no lo hablamos.
+			Shiori se aparta y no vuelve a mirar en toda la tarde.
+	else
+		%
+			Shiori: He visto suficiente.
+			Shiori cierra la libreta y se va. No corre. No se gira.
+		if Story.flirt_follows("shiori")
+			% Shiori: (Sin volverse.) {{Story.flirt_target_name("shiori")}}, no me llames esta noche.
+if Story.flirt_broke_up("shiori")
+	% Shiori: Ni esta noche ni ninguna. Lo dejamos.
+=> END

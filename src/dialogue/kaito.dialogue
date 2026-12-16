@@ -614,3 +614,39 @@ else
 		Kaito: Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}} ha sido incómodo.
 		Kaito: Para todos.
 => END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Kaito ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ kaito_ve_tejos
+if Story.jealousy_kind("kaito") == "frio"
+	if Story.jealousy_level("kaito") == "aviso"
+		%
+			Kaito mira un segundo y vuelve a lo suyo. Recoge sus cosas, en orden.
+	else
+		%
+			Kaito: Me voy. Ya hablaremos.
+elif Story.jealousy_level("kaito") == "aviso"
+	if Story.flirt_by_partner("kaito")
+		%
+			Kaito: {{Story.flirt_from_name("kaito")}}, ¿tienes un momento? Necesito que me ayudes con una cosa. Ahora.
+			Kaito le aparta dos pasos de {{Story.flirt_target_name("kaito")}}.
+	else
+		%
+			Kaito: {{Story.flirt_target_name("kaito")}}, nos tenemos que ir. Tenemos cosas que hacer.
+			Kaito: (A {{Story.flirt_from_name("kaito")}}.) Hasta mañana.
+else
+	if Story.flirt_by_partner("kaito")
+		%
+			Kaito: Me diste tu palabra, {{Story.flirt_from_name("kaito")}}. Y lo estás haciendo delante de mí.
+			Kaito: Nos vamos.
+	else
+		%
+			Kaito: {{Story.flirt_from_name("kaito")}}. Para. Ya.
+		if Story.flirt_follows("kaito")
+			% Kaito: Y tú, {{Story.flirt_target_name("kaito")}}, a casa. Hablamos luego.
+if Story.flirt_broke_up("kaito")
+	% Kaito: No. No hablamos luego. Hemos terminado.
+=> END

@@ -1360,3 +1360,47 @@ else
 	% Kenji: (Bajito.) {{Story.tejos_from_name()}} le ha tirado la caña a {{Story.tejos_to_name()}} y ni caso. Qué dolor, loco.
 	% Kenji: Uf. Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}}. Me ha dado vergüenza a mí.
 => END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Kenji ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ kenji_ve_tejos
+if Story.jealousy_kind("kenji") == "competitivo"
+	if Story.jealousy_level("kenji") == "aviso"
+		%
+			Kenji se mete en medio y se pone a contar un chiste malo a voces.
+			Kenji: ¿Qué pasa? ¿No os ríe? Antes bien que os reíais.
+	else
+		%
+			Kenji: Mira, {{Story.flirt_from_name("kenji")}}, si quieres competir, compite conmigo, loco. A lo que quieras.
+		%
+			Kenji: Muy bien. Pues yo también ligo. (Al primero que pasa.) ¡Ey! ¿Qué tal? Bonitas zapas.
+elif Story.jealousy_level("kenji") == "aviso"
+	if Story.flirt_by_partner("kenji")
+		%
+			Kenji: (Se ríe raro.) Bueno, nada, seguid, que yo miro.
+			Kenji se pone a mirar el móvil. No lo está mirando.
+		%
+			Kenji: {{Story.flirt_from_name("kenji")}}... ¿nos vamos? Bueno, cuando quieras. No hay prisa. Bueno, un poco.
+	else
+		%
+			Kenji: Eh, loco, que estoy aquí, ¿eh? Por si no se me ve.
+			Kenji se ríe. Solo él.
+		%
+			Kenji: (A {{Story.flirt_from_name("kenji")}}, con una sonrisa rara.) ¿Os cuento un chiste? ¿No? Vale.
+else
+	if Story.flirt_by_partner("kenji")
+		%
+			Kenji: Otra vez, {{Story.flirt_from_name("kenji")}}. Delante de mí. ¿Tan poco te importo?
+			Kenji se queda mirando el suelo.
+	else
+		%
+			Kenji deja de reírse de golpe.
+			Kenji: Vale. Me voy, que aquí sobro.
+		if Story.flirt_follows("kenji")
+			% Kenji: Y tú no me sigas, {{Story.flirt_target_name("kenji")}}. Ahora no.
+if Story.flirt_broke_up("kenji")
+	% Kenji: Lo dejamos. No puedo con esto, loco. No puedo.
+=> END
