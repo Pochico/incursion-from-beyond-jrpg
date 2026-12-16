@@ -33,15 +33,17 @@ const CHEAT_IN_FRONT_BOLDNESS := 0.65
 const TARGET_PARTNER_BOLDNESS := 0.7
 
 ## Probabilidad base de que pase en un momento dado, por el ánimo de quien se lanza.
-const CHANCE := 0.3
+const CHANCE := 0.2
 const MOOD := {"alegre": 1.4, "curioso": 1.1, "tranquilo": 1.0, "ansioso": 0.6, "irritado": 0.5, "triste": 0.2}
 ## Despecho (Heartbreak) con Ren delante: los dependientes y tóxicos van a por Ren;
 ## los orgullosos y tóxicos ligan con otra persona para que Ren lo vea.
 const EX_WANTS_BACK: Array[String] = ["dependiente", "toxico"]
 const EX_SHOWS_OFF: Array[String] = ["orgulloso", "toxico"]
 const EX_BONUS := 2.0
-## Delante de Ren, como mucho esto por franja (para que no sea un no parar).
+## Delante de Ren, como mucho esto por franja y sitio (para que no sea un no parar).
 const PER_SLOT := 1
+## Cada uno se lanza como mucho esto al día (delante de Ren o no).
+const PER_FLIRTER_DAY := 1
 ## En un plan sin Ren, como mucho esto por plan.
 const PER_OUTING := 1
 
@@ -50,3 +52,11 @@ const PER_OUTING := 1
 const FOLLOWED := {"atraccion": 3.0, "afecto": 1.0}
 const CUT := {"afecto": -1.0, "resentimiento": 1.0}
 const CUT_PRIDE := 3.0   # rencor extra con orgullo 100
+
+## Testigos: alguien delante que aprecia (afecto ≥ esto) a uno de los dos, aunque sea
+## de amistad, lo comenta. Si es atrevido (≥ `WITNESS_BOLDNESS`), en el momento
+## (`<id>_comenta_tejos`); si es más cortado, después por el móvil (`<id>_movil_tejos`,
+## al pasar la franja). Con esta probabilidad.
+const WITNESS_AFFECTION := 25.0
+const WITNESS_BOLDNESS := 0.5
+const WITNESS_CHANCE := 0.6

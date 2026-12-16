@@ -986,9 +986,12 @@ Yuna: De ti y de {{Story.flag_name("le_contaron_ligar_yuna")}}. No me ha gustado
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Yuna se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Yuna.
+# `yuna_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `yuna_tejos`: a otra persona. `yuna_tejos_responde`: cuando se los tiran a Yuna.
+# `yuna_comenta_tejos` / `yuna_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ yuna_tejos_ren
@@ -997,34 +1000,142 @@ if Story.tejos_tone() == "pareja"
 	% Yuna: (Bajito.) Me gusta mucho estar contigo. Mucho.
 	%
 		Yuna: Eres mío, ¿verdad?
-		Yuna: Yuna: (Sonríe.) Era para oírtelo decir.
+		Yuna: (Sonríe.) Era para oírtelo decir.
 	% Yuna: Te he hecho una pulsera. Es igual que la mía. Para que se sepa.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Yuna: (Te aprieta la mano. Fuerte.) Así siempre.
+		% Yuna: (Se apoya en ti y cierra los ojos.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: Vale. (No te suelta la mano.)
+		% Yuna: Luego. Me lo debes.
 elif Story.tejos_ren_partner_here()
 	% Yuna: (Mirando a {{Story.partner_name("ren")}}.) Qué suerte tiene... (Se calla.) Nada.
 	% Yuna te arregla el pelo. Rápido. Luego mira a {{Story.partner_name("ren")}} y sonríe.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) No digas eso... Bueno, sí. Dilo.
+		% Yuna: (Sonríe mucho.) Lo apunto. Para acordarme siempre.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Yuna: Vale. (Sonríe.) Por ahora.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
 elif Story.heartbreak("yuna") != ""
 	% Yuna: Me sigo poniendo tu sudadera para dormir. ¿Te importa? Me da igual si te importa.
 	% Yuna: Siempre vas a ser un poco mío, Ren. Un poco.
 	% Yuna: Te escribí anoche. Luego lo borré. Tres veces.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) No digas eso... Bueno, sí. Dilo.
+		% Yuna: (Sonríe mucho.) Lo apunto. Para acordarme siempre.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Yuna: Ya. Ya lo sé. (Sonríe igual.)
+		% Yuna: Vale. Pero yo sigo aquí.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: Ya. Ya lo sé. (Sonríe igual.)
+		% Yuna: Vale. Pero yo sigo aquí.
 elif Story.tejos_tone() == "descarado"
-	% Yuna: Me gustas, Ren. Mucho. Desde hace tiempo. ¿Lo sabías?
+	% Yuna: Me gustas, Ren. Mucho. Desde hace tiempo.
 	% Yuna se te acerca mucho. Te mira la boca. Se aparta.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) No digas eso... Bueno, sí. Dilo.
+		% Yuna: (Sonríe mucho.) Lo apunto. Para acordarme siempre.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Yuna: Vale. (Sonríe.) Por ahora.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
 else
 	% Yuna: (Se pone colorada.) Hoy... hoy estás muy guapo, Ren.
 	% Yuna: Te he guardado una galleta. Solo a ti. No se lo digas a nadie.
 	% Yuna te quita una pelusa de la sudadera. Se guarda la pelusa.
-	% Yuna: ¿Me escribes esta noche? Aunque sea para decir buenas noches.
 	% Yuna: Me sé tu horario de memoria. Sin querer, ¿eh? Sin querer.
-- Tú sí que estás guapa, Yuna. [#coqueto]
-	$> Story.flirt_back(true)
-	% Yuna: (Se tapa la cara con las manos.) No digas eso... Dilo otra vez.
-	% Yuna: Lo apunto. Para acordarme siempre.
-- Yuna, esto no puede ser. [#franco]
-	$> Story.flirt_back(false)
-	% Yuna: Vale. (Sonríe.) Por ahora.
-	% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
-- (Sonreír y no decir nada.) [#tímido]
-	$> Story.flirt_back(false)
-	% Yuna: (Sonríe también.) Vale.
-	% Yuna: (Te mira un rato largo.) Vale.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) No digas eso... Bueno, sí. Dilo.
+		% Yuna: (Sonríe mucho.) Lo apunto. Para acordarme siempre.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Yuna: Vale. (Sonríe.) Por ahora.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
+=> END
+
+~ yuna_tejos
+if Story.tejos_tone() == "pareja"
+	% Yuna le coge la mano a {{Story.tejos_to_name()}} por debajo de la mesa.
+	% Yuna: (Bajito.) Me gusta mucho estar contigo, {{Story.tejos_to_name()}}. Mucho.
+	%
+		Yuna: Eres {{Story.g(Story.tejos_to(), "mía", "mío")}}, ¿verdad, {{Story.tejos_to_name()}}?
+		Yuna: (Sonríe.) Era para oírtelo decir.
+elif Story.tejos_tone() == "descarado"
+	% Yuna: Me gustas, {{Story.tejos_to_name()}}. Desde hace tiempo.
+	% Yuna se acerca mucho a {{Story.tejos_to_name()}}. Le mira la boca. Se aparta.
+else
+	% Yuna: (Se pone colorada.) Hoy estás muy {{Story.g(Story.tejos_to(), "guapa", "guapo")}}, {{Story.tejos_to_name()}}.
+	% Yuna: Te he guardado una galleta, {{Story.tejos_to_name()}}. Solo a ti.
+	% Yuna le quita una pelusa a {{Story.tejos_to_name()}} de la manga. Se la guarda.
+=> END
+
+~ yuna_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Yuna: (Se pone colorada.) Aquí no... (Sonríe.)
+	% Yuna le aprieta la mano y no le suelta.
+	% Yuna: Yo también. Mucho.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Yuna: (Mira a {{Story.tejos_to_partner_name()}}. Se pone roja. No se aparta.)
+	% Yuna: (Muy bajito.) Luego te escribo.
+elif Story.tejos_follows()
+	% Yuna: (Se pone colorada.) ¿De verdad?
+	% Yuna: (Sonríe y mira al suelo.) Gracias...
+	% Yuna: A mí también me gustas, {{Story.tejos_from_name()}}. Un poco. Bastante.
+elif Story.tejos_to_partner_here()
+	% Yuna: Estoy con {{Story.tejos_to_partner_name()}}, {{Story.tejos_from_name()}}. Y está aquí al lado.
+	% Yuna: (Se pega a {{Story.tejos_to_partner_name()}}.) No.
+else
+	% Yuna: Ah... gracias, {{Story.tejos_from_name()}}. Pero no.
+	% Yuna: (Se pone colorada y se esconde detrás del pelo.)
+	% Yuna: Perdona. No puedo.
+=> END
+
+~ yuna_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	%
+		Yuna: Oye... ¿lo de hoy con {{Story.tejos_from_name()}} va en serio?
+		Yuna: Por saber. Nada más.
+	%
+		Yuna: ¿Te gusta {{Story.tejos_from_name()}}?
+		Yuna: No pasa nada si te gusta. Solo quiero saberlo.
+elif Story.tejos_about_ren()
+	%
+		Yuna: Hoy he visto a {{Story.tejos_from_name()}} muy {{Story.g(Story.tejos_from(), "pegada", "pegado")}} a ti.
+		Yuna: Solo te lo digo.
+	%
+		Yuna: Has hecho bien con {{Story.tejos_from_name()}}.
+		Yuna: Muy bien.
+elif Story.tejos_follows()
+	%
+		Yuna: ¿Has visto lo de {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+		Yuna: Me he puesto roja yo.
+	%
+		Yuna: ¿{{Story.tejos_from_name()}} y {{Story.tejos_to_name()}} están juntos?
+		Yuna: Qué bonito...
+else
+	%
+		Yuna: Pobre {{Story.tejos_from_name()}}.
+		Yuna: {{Story.tejos_to_name()}} le ha dicho que no delante de todos.
 => END

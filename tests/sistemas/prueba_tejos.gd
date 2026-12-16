@@ -125,18 +125,55 @@ func prueba_ren_lo_ve() -> void:
 	igual(Flirting.ren_sees(), "tu_pareja", "o la pareja de Ren se los tira a otro")
 
 
-func prueba_una_vez_por_franja() -> void:
+func prueba_una_vez_por_franja_y_sitio_y_una_al_dia_cada_uno() -> void:
+	GameState.partners = {}
 	GameState.scene_cast = ["rika", "akane"]
 	_gusta("rika", "akane", 90.0)
+	_gusta("akane", "rika", 90.0)
 	Social.set_mood("rika", "alegre", 80.0)
+	Social.set_mood("akane", "alegre", 80.0)
 	var primera := {}
-	for i in 30:
+	for i in 40:
 		GameState.flags.erase(Flirting.SLOT_FLAG)
 		primera = Flirting.now()
 		if not primera.is_empty():
 			break
 	ok(not primera.is_empty(), "alguna vez se lanza")
-	igual(Flirting.now(), {}, "pero no dos veces en la misma franja")
+	igual(Flirting.now(), {}, "pero no dos veces en la misma franja y sitio")
+	Flirting.resolve()
+	igual(Flirting.flirts_today(primera.from), 1, "y cuenta para quien se ha lanzado")
+	for i in 40:
+		GameState.flags.erase(Flirting.SLOT_FLAG)
+		var otra := Flirting.now()
+		if not otra.is_empty():
+			ok(otra.from != primera.from, "quien ya se lanzó hoy no repite")
+			Flirting.last = {}
+			break
+
+
+func prueba_un_testigo_lo_comenta_o_lo_pregunta_por_el_movil() -> void:
+	GameState.partners = {}
+	_gusta("rika", "emi")
+	Social.change("kenji", "rika", {"afecto": 60.0})
+	Social.change("yuna", "rika", {"afecto": 60.0})
+	Acquaintance.befriend("yuna")
+	var visto := {}
+	for i in 40:
+		Flirting.start("rika", "emi")
+		visto = Flirting.witness(["ren", "rika", "emi", "kenji"])
+		if not visto.is_empty():
+			break
+	igual(visto.get("how", ""), "comenta", "Kenji, que es lanzado, lo comenta en el momento")
+	for i in 40:
+		Flirting.start("rika", "emi")
+		visto = Flirting.witness(["ren", "rika", "emi", "yuna"])
+		if not visto.is_empty():
+			break
+	igual(visto.get("how", ""), "movil", "Yuna, que es cortada, lo pregunta luego por el móvil")
+	var textos := Flirting.take_texts()
+	igual(textos.size(), 1, "queda pendiente su mensaje")
+	igual(textos[0].who, "yuna", "de Yuna")
+	Flirting.last = {}
 
 
 func prueba_en_los_planes_sin_ren() -> void:
@@ -171,9 +208,12 @@ func _recorrer(cue: String, pick: int) -> int:
 
 func prueba_las_escenas_se_dicen() -> void:
 	Acquaintance.introduce("kaito")
+	for who in GENTE:
+		for end in ["_tejos_ren", "_tejos", "_tejos_responde"]:
+			ok(Story.has_cue(who + end), "%s tiene %s con su voz" % [who, end])
+		ok(Story.has_cue(who + "_comenta_tejos") or Story.has_cue(who + "_movil_tejos"), "%s lo comenta o lo pregunta" % who)
 	for who in GENTE + ["daichi"]:
 		var cue: String = who + "_tejos_ren" if Story.has_cue(who + "_tejos_ren") else "generico_tejos_ren"
-		ok(who == "daichi" or Story.has_cue(who + "_tejos_ren"), "%s tiene sus tejos a Ren" % who)
 		for setup in ["pareja", "delante", "ex", "descarado", "sutil"]:
 			GameState.partners = {}
 			GameState.flags.erase(Heartbreak.FLAG + who)
@@ -201,6 +241,16 @@ func prueba_las_escenas_se_dicen() -> void:
 				Flirting.last = {"from": "rika", "to": "emi", "tone": tone, "couple": false, "follows": follows}
 				ok(await _recorrer("generico_tejos", 0) > 0, "generico_tejos (%s) se dice" % tone)
 				ok(await _recorrer("generico_tejos_responde", 0) > 0, "generico_tejos_responde (%s, %s) se dice" % [tone, follows])
+				for who in GENTE:
+					for end in ["_tejos", "_tejos_responde"]:
+						ok(await _recorrer(who + end, 0) > 0, "%s%s (%s, %s) se dice" % [who, end, tone, follows])
+				for about_ren in [true, false]:
+					Flirting.last.to = "ren" if about_ren else "emi"
+					for who in GENTE + ["generico"]:
+						for end in ["_comenta_tejos", "_movil_tejos"]:
+							if Story.has_cue(who + end):
+								ok(await _recorrer(who + end, 0) > 0, "%s%s se dice" % [who, end])
+					Flirting.last.to = "emi"
 	for k in JealousyDB.KINDS:
 		for level in ["aviso", "descarado"]:
 			for by_partner in [true, false]:

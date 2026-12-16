@@ -363,6 +363,11 @@ func tejos_to() -> String:
 	return String(Flirting.last.get("to", ""))
 
 
+## ¿Los tejos iban para Ren?
+func tejos_about_ren() -> bool:
+	return Flirting.last.get("to", "") == "ren"
+
+
 func tejos_from_name() -> String:
 	return CharacterDB.display_name(String(Flirting.last.get("from", "")))
 

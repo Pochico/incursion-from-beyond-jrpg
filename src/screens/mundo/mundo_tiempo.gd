@@ -40,6 +40,10 @@ func pass_time() -> void:
 	Toast.show_in(world, Idioma.f("Ahora: %s", GameState.slot_name()), UIStyle.VIOLET, 3.0, 250.0)
 	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
 	var senders: Array = step.senders
+	# Quien vio unos tejos y es de los cortados lo pregunta ahora por el móvil.
+	for who: String in await world.tejos.deliver_texts():
+		if not senders.has(who):
+			senders.append(who)
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
 		Toast.show_in(world, Idioma.f("Mensajes nuevos: %s (T)", ", ".join(names)), UIStyle.LIME, 5.0, 312.0)

@@ -441,7 +441,7 @@ if Story.goes_along("emi")
 	Emi: Uy, Ren. Delante de {{Story.partner_name("emi")}}. Qué peligro.
 	Emi: (Se muerde el labio.) Sigue, sigue, que no está mirando.
 else
-	Emi: Loco, que está {{Story.partner_name("emi")}} aquí. ¿Estás tonto?
+	Emi: Ren, que está {{Story.partner_name("emi")}} aquí. ¿Estás tonto?
 => END
 
 ~ emi_ve_ligar
@@ -486,52 +486,156 @@ Emi: Yo me entero de todo, ¿eh? Tengo un chat entero de espías.
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Emi se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Emi.
+# `emi_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `emi_tejos`: a otra persona. `emi_tejos_responde`: cuando se los tiran a Emi.
+# `emi_comenta_tejos` / `emi_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ emi_tejos_ren
 if Story.tejos_tone() == "pareja"
 	%
 		Emi te da un beso.
-		Emi: Emi: Para el chat. Es broma. Es para mí.
+		Emi: Ya. Ahora me echo la siesta en tu hombro.
 	%
 		Emi se te sienta encima y te quita el móvil.
-		Emi: Emi: ¿Con quién hablabas? Ah, conmigo. Bien.
+		Emi: ¿Con quién hablabas? Ah, conmigo. Guay.
 	% Emi: Te quiero, ¿vale? No lo digo mucho. Aprovecha.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Emi: Guay. Me quedo aquí a vivir.
+		% Emi: (Se acurruca y cierra los ojos.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Qué vergonzoso eres. Vale.
+		% Emi: Luego. Pero luego sí.
 elif Story.tejos_ren_partner_here()
 	% Emi: (Mirando a {{Story.partner_name("ren")}}.) Uy, Ren, qué guapo. ¿Se puede decir? Ya lo he dicho.
 	%
 		Emi te hace una foto. Mira a {{Story.partner_name("ren")}} de reojo.
-		Emi: Emi: Para mi fondo de pantalla. O no.
+		Emi: Para mi fondo de pantalla. O no.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: GG. Me has ganado.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Tú te lo pierdes.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Pero te ríes.
+		% Emi: (Te saca la lengua.)
 elif Story.heartbreak("emi") != ""
 	% Emi: Sigues saliendo en mis fotos. No las pienso borrar.
-	% Emi: Loco, te echo de menos. Ya está. No me hagas repetirlo.
+	% Emi: Te echo de menos. Ya está. No me hagas repetirlo.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: GG. Me has ganado.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Si eso ya lo sé.
+		% Emi: (Mira el móvil. No lo está mirando.)
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Si eso ya lo sé.
+		% Emi: (Mira el móvil. No lo está mirando.)
 elif Story.tejos_tone() == "descarado"
-	% Emi: Loco, estás tremendo hoy. Se lo voy a decir al chat.
+	% Emi: Hoy estás tremendo, Ren. Se lo voy a decir al chat.
 	%
 		Emi te coge de la cara y te mira muy de cerca.
-		Emi: Emi: Qué peligro tienes, Ren.
+		Emi: Qué peligro tienes.
 	% Emi: Esta noche hago directo. Si te pasas, te saludo. Y si no, te escribo yo.
-	% Emi: Me molas. Mucho. Y no es para el chat.
+	% Emi: Me gustas. Mucho. Y no es para el chat.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: GG. Me has ganado.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Tú te lo pierdes.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Pero te ríes.
+		% Emi: (Te saca la lengua.)
 else
 	% Emi: Oye, ¿te haces una foto conmigo? Para mí. Para nadie más.
 	%
 		Emi te roba una patata. Y otra.
-		Emi: Emi: (Sonríe.) ¿Qué?
-	% Emi: Hoy tienes buena cara, loco. ¿Qué has hecho?
-	% Emi: Si quieres un día te enseño a jugar. Yo te llevo. Siempre.
-- Pues tú no te quedas atrás. [#coqueto]
-	$> Story.flirt_back(true)
-	% Emi: (Se ríe fuerte.) ¡Loco! Vale. Vale, me gusta.
-	% Emi: GG. Me has ganado.
-- Emi, para. [#cortante]
-	$> Story.flirt_back(false)
-	% Emi: Uf, qué cortarrollos. Vale.
-	% Emi: (Se encoge de hombros.) Tú te lo pierdes.
-- (Reírte.) Estás fatal. [#bromista]
-	$> Story.flirt_back(false)
-	% Emi: Ya. Pero te ríes.
-	% Emi: (Te saca la lengua.)
+		Emi: (Sonríe.) ¿Qué?
+	% Emi: Hoy tienes buena cara. ¿Qué has hecho? Yo no he dormido.
+	% Emi: Si quieres un día te enseño a jugar. Yo te llevo.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: GG. Me has ganado.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Tú te lo pierdes.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Pero te ríes.
+		% Emi: (Te saca la lengua.)
+=> END
+
+~ emi_tejos
+if Story.tejos_tone() == "pareja"
+	%
+		Emi le da un beso a {{Story.tejos_to_name()}}.
+		Emi: Ya. Ahora me echo la siesta en tu hombro.
+	% Emi se sienta encima de {{Story.tejos_to_name()}} y le quita el móvil.
+	% Emi: Te quiero, {{Story.tejos_to_name()}}. No lo digo mucho. Aprovecha.
+elif Story.tejos_tone() == "descarado"
+	% Emi: Hoy estás {{Story.g(Story.tejos_to(), "tremenda", "tremendo")}}, {{Story.tejos_to_name()}}. Se lo voy a decir al chat.
+	%
+		Emi le coge la cara a {{Story.tejos_to_name()}} y le mira muy de cerca.
+		Emi: Qué peligro tienes.
+	% Emi: {{Story.tejos_to_name()}}, esta noche hago directo. Pásate. Te saludo solo a ti.
+	% Emi: Me gustas, {{Story.tejos_to_name()}}. Y no es para el chat.
+else
+	% Emi: {{Story.tejos_to_name()}}, ¿te haces una foto conmigo? Para mí.
+	% Emi le roba una patata a {{Story.tejos_to_name()}}. Y otra. Y le sonríe.
+	% Emi: Si quieres un día te enseño a jugar, {{Story.tejos_to_name()}}. Yo te llevo.
+	% Emi: {{Story.tejos_to_name()}}, ¿me guardas sitio en clase? Así duermo al lado de alguien que mola.
+=> END
+
+~ emi_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Emi: Uy, qué gracioso. (Pero sonríe.)
+	% Emi le devuelve el beso y se le apoya encima.
+	% Emi: Venga va. Otro.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Emi: (Mira a {{Story.tejos_to_partner_name()}} de reojo.) Shh. Luego.
+	% Emi: (Se muerde el labio. No dice nada.)
+elif Story.tejos_follows()
+	% Emi: Venga va. Me gusta.
+	% Emi: Uy, {{Story.tejos_from_name()}}. Eso lo cuento en el directo. Es broma.
+	% Emi: (Se ríe.) Guay. Sigue.
+elif Story.tejos_to_partner_here()
+	% Emi: ¿Estás tonto? Que está {{Story.tejos_to_partner_name()}} aquí.
+	% Emi: {{Story.tejos_from_name()}}, que estoy con {{Story.tejos_to_partner_name()}}. Quieto.
+else
+	% Emi: Uy, qué gracioso.
+	% Emi: No, {{Story.tejos_from_name()}}. Venga va, otra cosa.
+	% Emi: (Bosteza.) Perdona. ¿Decías?
+=> END
+
+~ emi_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Emi: Uy. ¿Tú y {{Story.tejos_from_name()}}? Esto lo cuento en el directo. Es broma. O no.
+	% Emi: Ren. Qué callado lo tenías.
+elif Story.tejos_about_ren()
+	% Emi: {{Story.tejos_from_name()}} te estaba tirando la caña. Y tú en la luna. Típico.
+	% Emi: Le has cortado a {{Story.tejos_from_name()}}. Qué frío. Guay.
+elif Story.tejos_follows()
+	% Emi: ¿Habéis visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Venga va.
+	% Emi: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Lo shipeo. Fuerte.
+else
+	% Emi: Ay. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué dolor.
+	% Emi: Pobre {{Story.tejos_from_name()}}. Eso ha sido un fail en directo.
 => END

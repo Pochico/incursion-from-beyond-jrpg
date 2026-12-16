@@ -1216,9 +1216,12 @@ Rika: Yo me he reído, ¿eh? Me he reído mucho. Y luego he dejado de reírme.
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Rika se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Rika.
+# `rika_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `rika_tejos`: a otra persona. `rika_tejos_responde`: cuando se los tiran a Rika.
+# `rika_comenta_tejos` / `rika_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ rika_tejos_ren
@@ -1227,48 +1230,138 @@ if Story.tejos_tone() == "pareja"
 	% Rika te da un beso en la mejilla y se queda pegada a ti.
 	% Rika: Hoy estás guapísimo, cielo. Que lo sepa todo el mundo.
 	% Rika: Te he echado de menos. Y te vi ayer. Fíjate cómo estoy.
-	%
-		Rika te coge de la sudadera y tira de ti.
-		Rika: Rika: Tú, conmigo. Ahora.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Rika: Así me gusta, cielo.
+		% Rika: (Te da otro beso. Por si acaso.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ay, qué vergonzoso. Me encanta.
+		% Rika: Vale, luego. Pero me lo apunto.
 elif Story.tejos_ren_partner_here()
 	% Rika: (Mirando a {{Story.partner_name("ren")}}.) Uy, cielo, qué guapo vienes hoy. ¿Puedo decirlo? Ya lo he dicho.
 	% Rika te coloca bien el cuello de la sudadera. Despacio. Delante de {{Story.partner_name("ren")}}.
-	%
-		Rika: Si no estuvieras con {{Story.partner_name("ren")}}, cielo...
-		Rika: Rika: (Se ríe.) Nada, nada.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, para. No, no pares.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Tú te lo pierdes.
+		% Rika: Qué soso eres, cielo. Bueno.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ya. Escapa, escapa.
+		% Rika: Huye, cobarde. (Se ríe.)
 elif Story.heartbreak("rika") != ""
 	% Rika: Hoy no me mires tanto, que me acuerdo de cosas.
 	% Rika: Estás muy guapo. Me da rabia, pero estás muy guapo.
-	%
-		Rika: Cielo, ¿tú no me echas de menos?
-		Rika: Rika: Porque yo a ti un poco. Un poquito.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, para. No, no pares.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Rika: Ya lo sé, cielo. No hace falta que me lo digas.
+		% Rika: (Se coloca el pelo. Dos veces.) Vale.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ya lo sé, cielo. No hace falta que me lo digas.
+		% Rika: (Se coloca el pelo. Dos veces.) Vale.
 elif Story.tejos_tone() == "descarado"
-	% Rika: Cielo, ¿tú sabes lo que me pasa cuando te pones esa sudadera? Pues eso.
 	%
 		Rika se te sienta al lado, pegadísima. Te pone la mano en la rodilla.
-		Rika: Rika: ¿Qué? Se está bien así.
-	% Rika: Un día de estos te robo, Ren. Y no te devuelvo.
+		Rika: ¿Qué? Se está bien así.
+	% Rika: Un día de estos te robo, cielo. Y no te devuelvo.
 	% Rika: Me gustas, cielo. Ya está. Lo sabe hasta el de la tienda.
 	% Rika: Esta noche te escribo. Y no es para pedirte los apuntes.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, para. No, no pares.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Tú te lo pierdes.
+		% Rika: Qué soso eres, cielo. Bueno.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Rika: Ya. Escapa, escapa.
+		% Rika: Huye, cobarde. (Se ríe.)
 else
 	% Rika: Ay, Ren, qué bien hueles hoy. ¿Qué te has echado?
 	% Rika: Hazte una foto conmigo, cielo. Para mí, no la subo. Bueno, igual sí.
 	% Rika: ¿Me acompañas luego a casa? Que se hace de noche y me da cosa.
 	%
 		Rika te da un toque en la nariz.
-		Rika: Rika: Nada. Me apetecía.
-	% Rika: Cielo, tienes una pestaña aquí. Pide un deseo. No, no me lo digas.
-	% Rika: Qué bien te queda el pelo así. ¿Te lo has hecho para mí? Ya. Seguro que no.
-- Pues anda que tú. [#coqueto]
-	$> Story.flirt_back(true)
-	% Rika: (Se pone colorada.) Ay, para. No, no pares.
-	% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
-- Rika, para, anda. [#franco]
-	$> Story.flirt_back(false)
-	% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Tú te lo pierdes.
-	% Rika: Qué soso eres, cielo. Bueno.
-- (Reírte y cambiar de tema.) [#bromista]
-	$> Story.flirt_back(false)
-	% Rika: Ya. Escapa, escapa.
-	% Rika: Huye, cobarde. (Se ríe.)
+		Rika: Nada. Me apetecía.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, para. No, no pares.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Tú te lo pierdes.
+		% Rika: Qué soso eres, cielo. Bueno.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Rika: Ya. Escapa, escapa.
+		% Rika: Huye, cobarde. (Se ríe.)
+=> END
+
+~ rika_tejos
+if Story.tejos_tone() == "pareja"
+	% Rika: Cielo, ven aquí. Que no me has dado un beso en todo el día.
+	% Rika le da un beso en la mejilla a {{Story.tejos_to_name()}} y se queda pegada.
+	% Rika: Hoy estás {{Story.g(Story.tejos_to(), "guapísima", "guapísimo")}}, {{Story.tejos_to_name()}}. Que lo sepa todo el mundo.
+	% Rika: {{Story.tejos_to_name()}}, cielo, te he echado de menos. Y te vi ayer. Fíjate.
+elif Story.tejos_tone() == "descarado"
+	%
+		Rika se sienta pegadísima a {{Story.tejos_to_name()}} y le pone la mano en la rodilla.
+		Rika: ¿Qué? Se está bien así.
+	% Rika: Un día de estos te robo, {{Story.tejos_to_name()}}. Y no te devuelvo.
+	% Rika: Me gustas, cielo. Sí, tú, {{Story.tejos_to_name()}}. Ya está.
+	% Rika: {{Story.tejos_to_name()}}, esta noche te escribo. Y no es para los apuntes.
+else
+	% Rika: Ay, {{Story.tejos_to_name()}}, qué bien hueles. ¿Qué te has echado?
+	% Rika: Cielo, hazte una foto conmigo. Para mí. Bueno, igual la subo.
+	%
+		Rika le da un toque en la nariz a {{Story.tejos_to_name()}}.
+		Rika: Nada. Me apetecía.
+	% Rika: {{Story.tejos_to_name()}}, ¿me acompañas luego a casa? Que me da cosa ir sola.
+=> END
+
+~ rika_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Rika: Ay, cielo, para. No, no pares.
+	% Rika le devuelve el beso y se le cuelga del cuello.
+	% Rika: Yo más, cielo. Siempre yo más.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Rika: (Mira a {{Story.tejos_to_partner_name()}} y se ríe.) Ay, cielo, qué cosas dices.
+	% Rika: (Se abanica con la mano.) Qué calor hace aquí, ¿no?
+elif Story.tejos_follows()
+	% Rika: Ay, {{Story.tejos_from_name()}}. Sigue, sigue.
+	% Rika: (Se pone colorada.) Para. No, no pares.
+	% Rika: Cielo, me lo tienes que decir más.
+elif Story.tejos_to_partner_here()
+	% Rika: Cielo, que tengo pareja. Y está mirando. Ahí.
+	% Rika: {{Story.tejos_from_name()}}, que está {{Story.tejos_to_partner_name()}} delante. Corta.
+else
+	% Rika: Ay, {{Story.tejos_from_name()}}, qué mono. Pero no.
+	% Rika: Cielo, no. Con cariño, pero no.
+	% Rika: (Se ríe y cambia de tema.) Bueno, ¿y el finde qué?
+=> END
+
+~ rika_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Rika: Cielo, lo de {{Story.tejos_from_name()}} contigo me lo tienes que contar. Todo.
+	% Rika: (Bajito.) Ren. {{Story.tejos_from_name()}}. ¿En serio? Qué callado lo tenías.
+elif Story.tejos_about_ren()
+	% Rika: Cielo, {{Story.tejos_from_name()}} te estaba tirando los tejos. ¿Tú no lo has visto?
+	% Rika: Uy, qué cara se le ha quedado a {{Story.tejos_from_name()}}.
+elif Story.tejos_follows()
+	% Rika: (Bajito.) Cielo, ¿has visto? {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Qué monos.
+	% Rika: Me lo apunto. {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Ya lo sabía yo.
+else
+	% Rika: Uy. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué cara.
+	% Rika: Pobre {{Story.tejos_from_name()}}. Cielo, eso ha dolido.
 => END

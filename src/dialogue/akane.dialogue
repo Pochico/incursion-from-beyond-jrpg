@@ -1094,47 +1094,152 @@ Akane: Muy simpático. Eso me ha dicho.
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Akane se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Akane.
+# `akane_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `akane_tejos`: a otra persona. `akane_tejos_responde`: cuando se los tiran a Akane.
+# `akane_comenta_tejos` / `akane_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ akane_tejos_ren
 if Story.tejos_tone() == "pareja"
 	%
 		Akane te agarra de la sudadera y te da un beso.
-		Akane: Akane: Ya está. Ahora sí.
+		Akane: Ya está. Ahora sí.
 	% Akane te pasa el brazo por los hombros como si fueras suyo. Porque lo eres.
 	% Akane: Eres mío, ¿vale? Que lo vea todo el mundo.
-	% Akane: Esta tarde, recreativas. Tú y yo. Y pierdes, como siempre.
+	% Akane: Esta noche cierro yo. Pásate. Te dejo jugar gratis.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Akane: Así me gusta.
+		% Akane: (Te muerde la oreja. Flojito.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Akane: Me la suda que haya gente. Pero vale.
+		% Akane: (Pone los ojos en blanco.) Vale.
 elif Story.tejos_ren_partner_here()
-	% Akane: (Mirando a {{Story.partner_name("ren")}}.) Qué pena que estés pillado, Ren. Qué pena.
+	% Akane: (Mirando a {{Story.partner_name("ren")}}.) Qué pena que estés pillado. Qué pena.
 	% Akane: Si no estuviera {{Story.partner_name("ren")}} aquí, ya te habría dicho otra cosa.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Akane: (Sonríe de lado.) Lo sabía.
+		% Akane: Ya era hora.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Akane: Vale. Tú sabrás.
+		% Akane: ¿No? Pues nada. (Se da la vuelta.)
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Akane: Ja. Vale. Por ahora.
+		% Akane: (Resopla.) Lo que tú digas.
 elif Story.heartbreak("akane") != ""
 	% Akane: No me mires así, que todavía te tengo ganas. Y rabia. Las dos cosas.
 	% Akane: Estás bueno. Me jode, pero estás bueno.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Akane: (Sonríe de lado.) Lo sabía.
+		% Akane: Ya era hora.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Akane: Ya lo sé. No hace falta que me lo recuerdes.
+		% Akane: (Aprieta la mandíbula.) Vale.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Akane: Ya lo sé. No hace falta que me lo recuerdes.
+		% Akane: (Aprieta la mandíbula.) Vale.
 elif Story.tejos_tone() == "descarado"
 	% Akane: Me molas, Ren. Ya está. No pienso repetirlo.
-	% Akane: Esta tarde a las recreativas. Tú y yo. Y si gano, me debes algo.
+	% Akane: Esta noche, a las recres. Tú y yo. Y si gano, me debes algo.
 	%
 		Akane se te sienta en las rodillas sin preguntar.
-		Akane: Akane: ¿Qué? Estaba libre.
-	% Akane: Mírame a los ojos y dime que no te gusto. Venga.
+		Akane: ¿Qué? Estaba libre.
+	% Akane: Mírame a la cara y dime que no te gusto. Venga.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Akane: (Sonríe de lado.) Lo sabía.
+		% Akane: Ya era hora.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Akane: Vale. Tú sabrás.
+		% Akane: ¿No? Pues nada. (Se da la vuelta.)
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Akane: Ja. Vale. Por ahora.
+		% Akane: (Resopla.) Lo que tú digas.
 else
 	% Akane: Esa camiseta te queda bien. No te acostumbres a que te lo diga.
 	% Akane te da un puñetazo flojito en el brazo y deja la mano ahí.
 	% Akane: Oye, ¿tú hoy no tenías nada? Pues ahora sí. Conmigo.
 	% Akane: Te he guardado una ficha de la máquina. No se la guardo a nadie.
-- Pues mira, tú también me molas. [#coqueto]
-	$> Story.flirt_back(true)
-	% Akane: (Sonríe de lado.) Lo sabía.
-	% Akane: Ya era hora.
-- Akane, no. [#cortante]
-	$> Story.flirt_back(false)
-	% Akane: Vale. Tú sabrás. (Se le nota el orgullo tocado.)
-	% Akane: ¿No? Pues nada. (Se da la vuelta.)
-- (Reírte.) Echa el freno, magdaleno. [#bromista]
-	$> Story.flirt_back(false)
-	% Akane: Ja. Vale. Por ahora.
-	% Akane: (Resopla.) Lo que tú digas.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Akane: (Sonríe de lado.) Lo sabía.
+		% Akane: Ya era hora.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Akane: Vale. Tú sabrás.
+		% Akane: ¿No? Pues nada. (Se da la vuelta.)
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Akane: Ja. Vale. Por ahora.
+		% Akane: (Resopla.) Lo que tú digas.
+=> END
+
+~ akane_tejos
+if Story.tejos_tone() == "pareja"
+	%
+		Akane agarra a {{Story.tejos_to_name()}} de la chaqueta y le da un beso.
+		Akane: Ya está. Ahora sí.
+	% Akane le pasa el brazo por los hombros a {{Story.tejos_to_name()}} como si fuera suyo.
+	% Akane: {{Story.tejos_to_name()}}, esta noche cierro yo. Te vienes.
+	% Akane: Que lo vea todo el mundo, {{Story.tejos_to_name()}}. Me la suda.
+elif Story.tejos_tone() == "descarado"
+	% Akane: Me molas, {{Story.tejos_to_name()}}. No pienso repetirlo.
+	% Akane: {{Story.tejos_to_name()}}, esta noche a las recres. Tú y yo. Y si gano, me debes algo.
+	%
+		Akane se sienta en las rodillas de {{Story.tejos_to_name()}} sin preguntar.
+		Akane: ¿Qué? Estaba libre.
+	% Akane: Mírame a la cara, {{Story.tejos_to_name()}}, y dime que no te gusto.
+else
+	% Akane: Eso te queda bien, {{Story.tejos_to_name()}}. No te acostumbres a que te lo diga.
+	% Akane le da un puñetazo flojito en el brazo a {{Story.tejos_to_name()}} y deja la mano ahí.
+	% Akane: {{Story.tejos_to_name()}}, el jueves tocamos. Ponte delante. Por una vez.
+	% Akane: Te he guardado una ficha, {{Story.tejos_to_name()}}. No se la guardo a nadie.
+=> END
+
+~ akane_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Akane: Quita, pesadez. (No quita.)
+	% Akane le devuelve el beso. Más fuerte.
+	% Akane: Luego. Luego todo lo que quieras.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Akane: (Mira a {{Story.tejos_to_partner_name()}}. Luego sonríe de lado.) Calla.
+	% Akane: (Se ríe por la nariz. No se aparta.)
+elif Story.tejos_follows()
+	% Akane: ¿Ah, sí? Pues vale.
+	% Akane: (Sonríe de lado.) Sigue.
+	% Akane: Pues tú tampoco estás mal, {{Story.tejos_from_name()}}.
+elif Story.tejos_to_partner_here()
+	% Akane: ¿Delante de {{Story.tejos_to_partner_name()}}? ¿Tú eres tonto o te lo haces?
+	% Akane: {{Story.tejos_from_name()}}, que estoy con {{Story.tejos_to_partner_name()}}. Pírate.
+else
+	% Akane: No.
+	% Akane: Qué dices, {{Story.tejos_from_name()}}. Anda, calla.
+	% Akane: Ni de coña. (Se va a por algo de beber.)
+=> END
+
+~ akane_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Akane: ¿Tú y {{Story.tejos_from_name()}}? Vale. No me lo esperaba.
+	% Akane: Ya os vale. Delante de todos.
+elif Story.tejos_about_ren()
+	% Akane: {{Story.tejos_from_name()}} iba a por ti. Y tú ni te enteras. Pelele.
+	% Akane: Le has cortado a {{Story.tejos_from_name()}}. Bien. O mal. Yo qué sé.
+elif Story.tejos_follows()
+	% Akane: ¿{{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Pues ale.
+	% Akane: Que se busquen un cuarto.
+else
+	% Akane: Qué vergüenza ajena. {{Story.tejos_from_name()}} ha ido a saco y {{Story.tejos_to_name()}} ni caso.
+	% Akane: Pobre {{Story.tejos_from_name()}}. Bueno, pobre no. Se lo ha buscado.
 => END

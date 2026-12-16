@@ -477,9 +477,12 @@ Kaito: Quiero oírlo de ti.
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Kaito se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Kaito.
+# `kaito_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `kaito_tejos`: a otra persona. `kaito_tejos_responde`: cuando se los tiran a Kaito.
+# `kaito_comenta_tejos` / `kaito_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ kaito_tejos_ren
@@ -487,29 +490,127 @@ if Story.tejos_tone() == "pareja"
 	% Kaito te coge la mano. Sin decir nada. Se le ponen rojas las orejas.
 	% Kaito: Me gusta estar contigo. Quería decirlo en voz alta.
 	% Kaito: Mañana vienes a verme a la piscina. Te he guardado sitio.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Kaito: (No dice nada. No te suelta.)
+		% Kaito: Bien. Así.
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kaito: Tienes razón. Perdona.
+		% Kaito: Luego.
 elif Story.tejos_ren_partner_here()
 	% Kaito: (Carraspea, mirando a {{Story.partner_name("ren")}}.) Hoy estás bien, Ren. Muy bien. Ya está.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
+		% Kaito: (Sonríe. Poco, pero sonríe.)
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Kaito: Entendido. (Asiente. Le cuesta.)
+		% Kaito: Vale. No volveré a sacarlo.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kaito: Lo decía en serio.
+		% Kaito: (Aparta la mirada.) Ya.
 elif Story.heartbreak("kaito") != ""
 	% Kaito: Sigo pensando en ti. Lo intento evitar. No funciona.
 	% Kaito: Si cambias de opinión, estoy aquí. No lo voy a repetir.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
+		% Kaito: (Sonríe. Poco, pero sonríe.)
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Kaito: Lo sé.
+		% Kaito: (Asiente despacio.) Ya.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kaito: Lo sé.
+		% Kaito: (Asiente despacio.) Ya.
 elif Story.tejos_tone() == "descarado"
 	% Kaito: Me gustas, Ren. Lo he pensado mucho antes de decirlo.
 	% Kaito: Ven a verme nadar el sábado. Quiero que estés tú.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
+		% Kaito: (Sonríe. Poco, pero sonríe.)
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kaito: Entendido. (Asiente. Le cuesta.)
+		% Kaito: Vale. No volveré a sacarlo.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kaito: Lo decía en serio.
+		% Kaito: (Aparta la mirada.) Ya.
 else
 	% Kaito: Te he traído los apuntes. Los he pasado a limpio. Para ti.
 	% Kaito: (Sin mirarte.) Ese color te queda bien.
 	% Kaito se sienta a tu lado. Un poco más cerca que ayer.
 	% Kaito: Si quieres, el viernes entrenamos juntos. Solo tú y yo.
-- ¿Me estás tirando la caña, Kaito? Me gusta. [#coqueto]
-	$> Story.flirt_back(true)
-	% Kaito: (Las orejas, rojísimas.) Sí. Eso hacía.
-	% Kaito: Bien. Me alegro. Mucho.
-- Kaito, no va por ahí. [#franco]
-	$> Story.flirt_back(false)
-	% Kaito: Entendido. (Asiente. Le cuesta.)
-	% Kaito: Vale. No volveré a sacarlo.
-- (Reírte.) Qué serio te pones. [#bromista]
-	$> Story.flirt_back(false)
-	% Kaito: Es que lo digo en serio.
-	% Kaito: (Aparta la mirada.) Ya.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
+		% Kaito: (Sonríe. Poco, pero sonríe.)
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kaito: Entendido. (Asiente. Le cuesta.)
+		% Kaito: Vale. No volveré a sacarlo.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kaito: Lo decía en serio.
+		% Kaito: (Aparta la mirada.) Ya.
+=> END
+
+~ kaito_tejos
+if Story.tejos_tone() == "pareja"
+	% Kaito le coge la mano a {{Story.tejos_to_name()}}. Se le ponen rojas las orejas.
+	% Kaito: Me gusta estar contigo, {{Story.tejos_to_name()}}. Quería decirlo en voz alta.
+	% Kaito: {{Story.tejos_to_name()}}, mañana vienes a verme a la piscina. Te he guardado sitio.
+elif Story.tejos_tone() == "descarado"
+	% Kaito: Me gustas, {{Story.tejos_to_name()}}. Lo he pensado mucho antes de decirlo.
+	% Kaito: {{Story.tejos_to_name()}}, ven a verme nadar el sábado. Quiero que estés tú.
+else
+	% Kaito: {{Story.tejos_to_name()}}, te he pasado los apuntes a limpio. Para ti.
+	% Kaito: (Sin mirar a {{Story.tejos_to_name()}}.) Ese color te queda bien.
+	% Kaito se sienta al lado de {{Story.tejos_to_name()}}. Un poco más cerca que ayer.
+=> END
+
+~ kaito_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Kaito: (Carraspea.) Aquí no. (No se aparta.)
+	% Kaito le aprieta la mano. Las orejas, rojas.
+	% Kaito: Yo también.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Kaito: (Mira a {{Story.tejos_to_partner_name()}}. Carraspea.) Ahora no.
+	% Kaito: (Se le ponen rojas las orejas. No se aparta.)
+elif Story.tejos_follows()
+	% Kaito: (Las orejas, rojísimas.) Gracias.
+	% Kaito: Me alegro de que lo digas, {{Story.tejos_from_name()}}.
+	% Kaito: (Asiente. Sonríe. Poco.)
+elif Story.tejos_to_partner_here()
+	% Kaito: Estoy con {{Story.tejos_to_partner_name()}}. No hagas eso. Y menos aquí.
+	% Kaito: {{Story.tejos_from_name()}}. Para.
+else
+	% Kaito: Te lo agradezco, {{Story.tejos_from_name()}}. Pero no.
+	% Kaito: No va por ahí.
+	% Kaito: (Asiente, serio, y cambia de tema.)
+=> END
+
+~ kaito_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	%
+		Kaito: Lo de hoy con {{Story.tejos_from_name()}}.
+		Kaito: ¿Estás bien con eso? Solo pregunto.
+elif Story.tejos_about_ren()
+	%
+		Kaito: {{Story.tejos_from_name()}} se ha pasado contigo hoy.
+		Kaito: Si te molesta, dímelo.
+elif Story.tejos_follows()
+	%
+		Kaito: ¿{{Story.tejos_from_name()}} y {{Story.tejos_to_name()}} están juntos?
+		Kaito: No me había enterado.
+else
+	%
+		Kaito: Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}} ha sido incómodo.
+		Kaito: Para todos.
 => END

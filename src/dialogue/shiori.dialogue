@@ -1040,9 +1040,12 @@ Shiori: Lo he apuntado como «no confirmado». Confírmalo o desmiéntelo.
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Shiori se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Shiori.
+# `shiori_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `shiori_tejos`: a otra persona. `shiori_tejos_responde`: cuando se los tiran a Shiori.
+# `shiori_comenta_tejos` / `shiori_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ shiori_tejos_ren
@@ -1050,34 +1053,133 @@ if Story.tejos_tone() == "pareja"
 	% Shiori: Siéntate aquí. He reservado este sitio para ti. Desde hace veinte minutos.
 	% Shiori te coge de la mano. Con cuidado, como quien coge un libro viejo.
 	% Shiori: Te quiero. Lo he pensado mucho y sale lo mismo.
-	% Shiori: Esta noche te leo una leyenda por teléfono. La que da miedo. Así me llamas tú.
+	% Shiori: Esta noche te leo una leyenda por teléfono. La que da miedo.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Shiori: (Se le ponen rojas las orejas.) Bien.
+		% Shiori: (Te aprieta la mano. Una vez.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Shiori: Tienes razón. Luego.
+		% Shiori: De acuerdo. A solas, luego.
 elif Story.tejos_ren_partner_here()
 	% Shiori: (Sin mirar a {{Story.partner_name("ren")}}.) Tienes los ojos más bonitos de esta mesa. Es un dato.
 	% Shiori: No debería decirlo con {{Story.partner_name("ren")}} delante. Lo digo igual. Me gustas.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
+		% Shiori: Lo anoto. Con fecha.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Shiori: Entendido. Cambio de tema.
+		% Shiori: Vale. (Cierra la libreta.)
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Shiori: Sí. Ya lo sé.
+		% Shiori: (Te mira muy seria.) No me estaba riendo.
 elif Story.heartbreak("shiori") != ""
 	% Shiori: Sigo apuntando cosas tuyas en la libreta. No sé dejar de hacerlo.
 	% Shiori: Te echo de menos. Lo he comprobado tres días seguidos.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
+		% Shiori: Lo anoto. Con fecha.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Shiori: Lo sé. Lo tengo apuntado.
+		% Shiori: Ya. (Mira la libreta. No la abre.)
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Shiori: Lo sé. Lo tengo apuntado.
+		% Shiori: Ya. (Mira la libreta. No la abre.)
 elif Story.tejos_tone() == "descarado"
 	% Shiori: Me gustas, Ren. No es una suposición.
 	% Shiori: Quiero quedar contigo. A solas. ¿Te va el sábado?
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
+		% Shiori: Lo anoto. Con fecha.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Shiori: Entendido. Cambio de tema.
+		% Shiori: Vale. (Cierra la libreta.)
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Shiori: Sí. Ya lo sé.
+		% Shiori: (Te mira muy seria.) No me estaba riendo.
 else
 	% Shiori: He encontrado una leyenda que te gustaría. Te la cuento luego. Solo a ti.
 	% Shiori: Hoy hueles a suavizante. Me gusta. Lo he anotado.
 	% Shiori: Te he guardado sitio en la biblioteca. Por si acaso.
 	%
 		Shiori te mira más de la cuenta. Cuando la pillas, no aparta la vista.
-		Shiori: Shiori: ¿Qué?
-	% Shiori: Contigo no me aburro. Me pasa con muy poca gente.
-- A mí también me gusta estar contigo, Shiori. [#coqueto]
-	$> Story.flirt_back(true)
-	% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
-	% Shiori: Lo anoto. Con fecha.
-- Shiori, no te pillo. [#evasivo]
-	$> Story.flirt_back(false)
-	% Shiori: Era bastante claro. Pero vale.
-	% Shiori: Entendido. Cambio de tema.
-- (Reírte.) Qué rara eres. [#bromista]
-	$> Story.flirt_back(false)
-	% Shiori: Sí. Ya lo sé.
-	% Shiori: (Te mira muy seria.) Lo dices como si fuera malo.
+		Shiori: ¿Qué?
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
+		% Shiori: Lo anoto. Con fecha.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Shiori: Entendido. Cambio de tema.
+		% Shiori: Vale. (Cierra la libreta.)
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Shiori: Sí. Ya lo sé.
+		% Shiori: (Te mira muy seria.) No me estaba riendo.
+=> END
+
+~ shiori_tejos
+if Story.tejos_tone() == "pareja"
+	% Shiori: Siéntate aquí, {{Story.tejos_to_name()}}. Te he guardado el sitio.
+	% Shiori le coge la mano a {{Story.tejos_to_name()}}. Con cuidado.
+	% Shiori: Te quiero, {{Story.tejos_to_name()}}. Lo he pensado mucho y sale lo mismo.
+elif Story.tejos_tone() == "descarado"
+	% Shiori: Me gustas, {{Story.tejos_to_name()}}. No es una suposición.
+	% Shiori: {{Story.tejos_to_name()}}, quiero quedar contigo. A solas. ¿Te va el sábado?
+else
+	% Shiori: {{Story.tejos_to_name()}}, he encontrado una leyenda que te gustaría. Luego te la cuento.
+	% Shiori: Te he guardado sitio en la biblioteca, {{Story.tejos_to_name()}}. Por si acaso.
+	%
+		Shiori mira a {{Story.tejos_to_name()}} más de la cuenta. Cuando le pilla, no aparta la vista.
+		Shiori: ¿Qué?
+=> END
+
+~ shiori_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Shiori: (Se sube las gafas.) Aquí no. (No se aparta.)
+	% Shiori: Yo también. Es un hecho.
+	% Shiori le aprieta la mano. Una vez.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Shiori: (Mira a {{Story.tejos_to_partner_name()}}. Luego a {{Story.tejos_from_name()}}.) Eso ha sido inapropiado. No me ha disgustado.
+	% Shiori: (Se le ponen rojas las orejas. No dice nada.)
+elif Story.tejos_follows()
+	% Shiori: (Se sube las gafas.) Bien. Eso está bien.
+	% Shiori: Lo anoto, {{Story.tejos_from_name()}}. Con fecha.
+	% Shiori: (Se le ponen rojas las orejas.) Sigue.
+elif Story.tejos_to_partner_here()
+	% Shiori: {{Story.tejos_to_partner_name()}} está delante, {{Story.tejos_from_name()}}. Por si no lo habías comprobado.
+	% Shiori: No. Y menos aquí.
+else
+	% Shiori: No, {{Story.tejos_from_name()}}. Lo siento.
+	% Shiori: Eso no va a pasar.
+	% Shiori: (Vuelve a su libro.)
+=> END
+
+~ shiori_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	%
+		Shiori: Pregunta.
+		Shiori: ¿Lo de {{Story.tejos_from_name()}} y tú es algo? Para apuntarlo bien.
+elif Story.tejos_about_ren()
+	%
+		Shiori: {{Story.tejos_from_name()}} te estaba tirando los tejos.
+		Shiori: Por si no te diste cuenta. Creo que no te diste cuenta.
+elif Story.tejos_follows()
+	%
+		Shiori: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}.
+		Shiori: ¿Lo viste? Llevo semanas viéndolo venir.
+else
+	%
+		Shiori: {{Story.tejos_to_name()}} le ha dicho que no a {{Story.tejos_from_name()}}.
+		Shiori: Ha sido incómodo. Lo he apuntado igual.
 => END

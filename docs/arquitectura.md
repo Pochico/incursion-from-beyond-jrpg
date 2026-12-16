@@ -296,18 +296,26 @@ se los pone su pareja. Sin interfaz; valores provisionales en `src/data/tablas/h
 - **Sorteo**: `pick(present)` pondera `weight` (ánimo `MOOD`, atrevimiento,
   atracción de más, despecho `EX_WANTS_BACK` / `EX_SHOWS_OFF`); probabilidad total
   = suma de pesos (máx. 0,9). `tone`: pareja / descarado / sutil.
-- **Delante de Ren**: `now()` (como mucho `PER_SLOT` por franja, flag
-  `tejos_franja`) → `start` deja `Flirting.last` = {from, to, tone, couple,
+- **Límites**: `now()` como mucho `PER_SLOT` por franja y sitio (flag
+  `tejos_franja` = «día:franja:sitio|n»); `pick` salta a quien ya se ha lanzado
+  `PER_FLIRTER_DAY` veces hoy (`flirts_today`, registro `tejos`).
+- **Delante de Ren**: `now()` → `start` deja `Flirting.last` = {from, to, tone, couple,
   follows}. `WorldFlirts.ambient()` (al llegar a un sitio y tras cada interacción,
   en modo explorar y sin paso de guion) y `_play_plan` (planes sin `sets_phase`)
   llaman a `play_current()`: `<from>_tejos_ren` (Ren contesta con
   `Story.flirt_back`) o `<from>_tejos`/`generico_tejos` + `<to>_tejos_responde`/
   `generico_tejos_responde`; luego `resolve()` (registro `tejos`, `FOLLOWED` a los
   dos o `CUT` + orgullo a quien se lanzó, y `Jealousy.on_flirt(to, from, follows)`),
-  `ren_ve_tejos` si `ren_sees()` y los celos de cada pareja presente.
+  `ren_ve_tejos` si `ren_sees()`, los celos de cada pareja presente y un testigo
+  (`witness(present, skip)`: afecto ≥ `WITNESS_AFFECTION` por uno de los dos,
+  `WITNESS_CHANCE`; atrevido ≥ `WITNESS_BOLDNESS` → `<id>_comenta_tejos`; si no y
+  es amigo de Ren → `tejos_movil:<id>` = copia de `last`, que
+  `WorldFlirts.deliver_texts()` manda al móvil desde `WorldTime.pass_time`
+  leyendo `<id>_movil_tejos` con `Flirting.last` repuesto). Escenas propias de
+  cada personaje (`<id>_tejos`, `_tejos_responde`) con vuelta a las genéricas.
 - **Sin Ren**: `offscreen(who)` desde `NpcLife.resolve` (`PER_OUTING`), sin
   escenas; noticia `flirt` (no se cuenta por el móvil).
-- **Diálogos**: `Story.tejos_tone/from/to/from_name/to_name/follows/
+- **Diálogos**: `Story.tejos_about_ren`, `tejos_tone/from/to/from_name/to_name/follows/
   to_partner_here/to_partner_name/ren_partner_here/ren_sees`, `flirt_back`.
 - Prueba: `tests/sistemas/prueba_tejos.gd` (cualquiera con cualquiera, cortados,
   fidelidad, tono, respuesta, celos entre ellos, a Ren, una por franja, planes sin

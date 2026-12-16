@@ -548,7 +548,6 @@ else
 ~ generico_tejos_responde
 if Story.tejos_tone() == "pareja"
 	% {{Story.speaker}}: Calla, que nos miran. (Pero sonríe.)
-	% {{Story.speaker}}: Yo también te quiero, {{Story.tejos_from_name()}}. Pesadez.
 	% {{Story.speaker}} le devuelve el beso. Más largo.
 	% {{Story.speaker}}: Para, que me pongo {{Story.speaker_g("roja", "rojo")}}.
 	% {{Story.speaker}}: Luego. Luego todo lo que quieras.
@@ -558,27 +557,20 @@ if Story.tejos_tone() == "pareja"
 elif Story.tejos_follows() and Story.tejos_to_partner_here()
 	% {{Story.speaker}}: (Mira de reojo a {{Story.tejos_to_partner_name()}}.) Para, anda... (Pero se ríe.)
 	% {{Story.speaker}}: Shh. Que está {{Story.tejos_to_partner_name()}} aquí. Luego.
-	% {{Story.speaker}}: (Se pone de todos los colores. No se aparta.)
-	% {{Story.speaker}}: ¿Tú estás {{Story.g(Story.tejos_from(), "loca", "loco")}}? Delante de {{Story.tejos_to_partner_name()}}... (Sonríe igual.)
+	% {{Story.speaker}} se pone de todos los colores. No se aparta.
 	% {{Story.speaker}}: (Bajito.) Luego te escribo.
 elif Story.tejos_follows()
 	% {{Story.speaker}}: ¿Ah, sí? Pues sigue, sigue.
 	% {{Story.speaker}}: (Se ríe.) Qué tonterías dices, {{Story.tejos_from_name()}}. Dilas más.
-	% {{Story.speaker}}: Vale. El sábado. No me dejes {{Story.speaker_g("tirada", "tirado")}}.
-	% {{Story.speaker}}: Tú también estás muy bien, {{Story.tejos_from_name()}}. Para que lo sepas.
 	% {{Story.speaker}} se pone {{Story.speaker_g("roja", "rojo")}}. Se nota que le ha gustado.
-	% {{Story.speaker}}: Pues ya que lo dices... sí. Me apetece.
-	% {{Story.speaker}}: (Se acerca un poco más.) ¿Así mejor?
 	% {{Story.speaker}}: No me digas esas cosas que me lo creo, {{Story.tejos_from_name()}}.
-	% {{Story.speaker}}: Escríbeme luego. Lo digo en serio.
 	% {{Story.speaker}}: Me encanta que me digas eso.
 	% {{Story.speaker}}: Eres un peligro, {{Story.tejos_from_name()}}. Me gusta.
 	% {{Story.speaker}} se muerde el labio y no contesta. No hace falta.
 elif Story.tejos_to_partner_here()
 	% {{Story.speaker}}: {{Story.tejos_from_name()}}, estoy con {{Story.tejos_to_partner_name()}}. Que está aquí mismo.
-	% {{Story.speaker}}: (Se aparta y se pone al lado de {{Story.tejos_to_partner_name()}}.) No.
+	% {{Story.speaker}} se aparta y se pone al lado de {{Story.tejos_to_partner_name()}}.
 	% {{Story.speaker}}: Te estás pasando. Delante de {{Story.tejos_to_partner_name()}}, encima.
-	% {{Story.speaker}}: ¿En serio? Corta el rollo, que está {{Story.tejos_to_partner_name()}}.
 else
 	% {{Story.speaker}}: Eh... gracias. Supongo.
 	% {{Story.speaker}}: Para, {{Story.tejos_from_name()}}. No va por ahí.
@@ -586,10 +578,8 @@ else
 	% {{Story.speaker}}: Qué dices. Anda, calla.
 	% {{Story.speaker}}: No me hagas esto, que me pongo {{Story.speaker_g("incómoda", "incómodo")}}.
 	% {{Story.speaker}}: Mira, {{Story.tejos_from_name()}}, te quiero mucho, pero no.
-	% {{Story.speaker}}: (Se ríe por compromiso y cambia de tema.)
-	% {{Story.speaker}}: Corta el rollo, {{Story.tejos_from_name()}}. En serio.
+	% {{Story.speaker}} se ríe por compromiso y cambia de tema.
 	% {{Story.speaker}}: No sé qué te ha dado hoy, pero para.
-	% {{Story.speaker}}: ¿Te encuentras bien? Porque estás {{Story.g(Story.tejos_from(), "rarísima", "rarísimo")}}.
 => END
 
 ~ generico_ve_tejos
@@ -738,15 +728,14 @@ if Story.flirt_broke_up()
 
 ~ generico_tejos_ren
 % {{Story.speaker}}: Ren, ¿sabes que me caes muy bien? Muy bien.
-% {{Story.speaker}}: Oye, Ren, ¿tú tienes novia? Por nada.
+% {{Story.speaker}}: Oye, Ren, ¿tú tienes pareja? Por nada.
 % {{Story.speaker}}: Qué bien te queda eso, Ren.
 % {{Story.speaker}}: Ren, siéntate aquí conmigo.
-% {{Story.speaker}}: Me han hablado mucho de ti. Y bien. Muy bien.
-% {{Story.speaker}}: Si un día quedas, avísame, Ren.
-- (Seguirle el rollo.) ¿Ah, sí? Cuéntame más. [#coqueto]
+% {{Story.speaker}}: Me han hablado mucho de ti. Y bien.
+- (Seguirle el rollo.) [#coqueto]
 	$> Story.flirt_back(true)
-	{{Story.speaker}}: (Sonríe.) Luego te cuento.
-- Gracias. (Cambiar de tema.) [#evasivo]
+	{{Story.speaker}}: (Sonríe.) Me gusta.
+- (Sonreír y cambiar de tema.) [#evasivo]
 	$> Story.flirt_back(false)
 	{{Story.speaker}}: Vale, vale. Pillado.
 => END
@@ -777,4 +766,28 @@ else
 		{{Story.tejos_from_name()}}: Ay, qué celoso.
 	- (Hacer como que no lo has visto.) [#reservado]
 		$> Story.change(Story.tejos_from(), "respeto", -2)
+=> END
+
+~ generico_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% {{Story.speaker}}: (Bajito.) Oye, ¿lo de {{Story.tejos_from_name()}} contigo qué es?
+	% {{Story.speaker}}: Ya os vale. Delante de todos.
+elif Story.tejos_about_ren()
+	% {{Story.speaker}}: (Bajito.) {{Story.tejos_from_name()}} te estaba tirando los tejos. ¿No lo has visto?
+elif Story.tejos_follows()
+	% {{Story.speaker}}: (Bajito.) ¿Has visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+	% {{Story.speaker}}: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}... ¿desde cuándo?
+else
+	% {{Story.speaker}}: (Bajito.) Pobre {{Story.tejos_from_name()}}. {{Story.tejos_to_name()}} ni caso.
+=> END
+
+~ generico_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% {{Story.speaker}}: Oye, ¿lo de hoy con {{Story.tejos_from_name()}} es algo?
+elif Story.tejos_about_ren()
+	% {{Story.speaker}}: {{Story.tejos_from_name()}} te estaba tirando los tejos hoy. Por si no te enteraste.
+elif Story.tejos_follows()
+	% {{Story.speaker}}: ¿Has visto lo de {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+else
+	% {{Story.speaker}}: Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}} ha sido incómodo, ¿no?
 => END

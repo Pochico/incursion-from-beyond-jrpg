@@ -75,5 +75,31 @@ func play_current() -> void:
 	if Flirting.ren_sees() != "":
 		await world._conversation.play(Story.cue("ren_ve_tejos"), Romance.ren_partner(), true, true)
 	await play_jealousy(watchers, from)
+	# Alguien que aprecia a uno de los dos lo comenta (o lo preguntará por el móvil).
+	var seen := Flirting.witness(Social.present(), watchers)
+	if seen.get("how", "") == "comenta":
+		await world._conversation.play(_cue(seen.who + "_comenta_tejos", "generico_comenta_tejos"), seen.who, true, true)
 	Flirting.last = {}
 	await world._conversation.close()
+
+
+## Los cortados que vieron unos tejos lo preguntan por el móvil (`<id>_movil_tejos`):
+## cada línea suya llega como mensaje. Devuelve quién ha escrito.
+func deliver_texts() -> Array[String]:
+	var out: Array[String] = []
+	for t: Dictionary in Flirting.take_texts():
+		var who: String = t.who
+		if not Acquaintance.is_friend(who):
+			continue
+		Flirting.last = t.flirt
+		var entry := _cue(who + "_movil_tejos", "generico_movil_tejos")
+		Story.speaker = CharacterDB.display_name(who)
+		var line: DialogueLine = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
+		while line != null:
+			if line.character != "":
+				GameState.add_message(who, who, line.text)
+			line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+		Flirting.last = {}
+		Bitacora.nota("Tejos", "%s le pregunta a Ren por el móvil." % Bitacora.who(who))
+		out.append(who)
+	return out

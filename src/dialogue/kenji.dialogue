@@ -1210,51 +1210,153 @@ Kenji: Lo de {{Story.flag_name("le_contaron_ligar_kenji")}}. Dime que es una mov
 => END
 
 # =====================================================================================
-# TIRARSE LOS TEJOS (Flirting): Kenji se lanza con Ren por su cuenta, delante de los demás.
-# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
-# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# TIRARSE LOS TEJOS (Flirting), con la voz de Kenji.
+# `kenji_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `kenji_tejos`: a otra persona. `kenji_tejos_responde`: cuando se los tiran a Kenji.
+# `kenji_comenta_tejos` / `kenji_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
 # =====================================================================================
 
 ~ kenji_tejos_ren
 if Story.tejos_tone() == "pareja"
-	% Kenji: Ven aquí, que te doy un abrazo de oso. No hay escapatoria.
+	% Kenji: Ven aquí, loco. Abrazo de oso. No hay escapatoria.
 	% Kenji te da un beso rápido y se pone rojo como un tomate.
 	% Kenji: Oye. Que te quiero. Ya está. Sigo con lo mío.
-	% Kenji: Hoy te invito yo a todo. Porque sí. Porque me da la gana.
+	% Kenji: Te he hecho una base. Se llama como tú. No te rías.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Kenji: Esto. Esto es lo que necesitaba, loco.
+		% Kenji: (Sonríe como un tonto.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: Vale, vale. Luego te pillo.
+		% Kenji: Tienes razón. Luego.
 elif Story.tejos_ren_partner_here()
-	% Kenji: (Bajito, mirando a {{Story.partner_name("ren")}}.) Tío, hoy estás... nada, nada. Cosas mías.
-	% Kenji: Estás muy bien hoy, Ren. Lo digo como colega. Como colega, ¿eh? (Se pone rojo.)
+	% Kenji: (Bajito, mirando a {{Story.partner_name("ren")}}.) Loco, hoy estás... nada, nada. Cosas mías.
+	% Kenji: Estás muy bien hoy, socio. Lo digo como colega. Como colega, ¿eh? (Se pone rojo.)
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Era broma. Casi.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
 elif Story.heartbreak("kenji") != ""
-	% Kenji: Oye... te echo de menos. Ya está, lo he dicho.
-	% Kenji: Estás igual de guapo que siempre. Qué rabia, tío.
+	% Kenji: Oye, loco... te echo de menos. Ya está, lo he dicho.
+	% Kenji: Estás igual que siempre. Qué rabia, tío.
 	%
 		Kenji: Tío, ¿podemos hablar algún día? Tú y yo.
-		Kenji: Kenji: Sin prisa. Cuando quieras. Pero quiero.
+		Kenji: Sin prisa. Pero quiero.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Kenji: Ya. Ya lo sé, tío.
+		% Kenji: (Asiente. Se le nota que le ha dolido.)
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: Ya. Ya lo sé, tío.
+		% Kenji: (Asiente. Se le nota que le ha dolido.)
 elif Story.tejos_tone() == "descarado"
 	%
-		Kenji: Ren, tío, me gustas.
-		Kenji: Kenji: Y no en plan colega. Ya está, ya lo sabes.
+		Kenji: Loco, me gustas.
+		Kenji: Y no en plan colega. Ya está, ya lo sabes.
 	% Kenji se te pega en el banco. Mucho. Te mira de reojo y sonríe.
-	% Kenji: Si un día quieres quedar tú y yo solos... yo me apunto. A lo que sea.
+	% Kenji: Si un día quieres quedar tú y yo solos, yo me apunto. A lo que sea.
 	% Kenji: No sé qué me pasa contigo, tío. Pero me pasa.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Era broma. Casi.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
 else
-	% Kenji: Tío, esa sudadera te queda que te cagas. Me gusta verla en ti.
-	% Kenji: Oye, si quieres el finde vamos a los Bowls. Tú y yo. Si no te rayas.
+	% Kenji: Tío, esa sudadera te queda que te cagas.
+	% Kenji: Si quieres el finde vamos a los Bowls. Tú y yo. Si no te rayas.
 	%
 		Kenji se ríe de lo que dices. Demasiado.
-		Kenji: Kenji: (Carraspea.) Bueno. Tenía gracia.
-	% Kenji: No sé, tío, contigo estoy a gusto. Más que con nadie.
+		Kenji: (Carraspea.) Bueno. Tenía gracia.
+	% Kenji: Contigo estoy a gusto, loco. Más que con nadie.
 	% Kenji: Te he guardado la última patata. A ti. A nadie más.
-- ¿Me estás tirando la caña, Kenji? Pues sigue. [#coqueto]
-	$> Story.flirt_back(true)
-	% Kenji: (Se queda en blanco.) ¿En serio? Vale. Vale, vale, vale.
-	% Kenji: Tío, no me digas eso que me da algo.
-- Kenji, para, que te conozco. [#franco]
-	$> Story.flirt_back(false)
-	% Kenji: Ya, ya. (Se ríe, nervioso.) Era broma. Casi.
-	% Kenji: Vale. Hago como que no he dicho nada.
-- (Reírte.) Qué tonto eres. [#bromista]
-	$> Story.flirt_back(false)
-	% Kenji: Ya. (Se rasca la nuca.) Ya.
-	% Kenji: Vale, vale. (Se ríe, pero se le nota.)
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Era broma. Casi.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
+=> END
+
+~ kenji_tejos
+if Story.tejos_tone() == "pareja"
+	% Kenji: Ven aquí, {{Story.tejos_to_name()}}. Abrazo de oso. No hay escapatoria.
+	% Kenji le da un beso a {{Story.tejos_to_name()}} en la frente sin venir a cuento.
+	% Kenji: Te quiero, {{Story.tejos_to_name()}}. Ya está. Sigo con lo mío.
+	% Kenji: {{Story.tejos_to_name()}}, te he hecho una base. Se llama como tú. No te rías.
+elif Story.tejos_tone() == "descarado"
+	% Kenji: {{Story.tejos_to_name()}}, me gustas. Ya está, ya lo he soltado.
+	% Kenji: {{Story.tejos_to_name()}}, esta noche te enseño la base nueva. En mi casa. Tú y yo.
+	% Kenji se sienta pegadísimo a {{Story.tejos_to_name()}} y no para de mirarle.
+	% Kenji: Hoy estás que lo petas, {{Story.tejos_to_name()}}. En serio. Que lo petas.
+else
+	% Kenji: {{Story.tejos_to_name()}}, esa chaqueta te queda que te cagas.
+	% Kenji: Te he guardado la última patata, {{Story.tejos_to_name()}}. A nadie más se la guardo.
+	% Kenji se ríe de todo lo que dice {{Story.tejos_to_name()}}. Demasiado.
+	% Kenji: {{Story.tejos_to_name()}}, ¿me escuchas una base luego? Tú tienes buen oído.
+	% Kenji: Contigo se está a gusto, {{Story.tejos_to_name()}}. No sé. Se está bien.
+=> END
+
+~ kenji_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Kenji: Para, que me pongo rojo. (No para.)
+	% Kenji: Yo más. Fijo que yo más.
+	% Kenji se ríe y le devuelve el beso.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Kenji: (Mira de reojo a {{Story.tejos_to_partner_name()}}.) Para, que está aquí... (No se aparta.)
+	% Kenji: (Se ríe, nervioso. Mira a todos lados.)
+elif Story.tejos_follows()
+	% Kenji: ¿En serio? Vale. Vale, vale.
+	% Kenji: (Se queda en blanco y luego sonríe.) Me has dejado sin palabras.
+	% Kenji: Pues a mí también me molas, {{Story.tejos_from_name()}}.
+elif Story.tejos_to_partner_here()
+	% Kenji: {{Story.tejos_from_name()}}, que estoy con {{Story.tejos_to_partner_name()}}. Que está aquí.
+	% Kenji: Eh, eh. Frena, {{Story.g(Story.tejos_from(), "tía", "tío")}}. Que tengo pareja.
+else
+	% Kenji: (Se ríe incómodo.) {{Story.g(Story.tejos_from(), "Tía", "Tío")}}... no. No va por ahí.
+	% Kenji: Me caes de lujo, {{Story.tejos_from_name()}}. Pero no.
+	% Kenji: Ya, ya. (Cambia de tema rápido.) ¿Alguien quiere patatas?
+=> END
+
+~ kenji_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Kenji: (Bajito.) Loco. ¿Lo de {{Story.tejos_from_name()}} contigo qué es? Que me entere yo.
+	% Kenji: Tío, {{Story.tejos_from_name()}} va a saco contigo, ¿eh? Y tú encantado.
+elif Story.tejos_about_ren()
+	% Kenji: (Te da un codazo.) Loco, {{Story.tejos_from_name()}} te estaba tirando la caña. ¿No lo has visto?
+	% Kenji: Tío, pobre {{Story.tejos_from_name()}}. Le has dejado {{Story.g(Story.tejos_from(), "tirada", "tirado")}}.
+elif Story.tejos_follows()
+	% Kenji: (Bajito.) Loco, ¿has visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Esto huele a pareja.
+	% Kenji: Tío. {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. ¿Desde cuándo?
+else
+	% Kenji: (Bajito.) {{Story.tejos_from_name()}} le ha tirado la caña a {{Story.tejos_to_name()}} y ni caso. Qué dolor, loco.
+	% Kenji: Uf. Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}}. Me ha dado vergüenza a mí.
 => END

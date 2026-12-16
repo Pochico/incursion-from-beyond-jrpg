@@ -23,6 +23,8 @@ extends RefCounted
 const PROTAGONIST := "ren"
 const SEEN_KIND := "tejos"
 const SLOT_FLAG := "tejos_franja"
+## Pendiente de preguntar por el móvil: `tejos_movil:<testigo>` = {from, to, tone, follows, couple}.
+const TEXT_FLAG := "tejos_movil:"
 
 ## El último: {from, to, tone, follows, couple}. Para las escenas (Story.tejos_*).
 static var last: Dictionary = {}
@@ -127,6 +129,8 @@ static func pick(present: Array) -> Dictionary:
 	var options: Array = []
 	var total := 0.0
 	for from: String in present:
+		if flirts_today(from) >= FlirtDB.PER_FLIRTER_DAY:
+			continue
 		for to: String in present:
 			if can(from, to, present):
 				var w := weight(from, to, present)
@@ -143,9 +147,14 @@ static func pick(present: Array) -> Dictionary:
 	return {"from": o[0], "to": o[1], "tone": tone(o[0], o[1])}
 
 
-## Delante de Ren (WorldFlirts): como mucho FlirtDB.PER_SLOT por franja.
+## Cuántas veces se ha lanzado `who` hoy.
+static func flirts_today(who: String) -> int:
+	return GameState.events.count({"kind": SEEN_KIND, "actor": who, "date": GameState.date})
+
+
+## Delante de Ren (WorldFlirts): como mucho FlirtDB.PER_SLOT por franja y sitio.
 static func now() -> Dictionary:
-	var key := "%d:%d" % [GameState.day_number(), GameState.time_slot]
+	var key := "%d:%d:%s" % [GameState.day_number(), GameState.time_slot, GameState.location_id]
 	var flag: Variant = GameState.get_flag(SLOT_FLAG, "")
 	var used := 0
 	if flag is String and String(flag).begins_with(key + "|"):
@@ -213,6 +222,46 @@ static func ren_sees() -> String:
 	if last.from == mine:
 		return "tu_pareja"
 	return ""
+
+
+## Alguien de los presentes que aprecia a uno de los dos (aunque sea de amistad) lo
+## comenta. {} si nadie; si no, {who, how}: how = "comenta" (ahora, en su escena) o
+## "movil" (cortado: lo pregunta después; queda en `tejos_movil:<id>`).
+static func witness(present: Array, skip: Array = []) -> Dictionary:
+	if last.is_empty() or last.couple:
+		return {}
+	var best := ""
+	var best_aff := FlirtDB.WITNESS_AFFECTION
+	for w: String in present:
+		if w == PROTAGONIST or w in [last.from, last.to] or w in skip or not w in flirters():
+			continue
+		for x: String in [last.from, last.to]:
+			var aff := Social.value(w, x, "afecto")
+			if aff >= best_aff:
+				best_aff = aff
+				best = w
+	if best == "" or _rng.randf() >= FlirtDB.WITNESS_CHANCE:
+		return {}
+	if boldness(best) >= FlirtDB.WITNESS_BOLDNESS:
+		Bitacora.nota("Tejos", "%s lo ha visto y lo comenta en el momento." % Bitacora.who(best))
+		return {"who": best, "how": "comenta"}
+	if not Acquaintance.is_friend(best):
+		return {}
+	GameState.set_flag(TEXT_FLAG + best, last.duplicate())
+	Bitacora.nota("Tejos", "%s lo ha visto; es de los cortados: se lo preguntará a Ren por el móvil." % Bitacora.who(best))
+	return {"who": best, "how": "movil"}
+
+
+## Preguntas por el móvil pendientes: [{who, flirt}] (y las quita).
+static func take_texts() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for key: String in GameState.flags.keys():
+		if key.begins_with(TEXT_FLAG):
+			var f: Variant = GameState.flags[key]
+			GameState.flags.erase(key)
+			if f is Dictionary:
+				out.append({"who": key.substr(TEXT_FLAG.length()), "flirt": f})
+	return out
 
 
 ## En un plan sin Ren (NpcLife.resolve): alguno se lanza, sin escenas.
