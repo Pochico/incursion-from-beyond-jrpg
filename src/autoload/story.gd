@@ -105,6 +105,24 @@ func flag_name(id: String) -> String:
 	return CharacterDB.display_name(str(GameState.get_flag(id, "")))
 
 
+## Al traer a alguien a un plan (Tagalong): a quién, quién se opone ("" si nadie)
+## y cuántas veces seguidas ha venido ya.
+func tagalong_name() -> String:
+	return CharacterDB.display_name(Tagalong.current)
+
+
+func tagalong_objector() -> String:
+	return Tagalong.objector
+
+
+func tagalong_objector_name() -> String:
+	return CharacterDB.display_name(Tagalong.objector)
+
+
+func tagalong_times() -> int:
+	return int(GameState.get_flag(Tagalong.COUNT_FLAG + Tagalong.current, 0))
+
+
 func present(who: String) -> bool:
 	return who in Social.present()
 
@@ -302,6 +320,12 @@ func introducer_name() -> String:
 ## Lo que hacían, para los diálogos: «las recreativas», «patinar en Bowls»…
 func outing_name() -> String:
 	return LifeDB.ACTIVITIES.get(outing, {}).get("name", "")
+
+
+## Por qué no puede venir a la grieta el último avisado (Schedule: "plan", "salida",
+## "clase"; "" si viene).
+func rift_busy() -> String:
+	return RiftCall.busy_reason
 
 
 ## ¿Ha avisado Ren por el móvil a alguien para entrar en la grieta? (RiftCall)

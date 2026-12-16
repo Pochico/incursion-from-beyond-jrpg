@@ -91,6 +91,9 @@ func _ready() -> void:
 	_phone.closed.connect(func() -> void:
 		if mode == Mode.PHONE:
 			mode = Mode.EXPLORE
+			# Desde el móvil puede cambiar quién está aquí (avisados a la grieta).
+			if _cast(GameState.location_id) != _sprites.keys():
+				_spawn_cast()
 			_set_cast_interactive(true)
 			_update_empty_hint())
 	_phone.app_unavailable.connect(func(_id: String) -> void:
@@ -384,16 +387,27 @@ func _play_plan(plan_id: String) -> void:
 	_empty_hint.visible = false
 	await get_tree().create_timer(1.4).timeout   # deja ver el cartel de la ubicación
 	_show_hud(false)
-	# Quien Ren no conoce no cuenta como presente (p. ej. Akane en la reunión).
-	GameState.scene_cast = plan.get("cast", []).filter(func(c: String) -> bool: return Acquaintance.is_friend(c))
+	# Quien Ren no conoce no cuenta como presente (p. ej. Akane en la reunión); quien
+	# viene de la mano de otro (Yuna con Kenji) sí, si se le deja venir (Tagalong).
+	GameState.scene_cast = plan.get("cast", []).filter(func(c: String) -> bool:
+		return Acquaintance.is_friend(c) or (Tagalong.brought_by(c) != "" and Acquaintance.is_known(c)))
 	Invites.current_plan = plan_id   # para Story.activity() / other_guests() en las quedadas
+	var joined := await _bring_tagalongs(plan.get("there_anyway", []))
 	for scene: Dictionary in plan.scenes:
 		if scene.get("black", false):
 			await _black_scene(Story.cue(scene.cue))
 		else:
 			await _conversation.play(Story.cue(scene.cue), scene.get("npc", ""))
+	# Acaba de entrar en el grupo y Ren no tiene su número: se lo pide.
+	for id: String in joined:
+		if not Acquaintance.is_friend(id):
+			var cue := id + "_pide_numero"
+			await _conversation.play(Story.cue(cue if Story.has_cue(cue) else "conocido_pide_numero"), id)
+			Acquaintance.befriend(id)
+			Toast.show_in(self, Idioma.f("%s ya está en tus contactos", CharacterDB.display_name(id)), UIStyle.LIME, 3.0, 170.0)
 	var cast: Array = GameState.scene_cast
 	GameState.scene_cast = []
+	GameState.scene_absent = []
 	if School.is_class_plan(plan) and School.pending():
 		School.attend()   # un plan en el instituto por la mañana es la clase del día
 	GameState.set_flag(ChapterDB.PLAN_DONE + plan_id)
@@ -442,6 +456,37 @@ func _play_class() -> void:
 	_set_cast_interactive(true)
 	_update_empty_hint()
 	tiempo.announce_plans()
+
+
+## Antes de un plan: quien aún no es del grupo viene si le trae alguien que está
+## (pregunta: `<quien>_trae_<id>`) y nadie dice que no; si no, se queda fuera de la
+## escena (GameState.scene_absent). Devuelve quién acaba de entrar en el grupo.
+## `anyway` = quien está en el plan por su cuenta (no hay que preguntar). Si quien
+## la trae no está en el plan, es un plan suyo: está.
+func _bring_tagalongs(anyway: Array) -> Array:
+	var joined := []
+	GameState.scene_absent = []
+	for id: String in Tagalong.pending(GameState.scene_cast):
+		var bringer := Tagalong.brought_by(id)
+		if id in anyway or not bringer in GameState.scene_cast:
+			continue
+		GameState.scene_cast.erase(id)   # aún no está: le están preguntando
+		Tagalong.current = id
+		Tagalong.objector = Tagalong.objector_among(id, GameState.scene_cast)
+		GameState.set_flag(Tagalong.REFUSED_FLAG, false)
+		var cue := "%s_trae_%s" % [bringer, id]
+		await _conversation.play(Story.cue(cue if Story.has_cue(cue) else "generico_trae"), bringer)
+		var comes: bool = not GameState.get_flag(Tagalong.REFUSED_FLAG)
+		GameState.set_flag(Tagalong.REFUSED_FLAG, false)
+		Tagalong.current = ""
+		if comes:
+			GameState.scene_cast.append(id)
+			if Tagalong.accept(id):
+				joined.append(id)
+		else:
+			GameState.scene_absent.append(id)
+			Tagalong.refuse(id)
+	return joined
 
 
 ## Fundido a negro, narración sobre negro y vuelta a la escena.

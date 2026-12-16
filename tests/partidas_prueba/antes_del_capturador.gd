@@ -13,6 +13,7 @@ func _ready() -> void:
 	# Fases en su día (los sucesos «N días después» leen fase_dia:<fase>).
 	# (Días desde la vuelta a clase: el 8 Ren conoce a Yuna; Rika y Shiori, el 4.)
 	GameState.acquaintance["yuna"] = Acquaintance.FRIEND
+	GameState.set_flag(Tagalong.GROUP_FLAG + "yuna")   # Kenji ya la ha traído tres veces
 	NpcLife.meet("yuna", "rika")
 	NpcLife.meet("yuna", "shiori")
 	var timeline := [[15, "incursion_1"], [16, "reunion"], [17, "incursion_2"], [18, "incursion_3"],

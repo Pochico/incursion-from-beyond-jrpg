@@ -458,11 +458,11 @@ Akane: Esta tarde igual me paso por Bowls. A patinar. No a veros a vosotros. A p
 
 ~ akane_hablar_miercoles
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
-Akane: ¿Te has fijado en que las palomas de Parquesur ya no entran al centro? Antes estaban por todas partes. Ahora se quedan fuera. Mirando.
-- Los animales notan cosas. [#idealista, #curioso]
-	Akane: Eso dice mi abuela. Y mi abuela no se equivoca nunca. Es lo peor que tiene.
-- Será por el calor. [#pragmático]
-	Akane: Ya. El calor. En el centro comercial con el aire a tope. Muy lógico todo.
+Akane: Han puesto una máquina nueva en las recres. De coches. Todavía no me ha ganado nadie.
+- ¿Ni Kenji? [#bromista, #alude=kenji]
+	Akane: Kenji se choca en la primera curva. Siempre. Es un don.
+- Algún día te gano yo. [#provocador]
+	Akane: Ya. Eso dicen todos.
 Akane: Esta tarde estoy en las recres. Pásate si quieres. O no. Me da igual. Pásate.
 => END
 

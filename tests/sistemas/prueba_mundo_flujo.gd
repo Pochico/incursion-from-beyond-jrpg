@@ -120,3 +120,36 @@ func prueba_descubrir_la_grieta() -> void:
 	soltar()
 	w.queue_free()
 	await arbol().process_frame
+
+
+func prueba_kenji_trae_a_yuna() -> void:
+	# Como al empezar: Ren conoce a Yuna, pero no es del grupo ni tiene su número.
+	GameState.flags.erase(Tagalong.GROUP_FLAG + "yuna")
+	GameState.acquaintance["yuna"] = Acquaintance.INTRODUCED
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()   # elige la primera opción: «Claro, que venga»
+	for n in 3:
+		var estado := {"hecho": false}
+		var jugar := func() -> void:
+			await w._play_plan("voley_colinas")
+			estado.hecho = true
+		jugar.call()
+		ok(await esperar(estado), "el plan %d termina" % (n + 1))
+	ok(Tagalong.in_group("yuna"), "a la tercera, Yuna es del grupo")
+	ok(Acquaintance.is_friend("yuna"), "y le ha pedido el número a Ren")
+	# Si alguien no la traga, no viene y sus líneas no se dicen.
+	GameState.flags.erase(Tagalong.GROUP_FLAG + "yuna")
+	Social.change("rika", "yuna", {"afecto": -60.0, "resentimiento": 30.0})
+	var otra := {"hecho": false}
+	var sin_ella := func() -> void:
+		await w._play_plan("voley_colinas")
+		otra.hecho = true
+	sin_ella.call()
+	ok(await esperar(otra), "el plan sin Yuna termina")
+	igual(int(GameState.get_flag(Tagalong.COUNT_FLAG + "yuna", 0)), 0, "Rika dice que no: la cuenta vuelve a cero")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame

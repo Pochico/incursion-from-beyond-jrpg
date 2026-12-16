@@ -325,7 +325,9 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 | Takumi | infiel | −5 | 0 |
 | Hana | fiel | 8 | 12 |
 
-A quién le atrae cada uno [DEFINIDO]: Rika y Akane, chicos y chicas; Yuna, solo chicos; Kenji, chicas; Shiori, chicos.
+A quién le atrae cada uno [DEFINIDO]: Rika y Akane, chicos y chicas; Kaito, chicos y chicas, más las chicas; Emi, chicos y chicas, más los chicos; Yuna, solo chicos; Kenji, chicas; Shiori, chicos.
+
+**Yuna y el grupo** [DEFINIDO]: hasta que es del grupo, a los planes la trae Kenji. Pregunta antes y responden los presentes (de primeras a nadie le cae mal, así que no dicen nada). Si viene, cuenta como presente; si no, no habla. Tras tres veces seguidas sin pegas, es del grupo y, si Ren no tiene su número, se lo pide ella. Lógica en `Tagalong`.
 
 ## Escenas de confianza
 

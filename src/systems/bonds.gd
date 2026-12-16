@@ -123,7 +123,7 @@ static func _drift() -> Array[Dictionary]:
 			if d != 0:
 				Social.change(who[0], who[1], {"afecto": float(d)}, 1.0, "roce")
 			if trend > 0 and NpcLife.attracted(who[0], who[1]) and Social.value(who[0], who[1], "afecto") >= SPARK_AFFECTION \
-					and _rng.randf() < SPARK_CHANCE * trend:
+					and _rng.randf() < SPARK_CHANCE * trend * NpcLife.attraction(who[0], who[1]):
 				Social.change(who[0], who[1], {"atraccion": float(_rng.randi_range(SPARK_MIN, SPARK_MAX) * trend)}, 1.0, "chispa")
 				out.append({"kind": "spark", "a": who[0], "b": who[1]})
 		if absi(base) >= 3:

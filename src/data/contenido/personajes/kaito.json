@@ -6,7 +6,7 @@
 		"nature": "biological",
 		"gender": "hombre",
 		"generation": "joven",
-		"attracted_to": ["mujer"],
+		"attracted_to": {"mujer": 1.0, "hombre": 0.5},
 		"fidelity": "fiel",
 		"tagline": "Compañero de clase · delegado",
 		"role": "Compañero de clase de Ren, Rika y Shiori, y delegado desde primero. Nada en el club de Leganés y entrena antes de clase. Serio, ordenado y competitivo; educado con todos, pero no regala su tiempo ni su confianza. Conoce a Emi desde la ESO."

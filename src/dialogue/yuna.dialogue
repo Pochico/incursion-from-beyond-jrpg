@@ -798,3 +798,15 @@ Yuna: Ya sé lo tuyo con {{Story.flag_name("pillado_lio_yuna")}}.
 $> Story.set_flag("pillado_lio_yuna", false)
 Yuna: No me hables. Hoy no.
 => END
+
+# --- Ya es del grupo y Ren no tiene su número (Tagalong): se lo pide ella ----------
+
+~ yuna_pide_numero
+Yuna: Oye, Ren. ¿Me das tu número?
+Yuna: Por si Kenji no contesta. A ti siempre te lo coge, que eres su mejor amigo.
+- Claro. Apunta. [#cariñoso]
+	Yuna: Gracias.
+- ¿Ya me vas a controlar a mí también? [#bromista, #alude=kenji]
+	Yuna: (Se ríe.) Un poco. Dame el móvil.
+$> Story.change("yuna", "confianza", 2)
+=> END

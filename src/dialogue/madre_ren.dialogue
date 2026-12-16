@@ -58,8 +58,9 @@ Mamá: Sí, cariño. Han dicho en la radio que ha habido un problema en Leganés
 => END
 
 # =====================================================================================
-# EN CASA — desde el jueves (día 4) está por la mañana y por la noche (LocationDB
-# «cast_when»). Solo se puede hablar con ella (CharacterDB «talk_only»).
+# EN CASA — Mamá ya no está dibujada en la habitación (decisión del usuario): sale
+# solo en sus escenas (desayunos, cenas). Estas charlas («hablar») no se lanzan
+# mientras no haya un sitio desde el que hablarle.
 # =====================================================================================
 
 ~ madre_ren_hablar

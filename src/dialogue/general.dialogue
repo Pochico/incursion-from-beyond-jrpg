@@ -262,6 +262,24 @@ Ren: ¿Me das tu número?
 	{{Story.speaker}}: Eh... Otro día, ¿vale?
 => END
 
+~ conocido_pide_numero
+{{Story.speaker}}: Oye, Ren. ¿Me das tu número?
+Ren: Claro.
+=> END
+
+~ generico_trae
+# Respaldo de «<quien>_trae_<id>» (Tagalong): alguien pregunta si puede venir otra persona.
+{{Story.speaker}}: ¿Os importa si se viene {{Story.tagalong_name()}}?
+if Story.tagalong_objector() != ""
+	{{Story.tagalong_objector_name()}}: Prefiero que no.
+	$> Story.set_flag("traer_no", true)
+else
+	- Claro. [#cariñoso]
+		{{Story.speaker}}: Guay.
+	- Hoy mejor no. [#franco]
+		$> Story.set_flag("traer_no", true)
+=> END
+
 ~ conocido_numero_ya
 {{Story.speaker}}: Ya te he dicho que hoy no, Ren.
 => END

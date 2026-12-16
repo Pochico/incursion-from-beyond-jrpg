@@ -119,6 +119,9 @@ var story_step := ""
 ## Quién está en la escena de un plan en curso (ChapterDB.PLANS), para que
 ## reaccionen a las opciones de Ren (Social.present). No se guarda.
 var scene_cast: Array = []
+## Quién debería estar en el plan en curso pero no ha venido (Tagalong): sus
+## líneas no se dicen. No se guarda.
+var scene_absent: Array = []
 
 ## Primera incursión (suceso `incursion_1` de ChapterDB.BEATS): aparece una de
 ## estas criaturas, elegida al azar al empezar cada partida.
@@ -152,6 +155,7 @@ func _ready() -> void:
 
 
 func new_game() -> void:
+	Schedule.reset()
 	region_name = START_REGION
 	start_date = START_DATE.duplicate()
 	date = START_DATE.duplicate()
@@ -574,6 +578,7 @@ func save_game() -> void:
 
 ## Carga la partida de `slot` (0 = la ranura en uso), que pasa a ser la ranura en uso.
 func load_game(slot: int = 0) -> bool:
+	Schedule.reset()
 	if slot > 0:
 		save_slot = slot
 	if not has_save():
@@ -679,6 +684,7 @@ func _migrate_v1() -> void:
 		if ev.kind == "grudge" and ev.data.has("day"):
 			ev.data.day = int(ev.data.day) + SHIFT
 	acquaintance["yuna"] = Acquaintance.FRIEND
+	flags[Tagalong.GROUP_FLAG + "yuna"] = true   # ya iba con el grupo
 	for id: String in NpcLife.cast():
 		for other: String in NpcLife.cast():
 			if id < other:

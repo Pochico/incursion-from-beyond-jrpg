@@ -96,6 +96,8 @@ const ALL := {
 		# Empieza este curso en el instituto (en la clase de Kenji). Ren no la conoce
 		# hasta que Kenji se la presenta (dia1_clase, día 8): antes no sale por el mapa.
 		"stranger_name": "Novia de Kenji", "from_day": 8,
+		# Hasta que es del grupo, a los planes la trae Kenji preguntando antes (Tagalong).
+		"brought_by": "kenji",
 		"portrait": "res://assets/characters/yuna.png",
 		"faces": {"enfado": "res://assets/characters/yuna_enfado.png", "incomodo": "res://assets/characters/yuna_incomodo.png"},
 		"face": Rect2(400, 140, 420, 420),

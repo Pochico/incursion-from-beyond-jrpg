@@ -144,6 +144,7 @@
 	"expedition_creatures": [],
 	"feuds": {},
 	"flags": {
+		"del_grupo:yuna": true,
 		"fase_dia:escaner": 22.0,
 		"fase_dia:exploracion_1": 21.0,
 		"fase_dia:grieta": 19.0,
@@ -161,7 +162,7 @@
 	"gates": {},
 	"incursion": {
 		"done": true,
-		"enemy": "oni",
+		"enemy": "tiranosaurio",
 		"first_creature_fight_done": true
 	},
 	"intro_done": true,
@@ -186,7 +187,8 @@
 			"gains": {
 				"FUE": 2.0,
 				"INT": 1.0,
-				"TEC": 2.0,
+				"RES": 1.0,
+				"TEC": 1.0,
 				"VOL": 1.0
 			},
 			"level": 4.0,
@@ -219,7 +221,7 @@
 				},
 				"from": "shiori",
 				"text": "Con el escáner podemos volver a la grieta. Avísame cuando estés allí.",
-				"time": "13:16"
+				"time": "15:15"
 			}
 		]
 	},

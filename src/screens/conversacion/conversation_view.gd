@@ -123,6 +123,10 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 	var shown := 0
 	while line != null:
 		var choices := _choices_from(line)
+		# Quien no ha venido al plan (GameState.scene_absent, ver Tagalong) no habla.
+		if choices.is_empty() and _speaker_id(line.character) in GameState.scene_absent:
+			line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+			continue
 		_show_line({"who": _speaker_id(line.character), "text": line.text.replace(PERSON_PLACEHOLDER, Story.persona_name()),
 				"choices": choices, "face": line.get_tag_value(FACE_TAG)})
 		_line_reactions(line)

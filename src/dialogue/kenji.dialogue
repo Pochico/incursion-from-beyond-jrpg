@@ -1005,3 +1005,26 @@ $> Story.set_flag("pillado_lio_kenji", false)
 Kenji: Eres mi mejor amigo, loco. Mi mejor amigo.
 Kenji: Ahora no puedo hablar contigo.
 => END
+
+# --- Trae a Yuna a los planes hasta que es del grupo (Tagalong) --------------------
+# Lo lanza el plan antes de empezar. Si alguien (o Ren) dice que no, «traer_no»:
+# Yuna no viene y sus líneas del plan no se dicen. Tras tres veces sin pegas, es del grupo.
+
+~ kenji_trae_yuna
+if Story.tagalong_times() == 0
+	Kenji: Oye, ¿os importa si se viene Yuna? Está aquí al lado.
+else
+	% Kenji: ¿Se viene Yuna? Que está por aquí.
+	% Kenji: Yuna pregunta si puede venir. ¿Le digo que sí?
+if Story.tagalong_objector() != ""
+	{{Story.tagalong_objector_name()}}: Prefiero que no, la verdad.
+	Kenji: ...Vale. Otro día.
+	$> Story.set_flag("traer_no", true)
+else
+	- Claro, que venga. [#cariñoso, #alude=yuna]
+		Kenji: Guay. Ahora viene.
+	- Hoy mejor no, ¿no? [#franco]
+		Kenji: Vale... Como queráis.
+		$> Story.change("kenji", "afecto", -1)
+		$> Story.set_flag("traer_no", true)
+=> END

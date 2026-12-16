@@ -88,10 +88,21 @@ static func affinity(who: String, other: String) -> float:
 ## ¿Le atrae a `who` alguien del género de `other`? (ficha: identity.attracted_to;
 ## sin dato, cualquiera).
 static func attracted(who: String, other: String) -> bool:
+	return attraction(who, other) > 0.0
+
+
+## Cuánto le atrae a `who` el género de `other`, de 0 a 1. `attracted_to` es una
+## lista (["hombre", "mujer"]: todos 1) o pesos por género ({"hombre": 1, "mujer":
+## 0.5}: bisexual con preferencia). Multiplica la probabilidad de las chispas.
+static func attraction(who: String, other: String) -> float:
 	var identity: Dictionary = CharacterDB.profile(who).get("identity", {})
 	if not identity.has("attracted_to"):
-		return true
-	return CharacterDB.profile(other).get("identity", {}).get("gender", "") in identity.attracted_to
+		return 1.0
+	var gender: String = CharacterDB.profile(other).get("identity", {}).get("gender", "")
+	var to: Variant = identity.attracted_to
+	if to is Dictionary:
+		return clampf(float(to.get(gender, 0.0)), 0.0, 1.0)
+	return 1.0 if gender in to else 0.0
 
 
 # --- Peleas --------------------------------------------------------------------------
@@ -288,11 +299,14 @@ static func _plan_day(day: int) -> void:
 ## Alguien del grupo organiza algo con gente que conoce (y que se lleva bien con él
 ## y entre sí); a veces se trae a un amigo que los demás no conocen.
 static func _random_outing(day: int, slots: Array[String]) -> void:
-	var activity: String = LifeDB.ACTIVITIES.keys()[_rng.randi_range(0, LifeDB.ACTIVITIES.size() - 1)]
+	# Solo actividades que se pueden hacer hoy (la optativa, sin franjas, no sale).
+	var fits: Array = LifeDB.ACTIVITIES.keys().filter(func(k: String) -> bool:
+		return LifeDB.ACTIVITIES[k].slots.any(func(s: String) -> bool: return s in slots))
+	if fits.is_empty():
+		return
+	var activity: String = fits[_rng.randi_range(0, fits.size() - 1)]
 	var act: Dictionary = LifeDB.ACTIVITIES[activity]
 	var options: Array = act.slots.filter(func(s: String) -> bool: return s in slots)
-	if options.is_empty():
-		return
 	var slot: String = options[_rng.randi_range(0, options.size() - 1)]
 	var free := LifeDB.PLANNERS.filter(func(w: String) -> bool: return not _busy(w, day, slot))
 	if free.is_empty():
@@ -385,7 +399,7 @@ static func resolve(o: Dictionary) -> Array[Dictionary]:
 			if d != 0.0:
 				Social.change(a, b, {"afecto": d}, 1.0, "plan")
 			if attracted(a, b) and Social.value(a, b, "afecto") >= LifeDB.SPARK_AFFECTION \
-					and affinity(a, b) > 0.0 and _rng.randf() < LifeDB.SPARK_CHANCE:
+					and affinity(a, b) > 0.0 and _rng.randf() < LifeDB.SPARK_CHANCE * attraction(a, b):
 				Social.change(a, b, {"atraccion": float(_rng.randi_range(LifeDB.SPARK_AMOUNT.x, LifeDB.SPARK_AMOUNT.y))}, 1.0, "chispa")
 				out.append({"kind": "spark", "a": a, "b": b})
 	var good := 0

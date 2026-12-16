@@ -135,8 +135,7 @@ de `personajes_y_relaciones.md`.
   noche; nadie está en dos a la vez ni en un plan del guion o de Ren a esa hora
   (`Invites.busy_with`). `LifeDB.FIXED` son los del guion (Yuna con Rika y Shiori
   en la optativa, día 4; `place` vacío = fuera del mapa; no se anulan).
-  `LocationDB.cast` los usa: quien está en un plan sale en su sitio y no en el
-  suyo (`here_now`, `outing_now`). Si Ren queda con alguien a esa hora,
+  `Schedule` los usa: quien está en un plan sale en su sitio y no en el suyo. Si Ren queda con alguien a esa hora,
   `Invites.ren_invite` le saca del plan (`leave`).
 - **Encuentros** (`encounter(location_id)`, `greeter`, `introducer`,
   `extras_in`, `mark_encountered`; escena en `WorldOutings.meet_outing`, llamada
@@ -200,11 +199,53 @@ de `personajes_y_relaciones.md`.
   era con Ren, `flag pillado_lio_<pareja>` = el infiel; si la engañada es Ren,
   `flag cuernos_<id>` = con quién y mensaje de un amigo) y empieza otros (infieles
   con pareja con alguien que les atrae, `_crush`). Los infieles no rompen «por_otra».
+- **Atracción con preferencia**: `identity.attracted_to` puede ser lista o pesos
+  por género (`{"mujer": 1.0, "hombre": 0.5}`); `NpcLife.attraction` (0..1)
+  multiplica la probabilidad de las chispas (NpcLife y Bonds).
 - **Compañeros de clase** (`LifeDB.CLASSMATES`: Kaito y Emi): `stranger_name`,
   fichas completas y `cast` del instituto entre semana por la mañana
   (`cast_when.weekdays`). `LocationDB.cast` no saca a nadie sin retrato
   (`CharacterDB.has_portrait`) y `CharacterDB.portrait` devuelve null si falta el
   archivo. Hacen planes con el grupo (`LifeDB.PLANNERS` = CAST + CLASSMATES).
+
+### Agendas: dónde está cada uno (`Schedule`, `ScheduleDB`)
+
+`src/systems/schedule.gd` y `src/data/tablas/schedule_db.gd`. Tienen agenda los
+de `NpcLife.cast()` (el grupo, Kaito, Emi y los extras). `Schedule.locate(who,
+day, slot)` da `{place, why}` y gana lo primero: `grieta` (avisado por
+`RiftCall`, solo ahora) → `plan` (`Invites.busy_with`: el `target` del plan, toda
+la franja del plan, aunque Ren no haya llegado) → `salida` (`GameState.outings`
+de NpcLife) → `clase` (`ScheduleDB.STUDENTS` en la mañana de un día lectivo:
+fuera del mapa) → `despues_clase` (`School.stays`: instituto) → `rutina`
+(`week(who, semana)`: 7 días × 4 franjas sorteados una vez por semana con semilla
+fija por persona, semana y `start_date`, desde `ScheduleDB.ROUTINES`, con
+`HOME_WEIGHT` de quedarse en casa). Un sitio aún cerrado (`unlock_phase`,
+`cast_phase`) cuenta como "". `busy()` = `grieta`, `plan`, `salida` o `clase`
+(RiftCall no deja venir a quien lo está: cue `grieta_aviso_ocupado`,
+`Story.rift_busy()`). `LocationDB.cast` = `here(id)` (los de plan primero),
+con `friends_only`, `from_day`, retrato, peleas y `capacity`: nadie sale en dos
+sitios. La caché de semanas se vacía en `new_game` / `load_game`
+(`Schedule.reset`). WorldScreen vuelve a montar el escenario al cerrar el móvil
+si ha cambiado quién está (los avisados llegan a la grieta). Prueba:
+`tests/sistemas/prueba_agenda.gd`.
+
+### Traer a alguien al grupo (`Tagalong`)
+
+`src/systems/tagalong.gd`. Quien tiene `brought_by` en CharacterDB (Yuna:
+`kenji`) no es del grupo hasta `flag del_grupo:<id>`. `WorldScreen._play_plan`
+llama a `_bring_tagalongs(plan.there_anyway)`: si quien la trae está en el plan
+(y ella no está «por su cuenta»), se juega `<quien>_trae_<id>` (respaldo
+`generico_trae`) con `Story.tagalong_name/objector/objector_name/times`; quien
+la rechaza (`objector_among`: peleado o `Lies.affinity` ≤ `OBJECT_AFFINITY`)
+dice que no; si no, elige Ren. «No» → `flag traer_no`: no viene, va a
+`GameState.scene_absent` (ConversationView se salta sus líneas) y la cuenta
+`traida:<id>` vuelve a 0. «Sí» → está en `scene_cast` y suma; a `JOIN_TIMES`
+(3) es del grupo y, sin número, se juega `<id>_pide_numero` y `befriend`. Si
+quien la trae no está en el plan, es un plan suyo y está. Las partidas de antes
+de la vuelta a clase la dan por del grupo (`_migrate_v1`).
+Saltarse sus líneas no basta si Yuna hace una pregunta con opciones o la nombra
+la narración: ese trozo va dentro de `if Story.present("yuna")` (así está la
+charla del bordillo en `dia2_bowls`).
 
 ### Semana de la vuelta a clase y días con guion
 
@@ -230,9 +271,8 @@ Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
   conoce). `_play_plan` llama a `attend()` si el plan es en el instituto por la
   mañana (`is_class_plan`). `_show_objective` avisa de «ve a clase» si no hay paso.
   Después de clase: `School.staying(id)` / `stays(id, day, slot)` = los de `CAST`
-  al mediodía (`AFTER_SLOT`) de un día lectivo. El instituto los lista con
-  `cast_when.<id>.after_class` (capacidad 4); `LocationDB.cast` los quita de los
-  demás sitios y `NpcLife._busy` no les hace quedar con nadie a esa hora.
+  al mediodía (`AFTER_SLOT`) de un día lectivo. Schedule los pone en el
+  instituto (capacidad 4) y `NpcLife._busy` no les hace quedar con nadie a esa hora.
 - **`Quests`** (`src/systems/quests.gd`): `missions()` (objetivo del paso, ir a
   clase, la grieta entre las fases `grieta` y `exploracion_1`) y `plans()`
   (`Invites.agenda_entries`, que también usa `agenda()` para el aviso). La app
@@ -308,7 +348,7 @@ Mazmorras: `DungeonMap`, `DungeonBuilder`, `DungeonExplorer`, `DungeonTextures`,
 
 ### Ubicaciones (`src/data/tablas/location_db.gd`)
 
-Ubicaciones. `from_phase` = cambios desde una fase (Colinas con la grieta: `desc`, fondo `backdrop` → `assets/backgrounds/plaza_grieta[_franja]`, `rift` = acción «La grieta», tecla G, cue `grieta_mirar`; la entrada a la mazmorra llega en la fase 6). `cast_when` = alguien solo está a ciertas franjas o desde un día (Mamá en casa por la mañana y la noche desde el día 4). `CharacterDB` `talk_only` = en el menú solo «Hablar» (Mamá). **Sin combates al azar** en el capítulo 1 fuera de la mazmorra (decisión del usuario): un sitio vacío no tiene pelea; solo hay los combates del guion (`ChapterDB.BEATS`) y los de la grieta
+Ubicaciones. `from_phase` = cambios desde una fase (Colinas con la grieta: `desc`, fondo `backdrop` → `assets/backgrounds/plaza_grieta[_franja]`, `rift` = acción «La grieta», tecla G, cue `grieta_mirar`; la entrada a la mazmorra llega en la fase 6). Quién está en cada sitio: `LocationDB.cast` = los de `Schedule.here(id)` (ver «Agendas») más el `cast` de quien no tiene agenda (el dependiente del Pidl), con `cast_when` (franjas, `from_day`, `weekdays`). Mamá no está en ningún sitio: sale solo en sus escenas. `CharacterDB` `talk_only` = en el menú solo «Hablar». **Sin combates al azar** en el capítulo 1 fuera de la mazmorra (decisión del usuario): un sitio vacío no tiene pelea; solo hay los combates del guion (`ChapterDB.BEATS`) y los de la grieta
 
 ### Escenas de cada lugar (`src/rooms/`)
 

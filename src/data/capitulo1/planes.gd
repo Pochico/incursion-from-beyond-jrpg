@@ -14,6 +14,9 @@ extends RefCounted
 #   phase / before_phase  solo desde esa fase / antes de esa fase
 #   min_day               solo desde ese día (los planes sin `day`)
 #   days_after_phase      solo al menos N días después de empezar `phase`
+#   there_anyway          de `cast`, quien está ahí por su cuenta aunque aún no sea del
+#                         grupo (Yuna en Mates, con la clase de Kenji, o en el bar de sus
+#                         padres): Kenji no tiene que preguntar si viene (Tagalong)
 #   after_plan            solo si ya se hizo ese plan, y desde el día siguiente
 #                         (los segundos momentos con cada personaje van tras el primero)
 #   Un plan con `invite` de alguien que aún no es amigo de Ren (Acquaintance) no sale.
@@ -91,7 +94,7 @@ const PLANS := {
 	# --- Día 9 (martes) ---
 	"clase_martes": {
 		"title": "Matemáticas II", "day": 9, "slots": ["manana"], "target": "instituto",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
+		"cast": ["kenji", "yuna", "rika", "shiori"], "there_anyway": ["yuna"],
 		"scenes": [
 			{"cue": "dia2_clase", "npc": "rika"},
 			{"cue": "dia2_clase_fundido", "black": true},
@@ -119,7 +122,7 @@ const PLANS := {
 	# --- Día 10 (miércoles) ---
 	"clase_miercoles": {
 		"title": "Clase (dicen que hay examen sorpresa)", "day": 10, "slots": ["manana"], "target": "instituto",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
+		"cast": ["kenji", "yuna", "rika", "shiori"], "there_anyway": ["yuna"],
 		"scenes": [{"cue": "dia3_clase", "npc": "shiori"}],
 		"invite": {"from": "shiori", "text": "Hoy hay examen sorpresa en mates. Lo sé porque la profesora lleva dos días sin sonreír. Tú verás."},
 		"missed_text": "El examen no contaba, pero tu silla vacía sí la ha visto todo el mundo. Te dije que había examen.",
@@ -145,7 +148,7 @@ const PLANS := {
 	# coinciden dos planes; se puede decir que sí a los dos, pero solo se va a uno.
 	"clase_jueves": {
 		"title": "Clase de Historia", "day": 11, "slots": ["manana"], "target": "instituto",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
+		"cast": ["kenji", "yuna", "rika", "shiori"], "there_anyway": ["yuna"],
 		"scenes": [
 			{"cue": "dia4_clase", "npc": "shiori"},
 			{"cue": "dia4_clase_fundido", "black": true},
@@ -203,15 +206,15 @@ const PLANS := {
 		"title": "Cena con mamá", "day": 11, "slots": ["noche"], "target": "casa",
 		"cast": ["madre_ren"],
 		"scenes": [{"cue": "dia4_cena", "npc": "madre_ren"}],
-		"invite": {"from": "madre_ren", "via": "persona", "at": "tarde",
-			"text": "Esta noche cenamos juntos, ¿vale? Hago la tortilla de papá.",
-			"text_late": "Cariño, esta noche cenamos juntos, ¿te parece? Hago la tortilla de papá. La de cebolla."},
+		# Por mensaje: Mamá no está en la habitación esperando a que le hables.
+		"invite": {"from": "madre_ren", "via": "mensaje", "at": "tarde",
+			"text": "Cariño, esta noche cenamos juntos, ¿te parece? Hago la tortilla de papá. La de cebolla."},
 		"missed_text": "Te he dejado la tortilla tapada en la nevera. Ya la cenamos otro día, cariño. No pasa nada.",
 	},
 	# --- Día 12 (viernes) ---
 	"clase_viernes": {
 		"title": "Clase del viernes", "day": 12, "slots": ["manana"], "target": "instituto",
-		"cast": ["kenji", "yuna", "rika", "shiori"],
+		"cast": ["kenji", "yuna", "rika", "shiori"], "there_anyway": ["yuna"],
 		"scenes": [{"cue": "dia5_clase", "npc": "kenji"}],
 		"invite": {"from": "kenji", "text": "Viernes, socio. Último esfuerzo. Ven a clase, que tengo planes para el finde y te los quiero contar en persona."},
 		"missed_text": "Te iba a contar los planes del finde en persona. Pues nada, te los cuento por aquí. Mañana partido del Lega en el bar de los padres de Yuna. Tú verás.",
@@ -256,7 +259,7 @@ const PLANS := {
 	},
 	"partido_lega": {
 		"title": "Partido del Lega en el bar", "day": 13, "slots": ["tarde"], "target": "estacion",
-		"cast": ["kenji", "yuna"],
+		"cast": ["kenji", "yuna"], "there_anyway": ["yuna"],
 		"scenes": [{"cue": "dia6_partido", "npc": "kenji"}],
 		"invite": {"from": "kenji", "via": "persona", "at": "manana",
 			"text": "Mañana juega el Lega. Lo vemos en el bar de los padres de Yuna, en Zarza.",

@@ -252,3 +252,27 @@ func prueba_partida_de_antes_de_la_vuelta_a_clase() -> void:
 	ok(Acquaintance.is_friend("yuna"), "Yuna ya era amiga")
 	ok(NpcLife.knows("rika", "yuna"), "y todos se conocían")
 	GameState.delete_slot(GameState.save_slot)
+
+
+func prueba_kenji_trae_a_yuna() -> void:
+	Acquaintance.introduce("yuna")
+	ok(not Tagalong.in_group("yuna"), "al principio Yuna no es del grupo")
+	igual(Tagalong.pending(["kenji", "yuna", "rika"]), ["yuna"], "en un plan, viene de la mano de Kenji")
+	igual(Tagalong.objector_among("yuna", ["kenji", "rika"]), "", "de primeras a nadie le cae mal")
+	ok(not Tagalong.accept("yuna") and not Tagalong.accept("yuna"), "dos veces aún no")
+	Tagalong.refuse("yuna")
+	ok(not Tagalong.accept("yuna"), "un «no» vuelve a empezar la cuenta")
+	Tagalong.accept("yuna")
+	ok(Tagalong.accept("yuna"), "a la tercera seguida ya es del grupo")
+	ok(Tagalong.in_group("yuna") and Tagalong.pending(["kenji", "yuna"]).is_empty(), "y ya va como cualquiera")
+	Social.change("rika", "yuna", {"afecto": -40.0, "resentimiento": 20.0})
+	igual(Tagalong.objector_among("yuna", ["kenji", "rika"]), "rika", "quien no la traga dice que no")
+	ok(Story.has_cue("kenji_trae_yuna") and Story.has_cue("yuna_pide_numero"), "con sus escenas")
+
+
+func prueba_atraccion_con_preferencia() -> void:
+	igual(NpcLife.attraction("emi", "kenji"), 1.0, "a Emi le gustan más los chicos")
+	igual(NpcLife.attraction("emi", "rika"), 0.5, "pero también las chicas")
+	igual(NpcLife.attraction("kaito", "rika"), 1.0, "a Kaito, más las chicas")
+	ok(NpcLife.attracted("kaito", "kenji"), "y también los chicos")
+	igual(NpcLife.attraction("yuna", "rika"), 0.0, "a Yuna, solo los chicos")

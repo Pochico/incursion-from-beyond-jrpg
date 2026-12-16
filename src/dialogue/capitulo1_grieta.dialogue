@@ -100,6 +100,17 @@ Ren: Estoy en la grieta. ¿Te vienes?
 {{Story.speaker}}: Voy para allá.
 => END
 
+~ grieta_aviso_ocupado
+# titulo: Avisar para entrar en la grieta, pero está ocupado
+Ren: Estoy en la grieta. ¿Te vienes?
+if Story.rift_busy() == "clase"
+	{{Story.speaker}}: Estoy en clase. Luego.
+elif Story.rift_busy() == "plan"
+	{{Story.speaker}}: Ahora no puedo, ya he quedado. Otro rato.
+else
+	{{Story.speaker}}: Estoy liado con otra gente. Ahora no puedo.
+=> END
+
 ~ grieta_aviso_kenji
 # titulo: Avisar a Kenji para entrar en la grieta
 Ren: Estoy en la grieta. ¿Te vienes?

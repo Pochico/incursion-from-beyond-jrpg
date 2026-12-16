@@ -111,23 +111,24 @@ Akane: Ya. Te he visto alguna vez por allí. Mirando, nunca jugando.
 	Kenji: No es mala idea, ¿eh?
 	Yuna: Es malísima idea. Siéntate, osito.
 	Akane: Déjale. Yo llamo a la ambulancia. Tengo el número de memoria.
-Yuna se sienta a tu lado en el bordillo mientras Kenji y Akane discuten sobre una canción.
-Yuna: ¿Sabes? Kenji está contentísimo. Dice que vuelves a ser el de antes. El de antes de lo de tu padre.
-- Estoy mejor, sí. Ya tocaba. [#franco]
-	Yuna: Se nota. Te ríes más.
-- No hacía falta que se preocupara. [#reservado, #independiente]
-	Yuna: Ya. Pero es Kenji. Se preocupa por las plantas de su madre. Imagínate por ti.
-- Gracias por cuidarle tanto. [#cariñoso]
-	Yuna: ...Nadie me había dicho eso nunca. Gracias a ti.
-	$> Story.change("yuna", "afecto", 3)
+if Story.present("yuna")
+	Yuna se sienta a tu lado en el bordillo mientras Kenji y Akane discuten sobre una canción.
+	Yuna: ¿Sabes? Kenji está contentísimo. Dice que vuelves a ser el de antes. El de antes de lo de tu padre.
+	- Estoy mejor, sí. Ya tocaba. [#franco]
+		Yuna: Se nota. Te ríes más.
+	- No hacía falta que se preocupara. [#reservado, #independiente]
+		Yuna: Ya. Pero es Kenji. Se preocupa por las plantas de su madre. Imagínate por ti.
+	- Gracias por cuidarle tanto. [#cariñoso]
+		Yuna: ...Nadie me había dicho eso nunca. Gracias a ti.
+		$> Story.change("yuna", "afecto", 3)
 if Story.phase("incursion_1")
-	Akane: (Mirando hacia la ciudad.) ¿Lo notáis? Desde lo de {{Story.incursion_place()}}, el barrio suena distinto. Como un amplificador encendido sin nada enchufado.
-	Kenji: Lo noto. Lo noto todo el rato.
+	Akane: Desde lo de {{Story.incursion_place()}}, cuando vuelvo sola miro más para atrás.
+	Kenji: Yo igual, no te creas.
 else
-	Kenji: (Subiendo el volumen.) ¡Esta base la grabé anoche! Escuchad el final. Ahí. ¿Lo oís? Por debajo.
-	Akane: ...Eso no es tu bajo.
-	Kenji: No. No lo es.
-Anochece. Las farolas del parque se encienden de una en una, como si alguien las contara.
+	Kenji: (Subiendo el volumen.) ¡Esta base la grabé anoche! Escuchad el final.
+	Akane: ...No está mal. Para ser tuya.
+	Kenji: Lo tomo como un sí.
+Anochece. Recogéis y cada uno tira para su casa.
 => END
 
 # --- Día 3: clase con examen sorpresa ------------------------------------------------
@@ -317,8 +318,8 @@ Bowls, a última hora. No queda nadie en las rampas. Kenji está sentado en el b
 Kenji: ¡Socio! Siéntate, siéntate. Esto lo tienes que oír con calma.
 Kenji: Tres noches con ella. Mi madre ya me ha amenazado con quitarme el enchufe.
 - Dale. [#decidido]
-- ¿Es la del final raro? [#curioso]
-	Kenji: Esa parte la he quitado. Me daba mal rollo.
+- ¿Es la de los bowls? [#curioso]
+	Kenji: Esa. Pero con el final arreglado.
 Kenji le da al play. Es buena. Más que buena.
 Kenji: ¿Y? Sé sincero.
 - Es lo mejor que has hecho. [#cariñoso, #franco]

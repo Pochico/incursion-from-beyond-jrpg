@@ -8,7 +8,7 @@ signal item_pressed(id: String)
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 20)
+	add_theme_constant_override("separation", 10)
 	alignment = BoxContainer.ALIGNMENT_END
 
 
@@ -18,10 +18,10 @@ func set_items(items: Array) -> void:
 	for i in items.size():
 		if i > 0:
 			var sep := Control.new()
-			sep.custom_minimum_size = Vector2(16, 44)
+			sep.custom_minimum_size = Vector2(8, KeyHintButton.HEIGHT)
 			sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			sep.draw.connect(func() -> void:
-				sep.draw_line(Vector2(2, 38), Vector2(16, 6), UIStyle.LIME, 2.0, true))
+				sep.draw_line(Vector2(0, KeyHintButton.HEIGHT - 18), Vector2(8, 18), UIStyle.LIME, 2.0, true))
 			add_child(sep)
 		var b := KeyHintButton.new()
 		b.key_text = items[i].get("key", "")
