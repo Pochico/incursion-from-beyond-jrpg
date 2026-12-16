@@ -38,9 +38,9 @@ Emi: (Abre un ojo.) Hola... (Vuelve a cerrarlo y se levanta con cara de muerta, 
 
 ~ emi_amistad
 Ren: Oye, ¿me das tu número?
-Emi: Obvio. Dame el móvil.
+Emi: Venga va. Déjame tu móvil.
 Emi te lo quita, se apunta ella misma y se hace un selfi para la foto de contacto.
-Emi: Si te aburres de noche, estoy en directo. Si no, también.
+Emi: Si te aburres de noche, estoy en directo. Pásate cuando quieras.
 $> Story.change("emi", "afecto", 1)
 => END
 
