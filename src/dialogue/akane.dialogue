@@ -52,25 +52,25 @@ $> Story.change("akane", "afecto", 2)
 
 ~ akane_hablar_primera
 # cuando: hablar, una vez, fase = rutina
-Akane: Anda. El de las recreativas. El que nunca juega, solo mira.
-Ren: Mirar también cuenta.
-Akane: No para la máquina. La máquina solo entiende monedas y gente con ritmo.
-Akane: Hablando de eso. Ayer en el turno de noche vino un pirado. Y tú eres el único cliente que no me parece un pirado. Así que te lo cuento a ti.
-- Soy todo oídos. [#empático]
+Akane: Hola, tú eres el que viene de vez en cuando a las recres ¿no? ¿Por qué nunca juegas?
+Ren: No sé, nunca me ha dado por probar. La verdad es que me da un poco de palo...
+Akane: ¿Por qué te da palo? Son juegos, para hacer el tonto y pasártelo bien. No seas pelele y prueba alguno la próxima vez anda.
+Akane: No vas a ser más raro que el tío que viene a las tres y pico de la noche, en traje, con su maletín del trabajo y se pone a bailar él solo, la verdad.
+- ¿En serio? ¿Y suele ir mucha gente a esas horas? [#empático]
 - ¿Gracias... supongo? [#dubitativo, #bromista]
-	Akane: Era un cumplido. No te acostumbres.
+	Akane: De nada, supongo. Aunque no es difícil ser menos raro que ese individuo.
 - Tengo prisa. [#reservado]
-	Akane: Nadie en este barrio tiene prisa. Escucha, que es corto.
-Akane: Un señor con traje. A las tres de la mañana. Se puso en la máquina de baile del fondo y no paró en dos horas.
-Akane: Y batió el récord. Uno que llevaba dos años sin moverse.
+	Akane: Pues ale, ya estás corriendo.
+Akane: Sólo él. Además no te creas que es una sola partida. El cabrón se tira dos horas y como no hay nadie más tengo que andar al menos pendiente de que no se mate o se cargue algo...
+Akane: Prácticamente es el único que sale en el top 10 de puntuaciones de esa máquina. De vez en cuando aparece algún otro nombre, pero dura poco.
 $> Story.set_flag("akane_maquina_traje")
 - Será un bailarín profesional. [#pragmático]
 	Akane: Eso le pregunté. Me dijo que es contable.
 - Aquí viene cada uno... [#franco]
-	Akane: Ya. Pero este bailaba bien. Eso es lo que me mata.
+	Akane: Ya. La movida es que tiene el record en TODAS las canciones.
 - ¿Qué nombre puso? [#curioso, #decidido]
-	Akane: MAR. No caben más letras. Se llama Mariano. Me lo dijo al irse.
-Akane: Esta noche cierro yo. Si te pasas, igual te dejo echar una partida gratis. Igual.
+	Akane: Mar. No sé de qué nombre, pero eso es lo que pone. Aún siguen haciendo máquinas que no dejan poner más de 3 letras...
+Akane: Esta noche cierro yo también. Si te pasas puedes probar alguna sin que te vea nadie. Yo estaré pendiente del puto colgao. De verdad que temo que le dé la pálida un día de estos...
 => END
 
 ~ akane_hablar_rutina
