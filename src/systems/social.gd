@@ -152,7 +152,8 @@ static func begin_interaction(target: String, action: String, force: bool = fals
 			"target": target, "date": GameState.date})
 	var result := OK
 	if not force and not p.is_empty():
-		if action in REFUSABLE and m.id in NEGATIVE_MOODS and m.intensity >= REFUSE_INTENSITY:
+		if action in REFUSABLE and ((m.id in NEGATIVE_MOODS and m.intensity >= REFUSE_INTENSITY) \
+				or Heartbreak.silent(target)):   # o Ren le acaba de dejar y no le habla
 			result = REFUSED
 		elif same_today >= tolerance(target, action):
 			result = TIRED
@@ -369,8 +370,9 @@ static func _apply(who: String, deltas: Dictionary, weight: float, reason: Strin
 			d *= (1.0 + sensitivity / 100.0 * k) if bad else (1.0 - 0.5 * k)
 		final[dim] = d
 	change(who, to, final, weight, reason)
-	if OS.is_debug_build() and to == CharacterDB.PROTAGONIST:
-		print("[Social] %s → ren (%s, %s %d, ×%.2f): %s" % [who, reason, m.id, m.intensity, weight, final])
+	if to == CharacterDB.PROTAGONIST:
+		Bitacora.nota("Relación", "%s → Ren: %s (%s; de humor %s)." % [Bitacora.who(who), Bitacora.dims(_scaled(final, weight)),
+				reason, m.id])
 	var applied := {}
 	for dim: String in final:
 		applied[dim] = final[dim] * weight
@@ -382,6 +384,13 @@ static func _for_mood(entry: Dictionary, mood_id: String) -> Dictionary:
 	if entry.has("default") or MOODS.any(func(mo: String) -> bool: return entry.has(mo)):
 		return entry.get(mood_id, entry.get("default", {}))
 	return entry
+
+
+static func _scaled(d: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for dim: String in d:
+		out[dim] = float(d[dim]) * k
+	return out
 
 
 static func _repeat_factor(previous: int) -> float:

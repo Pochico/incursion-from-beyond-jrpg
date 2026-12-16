@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
-		"attracted_to": ["hombre", "mujer"],
 		"fidelity": "infiel",
 		"tagline": "Compañera de clase",
 		"role": "Compañera de clase de Ren y Shiori. Gyaru extrovertida, va de despreocupada pero se fija en todo."
@@ -119,6 +118,8 @@
 	},
 
 	"citas": {
-		"lugares": {"galeria": 15, "plaza": 5, "parque": 5, "campus": -5, "cloacas": -10}
+		"lugares": {"galeria": 15, "plaza": 5, "parque": 5, "campus": -5, "cloacas": -10},
+		"desamor": {"default": "orgulloso", "triste": "dependiente", "irritado": "agresivo"},
+		"celos": {"default": "competitivo", "triste": "inseguro", "irritado": "territorial"}
 	}
 }

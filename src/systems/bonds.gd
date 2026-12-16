@@ -23,8 +23,8 @@ extends RefCounted
 ##   Los infieles no la dejan: se lían a escondidas (Fidelity, que también descubre
 ##   los líos cada noche). Para empezar a salir, cada uno pide además lo poco
 ##   accesible que es (`Acquaintance.gate(id, "pareja")`).
-## Solo entre gente que se conoce (NpcLife) y según a quién le atrae cada uno
-## (`identity.attracted_to` de la ficha). Entran también los amigos de sus amigos
+## Solo entre gente que se conoce (NpcLife); cualquiera puede gustarle a cualquiera
+## (no hay orientación en las fichas: decisión del usuario). Entran también los amigos de sus amigos
 ## que Ren no conoce (LifeDB.EXTRAS).
 ## Lo nuevo queda en `pareja_nueva:<id>` / `ruptura_nueva:<id>` (vale el id del
 ## otro) hasta que Ren hable con ellos, y alguien se lo cuenta por el móvil.
@@ -104,6 +104,9 @@ static func morning() -> Array[Dictionary]:
 	out.append_array(_breakups())
 	out.append_array(Fidelity.morning())
 	out.append_array(_new_couples())
+	out.append_array(Heartbreak.morning())   # despecho: mensajes, volver, rebotes
+	out.append_array(Jealousy.morning())   # le cuentan que Ren ligó con su pareja
+	_log(out)
 	_gossip(out)
 	return out
 
@@ -122,8 +125,8 @@ static func _drift() -> Array[Dictionary]:
 			var d := base + _rng.randi_range(-NOISE, NOISE)
 			if d != 0:
 				Social.change(who[0], who[1], {"afecto": float(d)}, 1.0, "roce")
-			if trend > 0 and NpcLife.attracted(who[0], who[1]) and Social.value(who[0], who[1], "afecto") >= SPARK_AFFECTION \
-					and _rng.randf() < SPARK_CHANCE * trend * NpcLife.attraction(who[0], who[1]):
+			if trend > 0 and Social.value(who[0], who[1], "afecto") >= SPARK_AFFECTION \
+					and _rng.randf() < SPARK_CHANCE * trend:
 				Social.change(who[0], who[1], {"atraccion": float(_rng.randi_range(SPARK_MIN, SPARK_MAX) * trend)}, 1.0, "chispa")
 				out.append({"kind": "spark", "a": who[0], "b": who[1]})
 		if absi(base) >= 3:
@@ -214,8 +217,7 @@ static func _new_couples() -> Array[Dictionary]:
 		var b: String = pair[1]
 		if Romance.partner_of(a) != "" or Romance.partner_of(b) != "":
 			continue
-		if not (_wants(a, b) and _wants(b, a)) or _rng.randf() >= COUPLE_CHANCE \
-				or not (NpcLife.attracted(a, b) and NpcLife.attracted(b, a)):
+		if not (_wants(a, b) and _wants(b, a)) or _rng.randf() >= COUPLE_CHANCE:
 			continue
 		GameState.partners[a] = b
 		GameState.partners[b] = a
@@ -227,6 +229,26 @@ static func _new_couples() -> Array[Dictionary]:
 		GameState.set_flag(NEW_COUPLE + b, a)
 		out.append({"kind": "couple", "a": a, "b": b})
 	return out
+
+
+## Al registro legible (Bitacora) lo que ha pasado esta noche entre ellos.
+static func _log(news: Array[Dictionary]) -> void:
+	for n: Dictionary in news:
+		var a := Bitacora.who(String(n.get("a", "")))
+		var b := Bitacora.who(String(n.get("b", "")))
+		match n.kind:
+			"spark":
+				Bitacora.nota("Entre ellos", "Salta la chispa: a %s le empieza a atraer %s." % [a, b])
+			"jealous":
+				Bitacora.nota("Entre ellos", "%s nota que su pareja, %s, se fija en Ren. Celos." % [a, b])
+			"breakup":
+				Bitacora.nota("Entre ellos", "%s deja a %s (%s)." % [a, b, n.get("why", "")])
+			"couple":
+				Bitacora.nota("Entre ellos", "%s y %s empiezan a salir." % [a, b])
+			"affair":
+				Bitacora.nota("Entre ellos", "%s se lía con %s a espaldas de %s." % [a, b, Bitacora.who(String(n.get("partner", "")))])
+			"affair_found":
+				Bitacora.nota("Entre ellos", "%s se entera de que %s se lió con %s." % [Bitacora.who(String(n.get("partner", ""))), a, b])
 
 
 ## Alguien que no está implicado se lo cuenta a Ren por el móvil.
@@ -264,7 +286,7 @@ static func prefers_ren(who: String, partner: String) -> bool:
 ## le atrae, por quien siente bastante y casi lo mismo que por su pareja.
 static func prefers_other(who: String, partner: String) -> String:
 	for other: String in NpcLife.acquaintances(who):
-		if other == partner or not NpcLife.attracted(who, other):
+		if other == partner:
 			continue
 		if Social.value(who, other, "afecto") >= OTHER_AFFECTION \
 				and Social.value(who, other, "atraccion") >= Social.value(who, partner, "atraccion") - OTHER_MARGIN:

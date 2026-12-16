@@ -14,7 +14,7 @@ extends RefCounted
 ##   siguiente se resuelven: en cada intervención alguien dice algo con un estilo
 ##   según su carácter y ánimo (LifeDB.LINE_STYLES) y los demás reaccionan según su
 ##   ficha (Social.on_line), más la afinidad de carácter (`likes_in_people`), lo
-##   bien que se lo pasan (`likes`) y alguna chispa (según `attracted_to`).
+##   bien que se lo pasan (`likes`), alguna chispa y los tejos (Flirting).
 ## - Peleas (`GameState.feuds`): si el resentimiento o el afecto entre dos llega
 ##   al límite, no quieren estar en el mismo sitio ni quedar juntos (ni en los
 ##   planes de Ren). Se les pasa con los días. Indicador `pelea_<id>` = el otro.
@@ -83,26 +83,6 @@ static func affinity(who: String, other: String) -> float:
 	for t: String in likes:
 		out += float(likes[t]) * (float(traits.get(t, 50)) - 50.0) / 25.0
 	return out
-
-
-## ¿Le atrae a `who` alguien del género de `other`? (ficha: identity.attracted_to;
-## sin dato, cualquiera).
-static func attracted(who: String, other: String) -> bool:
-	return attraction(who, other) > 0.0
-
-
-## Cuánto le atrae a `who` el género de `other`, de 0 a 1. `attracted_to` es una
-## lista (["hombre", "mujer"]: todos 1) o pesos por género ({"hombre": 1, "mujer":
-## 0.5}: bisexual con preferencia). Multiplica la probabilidad de las chispas.
-static func attraction(who: String, other: String) -> float:
-	var identity: Dictionary = CharacterDB.profile(who).get("identity", {})
-	if not identity.has("attracted_to"):
-		return 1.0
-	var gender: String = CharacterDB.profile(other).get("identity", {}).get("gender", "")
-	var to: Variant = identity.attracted_to
-	if to is Dictionary:
-		return clampf(float(to.get(gender, 0.0)), 0.0, 1.0)
-	return 1.0 if gender in to else 0.0
 
 
 # --- Peleas --------------------------------------------------------------------------
@@ -398,10 +378,11 @@ static func resolve(o: Dictionary) -> Array[Dictionary]:
 			var d: float = affinity(a, b) * LifeDB.AFFINITY_PER_OUTING + LifeDB.FUN_AFFECTION * fun[a]
 			if d != 0.0:
 				Social.change(a, b, {"afecto": d}, 1.0, "plan")
-			if attracted(a, b) and Social.value(a, b, "afecto") >= LifeDB.SPARK_AFFECTION \
-					and affinity(a, b) > 0.0 and _rng.randf() < LifeDB.SPARK_CHANCE * attraction(a, b):
+			if Social.value(a, b, "afecto") >= LifeDB.SPARK_AFFECTION \
+					and affinity(a, b) > 0.0 and _rng.randf() < LifeDB.SPARK_CHANCE:
 				Social.change(a, b, {"atraccion": float(_rng.randi_range(LifeDB.SPARK_AMOUNT.x, LifeDB.SPARK_AMOUNT.y))}, 1.0, "chispa")
 				out.append({"kind": "spark", "a": a, "b": b})
+	out.append_array(Flirting.offscreen(who))   # alguno se lanza (y si está su pareja, celos)
 	var good := 0
 	for w: String in who:
 		good += fun[w]

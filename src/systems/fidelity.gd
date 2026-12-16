@@ -14,7 +14,8 @@ extends RefCounted
 ## pareja engañada se puede enterar: si es del grupo, deja a quien le engaña
 ## (`Romance.break_up` «cuernos») y se enfada con los dos; si es Ren, alguien se
 ## lo cuenta por el móvil y queda `flag cuernos_<id>` (= con quién) para que lo
-## hablen (`<id>_hablar_cuernos`); Ren decide si lo deja.
+## hablen (`<id>_hablar_cuernos`); Ren decide si lo deja. Según su carácter
+## (Heartbreak), la pareja engañada puede perdonar el lío y seguir.
 
 const PROTAGONIST := "ren"
 const FLAG := "cuernos_"
@@ -81,8 +82,7 @@ static func morning() -> Array[Dictionary]:
 ## y que no tiene una pareja a la que sea fiel. "" si nadie.
 static func _crush(who: String, partner: String) -> String:
 	for other: String in NpcLife.acquaintances(who):
-		if other == partner or affair_between(who, other) or not NpcLife.attracted(who, other) \
-				or not NpcLife.attracted(other, who):
+		if other == partner or affair_between(who, other):
 			continue
 		if Romance.partner_of(other) != "" and not is_unfaithful(other):
 			continue
@@ -102,6 +102,7 @@ static func _discovered(a: Dictionary) -> void:
 	GameState.record("lio_descubierto", partner, who, {"with": other})
 	if partner == PROTAGONIST:
 		# A Ren se lo cuenta alguien que lo sabe; Ren decide qué hace.
+		Bitacora.nota("Cuernos", "%s le ha puesto los cuernos a Ren con %s. Se lo van a contar." % [Bitacora.who(who), Bitacora.who(other)])
 		GameState.set_flag(FLAG + who, other)
 		var teller := _teller([who, other])
 		if teller != "":
@@ -109,9 +110,22 @@ static func _discovered(a: Dictionary) -> void:
 			GameState.add_message(teller, teller, pool[_rng.randi_range(0, pool.size() - 1)] \
 					% [CharacterDB.display_name(who), CharacterDB.display_name(other)])
 		return
+	var forgives := Heartbreak.forgives_affair(partner)   # según su carácter, igual le perdona
 	Social.change(partner, who, LifeDB.AFFAIR_COST, 1.0, "cuernos")
 	Social.change(partner, other, LifeDB.AFFAIR_THIRD_COST, 1.0, "cuernos")
 	Social.set_mood(partner, "irritado" if _rng.randf() < 0.5 else "triste", 80.0)
+	if forgives:
+		Bitacora.nota("Cuernos", "%s pilla a %s con %s y le perdona (%s)." % [Bitacora.who(partner), Bitacora.who(who),
+				Bitacora.who(other), Bitacora.kind(Heartbreak.style(partner))])
+		if other == PROTAGONIST:
+			GameState.set_flag("pillado_lio_" + partner, who)
+		elif not Acquaintance.is_stranger(who) and not Acquaintance.is_stranger(partner):
+			var t := _teller([who, other, partner])
+			if t != "":
+				var news: Array[String] = HeartbreakDB.FORGIVEN_NEWS
+				GameState.add_message(t, t, news[_rng.randi_range(0, news.size() - 1)] \
+						% [CharacterDB.display_name(who), CharacterDB.display_name(partner)])
+		return
 	Romance.break_up(partner, who, "cuernos")
 	GameState.set_flag(Bonds.NEW_BREAKUP + partner, who)
 	GameState.set_flag(Bonds.NEW_BREAKUP + who, partner)

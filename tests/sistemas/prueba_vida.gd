@@ -33,13 +33,6 @@ func prueba_lo_que_dicen_los_demas_cuenta() -> void:
 	ok(Social.relation("ren", "shiori").is_empty() or Social.value("ren", "shiori", "afecto") == 0.0, "Ren no reacciona (no tiene ficha)")
 
 
-func prueba_a_quien_le_atrae_quien() -> void:
-	ok(NpcLife.attracted("rika", "akane") and NpcLife.attracted("akane", "rika"), "Rika y Akane pueden gustarse")
-	ok(not NpcLife.attracted("yuna", "rika"), "a Yuna solo le atraen los chicos")
-	ok(not NpcLife.attracted("shiori", "yuna"), "a Shiori no le atraen las chicas")
-	ok(not NpcLife.attracted("kenji", "takumi"), "a Kenji no le atraen los chicos")
-
-
 func prueba_planes_sin_ren() -> void:
 	GameState.advance_days(1)   # martes: no hay clase por la tarde
 	# Es al azar: un día suelto puede quedarse sin planes (actividad sin franja libre
@@ -268,11 +261,3 @@ func prueba_kenji_trae_a_yuna() -> void:
 	Social.change("rika", "yuna", {"afecto": -40.0, "resentimiento": 20.0})
 	igual(Tagalong.objector_among("yuna", ["kenji", "rika"]), "rika", "quien no la traga dice que no")
 	ok(Story.has_cue("kenji_trae_yuna") and Story.has_cue("yuna_pide_numero"), "con sus escenas")
-
-
-func prueba_atraccion_con_preferencia() -> void:
-	igual(NpcLife.attraction("emi", "kenji"), 1.0, "a Emi le gustan más los chicos")
-	igual(NpcLife.attraction("emi", "rika"), 0.5, "pero también las chicas")
-	igual(NpcLife.attraction("kaito", "rika"), 1.0, "a Kaito, más las chicas")
-	ok(NpcLife.attracted("kaito", "kenji"), "y también los chicos")
-	igual(NpcLife.attraction("yuna", "rika"), 0.0, "a Yuna, solo los chicos")

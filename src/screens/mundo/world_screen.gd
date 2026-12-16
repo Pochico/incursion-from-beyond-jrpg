@@ -68,6 +68,7 @@ var grieta: WorldDungeons          ## la grieta de Colinas: mirarla y entrar
 var entreno: WorldTraining         ## entrenar en el sitio
 var quedadas: WorldOutings         ## quedar para un plan y pedir citas
 var incursiones: WorldIncursions   ## combates e incursiones en la calle
+var tejos: WorldFlirts             ## tejos por su cuenta y celos al ver ligar
 
 
 func _ready() -> void:
@@ -77,6 +78,7 @@ func _ready() -> void:
 	entreno = WorldTraining.new(self)
 	quedadas = WorldOutings.new(self)
 	incursiones = WorldIncursions.new(self)
+	tejos = WorldFlirts.new(self)
 	Story.stage = self
 	tree_exiting.connect(func() -> void:
 		if Story.stage == self:
@@ -348,6 +350,7 @@ func _travel(location_id: String) -> void:
 	GameState.save_game()
 	mode = Mode.EXPLORE
 	_update_empty_hint()
+	await tejos.ambient()   # alguien de los presentes puede tirar los tejos
 
 
 # --- Guion (capítulo 1) ---------------------------------------------------------------
@@ -398,6 +401,10 @@ func _play_plan(plan_id: String) -> void:
 			await _black_scene(Story.cue(scene.cue))
 		else:
 			await _conversation.play(Story.cue(scene.cue), scene.get("npc", ""))
+	# En un plan de los de siempre (no los que cambian la historia), alguno puede
+	# tirar los tejos (a Ren o a otro) delante de los demás.
+	if not plan.has("sets_phase") and not Flirting.now().is_empty():
+		await tejos.play_current()
 	# Acaba de entrar en el grupo y Ren no tiene su número: se lo pide.
 	for id: String in joined:
 		if not Acquaintance.is_friend(id):
@@ -788,14 +795,18 @@ func _on_action_chosen(id: String, action: String) -> void:
 			await _conversation.play(Story.pick(id, Story.moment_for(action, result)), id)
 		else:
 			var entry := Story.pick(id, Story.moment_for(action))
+			if action == "flirt" and Jealousy.partner_watching(id):
+				entry = tejos.flirt_in_front_cue(id)   # con su pareja delante
 			if action == "talk":
 				# Si le dejaste plantado y no contestaste a su mensaje, te lo dice ahora.
 				var reproach := Invites.reproach_cue(id, entry.get("cue", ""))
 				if not reproach.is_empty():
 					entry = reproach
-			await _conversation.play(entry, id)
+			await _conversation.play(entry, id, true, action == "flirt")
 			if action == "flirt":
-				Romance.on_flirt(id)
+				# Lo ven las parejas (la suya y la de Ren): cada una reacciona a su manera.
+				await tejos.play_jealousy(Jealousy.on_flirt(id))
+				await _conversation.close()
 		if action == "fight" and result == Social.OK:
 			var won := await incursiones.run_combat(id)
 			await _conversation.play(Story.pick(id, "luchar_fin", {"resultado": "gana" if won else "pierde"}), id)
@@ -804,6 +815,7 @@ func _on_action_chosen(id: String, action: String) -> void:
 	_show_hud(true)
 	mode = Mode.EXPLORE
 	_set_cast_interactive(true)
+	await tejos.ambient()   # alguien de los presentes puede tirar los tejos
 	_focus_character(id)
 
 

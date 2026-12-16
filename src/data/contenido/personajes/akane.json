@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
-		"attracted_to": ["mujer", "hombre"],
 		"fidelity": "normal",
 		"tagline": "Otra clase · recreativas",
 		"role": "De otra clase. Trabaja en el turno de noche de las recreativas de Parquesur y toca en una banda punk. Dura por fuera; protege a los suyos sin decirlo."
@@ -118,6 +117,8 @@
 	},
 
 	"citas": {
-		"lugares": {"galeria": 15, "cloacas": 10, "parque": 5, "campus": -10, "plaza": 0}
+		"lugares": {"galeria": 15, "cloacas": 10, "parque": 5, "campus": -10, "plaza": 0},
+		"desamor": {"default": "agresivo", "triste": "orgulloso"},
+		"celos": "territorial"
 	}
 }

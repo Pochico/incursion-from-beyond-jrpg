@@ -567,16 +567,27 @@ else
 	Shiori: Lo sé. Pero dilo más. Es un dato que me gusta confirmar.
 	$> Story.change("shiori", "afecto", 2)
 - Shiori, creo que deberíamos dejarlo. [#franco]
-	Shiori: (Se quita las gafas y las limpia, aunque están limpias.) De acuerdo.
-	Shiori: Gracias por no hacerlo por mensaje. Ahora vete, por favor.
-	$> Story.break_up_with("shiori")
+	if Story.heartbreak("shiori") == "toxico"
+		Shiori abre la libreta. Pasa páginas.
+		Shiori: Tengo apuntado el día en que dijiste que esto iba en serio. Con fecha y hora.
+		Shiori: Y los días en que tardaste horas en contestarme. Todos. ¿Quieres que te los lea? Así ves quién ha fallado.
+		- No lo hagas. Vamos a calmarnos y a hablarlo. [#conciliador, #prudente]
+			Shiori: (Cierra la libreta despacio.) De acuerdo. Lo hablamos. Pero queda apuntado.
+			$> Story.change("shiori", "confianza", -3)
+		- No necesito que me leas nada. Se acabó. [#franco, #decidido]
+			Shiori: Bien. Entonces me la quedo yo. Para cuando te arrepientas.
+			$> Story.break_up_with("shiori")
+	else
+		Shiori: (Se quita las gafas y las limpia, aunque están limpias.) De acuerdo.
+		Shiori: Gracias por no hacerlo por mensaje. Ahora vete, por favor.
+		$> Story.break_up_with("shiori")
 - Ahora no tengo tiempo. [#evasivo]
 	Shiori: Nadie tiene tiempo. Se saca. Tú verás de dónde.
 	$> Story.change("shiori", "afecto", -1)
 => END
 
 ~ shiori_hablar_ex
-# cuando: hablar, flag ex_shiori, una vez
+# cuando: hablar, flag ex_shiori, no flag despecho_shiori, una vez
 Shiori: Hola, Ren. Podemos hablar de leyendas. De nosotros, todavía no.
 => END
 
@@ -618,6 +629,10 @@ else
 	$> Story.change("shiori", "resentimiento", -3)
 - ¿Y {{Story.snitch("shiori")}} qué sabrá? [#provocador]
 	$> Story.change("shiori", "confianza", -3)
+if Story.heartbreak("shiori") == "toxico"
+	Shiori: A partir de ahora quiero saber dónde estás. Siempre. No es una pregunta.
+else
+	Shiori: Mañana te digo lo que he decidido. Ya lo sé. Pero mañana.
 => END
 
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
@@ -898,5 +913,171 @@ $> Story.clear_flag("ruptura_nueva:shiori")
 # cuando: hablar, flag pillado_lio_shiori
 Shiori: Sé lo tuyo con {{Story.flag_name("pillado_lio_shiori")}}.
 $> Story.set_flag("pillado_lio_shiori", false)
-Shiori: No hace falta que me expliques nada. No quiero saberlo.
+if Story.partner("shiori") != ""
+	Shiori: Seguimos juntos. Lo he decidido yo. No necesito tu opinión.
+if Story.heartbreak("shiori") == "toxico"
+	Shiori: Tengo apuntadas todas las veces que os vi juntos. Eran muchas. Debería haberlo visto antes.
+else
+	Shiori: No hace falta que me expliques nada. No quiero saberlo.
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren la ha dejado. Corta y se encierra (fría);
+# nerviosa, lo vigila y lo apunta todo (tóxica).
+# =====================================================================================
+
+~ shiori_hablar_despecho
+# cuando: hablar, flag despecho_shiori, no flag despecho_visto_shiori
+$> Story.set_flag("despecho_visto_shiori")
+$> Story.mark_seen("shiori_hablar_ex")
+if Story.heartbreak("shiori") == "toxico"
+	Shiori: Ren. Ayer a las once y cuarto estabas en línea. A las once y cuarenta, también.
+	Shiori: No te pregunto con quién hablabas. Solo te digo que lo sé.
+	- ¿Me estás vigilando? [#franco, #cortante]
+		Shiori: Observo. Es distinto.
+		Shiori: ...No tanto. (Cierra la libreta. Le tiemblan un poco las manos.)
+		$> Story.change("shiori", "resentimiento", 2)
+	- Shiori, esto no te hace bien. [#empático, #protector]
+		Shiori: Lo sé. También lo he apuntado. «No me hace bien». Y sigo haciéndolo.
+		$> Story.change("shiori", "confianza", 2)
+else
+	Shiori está leyendo. Pasa la página cuando llegas. No levanta la vista.
+	Shiori: ¿Necesitas algo de clase? Si no, estoy leyendo.
+	- Solo quería saber cómo estás. [#empático]
+		Shiori: Leyendo. Ya te lo he dicho.
+	- Nada. Perdona. [#reservado]
+		Shiori asiente. Sigue leyendo. Lleva un buen rato en la misma página.
+=> END
+
+~ shiori_hablar_volver
+# cuando: hablar, flag vuelve_shiori, flag despecho_shiori, flag despecho_visto_shiori
+$> Story.set_flag("vuelve_shiori", false)
+Shiori: He hecho una lista. Lo que tiene a favor volver y lo que tiene en contra.
+Shiori: Gana volver. Por poco. Te la enseño si quieres.
+- Vale. Volvemos. [#cariñoso] [if Story.can_get_back("shiori") /]
+	Shiori tacha algo en la libreta. Sonríe sin enseñar los dientes.
+	Shiori: Bien. Actualizo la lista.
+	$> Story.get_back("shiori")
+- No, Shiori. No hace falta ninguna lista. [#franco, #decidido]
+	Shiori arranca la hoja. La dobla en cuatro y se la guarda en el bolsillo.
+	Shiori: La guardo. Las opiniones cambian. Eso está documentado.
+	$> Story.change("shiori", "resentimiento", 5)
+=> END
+
+~ shiori_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Shiori: {{Story.partner_name("ren")}}. Interesante. Lo he apuntado.
+	% Shiori: Has tardado muy poco en salir con {{Story.partner_name("ren")}}. He contado los días.
+else
+	% Shiori: He vuelto a leer nuestros mensajes. Todos. Hay uno del martes que no entiendo. ¿Qué querías decir?
+	% Shiori: Ayer te vi en la plaza. No te saludé. Te lo digo para que conste que no te sigo.
+	% Shiori: Todavía tienes mi libro de leyendas de Leganés. Lo quiero. Hoy.
+=> END
+
+~ shiori_movil_ex
+# cuando: movil, flag despecho_shiori
+if Story.heartbreak("shiori") == "toxico"
+	Ren: Hola, Shiori.
+	Shiori: Has tardado cuatro días en escribirme. Ya lo sabía. Lo había calculado.
+else
+	Ren: Hola, Shiori.
+	Shiori: Hola. ¿Es algo de clase?
+=> END
+
+~ shiori_no_quiere_ex
+# cuando: no_quiere, flag despecho_shiori
+% Shiori sube el libro hasta taparse la cara.
+% Shiori: Ahora no, Ren. Por favor.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Fría: mira, apunta y se aparta. Nerviosa, controladora.
+# `shiori_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `shiori_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `shiori_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ shiori_ligar_delante
+if Story.goes_along("shiori")
+	Shiori: Eso ha sido inapropiado. (Se sube las gafas.) Y no me ha disgustado. No lo repitas aquí.
+else
+	Shiori: {{Story.partner_name("shiori")}} está delante, Ren. Por si no lo habías comprobado.
+=> END
+
+~ shiori_ve_ligar
+if Story.jealousy_kind("shiori") == "controlador"
+	if Story.partner("shiori") == "ren"
+		Shiori: Ren. Teníamos que ir a la biblioteca. A las cinco. Son las cinco menos diez.
+	else
+		Shiori: {{Story.flirt_target_name("shiori")}}. Teníamos que irnos. Ahora.
+	if Story.jealousy_level("shiori") == "descarado"
+		Shiori: Y no me hagas repetirlo. Sabes que no repito las cosas.
+else
+	Shiori os mira. Saca la libreta. Apunta algo.
+	if Story.jealousy_level("shiori") == "aviso"
+		Shiori: Continuad. No quería interrumpir.
+	else
+		Shiori: He visto suficiente.
+		Shiori cierra la libreta y se va. No corre. No se gira.
+		if Story.flirt_follows("shiori") and Story.partner("shiori") != "ren"
+			Shiori: (Sin volverse.) {{Story.flirt_target_name("shiori")}}, no me llames esta noche.
+			if Story.flirt_broke_up("shiori")
+				Shiori: Ni esta noche ni ninguna. Lo dejamos.
+=> END
+
+~ shiori_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_shiori, flag le_contaron_quien_shiori
+$> Story.set_flag("le_contaron_ligar_shiori", false)
+Shiori: {{Story.flag_name("le_contaron_quien_shiori")}} me ha contado lo de ayer con {{Story.flag_name("le_contaron_ligar_shiori")}}.
+Shiori: Lo he apuntado como «no confirmado». Confírmalo o desmiéntelo.
+- Es verdad. Lo siento. [#franco]
+	Shiori: Confirmado. (Tacha algo.) Gracias por no hacerme perder el tiempo.
+	$> Story.change("shiori", "respeto", 2)
+- Es falso. [#evasivo]
+	Shiori: Lo dejo como «no confirmado». No como «falso».
+	$> Story.change("shiori", "confianza", -3)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting): Shiori se lanza con Ren por su cuenta, delante de los demás.
+# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
+# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# =====================================================================================
+
+~ shiori_tejos_ren
+if Story.tejos_tone() == "pareja"
+	% Shiori: Siéntate aquí. He reservado este sitio para ti. Desde hace veinte minutos.
+	% Shiori te coge de la mano. Con cuidado, como quien coge un libro viejo.
+	% Shiori: Te quiero. Lo he pensado mucho y sale lo mismo.
+	% Shiori: Esta noche te leo una leyenda por teléfono. La que da miedo. Así me llamas tú.
+elif Story.tejos_ren_partner_here()
+	% Shiori: (Sin mirar a {{Story.partner_name("ren")}}.) Tienes los ojos más bonitos de esta mesa. Es un dato.
+	% Shiori: No debería decirlo con {{Story.partner_name("ren")}} delante. Lo digo igual. Me gustas.
+elif Story.heartbreak("shiori") != ""
+	% Shiori: Sigo apuntando cosas tuyas en la libreta. No sé dejar de hacerlo.
+	% Shiori: Te echo de menos. Lo he comprobado tres días seguidos.
+elif Story.tejos_tone() == "descarado"
+	% Shiori: Me gustas, Ren. No es una suposición.
+	% Shiori: Quiero quedar contigo. A solas. ¿Te va el sábado?
+else
+	% Shiori: He encontrado una leyenda que te gustaría. Te la cuento luego. Solo a ti.
+	% Shiori: Hoy hueles a suavizante. Me gusta. Lo he anotado.
+	% Shiori: Te he guardado sitio en la biblioteca. Por si acaso.
+	%
+		Shiori te mira más de la cuenta. Cuando la pillas, no aparta la vista.
+		Shiori: Shiori: ¿Qué?
+	% Shiori: Contigo no me aburro. Me pasa con muy poca gente.
+- A mí también me gusta estar contigo, Shiori. [#coqueto]
+	$> Story.flirt_back(true)
+	% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.) Bien. Eso está bien.
+	% Shiori: Lo anoto. Con fecha.
+- Shiori, no te pillo. [#evasivo]
+	$> Story.flirt_back(false)
+	% Shiori: Era bastante claro. Pero vale.
+	% Shiori: Entendido. Cambio de tema.
+- (Reírte.) Qué rara eres. [#bromista]
+	$> Story.flirt_back(false)
+	% Shiori: Sí. Ya lo sé.
+	% Shiori: (Te mira muy seria.) Lo dices como si fuera malo.
 => END

@@ -340,6 +340,12 @@ func _animate_in() -> void:
 	await t.finished
 
 
+## Cierra la vista si se quedó abierta (`keep_open`) y no hay más que decir.
+func close() -> void:
+	if _open:
+		await _animate_out()
+
+
 func _animate_out() -> void:
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	t.tween_property(self, "modulate:a", 0.0, 0.25)

@@ -115,10 +115,13 @@ func date_info() -> Dictionary:
 	return {"weekday": GameState.weekday_long(), "day": int(GameState.date.day), "month": GameState.month_short()}
 
 
-## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Si la pareja
-## de Ren le deja, se lo dice.
+## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Los ex en
+## despecho escriben (Heartbreak) y, si la pareja de Ren le deja, se lo dice.
 func morning_news() -> void:
 	var news := DayCycle.morning_news()
+	for n: Dictionary in news.bonds:
+		if n.kind == "ex_text":
+			await _text_from(n.a)
 	var partner: String = news.dumped_by
 	var why: String = news.why
 	if why == "":
@@ -131,6 +134,21 @@ func morning_news() -> void:
 	world._show_hud(true)
 	world.mode = WorldScreen.Mode.EXPLORE
 	GameState.save_game()
+
+
+## Un mensaje que `who` manda por su cuenta (`despecho_movil` de su .dialogue, con
+## resultado = su carácter): cada línea suya llega al móvil; la narración no.
+func _text_from(who: String) -> void:
+	var entry := Story.pick(who, Heartbreak.TEXT_MOMENT, {"resultado": Heartbreak.current(who)})
+	if entry.is_empty():
+		return
+	Story.speaker = CharacterDB.display_name(who)
+	var line: DialogueLine = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
+	while line != null:
+		if line.character != "":
+			var from := CharacterDB.id_from_name(line.character)
+			GameState.add_message(who, from if from != "" else who, line.text)
+		line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
 
 
 ## Siesta o dormir. Durante el guion no se puede (hay un objetivo pendiente).

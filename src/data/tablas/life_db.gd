@@ -98,7 +98,7 @@ const FIRST_IMPRESSION_MAX := 8.0
 const AFFINITY_PER_OUTING := 0.25
 ## Pasarlo bien (la actividad le gusta) o mal (la odia): afecto hacia los demás.
 const FUN_AFFECTION := 1.0
-## Chispa en un plan: con afecto de esto o más y si le atrae ese género.
+## Chispa en un plan: con afecto de esto o más y sin mirar géneros: cualquiera puede gustarle a cualquiera.
 const SPARK_AFFECTION := 30.0
 const SPARK_CHANCE := 0.25
 const SPARK_AMOUNT := Vector2i(1, 3)

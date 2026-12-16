@@ -220,10 +220,10 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
   - un día sin verse ni escribirse suma un día de descuido y baja el afecto; si os veis, el descuido baja uno;
   - no quedar el día que te lo pidió y no ir a sus planes también bajan el afecto;
   - cuando se entera de una cita con otra persona, son cuernos: bajan mucho la confianza y el afecto;
-  - ligar con otra persona delante de tu pareja cuenta como media cita con otra.
+  - ligar con otra persona delante de tu pareja le sienta según su carácter de celos y, si es descarado, cuenta como unos cuernos (ver «Ligar delante de su pareja»).
 - **Te deja** si se cumple alguna de estas:
   - tres días de descuido (`resultado = descuido`);
-  - dos infidelidades o la confianza por debajo de 0 (`infiel`);
+  - las infidelidades que aguante su carácter o la confianza por debajo de lo que aguante (`infiel`; ver «Desamor y despecho»: 1 los fríos y orgullosos, 2 los agresivos, 3 los dependientes y tóxicos);
   - afecto < 25 o resentimiento ≥ 40 (`frio`).
 
   Al día siguiente, después del despertar, se juega el momento `deja_a_ren` y luego se activa `flag ex_<id>`.
@@ -233,6 +233,83 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 **[PENDIENTE]**:
 - Las escenas de los planes de los días 9 y 10 todavía dan por hecho que Kenji y Yuna salen juntos.
 - No hay celos entre otros personajes del grupo.
+
+## Desamor y despecho
+
+**[DEFINIDO]** (petición del usuario): no todos se rinden a la primera ni aceptan sin más que les dejen. Unos son más dependientes, otros más tóxicos, más agresivos o más fríos, y depende también del ánimo del momento.
+
+**[PROPUESTA]** Cómo funciona ahora (valores en `src/data/tablas/heartbreak_db.gd`, lógica en `src/systems/heartbreak.gd`; detalle técnico en `docs/arquitectura.md`):
+
+| Carácter | Cuernos que aguanta | Si Ren le deja |
+|---|---|---|
+| dependiente | 3 | Suplica en el momento. Escribe cada día, pide volver a los 2 días. |
+| tóxico | 3 | Culpa y chantaje. Cuenta su versión a todos, escribe con celos y pide volver a los 3 días. A veces se lía con otra persona. |
+| agresivo | 2 | Estalla. Dos días sin hablarte, un mensaje fuerte y bronca. |
+| frío | 1 | Corta en seco. Tres días sin hablarte. No escribe. |
+| orgulloso | 1 | Hace como que le da igual. Un día sin hablarte y se lía con otra persona por despecho. |
+
+| Personaje | De normal | Con otro ánimo |
+|---|---|---|
+| Kenji | dependiente | enfadado: tóxico |
+| Yuna | fría | triste: dependiente; enfadada: agresiva |
+| Rika | orgullosa | triste: dependiente; enfadada: agresiva |
+| Shiori | fría | nerviosa: tóxica |
+| Akane | agresiva | triste: orgullosa |
+| Kaito | tóxico | triste: frío |
+| Emi | dependiente | enfadada: tóxica; contenta: orgullosa |
+
+- Cuenta el carácter del momento en que pasa: Ren corta con Rika un día que está triste y le suplica; otro día, enfadada, le tira la pulsera.
+- El despecho dura una semana. Después queda como ex (`<id>_hablar_ex`).
+- Si alguien del grupo pilla a su pareja con otra persona, también decide por su carácter si le perdona.
+- Momento nuevo del selector: `despecho_movil` (mensajes que manda el ex por su cuenta; solo líneas suyas).
+
+## Ligar delante de su pareja
+
+**[DEFINIDO]** (petición del usuario): si Ren liga con alguien delante de su pareja (o delante de la pareja de Ren), la pareja reacciona según su carácter. Akane marca territorio de primeras (se acerca, le rodea con el brazo y suelta un «¿de qué habláis?» pasivo-agresivo); si es descarado, manda a la mierda a quien liga y a su pareja si le sigue el rollo. Yuna es un poco tóxica, yandere ligera. Cada uno a su manera.
+
+**[PROPUESTA]** Cómo funciona ahora (valores en `src/data/tablas/jealousy_db.gd`, lógica en `src/systems/jealousy.gd`). Vale igual si quien liga no es Ren sino otro personaje («Tirarse los tejos»): entonces la escena es `generico_ve_tejos` y no hay chivatazo al día siguiente.
+
+- **Quién lo ve**: la pareja de la persona con la que liga Ren y la pareja de Ren. Si está delante, reacciona en el momento; si no, alguien que lo vio se lo puede contar al día siguiente si le aprecia más que a Ren (10 puntos de afinidad), y lo saca al hablar.
+- **Nivel**: la primera vez del día que lo ve, **aviso**; desde la segunda, **descarado**.
+- **Le sigue el rollo** si le atrae Ren (30, o 60 si es fiel) y le tiene algo de afecto (25). Con la pareja delante dice su `<id>_ligar_delante`: se corta o le sigue el rollo.
+- **Lo que cuesta**: baja lo que siente por Ren y, si le siguen el rollo, por su pareja (o, si la pareja que liga es Ren, por la otra persona). Si es descarado y le siguen el rollo, puede dejar a su pareja. Si es la pareja de Ren y es descarado, cuenta como unos cuernos.
+
+| Carácter | Qué hace | Deja a su pareja (descarado y le siguen el rollo) |
+|---|---|---|
+| territorial | Marca territorio; descarado: a la mierda los dos | 40 % |
+| yandere | Dulce e inquietante, se aferra, amenaza flojito | nunca |
+| inseguro | Bromas que duelen, se calla, se va | 10 % |
+| competitivo | Se mete en medio, se luce, liga con otro delante | 30 % |
+| frío | Mira, apunta, se va sin girarse | 50 % |
+| controlador | Interrumpe y se lleva a su pareja | 20 % |
+| lo expone | Lo dice a voces y lo graba con el móvil | 30 % |
+
+| Personaje | De normal | Con otro ánimo |
+|---|---|---|
+| Akane | territorial | — |
+| Yuna | yandere | — |
+| Kenji | inseguro | enfadado: competitivo |
+| Rika | competitiva | triste: insegura; enfadada: territorial |
+| Shiori | fría | nerviosa: controladora |
+| Kaito | controlador | triste: frío |
+| Emi | lo expone | triste: insegura |
+
+Los extras (que pueden salir con alguien del grupo) usan las escenas genéricas de `general.dialogue`.
+
+## Tirarse los tejos (por su cuenta)
+
+**[DEFINIDO]** (petición del usuario): que los personajes parezcan tener vida propia. Si les atrae lo bastante y la situación lo permite según su forma de ser, se tiran los tejos, a Ren y entre ellos, delante del resto. Un repertorio grande de frases entre ellos y otro más personal hacia Ren. Sin orientación: todos son opción para todos.
+
+**[PROPUESTA]** Cómo funciona ahora (valores provisionales en `src/data/tablas/flirt_db.gd`, lógica en `src/systems/flirting.gd`):
+
+- **Cuándo**: al llegar Ren a un sitio, al acabar de hablar con alguien y al final de los planes de siempre con Ren (como mucho una vez por franja delante de Ren); y en los planes de los demás sin Ren (sin escena, se ve en la Bitácora).
+- **Quién se lanza**: le atrae (35; a su pareja, 20) y le tiene algo de afecto; no están peleados. El **atrevimiento** sale de la ficha (extroversión, impulsividad y franqueza; o `citas.atrevimiento`): Rika y Emi, muy atrevidas; Akane y Kenji, bastante; Yuna, Shiori y Kaito son de los cortados y solo se lanzan con una persona delante como mucho, salvo que les guste muchísimo.
+- **Con pareja**: los fieles, nunca con otra persona; los normales, solo si su pareja no está y les gusta mucho; los infieles, sí, y delante de su pareja si son muy atrevidos. Tirarle los tejos a alguien con su pareja delante, solo los muy atrevidos.
+- **Ánimo y despecho**: contentos se lanzan más; tristes, casi nunca. Un ex de Ren dependiente o tóxico va a por Ren; uno orgulloso o tóxico liga con otra persona delante de Ren para que lo vea.
+- **Tono**: con su pareja, cariñitos; atrevido y con mucha atracción, descarado; si no, sutil.
+- **Respuesta**: quien recibe le sigue el rollo si le atrae (y si es fiel con otra pareja, mucho más); si no, corta, y a quien se lanzó le escuece según su orgullo. Si le sigue, los dos se gustan un poco más (y eso puede acabar en pareja, ver «Relaciones entre ellos»). A Ren le toca elegir: seguirle el rollo, cortar o reírse.
+- **Celos**: las parejas que lo ven reaccionan con su carácter de celos (ver «Ligar delante de su pareja»), sea quien sea quien liga. Si Ren está con su pareja y se los tiran a ella (o ella a otra persona), Ren elige qué hace.
+- **Escenas**: `<id>_tejos_ren` (cada uno a Ren, con su voz: pareja, con la pareja de Ren delante, en despecho, descarado y sutil); `generico_tejos` (entre ellos: 30 sutiles, 25 descaradas, 14 de pareja), `generico_tejos_responde`, `generico_ve_tejos` (celos por carácter), `generico_tejos_ren` (los extras) y `ren_ve_tejos`. Las genéricas concuerdan el género con `Story.g(id, "roja", "rojo")` / `Story.speaker_g(...)`.
 
 ## Mentiras y secretos
 
@@ -299,9 +376,9 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 
 [PROPUESTA] con valores provisionales (`LifeDB`), pedida por el usuario: que hagan planes sin Ren, conozcan a gente que él no conoce y forjen relaciones entre ellos según cómo habla cada uno. Lógica en `src/systems/npc_life.gd`; detalle técnico en «La vida de los demás sin Ren» de `docs/arquitectura.md`.
 
-- **Fichas**: `identity.attracted_to` (a quién le atrae: `hombre`/`mujer`; Rika y Akane, los dos; Yuna, solo hombres; Kenji, mujeres; Shiori, hombres), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
+- **Fichas**: sin orientación (**[DEFINIDO]** por el usuario: cualquiera puede gustarle a cualquiera, para que dé más juego; `identity.gender` sigue, solo para concordar palabras con `Story.g`), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
 - **Extras, amigos de fuera del grupo** (Ren no los conoce al principio): Daichi (batería de Akane), Nanami (amiga de Rika), Sora (club de lectura de Shiori), Takumi (rapea con Kenji) y Hana (taekwondo con Yuna). Pueden hacerse amigos, pelearse o salir con alguien del grupo. [DEFINIDO] por el usuario: sus planes son reales y, si Ren va al sitio del plan a su hora, se los encuentra (le saluda quien le conoce y le presentan a los extras); **de momento solo escenas**, no se les habla directamente. Su ficha aún no tiene `values`, `fears`, `nuances`, `speech` ni `citas` (las de Kaito y Emi, con quienes sí se habla, están completas).
-- **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si alguien les atrae y ya se quieren, chispa.
+- **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si ya se quieren, alguna chispa; y alguno puede tirarle los tejos a otro (ver «Tirarse los tejos»).
 - **Peleas**: con mucho resentimiento o afecto negativo dejan de coincidir en los sitios y en los planes (también en los de Ren) hasta que se les pasa.
 - **Líneas con estilo en los diálogos**: `Shiori: Pues léelo. [#cortante, #alude=rika]` hace reaccionar a los presentes hacia Shiori (a Rika del todo).
 - **Rupturas «por_otra»**: quien se cuelga de otra persona casi tanto como de su pareja la deja (Yuna por Akane, por ejemplo).

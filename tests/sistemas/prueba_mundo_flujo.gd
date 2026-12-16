@@ -153,3 +153,24 @@ func prueba_kenji_trae_a_yuna() -> void:
 	soltar()
 	w.queue_free()
 	await arbol().process_frame
+
+
+## Ren deja a Emi: a la mañana siguiente le llega su mensaje (Heartbreak, `despecho_movil`).
+func prueba_el_ex_escribe_por_la_manana() -> void:
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 30:
+		await arbol().process_frame
+	Acquaintance.befriend("emi")
+	Romance.become_partner("emi")
+	Social.set_mood("emi", "tranquilo", 30.0)
+	Story.break_up_with("emi")
+	var antes: int = GameState.messages.get("emi", []).size()
+	var estado := {"hecho": false}
+	var escribir := func() -> void:
+		await w.tiempo._text_from("emi")
+		estado.hecho = true
+	escribir.call()
+	ok(await esperar(estado), "el mensaje se escribe")
+	ok(GameState.messages.get("emi", []).size() > antes, "y le llega a Ren al móvil")
+	w.queue_free()

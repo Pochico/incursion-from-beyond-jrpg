@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "hombre",
 		"generation": "joven",
-		"attracted_to": {"mujer": 1.0, "hombre": 0.5},
 		"fidelity": "fiel",
 		"tagline": "Compañero de clase · delegado",
 		"role": "Compañero de clase de Ren, Rika y Shiori, y delegado desde primero. Nada en el club de Leganés y entrena antes de clase. Serio, ordenado y competitivo; educado con todos, pero no regala su tiempo ni su confianza. Conoce a Emi desde la ESO."
@@ -59,5 +58,5 @@
 		"shiori": {"afecto": 15, "confianza": 15, "respeto": 35}
 	},
 
-	"citas": {"lugares": {"campus": 10, "plaza": 10, "parque": 5, "galeria": -5, "cloacas": -10}}
+	"citas": {"lugares": {"campus": 10, "plaza": 10, "parque": 5, "galeria": -5, "cloacas": -10}, "desamor": {"default": "toxico", "triste": "frio"}, "celos": {"default": "controlador", "triste": "frio"}}
 }

@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
-		"attracted_to": ["hombre"],
 		"fidelity": "normal",
 		"tagline": "Novia de Kenji",
 		"role": "Novia de Kenji desde el verano y nueva en el instituto este curso, en la clase de Kenji. Tranquila y de pocas palabras con todos menos con él. Cuida de Kenji como si fuera su manager. Hace taekwondo desde pequeña: rápida y con mucha pegada."
@@ -178,6 +177,8 @@
 	},
 
 	"citas": {
-		"lugares": {"galeria": 10, "plaza": 5, "parque": 0, "campus": -10, "cloacas": -10}
+		"lugares": {"galeria": 10, "plaza": 5, "parque": 0, "campus": -10, "cloacas": -10},
+		"desamor": {"default": "frio", "triste": "dependiente", "irritado": "agresivo"},
+		"celos": "yandere"
 	}
 }

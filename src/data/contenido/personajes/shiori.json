@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
-		"attracted_to": ["hombre"],
 		"fidelity": "fiel",
 		"tagline": "Compañera de clase",
 		"role": "Compañera de clase de Ren y Rika. Lectora obsesiva de leyendas urbanas y libros viejos. Seca, precisa y mucho más curiosa de lo que deja ver."
@@ -121,6 +120,8 @@
 	},
 
 	"citas": {
-		"lugares": {"campus": 15, "cloacas": 10, "galeria": -10, "parque": -5, "plaza": 0}
+		"lugares": {"campus": 15, "cloacas": 10, "galeria": -10, "parque": -5, "plaza": 0},
+		"desamor": {"default": "frio", "ansioso": "toxico"},
+		"celos": {"default": "frio", "ansioso": "controlador"}
 	}
 }

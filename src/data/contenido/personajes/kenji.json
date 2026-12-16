@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "hombre",
 		"generation": "joven",
-		"attracted_to": ["mujer"],
 		"fidelity": "fiel",
 		"tagline": "Mejor amigo · otra clase",
 		"role": "Mejor amigo de Ren desde siempre, de otra clase. Músico: graba bases de noche y toca el bajo. Bromista y cálido; lleva peor de lo que aparenta que no le tomen en serio. Sale con Yuna."
@@ -119,6 +118,8 @@
 	},
 
 	"citas": {
-		"lugares": {"parque": 10, "galeria": 5, "plaza": 5, "campus": -5, "cloacas": 0}
+		"lugares": {"parque": 10, "galeria": 5, "plaza": 5, "campus": -5, "cloacas": 0},
+		"desamor": {"default": "dependiente", "irritado": "toxico"},
+		"celos": {"default": "inseguro", "irritado": "competitivo"}
 	}
 }

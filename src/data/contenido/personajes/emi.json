@@ -6,7 +6,6 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
-		"attracted_to": {"hombre": 1.0, "mujer": 0.5},
 		"fidelity": "infiel",
 		"tagline": "Compañera de clase · streamer",
 		"role": "Compañera de clase de Ren, Rika y Shiori. Juega y hace directos por las noches y en clase va medio dormida. Sarcástica, rápida y lanzada: le da el número a cualquiera y se aburre pronto de todo, también de quien sale con ella. Conoce a Kaito desde la ESO."
@@ -59,5 +58,5 @@
 		"shiori": {"afecto": 0, "confianza": 0, "respeto": 10}
 	},
 
-	"citas": {"lugares": {"galeria": 15, "cloacas": 10, "plaza": 5, "parque": 0, "campus": -15}}
+	"citas": {"lugares": {"galeria": 15, "cloacas": 10, "plaza": 5, "parque": 0, "campus": -15}, "desamor": {"default": "dependiente", "irritado": "toxico", "alegre": "orgulloso"}, "celos": {"default": "expone", "triste": "inseguro"}}
 }

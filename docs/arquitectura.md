@@ -55,7 +55,7 @@ mensajes de esa franja los anuncia el mundo al volver (`WorldTime.announce_plans
 | Pantalla | Archivo | Partes |
 |---|---|---|
 | Título | `src/screens/titulo/title_screen.gd` | — (botones de las partidas de prueba) |
-| Mundo | `src/screens/mundo/world_screen.gd` (`WorldScreen`): escena, HUD, entrada, mapa y viajes, guion y planes, personajes del escenario, comandos de escena | `tiempo` (`WorldTime`), `tiendas` (`WorldShops`: tiendas y capturador), `grieta` (`WorldDungeons`: la grieta de Colinas), `entreno` (`WorldTraining`), `quedadas` (`WorldOutings`: quedar y citas), `incursiones` (`WorldIncursions`: combates y sucesos de guion) |
+| Mundo | `src/screens/mundo/world_screen.gd` (`WorldScreen`): escena, HUD, entrada, mapa y viajes, guion y planes, personajes del escenario, comandos de escena | `tiempo` (`WorldTime`), `tiendas` (`WorldShops`: tiendas y capturador), `grieta` (`WorldDungeons`: la grieta de Colinas), `entreno` (`WorldTraining`), `quedadas` (`WorldOutings`: quedar y citas), `incursiones` (`WorldIncursions`: combates y sucesos de guion), `tejos` (`WorldFlirts`: tejos por su cuenta y celos al ver ligar) |
 | Mazmorra | `src/screens/mazmorra/dungeon_screen.gd` (`DungeonScreen`): construcción, exploración, combate, registro, dibujo | `cautivo` (`DungeonCaptive`: la criatura capturada y las charlas dentro), `incursion` (`DungeonRun`: salir, guardar, extracción, perder lo ganado) |
 | Combate | `src/screens/combate/combat_view.gd` (`CombatView`) | tarjetas, rivales, estados, efectos (mismo directorio). La usan el mundo y la mazmorra. |
 | Conversación | `src/screens/conversacion/conversation_view.tscn` (`ConversationView`) | La instancian el mundo y la mazmorra. |
@@ -88,7 +88,7 @@ llamada entre partes pasa por la pantalla: `world.tiempo.pass_time()`.
 
 ### Lógica sin interfaz: los sistemas
 
-Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `fidelity.gd` (`Fidelity`): fiel/normal/infiel y líos, ver «Números, accesibilidad y fidelidad»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/por_otra/celos/desgaste con `Romance.break_up`; solo entre quien se conoce, ver «La vida de los demás sin Ren»), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»; `npc_life.gd` (`NpcLife`): planes de los demás sin Ren, gente que Ren no conoce, peleas; ver su sección)
+Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `fidelity.gd` (`Fidelity`): fiel/normal/infiel y líos, ver «Números, accesibilidad y fidelidad»; `heartbreak.gd` (`Heartbreak`): desamor y despecho, ver «Desamor y despecho»; `jealousy.gd` (`Jealousy`): celos al ver ligar, ver «Ligar delante de su pareja»; `flirting.gd` (`Flirting`): tejos por su cuenta, ver «Tirarse los tejos»; `bitacora.gd` (`Bitacora`): registro legible, ver «Depuración en el juego»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/por_otra/celos/desgaste con `Romance.break_up`; solo entre quien se conoce, ver «La vida de los demás sin Ren»), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»; `npc_life.gd` (`NpcLife`): planes de los demás sin Ren, gente que Ren no conoce, peleas; ver su sección)
 
 **Reglas:** Devuelven datos/eventos; la vista los anima. No mezclar UI aquí.
 
@@ -153,8 +153,8 @@ de `personajes_y_relaciones.md`.
 - **Resolver** (`morning()` → `resolve(o)` de los planes de días anteriores): se
   conocen, hablan (`pick_style` según `traits` y ánimo, `LifeDB.LINE_STYLES` /
   `MOOD_STYLES`; los demás reaccionan con `Social.on_line`), afinidad y diversión
-  (`likes` frente a `ACTIVITIES[].likes`), chispa si `attracted`
-  (`identity.attracted_to`). Registro `salida` y `se_conocen` en el `EventLog`.
+  (`likes` frente a `ACTIVITIES[].likes`), chispa, y tejos
+  (`Flirting.offscreen`). Registro `salida` y `se_conocen` en el `EventLog`.
 - **Peleas**: `_check_feuds` tras cada plan (resentimiento ≥ `FEUD_RESENTMENT` o
   afecto ≤ `FEUD_AFFECTION`); `GameState.feuds`, flag `pelea_<id>` = el otro,
   registro `pelea` / `paces`. No coinciden en `LocationDB.cast`, no quedan juntos,
@@ -170,7 +170,7 @@ de `personajes_y_relaciones.md`.
   (los aludidos del todo; el resto, `OBSERVER_WEIGHT`). `Social._apply` admite
   ahora `to` (antes, siempre Ren).
 - **Bonds** usa lo mismo: pares solo entre quien se conoce (también los de
-  fuera; los rumbos, solo en el grupo), chispa y parejas según `attracted`, y
+  fuera; los rumbos, solo en el grupo), chispa y parejas, y
   rupturas «por_otra» (`prefers_other`: afecto ≥ `OTHER_AFFECTION` y atracción
   casi como por su pareja).
 
@@ -199,14 +199,119 @@ de `personajes_y_relaciones.md`.
   era con Ren, `flag pillado_lio_<pareja>` = el infiel; si la engañada es Ren,
   `flag cuernos_<id>` = con quién y mensaje de un amigo) y empieza otros (infieles
   con pareja con alguien que les atrae, `_crush`). Los infieles no rompen «por_otra».
-- **Atracción con preferencia**: `identity.attracted_to` puede ser lista o pesos
-  por género (`{"mujer": 1.0, "hombre": 0.5}`); `NpcLife.attraction` (0..1)
-  multiplica la probabilidad de las chispas (NpcLife y Bonds).
+- **Sin orientación**: las fichas no tienen `attracted_to` (decisión del usuario:
+  cualquiera puede gustarle a cualquiera); chispas, parejas, líos y rebotes solo
+  miran afecto y atracción. `identity.gender` queda para concordar palabras
+  (`Story.g(id, fem, masc)`, `Story.speaker_g`).
 - **Compañeros de clase** (`LifeDB.CLASSMATES`: Kaito y Emi): `stranger_name`,
   fichas completas y `cast` del instituto entre semana por la mañana
   (`cast_when.weekdays`). `LocationDB.cast` no saca a nadie sin retrato
   (`CharacterDB.has_portrait`) y `CharacterDB.portrait` devuelve null si falta el
   archivo. Hacen planes con el grupo (`LifeDB.PLANNERS` = CAST + CLASSMATES).
+
+### Desamor y despecho (`Heartbreak`, `HeartbreakDB`)
+
+Cómo se lo toma cada uno cuando Ren le deja, cuando Ren le pone los cuernos o cuando
+se los pone su pareja. Sin interfaz; valores provisionales en `src/data/tablas/heartbreak_db.gd`.
+
+- **Carácter**: `citas.desamor` de la ficha, por ánimo como las reacciones
+  (`{"default": "frio", "triste": "dependiente"}`). `Heartbreak.style(id)` = el de ahora;
+  `Heartbreak.current(id)` (`Story.heartbreak(id)` en los diálogos) = el guardado si
+  está en despecho, si no el de ahora. Caracteres: `dependiente`, `toxico`, `agresivo`,
+  `frio`, `orgulloso` (`HeartbreakDB.KINDS`).
+- **Ren le deja** (`Romance.break_up` con Ren como quien deja; también al cambiar de
+  pareja con `become_partner`): `Heartbreak.dumped` guarda el carácter de *antes* de la
+  ruptura en `despecho_<id>` y el día en `despecho_dia_<id>`. Dura `HeartbreakDB.DAYS`.
+  Según `HeartbreakDB.STYLES`: `silence` (días en que `Social.begin_interaction`
+  devuelve `REFUSED`), `texts`/`text_chance` (días en que escribe por la mañana),
+  `back_day` (pide volver: `vuelve_<id>`), `rebound` (probabilidad diaria de liarse con
+  alguien que conoce y le atrae, con afecto ≥ `REBOUND_AFFECTION`: pareja nueva,
+  `rebote_<id>` = con quién y `pareja_nueva:` para el otro).
+- **Cada mañana**: `Heartbreak.morning()` desde `Bonds.morning` (antes del cotilleo).
+  Devuelve `ex_text` (la pantalla, `WorldTime._text_from`, pone en el móvil las líneas del
+  cue del momento `despecho_movil`), `ex_back`, `couple` (rebote) y `ex_over`.
+- **Volver**: `Romance.can_get_back` / `get_back` (`Story.can_get_back`, `Story.get_back`):
+  vuelven sin pedir los mínimos de una pareja nueva, si los dos están libres.
+- **Cuernos**: `Romance.morning` deja a Ren con `infiel_<id>` ≥ `Heartbreak.cheats_to_dump`
+  o confianza < `Heartbreak.trust_floor` (antes, siempre 2 y 0). En `Fidelity._discovered`,
+  la pareja engañada perdona hasta `cheats − 1` líos (`Heartbreak.forgives_affair`,
+  contador `lios_perdonados_<id>`): siguen juntos, se enfada igual y alguien se lo cuenta
+  a Ren (`HeartbreakDB.FORGIVEN_NEWS`).
+- **Escenas** (cada personaje con carácter): en `<id>_hablar_pareja` la reacción al
+  cortar (con opción de dar otra oportunidad), `<id>_hablar_despecho` (`flag despecho_<id>,
+  no flag despecho_visto_<id>`; marca vista `<id>_hablar_ex`, que lleva `no flag
+  despecho_<id>`), `<id>_hablar_volver`, `<id>_despecho_movil`, `<id>_movil_ex`,
+  `<id>_no_quiere_ex`, y variantes por carácter en `_hablar_pillado`, `_hablar_pillado_lio`
+  y `_hablar_cuernos`. `Story.rebound_name(id)` y `Story.ex_days(id)` para el texto.
+  Prueba: `tests/sistemas/prueba_desamor.gd` (también recorre cada escena con cada carácter).
+
+### Ligar delante de su pareja (`Jealousy`, `JealousyDB`)
+
+- **Carácter**: `citas.celos` de la ficha, por ánimo (`Jealousy.kind`); sin dato,
+  `JealousyDB.DEFAULT`. `JealousyDB.STYLES` multiplica los costes de `COSTS`
+  (`aviso` / `descarado`; `ren`, `pareja`, `rival`) y da `breakup` y `mood`.
+- **Al ligar** (`WorldScreen`, acción `flirt`): si la pareja de quien recibe la caña
+  está delante (`Jealousy.partner_watching`), su escena es `<id>_ligar_delante` (o
+  `generico_ligar_delante`; `Story.goes_along(id)`). Después `Jealousy.on_flirt(id)`
+  aplica costes a cada pareja que lo ve (`watchers`: la suya y la de Ren) y devuelve
+  las presentes; cada una dice `<id>_ve_ligar` (o `generico_ve_ligar`), con
+  `Jealousy.current` = quien reacciona. Se registra `ve_ligar` en el `EventLog` (el
+  nivel cuenta los de hoy: `BLATANT_FROM`). Lo que vio queda en `Jealousy.seen` para
+  `Story.jealousy_kind/level`, `flirt_follows`, `flirt_target_name`, `flirt_broke_up`.
+- **Ruptura**: descarado y le siguen el rollo → `Romance.break_up(w, target, "celos")`
+  con probabilidad `breakup` y `ruptura_nueva:`. Si la pareja es Ren, descarado suma
+  `infiel_<id>` (lo que cuenta `Romance.morning` con `Heartbreak.cheats_to_dump`).
+  Sustituye al antiguo `Romance.on_flirt`.
+- **Si no estaba**: `ligar_a_espaldas:<id>` = {target, witnesses}; `Jealousy.morning()`
+  (desde `Bonds.morning`) busca un testigo con afinidad (`Lies.affinity`) por la pareja
+  ≥ por Ren + `TELL_MARGIN` y pone `le_contaron_ligar_<id>` / `le_contaron_quien_<id>`
+  → escena `<id>_hablar_le_contaron`.
+- **Quien liga puede ser cualquiera** (`on_flirt(target, from, does_follow,
+  present)`; por defecto Ren): `watchers(target, from)` = pareja de `target` (si no
+  es `from`) y la de `from`. Si la pareja de `w` es quien liga
+  (`partner_is_flirter`), descarado = `infiel_<w>` si es Ren o ruptura con
+  probabilidad `breakup` si no. Si Ren es una de las parejas, sale en la lista
+  pero no tiene reacción automática (escena `ren_ve_tejos`). Solo si liga Ren hay
+  pendiente para el día siguiente. `present` explícito para los planes sin Ren
+  (`Social.present()` siempre incluye a Ren). `seen[w].from` → `Story.flirt_from`,
+  `flirt_from_name`, `flirt_by_partner`.
+- Escenas en el mundo: `WorldFlirts` (`mundo_tejos.gd`): `flirt_in_front_cue`,
+  `play_jealousy(watchers, from)` (`<id>_ve_ligar` si liga Ren; `<id>_ve_tejos` o
+  `generico_ve_tejos` si no), con la vista abierta (`keep_open`) y
+  `ConversationView.close()` al final.
+- Prueba: `tests/sistemas/prueba_desamor.gd` (celos, chivatazo, Akane descarada y
+  todas las escenas con cada carácter y nivel).
+
+### Tirarse los tejos (`Flirting`, `FlirtDB`)
+
+- **Quién**: `Flirting.flirters()` = `LifeDB.PLANNERS` + `EXTRAS`; Ren solo recibe
+  (lo suyo es «Ligar» del menú). `can(from, to, present)`: conocerse
+  (`NpcLife.knows` / `Acquaintance.is_known` con Ren), sin pelea, sin silencio de
+  despecho, atracción (`ATTRACTION` o `PARTNER_ATTRACTION`) y afecto, fidelidad con
+  pareja (fiel nunca; normal sin su pareja delante y `NORMAL_AWAY_ATTRACTION`;
+  infiel, delante solo con `CHEAT_IN_FRONT_BOLDNESS`), la pareja de `to` delante
+  (`TARGET_PARTNER_BOLDNESS`) y los cortados (`boldness` < `SHY_BOLDNESS`: como
+  mucho `SHY_AUDIENCE` testigos salvo `SHY_OVERRIDE`). `boldness` = rasgos con
+  `BOLDNESS_TRAITS` o `citas.atrevimiento`.
+- **Sorteo**: `pick(present)` pondera `weight` (ánimo `MOOD`, atrevimiento,
+  atracción de más, despecho `EX_WANTS_BACK` / `EX_SHOWS_OFF`); probabilidad total
+  = suma de pesos (máx. 0,9). `tone`: pareja / descarado / sutil.
+- **Delante de Ren**: `now()` (como mucho `PER_SLOT` por franja, flag
+  `tejos_franja`) → `start` deja `Flirting.last` = {from, to, tone, couple,
+  follows}. `WorldFlirts.ambient()` (al llegar a un sitio y tras cada interacción,
+  en modo explorar y sin paso de guion) y `_play_plan` (planes sin `sets_phase`)
+  llaman a `play_current()`: `<from>_tejos_ren` (Ren contesta con
+  `Story.flirt_back`) o `<from>_tejos`/`generico_tejos` + `<to>_tejos_responde`/
+  `generico_tejos_responde`; luego `resolve()` (registro `tejos`, `FOLLOWED` a los
+  dos o `CUT` + orgullo a quien se lanzó, y `Jealousy.on_flirt(to, from, follows)`),
+  `ren_ve_tejos` si `ren_sees()` y los celos de cada pareja presente.
+- **Sin Ren**: `offscreen(who)` desde `NpcLife.resolve` (`PER_OUTING`), sin
+  escenas; noticia `flirt` (no se cuenta por el móvil).
+- **Diálogos**: `Story.tejos_tone/from/to/from_name/to_name/follows/
+  to_partner_here/to_partner_name/ren_partner_here/ren_sees`, `flirt_back`.
+- Prueba: `tests/sistemas/prueba_tejos.gd` (cualquiera con cualquiera, cortados,
+  fidelidad, tono, respuesta, celos entre ellos, a Ren, una por franja, planes sin
+  Ren y todas las escenas).
 
 ### Agendas: dónde está cada uno (`Schedule`, `ScheduleDB`)
 
@@ -474,6 +579,15 @@ usuario, guardado solo en su navegador; el mensaje lleva `[contexto-ok]`).
 del móvil, tocar a un personaje abre barras para editar sus relaciones (hacia Ren
 u otro) y su ánimo en directo. Solo con `OS.is_debug_build()` (editor o
 exportación con depuración); al cerrar guarda la partida.
+
+`Bitacora` (`src/systems/bitacora.gd`): registro de lo que pasa entre los
+personajes en frases sencillas, en la pestaña **Salida** de Godot al jugar desde el
+editor (`OS.is_debug_build()`; las pruebas lo apagan con `Bitacora.on = false`).
+Formato `[Día 9 · tarde] Área: frase.` Áreas: Relación (lo que siente cada uno por
+Ren tras cada interacción), Tejos, Celos, Pareja, Cita, Cuernos, Despecho, Entre ellos (lo
+de cada noche en Bonds), Secretos. Para añadir una línea: `Bitacora.nota("Área",
+"Frase")`, con `Bitacora.who(id)` (nombre de verdad), `Bitacora.dims(cambios)`,
+`Bitacora.why(motivo)` y `Bitacora.kind(carácter)`.
 
 ### Gestos de los retratos
 

@@ -432,14 +432,30 @@ else
 - Yuna, creo que deberíamos dejarlo. [#franco]
 	Yuna: (Se queda mirándote.) ¿En serio? ¿Después de todo? [#cara=incomodo]
 	Yuna: Vale. Vale. Vete, Ren. Vete a tomar por culo. Después de lo que hice... Qué puta mierda. [#cara=enfado]
-	$> Story.break_up_with("yuna")
+	if Story.heartbreak("yuna") == "dependiente"
+		Yuna se da la vuelta para irse. A los dos pasos se para.
+		Yuna: No. Espera. Perdona. No quería decir eso.
+		Yuna: Dejé a Kenji por ti. Si ahora te vas tú, me quedo sin nadie. ¿Lo entiendes?
+		- Vale. No me voy. Lo intentamos. [#cariñoso, #protector]
+			Yuna: (Te coge de la sudadera y tarda un buen rato en soltarla.) Vale.
+			$> Story.change("yuna", "confianza", -3)
+		- Lo siento, Yuna. Me voy. [#franco, #decidido]
+			Yuna: (Asiente. No te mira.) Vale.
+			$> Story.break_up_with("yuna")
+	elif Story.heartbreak("yuna") == "agresivo"
+		Yuna le pega una patada a la papelera. La abolla. Se queda mirando la abolladura.
+		Yuna: Ni se te ocurra decirme que me calme.
+		$> Story.break_up_with("yuna")
+	else
+		Yuna: (Ya no tiene cara de nada.) Bórrame del móvil. Yo te borro ahora.
+		$> Story.break_up_with("yuna")
 - Estoy cansado, luego hablamos. [#evasivo]
 	Yuna: Siempre luego. Apúntatelo, que «luego» llega.
 	$> Story.change("yuna", "afecto", -1)
 => END
 
 ~ yuna_hablar_ex
-# cuando: hablar, flag ex_yuna, una vez
+# cuando: hablar, flag ex_yuna, no flag despecho_yuna, una vez
 Yuna: Ah. Eres tú.
 Yuna: No te preocupes, no voy a montar una escena. No grito, ¿recuerdas? Odio a la gente que grita.
 Yuna: Solo... dame espacio. Mucho espacio.
@@ -508,6 +524,12 @@ else
 	$> Story.change("yuna", "resentimiento", -3)
 - ¿Y {{Story.snitch("yuna")}} qué sabrá? [#provocador]
 	$> Story.change("yuna", "confianza", -3)
+if Story.heartbreak("yuna") == "dependiente"
+	Yuna: No me dejes, ¿vale? Aunque hagas esto. Qué asco me doy diciéndolo.
+elif Story.heartbreak("yuna") == "agresivo"
+	Yuna: Una más, Ren. Una más y te enteras de para qué sirve el taekwondo.
+else
+	Yuna: Mañana te digo lo que hago.
 => END
 
 # --- Planes: respuestas por el móvil y plantones (Invites) --------------------------
@@ -796,7 +818,15 @@ Yuna: Prefiero que no, Ren. Si hace falta algo, se lo dices a Kenji.
 # cuando: hablar, flag pillado_lio_yuna
 Yuna: Ya sé lo tuyo con {{Story.flag_name("pillado_lio_yuna")}}.
 $> Story.set_flag("pillado_lio_yuna", false)
-Yuna: No me hables. Hoy no.
+if Story.partner("yuna") != ""
+	Yuna: Y seguimos juntos. No me preguntes por qué, que no lo sé ni yo.
+if Story.heartbreak("yuna") == "agresivo"
+	Yuna te empuja contra la pared. No muy fuerte. Lo justo para que sepas que podría.
+	Yuna: Vuelve a acercarte y no te empujo. Te tumbo.
+elif Story.heartbreak("yuna") == "dependiente"
+	Yuna: ¿Por qué todo el mundo me hace lo mismo? ¿Qué tengo yo?
+else
+	Yuna: No me hables. Hoy no.
 => END
 
 # --- Ya es del grupo y Ren no tiene su número (Tagalong): se lo pide ella ----------
@@ -809,4 +839,192 @@ Yuna: Por si Kenji no contesta. A ti siempre te lo coge, que eres su mejor amigo
 - ¿Ya me vas a controlar a mí también? [#bromista, #alude=kenji]
 	Yuna: (Se ríe.) Un poco. Dame el móvil.
 $> Story.change("yuna", "confianza", 2)
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren la ha dejado. Corta en seco (fría); triste,
+# no sabe quedarse sola (dependiente); enfadada, agresiva.
+# =====================================================================================
+
+~ yuna_hablar_despecho
+# cuando: hablar, flag despecho_yuna, no flag despecho_visto_yuna
+$> Story.set_flag("despecho_visto_yuna")
+$> Story.mark_seen("yuna_hablar_ex")
+if Story.heartbreak("yuna") == "dependiente"
+	Yuna: Hola. ¿Has comido? Te he guardado media napolitana. Como antes.
+	Yuna: Bueno, no como antes. Ya lo sé.
+	Yuna: Es que no sé qué hacer por las tardes. No tengo a nadie a quien grabar.
+	- Gracias, Yuna. Pero no hace falta. [#franco, #prudente]
+		Yuna: Ya. Ya sé que no hace falta. (Se la come ella. Despacio.)
+	- (Coges la napolitana.) Gracias. [#cariñoso]
+		Yuna: (Casi sonríe.) De nada.
+		$> Story.change("yuna", "confianza", 2)
+elif Story.heartbreak("yuna") == "agresivo"
+	Yuna: ¿Ahora me hablas? Dos días sin mirarme y ahora vienes.
+	Yuna: Tienes suerte de que no te dé una patada. Te lo digo en serio.
+	- Me la merecería. [#franco]
+		Yuna: No me des la razón. Encima eso no.
+	- No te pases, Yuna. [#provocador]
+		Yuna se te acerca. Mucho.
+		Yuna: ¿Que no me pase yo?
+		$> Story.change("yuna", "resentimiento", 5)
+		$> Story.set_mood("yuna", "irritado", 70)
+else
+	Yuna pasa a tu lado. Ni te mira.
+	- Yuna, espera. [#conciliador]
+		Yuna: (Sin pararse.) No.
+	- (La dejas pasar.) [#reservado]
+		No se gira.
+=> END
+
+~ yuna_hablar_volver
+# cuando: hablar, flag vuelve_yuna, flag despecho_yuna, flag despecho_visto_yuna
+$> Story.set_flag("vuelve_yuna", false)
+Yuna: Ren. Te lo voy a decir una vez. No sé decir estas cosas.
+Yuna: Quiero volver. Ya está. Lo he dicho.
+- Vale. Volvemos. [#cariñoso] [if Story.can_get_back("yuna") /]
+	Yuna: (Se tapa la cara con las manos un segundo.) Vale. No se lo digas a nadie todavía.
+	$> Story.get_back("yuna")
+- No, Yuna. Lo siento. [#franco, #decidido]
+	Yuna: Vale. No te lo vuelvo a pedir.
+	No llora delante de ti. Se nota lo que le cuesta.
+	$> Story.set_mood("yuna", "triste", 70)
+=> END
+
+~ yuna_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Yuna: Ya estás con {{Story.partner_name("ren")}}. Muy bien. Yo dejé a Kenji por ti.
+	% Yuna: {{Story.partner_name("ren")}}. Vale. No me contestes.
+elif Story.heartbreak("yuna") == "agresivo"
+	% Yuna: No me hables en clase. Ni me mires.
+	% Yuna: Hana dice que te dé una patada. Me lo estoy pensando.
+else
+	% Yuna: ¿Estás bien? Yo no.
+	% Yuna: Hoy he ido sola al lago. Era raro.
+	% Yuna: Perdona por mandarte a tomar por culo. No lo pensaba. Bueno, un poco.
+	% Yuna: Si quieres hablar, estoy despierta.
+=> END
+
+~ yuna_movil_ex
+# cuando: movil, flag despecho_yuna
+if Story.heartbreak("yuna") == "dependiente"
+	Ren: ¿Cómo estás?
+	Yuna: Mal. Pero gracias por escribir. De verdad.
+elif Story.heartbreak("yuna") == "agresivo"
+	Ren: Ey.
+	Yuna: No me escribas, Ren. Que te bloqueo.
+else
+	Ren: Ey, Yuna.
+	Yuna: ¿Qué quieres?
+=> END
+
+~ yuna_no_quiere_ex
+# cuando: no_quiere, flag despecho_yuna
+if Story.heartbreak("yuna") == "agresivo"
+	Yuna: Aparta.
+else
+	Yuna pasa a tu lado como si no estuvieras.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Yandere, ligeramente: dulce, pegajosa y un poco inquietante. No deja a nadie.
+# `yuna_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `yuna_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `yuna_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ yuna_ligar_delante
+if Story.goes_along("yuna")
+	Yuna: (Se pone roja. Mira a {{Story.partner_name("yuna")}} de reojo.) No digas esas cosas aquí...
+	Yuna: (Pero se le escapa media sonrisa.)
+else
+	Yuna: Estoy con {{Story.partner_name("yuna")}}, Ren. Y está aquí al lado.
+=> END
+
+~ yuna_ve_ligar
+if Story.jealousy_level("yuna") == "aviso"
+	if Story.partner("yuna") == "ren"
+		Yuna aparece a tu lado. No la has oído llegar. Se te engancha del brazo.
+		Yuna: Hola, {{Story.flirt_target_name("yuna")}}. ¿Sabías que Ren y yo salimos? Ya lo sabías. Vale. Solo lo comprobaba.
+	else
+		Yuna aparece al lado de {{Story.flirt_target_name("yuna")}}. No la has oído llegar. Le coge del brazo. Fuerte.
+		Yuna: Hola, Ren. Qué bien os lleváis. Me alegro mucho. Mucho.
+	if Story.flirt_follows("yuna")
+		Yuna: (Sin soltar el brazo, muy dulce.) Luego me cuentas qué te hacía tanta gracia, ¿vale, cariño?
+else
+	Yuna se queda mirándote. Sonríe. Tarda mucho en dejar de sonreír.
+	if Story.partner("yuna") == "ren"
+		Yuna: {{Story.flirt_target_name("yuna")}}. Apártate de él. (Lo dice flojito. Muy flojito.)
+		if Story.flirt_follows("yuna")
+			Yuna: Tú no sabes lo que es que te quiten algo. Yo sí. Y no me lo vas a hacer tú.
+		Yuna: (A ti.) Tú eres mío, Ren. Lo sabes, ¿no? Dímelo.
+	else
+		Yuna: Eres el mejor amigo de {{Story.flirt_target_name("yuna")}}, Ren. Por eso no te pasa nada. Por eso.
+		Yuna: La próxima vez no sé qué haría. De verdad que no lo sé.
+		if Story.flirt_follows("yuna")
+			Yuna: Cariño, nos vamos a casa. Ya.
+	- Perdona, Yuna. No volverá a pasar. [#franco, #conciliador]
+		Yuna: Ya sé que no volverá a pasar. (Sigue sonriendo.)
+		$> Story.change("yuna", "resentimiento", -2)
+	- Me estás dando un poco de miedo. [#franco]
+		Yuna: ¿Miedo? (Ladea la cabeza.) Qué tonto. Si yo soy muy buena.
+		$> Story.change("yuna", "confianza", -2)
+=> END
+
+~ yuna_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_yuna, flag le_contaron_quien_yuna
+$> Story.set_flag("le_contaron_ligar_yuna", false)
+Yuna: (Te arregla el cuello de la sudadera. Despacio.) {{Story.flag_name("le_contaron_quien_yuna")}} me ha contado una cosa de ayer.
+Yuna: De ti y de {{Story.flag_name("le_contaron_ligar_yuna")}}. No me ha gustado nada. Pero nada.
+- Fue una tontería. Lo siento. [#franco, #conciliador]
+	Yuna: Ya. Las tonterías se acaban. ¿Verdad que sí?
+	$> Story.change("yuna", "resentimiento", -2)
+- No pasó nada, de verdad. [#evasivo]
+	Yuna: Vale. Te creo. (No te suelta el cuello.) Te creo.
+	$> Story.change("yuna", "confianza", -3)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting): Yuna se lanza con Ren por su cuenta, delante de los demás.
+# Por tono (pareja, descarado, sutil), con la pareja de Ren delante o en despecho.
+# Ren contesta: le sigue el rollo (`Story.flirt_back(true)`) o no.
+# =====================================================================================
+
+~ yuna_tejos_ren
+if Story.tejos_tone() == "pareja"
+	% Yuna te coge de la mano por debajo de la mesa. No dice nada.
+	% Yuna: (Bajito.) Me gusta mucho estar contigo. Mucho.
+	%
+		Yuna: Eres mío, ¿verdad?
+		Yuna: Yuna: (Sonríe.) Era para oírtelo decir.
+	% Yuna: Te he hecho una pulsera. Es igual que la mía. Para que se sepa.
+elif Story.tejos_ren_partner_here()
+	% Yuna: (Mirando a {{Story.partner_name("ren")}}.) Qué suerte tiene... (Se calla.) Nada.
+	% Yuna te arregla el pelo. Rápido. Luego mira a {{Story.partner_name("ren")}} y sonríe.
+elif Story.heartbreak("yuna") != ""
+	% Yuna: Me sigo poniendo tu sudadera para dormir. ¿Te importa? Me da igual si te importa.
+	% Yuna: Siempre vas a ser un poco mío, Ren. Un poco.
+	% Yuna: Te escribí anoche. Luego lo borré. Tres veces.
+elif Story.tejos_tone() == "descarado"
+	% Yuna: Me gustas, Ren. Mucho. Desde hace tiempo. ¿Lo sabías?
+	% Yuna se te acerca mucho. Te mira la boca. Se aparta.
+else
+	% Yuna: (Se pone colorada.) Hoy... hoy estás muy guapo, Ren.
+	% Yuna: Te he guardado una galleta. Solo a ti. No se lo digas a nadie.
+	% Yuna te quita una pelusa de la sudadera. Se guarda la pelusa.
+	% Yuna: ¿Me escribes esta noche? Aunque sea para decir buenas noches.
+	% Yuna: Me sé tu horario de memoria. Sin querer, ¿eh? Sin querer.
+- Tú sí que estás guapa, Yuna. [#coqueto]
+	$> Story.flirt_back(true)
+	% Yuna: (Se tapa la cara con las manos.) No digas eso... Dilo otra vez.
+	% Yuna: Lo apunto. Para acordarme siempre.
+- Yuna, esto no puede ser. [#franco]
+	$> Story.flirt_back(false)
+	% Yuna: Vale. (Sonríe.) Por ahora.
+	% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+- (Sonreír y no decir nada.) [#tímido]
+	$> Story.flirt_back(false)
+	% Yuna: (Sonríe también.) Vale.
+	% Yuna: (Te mira un rato largo.) Vale.
 => END
