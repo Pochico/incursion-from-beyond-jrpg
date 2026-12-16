@@ -46,8 +46,8 @@ $> Story.change("emi", "afecto", 1)
 
 ~ emi_numero_no
 Ren: Oye, ¿me das tu número?
-Emi: Hoy no, Ren. No estoy para nadie.
-Emi: Otro día, ¿vale?
+Emi: Hmmm ya te lo daré si eso.
+Emi: Chao.
 => END
 
 # =====================================================================================
@@ -57,7 +57,7 @@ Emi: Otro día, ¿vale?
 ~ emi_hablar
 # cuando: hablar
 %
-	Emi: ¿Te vienes un día a las recreativas? Allí no hay chat que me insulte.
+	Emi: ¿Te vienes un día a las recreativas? Necesito salir un poco.
 	- Vale. [#desenfadado]
 		Emi: Guay. Tú pagas la primera.
 	- No soy de recreativas. [#franco]
@@ -137,11 +137,15 @@ Pasáis la tarde dando vueltas por {{Story.date_place()}}. Emi no para de hablar
 # cuando: hablar, flag cuernos_emi
 Ren: Me han contado lo tuyo con {{Story.flag_name("cuernos_emi")}}.
 $> Story.set_flag("cuernos_emi", false)
-Emi: (Se queda callada un momento.) Vale. Sí.
-Emi: No sé qué quieres que te diga, Ren. Pasó.
-- Lo dejamos. [#cortante]
+Emi: (Se queda callada un momento.) Vale. Sí. Lo siento mucho. No sé qué decir...
+Emi: No es algo que hubiese buscado, pero... Puff sí. Lo siento.
+- Mira, vamos a dejarlo. Cada uno por su lado y listo. Creo que fue un error empezar a salir. [#cortante, #decidido]
 	$> Story.break_up_with("emi")
-	Emi: Vale. Lo entiendo.
+	Emi: Por favor. Vamos a hablarlo... Piénsatelo un tiempo y me dices, ¿Vale? Por favor...
+	- Respuesta 1
+		Emi: …
+	- Respuesta 2
+		Emi: …
 - Que no se repita. [#franco]
 	Emi: Vale.
 	$> Story.change("emi", "confianza", 3)
@@ -149,9 +153,9 @@ Emi: No sé qué quieres que te diga, Ren. Pasó.
 
 ~ emi_hablar_pillado_lio
 # cuando: hablar, flag pillado_lio_emi
-Emi: Así que tú y {{Story.flag_name("pillado_lio_emi")}}. Muy bien, Ren.
+Emi: Así que tú y {{Story.flag_name("pillado_lio_emi")}}. Muy bien, Ren. Joder... ¿Por qué? ¿Por qué me has hecho esto?
 $> Story.set_flag("pillado_lio_emi", false)
-Emi: No me esperaba esto de ti.
+Emi: ¡No me esperaba esto de ti!
 => END
 
 ~ emi_hablar_otra_vez_hoy
