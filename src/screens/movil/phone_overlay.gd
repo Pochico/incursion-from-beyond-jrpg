@@ -203,6 +203,8 @@ func open() -> void:
 func close() -> void:
 	if not visible:
 		return
+	if _screen == "chat":
+		GameState.mark_read(_chat_with)
 	visible = false
 	closed.emit()
 
@@ -229,6 +231,7 @@ func _back() -> void:
 		"home":
 			close()
 		"chat":
+			GameState.mark_read(_chat_with)
 			_go(_chat_back)
 			_selected = maxi(_rows().find(_chat_with), 0)
 			_keep_visible()
@@ -255,6 +258,7 @@ func _open_chat(who: String, from_screen: String) -> void:
 	_reply_sel = 0
 	_chat_with = who
 	_chat_back = from_screen
+	GameState.mark_read(who)
 	_go("chat")
 
 
@@ -898,6 +902,23 @@ func _draw_app(c: Control, i: int) -> void:
 	var x0 := r.position.x + (r.size.x - total) * 0.5
 	_app_icon(c, APPS[i].icon, Vector2(x0 + 22, r.get_center().y), col)
 	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	if APPS[i].id == "messages":
+		_unread_badge(c, Vector2(r.end.x - 14, r.position.y + 14), GameState.unread_contacts())
+
+
+## Círculo violeta con cuántos mensajes (o personas) hay sin leer; nada si es 0.
+func _unread_badge(c: Control, center: Vector2, n: int) -> void:
+	if n <= 0:
+		return
+	var text := str(n) if n < 10 else "9+"
+	var tw := UIStyle.FONT_BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var r := 15.0
+	var w := maxf(0.0, tw + 12.0 - r * 2.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UIStyle.VIOLET
+	sb.set_corner_radius_all(int(r))
+	c.draw_style_box(sb, Rect2(center - Vector2(r + w * 0.5, r), Vector2(r * 2.0 + w, r * 2.0)))
+	c.draw_string(UIStyle.FONT_BOLD, Vector2(center.x - tw * 0.5, center.y + 6.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.WHITE)
 
 
 # --- Dibujo: listas -----------------------------------------------------------------------
@@ -1003,6 +1024,7 @@ func _draw_message_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 200)
 	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 38), Idioma.t(last.time),
 			HORIZONTAL_ALIGNMENT_RIGHT, 72, 17, Color(UIStyle.WHITE, 0.7))
+	_unread_badge(c, Vector2(r.end.x - 34, r.position.y + 68), GameState.unread(id))
 	var preview: String = ("Tú: " if last.from == CharacterDB.PROTAGONIST else "") + last.text
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			Idioma.t(_fit(preview, UIStyle.FONT_REGULAR_ITALIC, 18, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))

@@ -20,6 +20,13 @@ extends Button
 		icon_name = value
 		_update_size()
 
+## Numerito en la esquina (p. ej. mensajes sin leer en «Móvil»); 0 = sin él.
+var badge := 0:
+	set(value):
+		if value != badge:
+			badge = value
+			queue_redraw()
+
 const FONT_SIZE := 27
 const BADGE := 38.0
 const GAP := 12.0
@@ -88,3 +95,22 @@ func _draw() -> void:
 		draw_string(kf, Vector2(x0 + (bw - kw) * 0.5, cy + 7.0), Idioma.t(key_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, text_ink)
 	draw_string(UIStyle.FONT_REGULAR, Vector2(x0 + bw + GAP, cy + 10), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1,
 			FONT_SIZE, color)
+	if badge > 0:
+		_draw_badge()
+
+
+## Círculo violeta con el número, montado sobre la esquina de arriba a la derecha.
+func _draw_badge() -> void:
+	var text := str(badge) if badge < 10 else "9+"
+	var f := UIStyle.FONT_BOLD
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var r := 17.0
+	var c := Vector2(size.x - SLANT * 0.5 - 6.0, 6.0)
+	var w := maxf(0.0, tw + 14.0 - r * 2.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UIStyle.VIOLET
+	sb.set_corner_radius_all(int(r))
+	sb.border_color = UIStyle.WHITE
+	sb.set_border_width_all(2)
+	draw_style_box(sb, Rect2(c - Vector2(r + w * 0.5, r), Vector2(r * 2.0 + w, r * 2.0)))
+	draw_string(f, Vector2(c.x - tw * 0.5, c.y + 7.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIStyle.WHITE)

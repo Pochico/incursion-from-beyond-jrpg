@@ -108,6 +108,9 @@ func _ready() -> void:
 		_phone.close()
 		_open_map())
 	_hint_bar.item_pressed.connect(_on_hint_pressed)
+	# Numerito del botón del móvil: personas con mensajes sin leer.
+	GameState.inbox_changed.connect(_update_phone_badge)
+	_update_phone_badge()
 	_interaction.action_chosen.connect(_on_action_chosen)
 	_interaction.closed.connect(_on_interaction_closed)
 	_map.travel_requested.connect(_travel)
@@ -199,6 +202,7 @@ func _refresh_hints() -> void:
 		{"id": "menu", "key": "Esc", "label": "Título"},
 		{"id": "phone", "key": "T", "label": "Móvil"},
 		{"id": "map", "key": "M", "label": "Mapa"},
+		{"id": "wait", "key": "P", "label": "Esperar"},
 	]
 	if grieta.has_rift():
 		items.append({"id": "rift", "key": "G", "label": "La grieta"})
@@ -210,6 +214,10 @@ func _refresh_hints() -> void:
 	if tiendas.can_repair_here():
 		items.append({"id": "repair", "key": "R", "label": "Reparar capturador"})
 	_hint_bar.set_items(items)
+
+
+func _update_phone_badge() -> void:
+	_hint_bar.set_badge("phone", GameState.unread_contacts())
 
 
 # --- Atajos de la barra de teclas ----------------------------------------------------
@@ -231,6 +239,8 @@ func _on_hint_pressed(id: String) -> void:
 			_open_map()
 		"phone":
 			_open_phone()
+		"wait":
+			tiempo.wait()
 		"menu":
 			SceneRouter.go_to(TITLE_SCREEN)
 
@@ -259,6 +269,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_open_phone()
 			elif event.is_action_pressed("ui_cancel"):
 				SceneRouter.go_to(TITLE_SCREEN)
+			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_P:
+				tiempo.wait()
 			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_G and grieta.has_rift():
 				grieta.look_at_rift()

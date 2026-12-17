@@ -8,6 +8,8 @@ extends Node
 ## sistemas propios.
 
 signal changed
+## Llega un mensaje o se leen los de alguien (para el numerito del botón del móvil).
+signal inbox_changed
 
 const WEEKDAYS_SHORT := ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"]
 const MONTHS_SHORT := ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"]
@@ -426,10 +428,39 @@ func add_message(contact: String, from: String, text: String) -> void:
 	var t := Time.get_time_dict_from_system()
 	if not messages.has(contact):
 		messages[contact] = []
+	var mine := from == CharacterDB.PROTAGONIST
 	messages[contact].append({"from": from, "text": text,
-		"time": "%02d:%02d" % [t.hour, t.minute], "date": date.duplicate()})
-	if from != CharacterDB.PROTAGONIST:
+		"time": "%02d:%02d" % [t.hour, t.minute], "date": date.duplicate(), "read": mine})
+	if not mine:
 		Sfx.play("movil_mensaje", 0.02)   # el aviso del móvil (varios a la vez suenan una vez)
+		inbox_changed.emit()
+
+
+## ¿Tiene `contact` mensajes sin leer? (Los de partidas de antes cuentan como leídos.)
+func unread(contact: String) -> int:
+	var n := 0
+	for m: Dictionary in messages.get(contact, []):
+		if not m.get("read", true):
+			n += 1
+	return n
+
+
+## Cuántas personas han escrito algo que Ren no ha leído (el numerito del móvil).
+func unread_contacts() -> int:
+	var n := 0
+	for contact: String in messages:
+		if unread(contact) > 0:
+			n += 1
+	return n
+
+
+## Ren abre la conversación con `contact`: todo leído.
+func mark_read(contact: String) -> void:
+	if unread(contact) == 0:
+		return
+	for m: Dictionary in messages[contact]:
+		m.read = true
+	inbox_changed.emit()
 
 
 ## Contactos con conversación, de la más reciente a la más antigua.

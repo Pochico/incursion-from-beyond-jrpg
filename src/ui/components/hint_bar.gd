@@ -6,6 +6,9 @@ extends HBoxContainer
 
 signal item_pressed(id: String)
 
+var _buttons: Dictionary = {}   # id -> KeyHintButton
+var _badges: Dictionary = {}    # id -> número (se conserva al rehacer la fila)
+
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 10)
@@ -15,6 +18,7 @@ func _ready() -> void:
 func set_items(items: Array) -> void:
 	for child in get_children():
 		child.queue_free()
+	_buttons.clear()
 	for i in items.size():
 		if i > 0:
 			var sep := Control.new()
@@ -27,8 +31,17 @@ func set_items(items: Array) -> void:
 		b.key_text = items[i].get("key", "")
 		b.label = items[i].label
 		b.icon_name = items[i].get("icon", "")
+		b.badge = _badges.get(items[i].id, 0)
+		_buttons[items[i].id] = b
 		b.pressed.connect(func() -> void: item_pressed.emit(items[i].id))
 		add_child(b)
+
+
+## Numerito sobre el atajo `id` (0 lo quita).
+func set_badge(id: String, n: int) -> void:
+	_badges[id] = n
+	if _buttons.has(id):
+		(_buttons[id] as KeyHintButton).badge = n
 
 
 func _draw() -> void:

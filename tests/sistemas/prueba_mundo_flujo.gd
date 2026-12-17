@@ -174,3 +174,50 @@ func prueba_el_ex_escribe_por_la_manana() -> void:
 	ok(await esperar(estado), "el mensaje se escribe")
 	ok(GameState.messages.get("emi", []).size() > antes, "y le llega a Ren al móvil")
 	w.queue_free()
+
+
+## Botón «Esperar»: de día pasa la franja y vuelve a explorar; de noche, Ren se
+## va a casa a dormir y amanece al día siguiente.
+func prueba_esperar() -> void:
+	var w: WorldScreen = (load(MUNDO) as PackedScene).instantiate()
+	arbol().root.add_child(w)
+	for i in 60:
+		await arbol().process_frame
+	pulsar()
+	var dia := GameState.day_number()
+	var estado := {"hecho": false}
+	var esperar_una := func() -> void:
+		await w.tiempo.wait()
+		estado.hecho = true
+	esperar_una.call()
+	ok(await esperar(estado), "esperar termina")
+	igual(GameState.slot_id(), "tarde", "esperar pasa del día a la tarde")
+	igual(w.mode, WorldScreen.Mode.EXPLORE, "y se vuelve a explorar")
+	GameState.time_slot = GameState.TIME_SLOTS.size() - 1   # de noche
+	estado.hecho = false
+	esperar_una.call()
+	ok(await esperar(estado), "esperar de noche termina")
+	igual(GameState.day_number(), dia + 1, "de noche, esperar es dormir hasta mañana")
+	igual(GameState.location_id, LocationDB.HOME, "y Ren amanece en casa")
+	soltar()
+	w.queue_free()
+	await arbol().process_frame
+
+
+## Mensajes sin leer: cuentan por persona, los de Ren no cuentan y abrir el chat
+## los lee (el numerito del botón del móvil).
+func prueba_mensajes_sin_leer() -> void:
+	var antes := GameState.unread_contacts()
+	var amigos := CharacterDB.RELATIONS.filter(func(id: String) -> bool: return Acquaintance.is_friend(id))
+	ok(amigos.size() >= 1, "la partida de prueba tiene algún amigo")
+	var quien: String = amigos[0]
+	GameState.mark_read(quien)
+	antes = GameState.unread_contacts()
+	GameState.add_message(quien, quien, "Ey")
+	GameState.add_message(quien, quien, "¿Qué haces?")
+	GameState.add_message(quien, CharacterDB.PROTAGONIST, "Nada")
+	igual(GameState.unread(quien), 2, "los dos suyos sin leer, el de Ren no")
+	igual(GameState.unread_contacts(), antes + 1, "cuenta una persona, no dos mensajes")
+	GameState.mark_read(quien)
+	igual(GameState.unread(quien), 0, "abrir el chat los lee")
+	igual(GameState.unread_contacts(), antes, "y baja el numerito")

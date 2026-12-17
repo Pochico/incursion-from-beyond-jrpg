@@ -48,7 +48,19 @@ en orden y sin interfaz; `WorldTime` (`mundo_tiempo.gd`) solo lo anima:
 | `morning_news()` | Ya despierto: `RelationEvents.morning` → `NpcLife.morning` → `Bonds.morning` → `Lies.morning` → `Romance.morning`. Devuelve lo de los demás y si la pareja deja a Ren. |
 
 La mazmorra, al salir, solo avanza la franja (`GameState.advance_slot`): los
-mensajes de esa franja los anuncia el mundo al volver (`WorldTime.announce_plans`).
+mensajes de esa franja los reparte el mundo al volver (`WorldTime.announce_plans`).
+
+En el mundo, `WorldTime.pass_time` enseña la franja nueva con `SlotBanner`
+(`src/screens/mundo/slot_banner.gd`: una banda «/// TARDE» que cruza de derecha
+a izquierda, ~1,9 s) y `WorldTime.wait` es el botón **Esperar** (tecla P):
+fundido corto y franja siguiente (con su plan si empieza ahí); de noche, Ren
+vuelve a casa y duerme. Durante un paso de guion no se puede. Los mensajes
+nuevos **no** salen como avisos a la derecha: cada mensaje guarda `read`
+(los de partidas viejas cuentan como leídos), `GameState.unread(id)` /
+`unread_contacts()` / `mark_read(id)` (al abrir el chat) y la señal
+`inbox_changed`; el botón *Móvil* de la barra (`HintBar.set_badge`,
+`KeyHintButton.badge`) y la app Mensajes llevan el numerito de personas con
+mensajes sin leer.
 
 ## Pantallas y sus partes
 
