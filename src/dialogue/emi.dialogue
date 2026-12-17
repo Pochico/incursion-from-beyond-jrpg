@@ -675,3 +675,38 @@ else
 if Story.flirt_broke_up("emi")
 	% Emi: Y ya de paso: lo dejamos. En directo. GG.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Emi.
+# `emi_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `emi_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ emi_anecdota_entrada
+%
+	Emi: Buenos días. O lo que sea.
+	Emi: Tengo contenido.
+% Emi: Venga va. Te cuento.
+% Emi: Esto es de directo, te lo juro. Lo de ayer.
+% Emi: Qué sueño. Pero esto no puede esperar.
+% Emi: Ren. Salseo. Del bueno.
+% Emi: No he dormido nada pensando en lo de ayer. Bueno, he dormido. Pero poco.
+=> END
+
+~ emi_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Emi: Guay. Lo sabía.
+	% Emi: Eso. Chat de acuerdo.
+	% Emi: Venga va, gracias.
+	% Emi: GG. Tengo razón.
+elif Story.anec_verdict() == "en_contra"
+	% Emi: Uf. Vale. Unfollow.
+	% Emi: ¿Ah, sí? Pues vaya.
+	% Emi: Vale. Lo apunto en mi lista de traiciones.
+	% Emi: Bueno. Tú sabrás.
+else
+	% Emi: Ya. Neutral como el chat cuando pregunto algo.
+	% Emi: Vale. Paso de insistir. Qué sueño.
+	% Emi: Jaja. Venga va.
+	% Emi: Bueno, pues nada.
+=> END

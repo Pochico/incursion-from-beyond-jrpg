@@ -88,7 +88,7 @@ llamada entre partes pasa por la pantalla: `world.tiempo.pass_time()`.
 
 ### Lógica sin interfaz: los sistemas
 
-Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `fidelity.gd` (`Fidelity`): fiel/normal/infiel y líos, ver «Números, accesibilidad y fidelidad»; `heartbreak.gd` (`Heartbreak`): desamor y despecho, ver «Desamor y despecho»; `jealousy.gd` (`Jealousy`): celos al ver ligar, ver «Ligar delante de su pareja»; `flirting.gd` (`Flirting`): tejos por su cuenta, ver «Tirarse los tejos»; `bitacora.gd` (`Bitacora`): registro legible, ver «Depuración en el juego»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/por_otra/celos/desgaste con `Romance.break_up`; solo entre quien se conoce, ver «La vida de los demás sin Ren»), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»; `npc_life.gd` (`NpcLife`): planes de los demás sin Ren, gente que Ren no conoce, peleas; ver su sección)
+Lógica sin interfaz (`day_cycle.gd` (`DayCycle`): el paso del tiempo y la mañana, ver «El paso del tiempo»; `story_rules.gd` (`StoryRules`): el selector de conversaciones; `battle.gd`, `social.gd`, `event_log.gd`, `romance.gd`: citas, parejas y rupturas, `GameState.partners`; momentos `cita_pide`/`cita`/`deja_a_ren` con `resultado`; ver «Citas y parejas» en `personajes_y_relaciones.md`; `lies.gd`: opciones `[#miente=cita\|ayer\|dia_N]`, testigos que cubren o delatan según afinidad, `GameState.secrets` que se descubren por la mañana; ver «Mentiras y secretos»; `invites.gd`: invitaciones a planes en persona o por mensaje, respuestas sí/no/«ya he quedado» no excluyentes, plantones con reproche por móvil o en persona; flags `por_proponer:`/`plan_si:`/`plan_no:`/`plan_otro:`/`plan_plantado:`/`reproche:` + id del plan; también los planes que propone Ren (`ren_invite`, ids `ren:N` en `GameState.ren_plans`, `ChapterDB.plan` y `all_ids` los incluyen; reproche en persona con `reproach_cue`); ver «Invitaciones a planes»; `acquaintance.gd`: gente que Ren no conoce (`stranger_name` en CharacterDB): desconocido → presentado → amigo en `GameState.acquaintance`; `CharacterDB.display_name` da el nombre genérico; el móvil, los mensajes (`GameState.add_message` los descarta), los planes con `invite` y `Social.person_candidates` filtran a los que no son amigos; cues `<id>_presentacion`/`_charla`/`_amistad`, `Story.introduce`/`befriend`/`is_friend`; `story_beats.gd`: sucesos de guion de `ChapterDB.BEATS` (condiciones fase, `min_day`, `on` talk/plan_end, `alone`, `with`; flag `suceso:<id>`) que reproduce `WorldIncursions.run_beat` (incursión 1 a solas, con `CombatView` `rules.basic_only` y `GameState.level_up`; incursiones 2 y 3 al llegar a un sitio con alguien del grupo, `days_after_phase` con el flag `fase_dia:<fase>` que pone `GameState.set_phase`, `enemies`, escenas `<cue>_aparece`/`_despues`; `Story.incursion_with(n)` = con quién estaba Ren; los planes solo cuentan como presentes a los amigos); `training.gd` (`Training`): entrenar estadísticas con las actividades de `TrainingDB` (fase 5): primera vez = descubrirla sin subir, luego +1 por estadística y semana, solo o «Entrenar juntos» (menú del personaje; el compañero sube lo mismo y gana afecto), flags `entreno_visto:`/`entreno_semana:`, `Story.companion`/`companion_name()` en sus escenas `entreno_<id>[_descubre]`, tecla F en el sitio; `pressure.gd` (`Pressure`): días desde la grieta, flag exclusivo `grieta_etapa_N` cada mañana (para `# cuando:` sin tocar el selector), ánimos por carácter (`TEMPERS`), día límite 7 con `grieta_ultimatum` y flag `grieta_entrar` (también desde «La grieta»); `relation_events.gd`: parejas, rupturas y enfados graves en el `EventLog` con ids fijos `pareja_a_b`/`ruptura_a_b`/`enfado_quien_con` para `sabe`, `flag enfadado_<id>`; `Social.change` lleva `cause` y detecta el enfado; ver «Sucesos de relación»; `fidelity.gd` (`Fidelity`): fiel/normal/infiel y líos, ver «Números, accesibilidad y fidelidad»; `heartbreak.gd` (`Heartbreak`): desamor y despecho, ver «Desamor y despecho»; `jealousy.gd` (`Jealousy`): celos al ver ligar, ver «Ligar delante de su pareja»; `flirting.gd` (`Flirting`): tejos por su cuenta, ver «Tirarse los tejos»; `anecdotes.gd` (`Anecdotes`): lo que le cuentan a Ren de las quedadas sin él, ver «Anécdotas de las quedadas»; `bitacora.gd` (`Bitacora`): registro legible, ver «Depuración en el juego»; `bonds.gd` (`Bonds.morning`, desde `WorldTime.morning_news`): relaciones entre los demás cada noche (rumbo por par en el indicador `rumbo`, chispa, parejas nuevas, celos por Ren `celoso_<id>`, rupturas por_ren/por_otra/celos/desgaste con `Romance.break_up`; solo entre quien se conoce, ver «La vida de los demás sin Ren»), `pareja_nueva:<id>`/`ruptura_nueva:<id>` y cotilleo por el móvil; escenas `<id>_hablar_celoso`/`_pareja_nueva`/`_ruptura_nueva`; ver «Relaciones entre ellos»; `npc_life.gd` (`NpcLife`): planes de los demás sin Ren, gente que Ren no conoce, peleas; ver su sección)
 
 **Reglas:** Devuelven datos/eventos; la vista los anima. No mezclar UI aquí.
 
@@ -149,7 +149,7 @@ de `personajes_y_relaciones.md`.
   `encuentro`. Los extras salen en el sitio (`here_now`) si tienen retrato, sin
   menú ni burbuja (`_spawn_cast`, `_set_cast_interactive`). `Acquaintance.state`:
   un extra empieza desconocido (aunque no tenga `stranger_name`, va con su nombre)
-  y nunca pasa de presentado; los mensajes de `_tell_ren` sí los nombran.
+  y nunca pasa de presentado; las anécdotas (`Anecdotes`) sí los nombran.
 - **Resolver** (`morning()` → `resolve(o)` de los planes de días anteriores): se
   conocen, hablan (`pick_style` según `traits` y ánimo, `LifeDB.LINE_STYLES` /
   `MOOD_STYLES`; los demás reaccionan con `Social.on_line`), afinidad y diversión
@@ -160,9 +160,9 @@ de `personajes_y_relaciones.md`.
   registro `pelea` / `paces`. No coinciden en `LocationDB.cast`, no quedan juntos,
   y a un plan de Ren responden `plan_reply() == "pelea"` (`Story.feud_name()`).
   Cada noche se les pasa (`FEUD_COOLDOWN`) y hacen las paces bajo `PEACE_RESENTMENT`.
-- **Mensajes**: alguien del plan lo cuenta a veces (`TELL_CHANCE`), quien conoce
-  a un amigo de fuera también; peleas y paces, un tercero. Nunca nombran a quien
-  Ren no conoce (`Acquaintance.is_stranger`).
+- **Mensajes**: lo que pasa se cuenta como anécdotas (ver «Anécdotas de las
+  quedadas»); `resolve` guarda cada intercambio (`{speaker, style, target,
+  reactions}`) para eso.
 - **Líneas con estilo**: `ConversationView._line_reactions` lee las etiquetas sin
   «=» de las líneas de los demás (`Kenji: Pues vale. [#cortante, #alude=rika]`) y
   llama a `Social.on_line(quien_habla, estilos, presentes, aludidos)`: cada
@@ -250,6 +250,9 @@ se los pone su pareja. Sin interfaz; valores provisionales en `src/data/tablas/h
 - **Carácter**: `citas.celos` de la ficha, por ánimo (`Jealousy.kind`); sin dato,
   `JealousyDB.DEFAULT`. `JealousyDB.STYLES` multiplica los costes de `COSTS`
   (`aviso` / `descarado`; `ren`, `pareja`, `rival`) y da `breakup` y `mood`.
+  El mosqueo (`mood`) se pasa a la mañana siguiente: `celos_animo:<id>` guarda el
+  ánimo de antes y `Jealousy.morning` lo devuelve si nada más se lo ha cambiado
+  (si no, con los tejos fuera de escena Yuna llegaba «ansiosa» a su presentación).
 - **Al ligar** (`WorldScreen`, acción `flirt`): si la pareja de quien recibe la caña
   está delante (`Jealousy.partner_watching`), su escena es `<id>_ligar_delante` (o
   `generico_ligar_delante`; `Story.goes_along(id)`). Después `Jealousy.on_flirt(id)`
@@ -314,12 +317,61 @@ se los pone su pareja. Sin interfaz; valores provisionales en `src/data/tablas/h
   leyendo `<id>_movil_tejos` con `Flirting.last` repuesto). Escenas propias de
   cada personaje (`<id>_tejos`, `_tejos_responde`) con vuelta a las genéricas.
 - **Sin Ren**: `offscreen(who)` desde `NpcLife.resolve` (`PER_OUTING`), sin
-  escenas; noticia `flirt` (no se cuenta por el móvil).
+  escenas; noticia `flirt` con `seen` (quién lo vio), `broke_up` y `by_partner`,
+  que `Anecdotes` convierte en tejos, celos o ruptura que contar.
 - **Diálogos**: `Story.tejos_about_ren`, `tejos_tone/from/to/from_name/to_name/follows/
   to_partner_here/to_partner_name/ren_partner_here/ren_sees`, `flirt_back`.
 - Prueba: `tests/sistemas/prueba_tejos.gd` (cualquiera con cualquiera, cortados,
   fidelidad, tono, respuesta, celos entre ellos, a Ren, una por franja, planes sin
   Ren y todas las escenas).
+
+### Anécdotas de las quedadas (`Anecdotes`, `AnecdoteDB`)
+
+`src/systems/anecdotes.gd`, valores en `src/data/tablas/anecdote_db.gd`, textos en
+`src/dialogue/anecdotas.dialogue` (y `<id>_anecdota_entrada` /
+`<id>_anecdota_respuesta` en el de cada uno). Diseño en «Anécdotas» de
+`personajes_y_relaciones.md`. Sustituye a los mensajes fijos de antes («Ayer fui a
+X con Y. Bien»).
+
+- **Qué pasa** (`from_outing`, al final de `NpcLife.resolve`): incidentes
+  `{kind: "incident", type, a, b, c, who, activity, sev, ...}` a partir de los
+  intercambios (una frase de `CLASH_STYLES` que le sienta mal a quien va dirigida,
+  `Social.displeasure` ≥ `CLASH_MIN` → `roce`; ≥ `CLASH_BIG` o dos → `discusion`;
+  una broma que gusta → `risas`), de los sucesos (`met` con un extra → `conocer`,
+  `spark` → `chispa`, `flirt` → `tejos_corte` / `tejos_sigue` / `celos` /
+  `ruptura`, `feud` → `pelea` con el estilo que la empezó), de la diversión
+  (`aburrido` / `bien`) y algún `suceso` tonto (`SUCESO_CHANCE`). Las paces
+  (`_cool_down`) dan `paces` (`from_peace`). Gravedad 0–3 en `AnecdoteDB.KINDS`.
+- **Quién y cuándo** (`plan(news)`, desde `NpcLife.morning`): por quedada, lo más
+  gordo (y otro si también es gordo); se cuenta con `TELL_CHANCE[sev]` ×
+  lo charlatán (`_chatty`: extroversión y afecto por Ren). Lo cuenta alguien que
+  estaba (`PLANNERS`, amigo de Ren, sin despecho), con peso por papel
+  (`ROLE_WEIGHT`: quien lo sufre se desahoga, quien la lía menos); si nadie y es
+  gordo, un amigo que les conoce, de oídas (`heard`). Como mucho `MAX_PER_DAY`
+  historias, una por persona. Con `sev` 3, la otra parte da su versión más tarde
+  (`second`). Nunca se nombra a quien Ren no conoce (`_nameable`). Cola en el flag
+  `anecdotas_cola` con su franja (`SLOT_BY_SEV`: lo gordo, por la mañana).
+- **Contarlo** (`due()` + `WorldTime.deliver_anecdotes`, en `pass_time` y tras la
+  mañana): `Anecdotes.current` = la historia y cada línea de sus cues
+  (`cues(item)`: `<id>_anecdota_entrada` si es gordo, o `anecdota_otra_version` /
+  `anecdota_oido`; `anecdota_<tipo>`; `anecdota_insulto` si le tiene ganas al
+  culpable, `_insult_target`; `anecdota_pregunta` con `ask_chance`) llega como un
+  mensaje. `told(item)` registra `anecdota` y, si pregunta, deja
+  `anecdota_pregunta:<id>`.
+- **Contestar** (`replies` / `answer`, en el chat del móvil antes de «Saludar»):
+  `bando` (con quién va: los dos lados, `_sides`, o «Yo no me meto»), `pareja`
+  (si los ve juntos: anima o desanima, `MATCH_YES/NO`) o `invita`. El veredicto
+  respecto a quien pregunta (`teller_side`) aplica `ANSWER`; el otro lado se puede
+  enterar (`SIDE_GETS_BACK`). Ren dice `anecdota_ren` y luego contesta
+  `<id>_anecdota_respuesta` (o `anecdota_respuesta`). Sin contestar, caduca a la
+  mañana siguiente (`SEEN_COST` si era gordo).
+- **Diálogos**: `Story.anec("a"|"b"|"c"|"insult"|"second")`, `anec_id`, `anec_g`,
+  `anec_role`, `anec_type`, `anec_style`, `anec_good`, `anec_follows`,
+  `anec_by_partner`, `anec_place`, `anec_activity`, `anec_others`, `anec_other`,
+  `anec_big`, `anec_heard`, `anec_ask`, `anec_verdict`, `anec_answer`, `anec_side`.
+- Prueba: `tests/sistemas/prueba_anecdotas.gd` (detección, lo gordo y la otra
+  versión, que no siempre, límite y desconocidos, franjas, respuestas, todas las
+  piezas y que llegan al móvil).
 
 ### Agendas: dónde está cada uno (`Schedule`, `ScheduleDB`)
 
@@ -603,6 +655,8 @@ de cada noche en Bonds), Secretos. Para añadir una línea: `Bitacora.nota("Áre
 elige cara por etiqueta de línea `[#cara=…]`, reacción a la opción
 (`Social.on_choice` devuelve los cambios por persona; `Social.displeasure`) o
 ánimo (`MOOD_FACES`), y `CharacterSprite.change_texture` hace la transición.
+La cara de la línea manda mientras se dice: las reacciones de los presentes
+(`_react`) refrescan con `_line_face` y no la pisan.
 Ren no tiene gestos (decisión del usuario, por ahora). Los personajes con gestos
 hoy son Kenji, Shiori, Akane, Rika (enfado, sorpresa) y Yuna (enfado, incomodo).
 `CharacterDB.preload_faces` los carga en segundo plano al aparecer en la charla.

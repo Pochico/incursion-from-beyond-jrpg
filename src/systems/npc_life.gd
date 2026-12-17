@@ -2,7 +2,8 @@ class_name NpcLife
 extends RefCounted
 ## La vida de los demás sin Ren: quedan entre ellos, conocen a gente que Ren no
 ## conoce, hablan cada uno a su manera y eso les acerca o les separa. Sin interfaz:
-## WorldScreen la nota en quién está dónde (LocationDB.cast) y en los mensajes.
+## WorldScreen la nota en quién está dónde (LocationDB.cast) y en lo que le cuentan
+## a Ren por el móvil (Anecdotes).
 ## Datos y valores provisionales en LifeDB.
 ##
 ## - Conocidos: `GameState.npc_known` («a|b» -> día). Solo se tratan (planes,
@@ -144,6 +145,7 @@ static func _cool_down() -> Array[Dictionary]:
 					GameState.flags.erase(FEUD_FLAG + who)
 			GameState.record("paces", pair[0], pair[1], {}, [pair[0], pair[1]])
 			out.append({"kind": "peace", "a": pair[0], "b": pair[1]})
+			out.append(Anecdotes.from_peace(pair[0], pair[1]))
 	return out
 
 
@@ -349,7 +351,7 @@ static func morning() -> Array[Dictionary]:
 			out.append_array(resolve(o))
 	out.append_array(_cool_down())
 	today()
-	_tell_ren(out)
+	Anecdotes.plan(out)   # alguien se lo cuenta a Ren (a veces), a lo largo del día
 	return out
 
 
@@ -365,12 +367,14 @@ static func resolve(o: Dictionary) -> Array[Dictionary]:
 	var fun := {}
 	for w: String in who:
 		fun[w] = _fun(w, o.activity)
+	var exchanges: Array = []
 	for i in _rng.randi_range(LifeDB.EXCHANGES.x, LifeDB.EXCHANGES.y):
 		var speaker: String = who[_rng.randi_range(0, who.size() - 1)]
 		var style := pick_style(speaker)
 		var listeners := who.filter(func(w: String) -> bool: return w != speaker)
 		var target: String = listeners[_rng.randi_range(0, listeners.size() - 1)]
-		Social.on_line(speaker, [style], listeners, [target], LifeDB.LINE_WEIGHT, Idioma.f("plan «%s»", o.activity))
+		var reactions := Social.on_line(speaker, [style], listeners, [target], LifeDB.LINE_WEIGHT, Idioma.f("plan «%s»", o.activity))
+		exchanges.append({"speaker": speaker, "style": style, "target": target, "reactions": reactions})
 	for a: String in who:
 		for b: String in who:
 			if a == b:
@@ -390,6 +394,8 @@ static func resolve(o: Dictionary) -> Array[Dictionary]:
 	out.append({"kind": "outing", "who": who.duplicate(), "activity": o.activity, "fun": fun,
 		"fixed": o.get("fixed", false)})
 	out.append_array(_check_feuds(who))
+	# Lo que se podría contar después (Anecdotes).
+	out.append_array(Anecdotes.from_outing(o, exchanges, out, fun))
 	return out
 
 
@@ -426,72 +432,3 @@ static func pick_style(who: String) -> String:
 		if r <= 0.0:
 			return style
 	return weights.keys().back()
-
-
-# --- Mensajes a Ren ------------------------------------------------------------------
-
-static func _tell_ren(news: Array[Dictionary]) -> void:
-	var told := false
-	for n: Dictionary in news:
-		match n.kind:
-			"feud", "peace":
-				_gossip(n)
-			"outing":
-				if told or n.fixed or _rng.randf() >= LifeDB.TELL_CHANCE:
-					continue
-				var teller := _teller(n.who)
-				if teller == "":
-					continue
-				# A quien Ren no conoce no se le nombra (los extras, sí: se los presentan).
-				var others: Array = n.who.filter(func(w: String) -> bool:
-					return w != teller and (CharacterDB.is_extra(w) or not Acquaintance.is_stranger(w)))
-				if others.is_empty():
-					continue
-				var pool: Array[String] = LifeDB.OUTING_GOOD if n.fun.get(teller, 0) >= 0 else LifeDB.OUTING_BAD
-				GameState.add_message(teller, teller, _pick(pool) % [LifeDB.ACTIVITIES[n.activity].name, _names(others)])
-				told = true
-			"met":
-				# Quien conoce a alguien que Ren no conoce se lo cuenta (a veces).
-				for side: Array in [[n.a, n.b], [n.b, n.a]]:
-					if not CharacterDB.is_extra(side[1]) or not _can_tell(side[0]) or _rng.randf() >= LifeDB.TELL_CHANCE:
-						continue
-					var liked: bool = Social.value(side[0], side[1], "afecto") >= 0.0
-					GameState.add_message(side[0], side[0], _pick(LifeDB.MET_GOOD if liked else LifeDB.MET_BAD)
-							% [CharacterDB.display_name(side[1]), Story.lower_first(CharacterDB.tagline(side[1]))])
-					break
-
-
-## Un tercero (amigo de Ren, que no está implicado) cuenta una pelea o unas paces
-## (si Ren conoce a los dos).
-static func _gossip(n: Dictionary) -> void:
-	if Acquaintance.is_stranger(n.a) or Acquaintance.is_stranger(n.b):
-		return
-	var teller := ""
-	for id: String in LifeDB.PLANNERS:
-		if id != n.a and id != n.b and _can_tell(id) and (knows(id, n.a) or knows(id, n.b)):
-			teller = id
-			break
-	if teller == "":
-		return
-	var pool: Array[String] = LifeDB.FEUD_NEWS if n.kind == "feud" else LifeDB.PEACE_NEWS
-	GameState.add_message(teller, teller, _pick(pool) % [CharacterDB.display_name(n.a), CharacterDB.display_name(n.b)])
-
-
-static func _teller(who: Array) -> String:
-	var options := who.filter(func(w: String) -> bool: return _can_tell(w))
-	return options[_rng.randi_range(0, options.size() - 1)] if not options.is_empty() else ""
-
-
-static func _can_tell(who: String) -> bool:
-	return who in LifeDB.PLANNERS and Acquaintance.is_friend(who)
-
-
-static func _names(ids: Array) -> String:
-	var names: Array = ids.map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if names.size() <= 1:
-		return "".join(names)
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
-
-
-static func _pick(pool: Array[String]) -> String:
-	return pool[_rng.randi_range(0, pool.size() - 1)]

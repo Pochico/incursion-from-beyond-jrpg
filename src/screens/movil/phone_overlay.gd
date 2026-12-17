@@ -16,7 +16,8 @@ extends Control
 ##  - Chat: burbujas de la conversación y botón «Saludar». La respuesta sale del
 ##    selector de Story (momento «movil» en el .dialogue de cada personaje).
 ##    Si el contacto espera respuesta (una invitación o un reproche por un plantón,
-##    ver Invites), en vez de «Saludar» salen las respuestas posibles. Si no,
+##    ver Invites, o le ha contado algo y pregunta, ver Anecdotes), en vez de
+##    «Saludar» salen las respuestas posibles. Si no,
 ##    «Saludar» y «Proponer plan» (actividad y cuándo; ver Invites.ren_invite).
 ##    En la grieta, también «Avisar: vente a la grieta» (RiftCall).
 ##  - Inventario: objetos de GameState.inventory. Tocar una caja la abre (`notice`
@@ -377,6 +378,12 @@ func _replies() -> Array[Dictionary]:
 	out = Invites.replies(_chat_with)
 	if not out.is_empty():
 		return out
+	# Le ha contado algo y le pregunta (Anecdotes): con quién va, si los ve juntos…
+	if _propose == "":
+		out = Anecdotes.replies(_chat_with)
+		if not out.is_empty():
+			out.append({"label": "Saludar", "reply": "saludar"})
+			return out
 	match _propose:
 		"":
 			out.append({"label": "Saludar", "reply": "saludar"})
@@ -428,6 +435,13 @@ func _reply(i: int) -> void:
 			GameState.record("message", CharacterDB.PROTAGONIST, who)
 			Story.speaker = CharacterDB.display_name(who)
 			await _play_chat(who, RiftCall.call_member(who))
+			return
+		"anecdota":
+			GameState.record("message", CharacterDB.PROTAGONIST, who)
+			var answer_entry := Anecdotes.answer(who, option)
+			await _play_chat(who, Story.cue("anecdota_ren"))   # lo que dice Ren
+			await _play_chat(who, answer_entry)
+			Anecdotes.current = {}
 			return
 		"cuando":
 			var activity := _propose

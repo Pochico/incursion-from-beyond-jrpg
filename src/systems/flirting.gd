@@ -272,7 +272,17 @@ static func offscreen(who: Array) -> Array[Dictionary]:
 		if f.is_empty():
 			break
 		start(f.from, f.to, f.tone)
-		resolve(who)
-		out.append({"kind": "flirt", "a": f.from, "b": f.to, "follows": last.follows})
+		var couple: bool = last.couple
+		var follows: bool = last.follows
+		var seen := resolve(who)
+		# Para las anécdotas (Anecdotes): quién lo vio y si alguno lo dejó por celos.
+		var broke := ""
+		for w: String in seen:
+			if Jealousy.reaction(w).get("broke_up", false):
+				broke = w
+		var watcher: String = broke if broke != "" else (seen[0] if not seen.is_empty() else "")
+		out.append({"kind": "flirt", "a": f.from, "b": f.to, "follows": follows, "couple": couple,
+			"seen": seen, "broke_up": broke,
+			"by_partner": watcher != "" and bool(Jealousy.reaction(watcher).get("partner_is_flirter", false))})
 	last = {}
 	return out

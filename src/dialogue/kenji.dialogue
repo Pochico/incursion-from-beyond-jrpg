@@ -1404,3 +1404,41 @@ else
 if Story.flirt_broke_up("kenji")
 	% Kenji: Lo dejamos. No puedo con esto, loco. No puedo.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Kenji.
+# `kenji_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `kenji_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ kenji_anecdota_entrada
+%
+	Kenji: Loco. LOCO.
+	Kenji: Tengo que contarte lo de ayer.
+% Kenji: Tío, ¿estás? Que lo de ayer no te lo vas a creer.
+% Kenji: Socio, siéntate. Bueno, ya estarás sentado. Da igual.
+% Kenji: Loco, drama. Drama del bueno.
+%
+	Kenji: Tío, tío, tío.
+	Kenji: Vale. Te cuento.
+% Kenji: Ren, esto es de las bases, ¿eh? Que no salga de aquí.
+% Kenji: Buah, loco. Lo de ayer.
+=> END
+
+~ kenji_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Kenji: ¡Eso es, loco! Lo sabía.
+	% Kenji: Tío, por eso eres mi socio.
+	% Kenji: Ves, lo que yo decía. Gracias, loco.
+	% Kenji: Eso, eso. Me quedo más tranquilo.
+elif Story.anec_verdict() == "en_contra"
+	% Kenji: Buah, loco. ¿De qué lado estás?
+	% Kenji: Tío... vale. Igual tienes razón. Igual.
+	% Kenji: No me jodas, Ren. ¿En serio?
+	% Kenji: Ya. Bueno. Me lo pienso, loco.
+else
+	% Kenji: Loco, tú siempre en Suiza.
+	% Kenji: Vale, vale. No te mojas. Normal.
+	% Kenji: Jajaja. Sabio, tío. Muy sabio.
+	% Kenji: Ya. Yo tampoco me metería, la verdad.
+=> END

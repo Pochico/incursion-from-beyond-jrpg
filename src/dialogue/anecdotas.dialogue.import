@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://23ckkg1d6dkq"
+path="res://.godot/imported/anecdotas.dialogue-31029a6019b490588e026787605bc7b6.tres"
+
+[deps]
+
+source_file="res://src/dialogue/anecdotas.dialogue"
+dest_files=["res://.godot/imported/anecdotas.dialogue-31029a6019b490588e026787605bc7b6.tres"]
+
+[params]
+
+defaults=true

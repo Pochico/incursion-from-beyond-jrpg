@@ -650,3 +650,37 @@ else
 if Story.flirt_broke_up("kaito")
 	% Kaito: No. No hablamos luego. Hemos terminado.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Kaito.
+# `kaito_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `kaito_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ kaito_anecdota_entrada
+%
+	Kaito: Buenos días, Ren. Disculpa la hora.
+	Kaito: Tengo que contarte algo de ayer.
+% Kaito: Ren. Perdona que te moleste con esto.
+% Kaito: No suelo contar estas cosas. Pero creo que deberías saberlo.
+% Kaito: Te escribo por lo de ayer. Si tienes un momento.
+% Kaito: Ren. Ha pasado algo que no me ha gustado nada.
+=> END
+
+~ kaito_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Kaito: Gracias, Ren. Lo agradezco.
+	% Kaito: Me alivia que pienses lo mismo.
+	% Kaito: Bien. Entonces no me lo estaba imaginando.
+	% Kaito: Gracias. De verdad.
+elif Story.anec_verdict() == "en_contra"
+	% Kaito: Entiendo. Lo pensaré.
+	% Kaito: Vaya. Respeto tu opinión.
+	% Kaito: Ya veo. Igual no lo vi bien.
+	% Kaito: Bien. Gracias por ser sincero.
+else
+	% Kaito: Lo entiendo. Es incómodo.
+	% Kaito: Bien. No te preocupes.
+	% Kaito: Gracias por escucharme, de todas formas.
+	% Kaito: Entendido.
+=> END

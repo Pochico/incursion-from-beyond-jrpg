@@ -1220,3 +1220,35 @@ else
 if Story.flirt_broke_up("shiori")
 	% Shiori: Ni esta noche ni ninguna. Lo dejamos.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Shiori.
+# `shiori_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `shiori_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ shiori_anecdota_entrada
+% Shiori: Te escribo para dejar constancia de lo de ayer.
+% Shiori: He apuntado lo de ayer en la libreta. Te lo resumo.
+% Shiori: Informe de ayer. Breve. Bueno, no tan breve.
+% Shiori: Ren. Tengo datos.
+% Shiori: Esto no sé en qué apartado de la libreta ponerlo. Te lo cuento.
+=> END
+
+~ shiori_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Shiori: Bien. Coincidimos.
+	% Shiori: Lo apunto: Ren está de acuerdo.
+	% Shiori: Correcto.
+	% Shiori: Me alegra que lo veas igual. Lo apunto.
+elif Story.anec_verdict() == "en_contra"
+	% Shiori: Interesante. Lo apunto.
+	% Shiori: No coincido. Pero lo apunto.
+	% Shiori: Vale. Tendré que revisar mis notas.
+	% Shiori: Hm. Discrepo.
+else
+	% Shiori: Apuntado: Ren no se moja.
+	% Shiori: Prudente. Lo apunto también.
+	% Shiori: Entendido.
+	% Shiori: Vale. Lo dejo en «sin opinión».
+=> END

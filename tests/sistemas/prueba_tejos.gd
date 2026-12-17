@@ -94,6 +94,22 @@ func prueba_celos_entre_ellos() -> void:
 	ok(Social.value("akane", "rika", "resentimiento") > 0.0, "le coge rencor a Rika")
 
 
+func prueba_el_mosqueo_se_pasa_al_dia_siguiente() -> void:
+	GameState.partners = {"kenji": "yuna", "yuna": "kenji"}
+	Social.set_mood("yuna", "tranquilo", 40.0)
+	_gusta("rika", "kenji")
+	Flirting.start("rika", "kenji")
+	Flirting.resolve(["rika", "kenji", "yuna"])
+	igual(Social.mood("yuna").id, "ansioso", "a Yuna le sienta mal")
+	Jealousy.morning()
+	igual(Social.mood("yuna").id, "tranquilo", "y al día siguiente se le ha pasado")
+	Flirting.start("rika", "kenji")
+	Flirting.resolve(["rika", "kenji", "yuna"])
+	Social.set_mood("yuna", "triste", 80.0)   # luego le pasa otra cosa
+	Jealousy.morning()
+	igual(Social.mood("yuna").id, "triste", "lo que pase después manda")
+
+
 func prueba_su_pareja_liga_delante() -> void:
 	GameState.partners = {"rika": "kenji", "kenji": "rika"}
 	_gusta("rika", "akane")

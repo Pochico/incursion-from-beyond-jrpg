@@ -368,6 +368,103 @@ func tejos_about_ren() -> bool:
 	return Flirting.last.get("to", "") == "ren"
 
 
+# --- Anécdotas de las quedadas sin Ren (Anecdotes, anecdotas.dialogue) ---------------
+## Papeles: "a" (quien la lía, liga, se aburre…), "b" (a quien se la lía), "c" (la
+## pareja que lo ve, en celos y ruptura), "teller" (quien lo cuenta), "second" (quien
+## lo contó primero, en la otra versión), "insult" (a quien le suelta algo).
+
+func anec(k: String) -> String:
+	return CharacterDB.display_name(Anecdotes.id_of(k))
+
+
+func anec_id(k: String) -> String:
+	return Anecdotes.id_of(k)
+
+
+## Concordancia con el papel `k`: `{{Story.anec_g("a", "pesada", "pesado")}}`.
+func anec_g(k: String, fem: String, masc: String) -> String:
+	return g(Anecdotes.id_of(k), fem, masc)
+
+
+## Papel de quien lo cuenta: "a", "b", "c" o "testigo".
+func anec_role() -> String:
+	return String(Anecdotes.current.get("role", "testigo"))
+
+
+func anec_type() -> String:
+	return String(Anecdotes.current.get("type", ""))
+
+
+## Estilo de la frase que sentó mal (roce, discusión, pelea): cortante, sarcástico…
+func anec_style() -> String:
+	return String(Anecdotes.current.get("style", "cortante"))
+
+
+## Conocer: si le cayó bien.
+func anec_good() -> bool:
+	return bool(Anecdotes.current.get("good", true))
+
+
+## Celos y ruptura: si a quien tiraban los tejos le siguió el rollo.
+func anec_follows() -> bool:
+	return bool(Anecdotes.current.get("follows", false))
+
+
+## Celos y ruptura: la pareja que lo vio («c») es la de quien ligaba («a»).
+func anec_by_partner() -> bool:
+	return bool(Anecdotes.current.get("by_partner", false))
+
+
+## El otro de los dos (a o b) visto desde quien lo cuenta.
+func anec_other() -> String:
+	var t := Anecdotes.id_of("teller")
+	return CharacterDB.display_name(Anecdotes.id_of("a") if t == Anecdotes.id_of("b") else Anecdotes.id_of("b"))
+
+
+## Dónde: «en las recreativas», «de tiendas»… ("" si no fue en un plan).
+func anec_place() -> String:
+	return String(AnecdoteDB.ACTIVITY_PHRASE.get(String(Anecdotes.current.get("activity", "")), ""))
+
+
+func anec_activity() -> String:
+	return String(Anecdotes.current.get("activity", ""))
+
+
+## Los demás que estaban («Kenji, Rika y Hana»).
+func anec_others() -> String:
+	return Anecdotes.others_names()
+
+
+## ¿Es algo gordo? (gravedad 2 o más)
+func anec_big() -> bool:
+	return int(Anecdotes.current.get("sev", 0)) >= 2
+
+
+## Lo cuenta de oídas (no estaba).
+func anec_heard() -> bool:
+	return bool(Anecdotes.current.get("heard", false))
+
+
+## Qué pregunta: "bando", "pareja", "invita" o "".
+func anec_ask() -> String:
+	return String(Anecdotes.current.get("ask", ""))
+
+
+## Lo que ha contestado Ren: "a_favor", "en_contra" o "neutral" (respecto a quien
+## lo cuenta); y la opción: "bando", "pareja_si", "pareja_no", "invita_si", "neutral".
+func anec_verdict() -> String:
+	return String(Anecdotes.current.get("verdict", "neutral"))
+
+
+func anec_answer() -> String:
+	return String(Anecdotes.current.get("answer", "neutral"))
+
+
+## A quién le ha dado la razón Ren (nombre).
+func anec_side() -> String:
+	return CharacterDB.display_name(String(Anecdotes.current.get("side", "")))
+
+
 func tejos_from_name() -> String:
 	return CharacterDB.display_name(String(Flirting.last.get("from", "")))
 

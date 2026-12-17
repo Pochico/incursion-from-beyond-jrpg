@@ -22,6 +22,9 @@ const SEEN_KIND := "ve_ligar"
 const PENDING_FLAG := "ligar_a_espaldas:"
 const TOLD_FLAG := "le_contaron_ligar_"
 const TELLER_FLAG := "le_contaron_quien_"
+## Ánimo de antes del mosqueo (`celos_animo:<id>` = {id, intensity}): se le pasa al
+## día siguiente (ver `morning`), si nada más le ha cambiado el ánimo.
+const MOOD_FLAG := "celos_animo:"
 
 ## Lo último que vio cada uno: {watcher: {target, level, follows, partner_is_ren, broke_up}}.
 static var seen: Dictionary = {}
@@ -133,7 +136,7 @@ static func _react(w: String, target: String, does_follow: bool, from: String, p
 			_cost(w, target, costs.pareja, float(st.pareja), "sigue_el_rollo")
 			if level == "descarado" and _rng.randf() < float(st.breakup):
 				broke_up = _break(w, target, present)
-	Social.set_mood(w, String(st.mood), 70.0 if level == "descarado" else 50.0)
+	_upset(w, String(st.mood), 70.0 if level == "descarado" else 50.0)
 	seen[w] = {"target": target, "level": level, "follows": does_follow, "partner_is_ren": partner_is_ren,
 		"broke_up": broke_up, "kind": k, "from": from, "partner_is_flirter": partner_is_flirter}
 
@@ -160,6 +163,7 @@ static func _pending(w: String, target: String, present: Array) -> void:
 ## Cada mañana (desde Bonds.morning): los testigos que aprecian más a la pareja que
 ## a Ren se lo cuentan. Devuelve [{kind: told_flirt, a: pareja, b: con quién}].
 static func morning() -> Array[Dictionary]:
+	_calm_down()
 	var out: Array[Dictionary] = []
 	for key: String in GameState.flags.keys():
 		if not key.begins_with(PENDING_FLAG):
@@ -189,6 +193,32 @@ static func morning() -> Array[Dictionary]:
 		Bitacora.nota("Celos", "%s le cuenta a %s que Ren ligó con %s." % [Bitacora.who(teller), Bitacora.who(w), Bitacora.who(target)])
 		out.append({"kind": "told_flirt", "a": w, "b": target})
 	return out
+
+
+## Se mosquea: guarda el ánimo de antes (el primero del día) para devolvérselo mañana.
+static func _upset(w: String, mood_id: String, intensity: float) -> void:
+	if not GameState.flags.has(MOOD_FLAG + w):
+		GameState.set_flag(MOOD_FLAG + w, Social.mood(w).duplicate())
+	Social.set_mood(w, mood_id, intensity)
+	GameState.set_flag(MOOD_FLAG + w + ":ahora", {"id": mood_id, "intensity": intensity})
+
+
+## A la mañana siguiente se le pasa el mosqueo (si sigue con el ánimo que le dejaron
+## los celos; si otra cosa se lo ha cambiado, manda esa).
+static func _calm_down() -> void:
+	for key: String in GameState.flags.keys():
+		if not key.begins_with(MOOD_FLAG) or key.ends_with(":ahora"):
+			continue
+		var w := key.substr(MOOD_FLAG.length())
+		var before: Variant = GameState.flags[key]
+		var after: Variant = GameState.flags.get(key + ":ahora", {})
+		GameState.flags.erase(key)
+		GameState.flags.erase(key + ":ahora")
+		var m := Social.mood(w)
+		if before is Dictionary and after is Dictionary and m.id == after.get("id", "") \
+				and is_equal_approx(float(m.intensity), float(after.get("intensity", -1.0))):
+			Social.set_mood(w, String(before.get("id", "tranquilo")), float(before.get("intensity", 30.0)))
+			Bitacora.nota("Celos", "A %s se le pasa el mosqueo." % Bitacora.who(w))
 
 
 static func _cost(who: String, to: String, base: Dictionary, mult: float, cause: String) -> void:

@@ -113,38 +113,6 @@ const FEUD_COOLDOWN := 1.0
 ## Hacen las paces cuando los dos bajan de esto (y el afecto no es negativo).
 const PEACE_RESENTMENT := 12.0
 
-# --- Mensajes a Ren ------------------------------------------------------------------
-
-## Uno de los que fue le cuenta el plan de ayer (a veces), si es amigo de Ren.
-const TELL_CHANCE := 0.35
-const OUTING_GOOD: Array[String] = [
-	"Ayer fui a %s con %s. Muy bien, la verdad. La próxima te vienes.",
-	"Plan de ayer: %s con %s. Top.",
-	"Ayer, %s con %s. Me lo pasé genial, que lo sepas.",
-]
-const OUTING_BAD: Array[String] = [
-	"Ayer fui a %s con %s. Mejor no te cuento.",
-	"Lo de ayer, %s con %s... Regular. Por no decir otra cosa.",
-]
-## Ayer conoció a alguien (`%s` = su nombre, quién es).
-const MET_GOOD: Array[String] = [
-	"Ayer conocí a %s (%s). Me cayó muy bien.",
-	"Por cierto, ayer conocí a %s (%s). Majísimo todo.",
-]
-const MET_BAD: Array[String] = [
-	"Ayer conocí a %s (%s). No sé, no me terminó de cuadrar.",
-]
-## Un tercero le cuenta a Ren que dos se han peleado o que ya se hablan.
-const FEUD_NEWS: Array[String] = [
-	"Oye, %s y %s se han peleado. No se pueden ni ver. Ojo con juntarlos.",
-	"Mal rollo: %s y %s no se hablan. No preguntes. Bueno, pregunta, pero no por aquí.",
-]
-const PEACE_NEWS: Array[String] = [
-	"%s y %s ya se vuelven a hablar. Menos mal, loco.",
-	"Buenas noticias: %s y %s han hecho las paces.",
-]
-
-
 # --- Lo accesible que es cada uno y la fidelidad -------------------------------------
 
 ## Umbrales de la ficha (`access`): `numero` = cuánto tiene que apreciar a Ren

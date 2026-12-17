@@ -379,10 +379,21 @@ Los extras (que pueden salir con alguien del grupo) usan las escenas genéricas 
 
 - **Fichas**: sin orientación (**[DEFINIDO]** por el usuario: cualquiera puede gustarle a cualquiera, para que dé más juego; `identity.gender` sigue, solo para concordar palabras con `Story.g`), `likes_in_people` (rasgo → peso: qué le gusta de cómo es alguien) y el estilo `cortante` en `reactions.styles`.
 - **Extras, amigos de fuera del grupo** (Ren no los conoce al principio): Daichi (batería de Akane), Nanami (amiga de Rika), Sora (club de lectura de Shiori), Takumi (rapea con Kenji) y Hana (taekwondo con Yuna). Pueden hacerse amigos, pelearse o salir con alguien del grupo. [DEFINIDO] por el usuario: sus planes son reales y, si Ren va al sitio del plan a su hora, se los encuentra (le saluda quien le conoce y le presentan a los extras); **de momento solo escenas**, no se les habla directamente. Su ficha aún no tiene `values`, `fears`, `nuances`, `speech` ni `citas` (las de Kaito y Emi, con quienes sí se habla, están completas).
-- **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si ya se quieren, alguna chispa; y alguno puede tirarle los tejos a otro (ver «Tirarse los tejos»).
+- **Planes sin Ren**: cada día, al azar (quién organiza según su extroversión; a quién invita según lo que le quiere y a quién conoce). En cada uno hablan cada uno a su manera (estilo según carácter y ánimo) y los demás reaccionan con su ficha. Si se lo pasan bien (gustos), mejora; si ya se quieren, alguna chispa; y alguno puede tirarle los tejos a otro (ver «Tirarse los tejos»). Lo que pase se lo pueden contar a Ren (ver «Anécdotas»).
 - **Peleas**: con mucho resentimiento o afecto negativo dejan de coincidir en los sitios y en los planes (también en los de Ren) hasta que se les pasa.
 - **Líneas con estilo en los diálogos**: `Shiori: Pues léelo. [#cortante, #alude=rika]` hace reaccionar a los presentes hacia Shiori (a Rika del todo).
 - **Rupturas «por_otra»**: quien se cuelga de otra persona casi tanto como de su pareja la deja (Yuna por Akane, por ejemplo).
+
+## Anécdotas (lo que le cuentan a Ren)
+
+[PROPUESTA] con valores provisionales (`AnecdoteDB`), pedida por el usuario: que las quedadas sin Ren no se cuenten de forma robótica («Este plan, aquí, con esta persona. Bien»), sino con anécdotas, a veces sí y a veces no. Lógica en `src/systems/anecdotes.gd`; detalle en «Anécdotas de las quedadas» de `docs/arquitectura.md`.
+
+- **Detrás de cada mensaje hay algo que ha pasado**: una frase que sentó mal (roce o discusión, según el estilo: contestó fatal, ironías, picar, mandón, cuatro verdades), risas, alguien que se aburrió, gente nueva, una chispa, tejos (con corte o con rollo), celos, una ruptura por celos, una pelea, unas paces o un suceso tonto del sitio (la gaviota de Westlake, la hostia en Bowls…).
+- **No siempre**: lo tonto se cuenta poco (15 %), lo gordo casi siempre; más si quien lo cuenta es charlatán y aprecia a Ren. Como mucho tres historias al día, a lo largo del día (lo gordo por la mañana).
+- **Desde dónde se cuenta**: quien lo sufrió se desahoga, quien la lió lo cuenta a su manera y los demás lo cotillean; si nadie estaba, alguien lo cuenta de oídas. Si es muy gordo, escriben **varios mensajes** y **la otra parte manda su versión** más tarde («Te habrá contado X. Pues…»).
+- **Insultos**: si quien lo cuenta le tiene ganas al culpable (o es quien lo sufrió), a veces le suelta algo («Es que es una gilipollas», «Vaya capullo»), concordando el género.
+- **Ren puede contestar o no**: «¿Tú qué opinas?» (con quién va o no meterse), «¿Los ves juntos?» o «¿Te vienes la próxima?». Darle la razón a quien pregunta le acerca; quitársela, le escuece; el otro lado se puede enterar. Opinar sobre una pareja anima o desanima un poco. Sin contestar, a la mañana siguiente caduca; dejar en visto algo gordo sienta un poco mal.
+- **Voces**: cada uno empieza lo gordo a su manera (`<id>_anecdota_entrada`: Kenji «Loco. LOCO.», Shiori «Informe de ayer», Emi «Tengo contenido»…) y reacciona a lo que Ren contesta con su voz (`<id>_anecdota_respuesta`).
 
 ## Números, accesibilidad y fidelidad
 

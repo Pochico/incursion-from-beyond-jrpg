@@ -77,6 +77,7 @@ var _pending_choices: Array = []
 var _right_face := ""
 ## Reacciones en curso: id → {face, lines}.
 var _reactions := {}
+var _line_face := ""   ## [#cara=…] de la línea que se está diciendo (si es del de la derecha)
 var _open := false
 
 
@@ -293,7 +294,8 @@ func _react(reactions: Dictionary) -> void:
 			face = "enfado"
 		if face != "":
 			_reactions[who] = {"face": face, "lines": REACTION_LINES}
-	_refresh_face()
+	# Sin pisar el gesto que pide la línea que se está diciendo.
+	_refresh_face(_line_face)
 
 
 func _focus_speaker(who: String) -> void:
@@ -400,7 +402,8 @@ func _show_line(line: Dictionary) -> void:
 		_right.texture = CharacterDB.portrait(who, _right_face)
 		_right.visible = true
 	# La etiqueta [#cara=…] es de quien habla; el que escucha sigue con la suya.
-	_refresh_face(line.get("face", "") if who == _right_id else "")
+	_line_face = line.get("face", "") if who == _right_id else ""
+	_refresh_face(_line_face)
 	if _reactions.has(who):
 		_reactions[who].lines -= 1
 		if _reactions[who].lines <= 0:

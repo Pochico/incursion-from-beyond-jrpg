@@ -13,8 +13,11 @@ func _init(screen: WorldScreen) -> void:
 
 ## Invitaciones y mensajes que tocan a esta hora (Invites), plantones de planes
 ## aceptados y un aviso con los planes de hoy que siguen en pie.
-func announce_plans() -> void:
+func announce_plans(extra: Array = []) -> void:
 	var senders := DayCycle.messages()
+	for who: String in extra:
+		if not senders.has(who):
+			senders.append(who)
 	var y := 250.0
 	if not senders.is_empty():
 		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
@@ -41,7 +44,10 @@ func pass_time() -> void:
 	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
 	var senders: Array = step.senders
 	# Quien vio unos tejos y es de los cortados lo pregunta ahora por el móvil.
-	for who: String in await world.tejos.deliver_texts():
+	# Y lo que pasó ayer en las quedadas sin Ren y toca contar a esta hora.
+	var texts := await world.tejos.deliver_texts()
+	texts.append_array(await deliver_anecdotes())
+	for who: String in texts:
 		if not senders.has(who):
 			senders.append(who)
 	if not senders.is_empty():
@@ -99,7 +105,33 @@ func go_to_next_morning(narration: String = "") -> void:
 		Toast.show_in(world, Idioma.f("%s te devuelve el capturador arreglado", CharacterDB.display_name(repaired_by)), UIStyle.LIME, 5.0, 250.0)
 	await morning_news()
 	world._show_objective(true)
-	announce_plans()
+	announce_plans(await deliver_anecdotes())
+
+
+## Lo que pasó en las quedadas sin Ren y toca contarle ahora (Anecdotes.due): cada
+## línea de la historia llega como un mensaje de quien lo cuenta. Devuelve quién ha escrito.
+func deliver_anecdotes() -> Array[String]:
+	var out: Array[String] = []
+	for item: Dictionary in Anecdotes.due():
+		var who: String = item.teller
+		if not Acquaintance.is_friend(who):
+			continue
+		Anecdotes.current = item
+		Story.speaker = CharacterDB.display_name(who)
+		for cue_name: String in Anecdotes.cues(item):
+			if not Story.has_cue(cue_name):
+				continue
+			var entry := Story.cue(cue_name)
+			var line: DialogueLine = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
+			while line != null:
+				if line.text != "":
+					GameState.add_message(who, who, line.text)
+				line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+		Anecdotes.told(item)
+		Anecdotes.current = {}
+		if not out.has(who):
+			out.append(who)
+	return out
 
 
 ## Siesta: pasa una franja. De noche equivale a dormir hasta la mañana.

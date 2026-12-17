@@ -1175,3 +1175,35 @@ else
 if Story.flirt_broke_up("yuna")
 	% Yuna: (Muy tranquila.) Vale. Ya está. Ya no.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Yuna.
+# `yuna_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `yuna_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ yuna_anecdota_entrada
+% Yuna: Hola, Ren. Perdona que te escriba tan pronto.
+% Yuna: Ren, ¿tienes un momento? Es sobre lo de ayer.
+% Yuna: No sé si debería contarte esto. Pero te lo cuento.
+% Yuna: Ren. Ha pasado una cosa.
+% Yuna: Te escribo porque no sé a quién contárselo.
+=> END
+
+~ yuna_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Yuna: Gracias, Ren. De verdad.
+	% Yuna: Me alegro de que lo veas así. Mucho.
+	% Yuna: Sabía que me entenderías.
+	% Yuna: Gracias. Me quedo más tranquila.
+elif Story.anec_verdict() == "en_contra"
+	% Yuna: Ah. Vale.
+	% Yuna: Bueno. Lo pensaré.
+	% Yuna: Ya. Entiendo.
+	% Yuna: Vale, Ren. Gracias por ser sincero. Supongo.
+else
+	% Yuna: Ya. Es normal no querer meterse.
+	% Yuna: Vale. No pasa nada.
+	% Yuna: Bueno. Gracias por leerme, por lo menos.
+	% Yuna: Ya. Perdona por el rollo.
+=> END

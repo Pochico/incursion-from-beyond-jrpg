@@ -1282,3 +1282,36 @@ if Story.flirt_broke_up("akane")
 	% Akane: Hemos terminado. No me sigas.
 	% Akane: Se acabó. Y ni me escribas.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Akane.
+# `akane_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `akane_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ akane_anecdota_entrada
+% Akane: Te cuento una cosa y no me interrumpas.
+% Akane: Pues ale. Lo de ayer.
+% Akane: Vale. Esto tienes que saberlo.
+% Akane: No te vas a creer el día que tuve ayer. Bueno, sí te lo vas a creer.
+% Akane: Ren. Atento.
+% Akane: Mira, te lo cuento rápido que me pongo de mala leche.
+=> END
+
+~ akane_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Akane: Obvio.
+	% Akane: Ya lo sabía. Pero gracias.
+	% Akane: Eso. Por fin alguien con dos dedos de frente.
+	% Akane: Pues ale. Tengo razón.
+elif Story.anec_verdict() == "en_contra"
+	% Akane: Tú también, no. Tú también no.
+	% Akane: Vale. Pues nada. Vete con el otro pelele.
+	% Akane: ¿En serio? Me esperaba más de ti.
+	% Akane: Pues muy bien. Ya está. Pasando.
+else
+	% Akane: Qué cobarde eres, de verdad.
+	% Akane: Ya. Muy cómodo eso.
+	% Akane: Pues vale.
+	% Akane: Siempre igual contigo.
+=> END

@@ -1410,3 +1410,38 @@ else
 if Story.flirt_broke_up("rika")
 	% Rika: Bueno, ni hoy ni nunca. Lo dejamos, cielo.
 => END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Rika.
+# `rika_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `rika_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ rika_anecdota_entrada
+%
+	Rika: Cielo. Siéntate.
+	Rika: Lo de ayer es fortísimo.
+% Rika: Ay, Ren. No sabes.
+% Rika: Te lo tengo que contar o reviento.
+% Rika: Cielo, ¿estás? Necesito contarte una cosa YA.
+% Rika: Bueno, bueno, bueno. Lo de ayer.
+% Rika: No sé ni por dónde empezar, cielo.
+=> END
+
+~ rika_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Rika: ¿Ves? Por eso te quiero, cielo.
+	% Rika: Ay, gracias. Necesitaba oírlo.
+	% Rika: Obviamente. Pero me encanta que lo digas.
+	% Rika: Eres un sol, cielo.
+elif Story.anec_verdict() == "en_contra"
+	% Rika: ¿Perdona? ¿Cielo?
+	% Rika: Vaya. No me lo esperaba de ti.
+	% Rika: Vale. Me ofendo un poquito. Un poquito.
+	% Rika: Ay, Ren. Qué decepción.
+else
+	% Rika: Cielo, mojarse no duele, ¿eh?
+	% Rika: Ya. Muy diplomático. Muy.
+	% Rika: Vale, vale. No te pido más.
+	% Rika: Ay. Bueno. Ya me lo dirás en persona.
+=> END
