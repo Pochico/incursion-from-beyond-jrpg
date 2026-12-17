@@ -9,6 +9,7 @@
 (function () {
 	"use strict";
 	const M = window.Motor;
+	const O = window.Orden;   // orden de la lista de escenas (por días, personajes y tipos)
 
 	// --- Constantes ---------------------------------------------------------------------------
 
@@ -124,11 +125,15 @@
 		const src = {};
 		const srcPaths = { gameState: "src/autoload/game_state.gd", social: "src/systems/social.gd",
 			story: "src/autoload/story.gd", characterDb: "src/data/tablas/character_db.gd",
-			conversation: "src/screens/conversacion/conversation_view.gd" };
+			conversation: "src/screens/conversacion/conversation_view.gd",
+			// El guion del capítulo: para ordenar la lista por días (orden.js).
+			chapterDb: "src/data/tablas/chapter_db.gd", steps: "src/data/capitulo1/pasos.gd",
+			plans: "src/data/capitulo1/planes.gd", messages: "src/data/capitulo1/mensajes.gd" };
 		await Promise.all(Object.entries(srcPaths).map(async ([k, p]) => {
 			try { src[k] = (await ghFile(p)).text; } catch (e) { src[k] = ""; }
 		}));
 		S.cfg = M.configFromSources(src);
+		S.chapter = O.chapterFromSources(src);
 		const fx = (src.story || "").match(/SCENE_EFFECTS[^=]*=\s*\[([^\]]*)\]/);
 		if (fx) S.effects = [...fx[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
 		loadPlaces();   // en segundo plano: ubicaciones y fondos para los bloques de escena
@@ -358,7 +363,8 @@
 		const out = [];
 		for (const part of s.split("_")) {
 			const d = part.match(/^dia(\d+)$/);
-			if (d) { out.push("Día " + storyDay(d[1]) + " ·"); continue; }
+			// En la historia, «dia1» es el día 8; en las escenas de un personaje, «dia2» es el día 2 (flag dia_2).
+			if (d) { out.push("Día " + (charInfo(file) ? Number(d[1]) : storyDay(d[1])) + " ·"); continue; }
 			out.push(WORDS[part] || part);
 		}
 		const t = out.join(" ").replace(/ ·$/, "");
@@ -374,27 +380,6 @@
 		if (name === S.cfg.general) return "General (con cualquiera)";
 		if (name === "mazmorra") return "Mazmorra (comentarios del compañero)";
 		return name;
-	}
-
-	/** Sección de la lista en la que va una escena. */
-	function sceneGroup(c) {
-		if (charInfo(c.file)) {
-			const m = (c.rules[0] || {}).moment || "";
-			if (m === "movil" || /_movil/.test(c.name)) return "Móvil";
-			if (/presentacion|_charla|amistad/.test(c.name)) return "Conocerse";
-			if (/^(cita|cita_pide|deja_a_ren|ligar|harto_ligar)$/.test(m)) return "Citas y ligar";
-			if (/^(luchar|luchar_fin|harto_luchar)$/.test(m)) return "Peleas";
-			if (/^(alarma|tras_incursion)$/.test(m)) return "Incursiones";
-			if (/_plan|quedar|quedada|plantado|invita/.test(c.name)) return "Planes";
-			return "Charlas";
-		}
-		const d = c.name.match(/^dia(\d+)/);
-		if (d) return "Día " + storyDay(d[1]);
-		if (/^vuelta_/.test(c.name)) return "Vuelta a clase (días 1–7)";
-		if (/incursion|reunion|temblor|aparece|derrota/.test(c.name)) return "Incursiones";
-		if (c.file === "mazmorra") return "Mazmorra";
-		if (c.file === S.cfg.general) return "Generales";
-		return "Otras";
 	}
 
 	/** Quién habla en la escena (ids con ficha, sin Ren), por orden de aparición. */
@@ -569,44 +554,29 @@
 		const chars = S.files.filter((f) => !f.deleted && charInfo(f.name)).map((f) => f.name);
 		const chip = (val, label, img) => `<span class="chip ${S.filter.file === val ? "on" : ""}" data-file="${esc(val)}">${img || ""}${esc(label)}</span>`;
 		const chips = chip("", "Todas") + chip(STORY, "Historia") + chars.map((id) => chip(id, charName(id), avatarImg(id, "chipav"))).join("");
-		// Secciones: la historia por días y en orden; cada personaje, por tipo de escena.
-		// En «Todas», cada personaje es una sección con sus tipos dentro. Todas se pliegan (acordeón).
-		const groups = new Map();
-		for (const c of cues) {
-			const g = (charInfo(c.file) && S.filter.file !== c.file ? c.file + "\u0000" : "") + sceneGroup(c);
-			if (!groups.has(g)) groups.set(g, []);
-			groups.get(g).push(c);
-		}
-		const rank = (g) => { const d = g.match(/^Día (\d+)$/); return d ? [0, +d[1]] : g.includes("\u0000") ? [2, 0] : [1, 0]; };
-		const keys = [...groups.keys()].sort((a, b) => { const x = rank(a), y = rank(b); return x[0] - y[0] || x[1] - y[1] || (x[0] === 2 ? charName(a.split("\u0000")[0]).localeCompare(charName(b.split("\u0000")[0])) : 0); });
+		// Secciones (orden.js): los días en orden (lo obligatorio primero, en orden
+		// cronológico; luego cada personaje), la historia sin día fijo y cada
+		// personaje con sus tipos de escena. Todas se pliegan (acordeón).
+		const view = S.filter.file === STORY ? "story" : S.filter.file;
+		const sections = O.buildSections(cues, { chapter: S.chapter, phases: S.cfg.phases || [], allCues: allCues(),
+			isChar: (id) => !!charInfo(id), charName, view });
 		const searching = q !== "";
 		const open = (k) => searching || !S.folded.has(k);
-		const head = (k, label, n, cls, img) => `<button class="sgroup ${cls} ${open(k) ? "open" : ""}" data-fold="${esc(k)}"><span class="fold">▸</span>${img || ""}${esc(label)} <span class="muted">${n}</span></button>`;
 		const allKeys = [];
-		let listHTML = "";
-		let lastChar = null;
-		for (const g of keys) {
-			const items = groups.get(g);
-			if (g.includes("\u0000")) {
-				const [id, type] = g.split("\u0000");
-				const top = "p:" + id;
-				if (id !== lastChar) {
-					if (lastChar !== null) listHTML += "</div>";
-					lastChar = id;
-					const n = cues.filter((c) => c.file === id).length;
-					allKeys.push(top);
-					listHTML += head(top, charName(id), n, "top", avatarImg(id, "chipav")) + `<div class="sbody" ${open(top) ? "" : "hidden"}>`;
-				}
-				const k = "s:" + id + "|" + type;
-				allKeys.push(k);
-				listHTML += head(k, type, items.length, "sub") + (open(k) ? items.map(cueItem).join("") : "");
-			} else {
-				const k = "g:" + (S.filter.file && S.filter.file !== STORY ? S.filter.file + "|" : "") + g;
-				allKeys.push(k);
-				listHTML += head(k, g, items.length, "top") + (open(k) ? items.map(cueItem).join("") : "");
-			}
-		}
-		if (lastChar !== null) listHTML += "</div>";
+		const countOf = (sec) => sec.items.length + sec.children.reduce((n, ch) => n + countOf(ch), 0);
+		const renderSection = (sec, depth) => {
+			const k = "o:" + (view || "todas") + "|" + sec.key;
+			allKeys.push(k);
+			const cls = depth === 0 ? "top" : depth === 1 ? "sub" : "sub2";
+			const img = sec.who ? avatarImg(sec.who, "chipav") : "";
+			const label = (sec.mandatory ? "★ " : "") + sec.label;
+			let html = `<button class="sgroup ${cls} ${sec.mandatory ? "must" : ""} ${open(k) ? "open" : ""}" data-fold="${esc(k)}"><span class="fold">▸</span>${img}${esc(label)} <span class="muted">${countOf(sec)}</span></button>`;
+			if (!open(k)) return html;
+			html += `<div class="sbody d${depth}">` + sec.items.map((it) => cueItem(it.cue, it.note)).join("");
+			for (const ch of sec.children) html += renderSection(ch, depth + 1);
+			return html + "</div>";
+		};
+		const listHTML = sections.map((sec) => renderSection(sec, 0)).join("");
 		const anyOpen = allKeys.some((k) => !S.folded.has(k));
 		const foldAll = allKeys.length > 1 && !searching ? `<div class="row" style="justify-content:flex-end;margin:-4px 0 4px"><button class="btn ghost sm" id="fold-all">${anyOpen ? "Plegar todo" : "Desplegar todo"}</button></div>` : "";
 		const momentOpts = known.moments.map((m) => `<option value="${esc(m)}" ${S.filter.moment === m ? "selected" : ""}>${esc(momentLabel(m))}</option>`).join("");
@@ -647,7 +617,7 @@
 		q.setSelectionRange(pos, pos);
 	}
 
-	function cueItem(c) {
+	function cueItem(c, note) {
 		const issues = validateCue(c);
 		const level = issues.some((i) => i[0] === "err") ? "err" : issues.some((i) => i[0] === "warn") ? "warn" : "";
 		const sel = S.sel && S.sel.name === c.name && S.sel.file === c.file;
@@ -655,7 +625,7 @@
 		const snip = snippetOf(c);
 		return `<button class="cue-item ${sel ? "sel" : ""}" style="--c:${charColor(c.file)}" data-cue="${esc(c.name)}" data-file="${esc(c.file)}">
 			<div class="row" style="flex-wrap:nowrap"><span class="savs">${faces}</span><span class="name grow">${esc(sceneTitle(c))}</span>${c.dirty ? '<span class="dot" title="Modificada"></span>' : ""}${level ? `<span class="${level}">${level === "err" ? "✕" : "⚠"}</span>` : ""}</div>
-			<div class="swhen">${esc(whenShort(c))}</div>
+			${note ? `<div class="snote">${esc(note)}</div>` : ""}<div class="swhen">${esc(whenShort(c))}</div>
 			${snip ? `<div class="ssnip">${esc(snip)}</div>` : ""}</button>`;
 	}
 

@@ -200,6 +200,11 @@ input[type=range] { width: 100%; accent-color: var(--lime); }
 .sgroup { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; text-align: left; font: inherit; font-size: 11px; letter-spacing: 1.8px; text-transform: uppercase; color: var(--violet); font-weight: 700; margin: 4px 0 6px; padding: 8px 2px; min-height: 44px; -webkit-tap-highlight-color: transparent; }
 .sgroup.top { font-size: 13px; }
 .sgroup.sub { margin: 4px 0 6px 14px; width: calc(100% - 14px); color: #b99af5; border-bottom-style: dashed; min-height: 40px; }
+.sgroup.sub2 { margin: 2px 0 6px 28px; width: calc(100% - 28px); color: #a58be0; border-bottom-style: dotted; min-height: 36px; font-size: 10.5px; }
+.sgroup.must { color: var(--lime); }
+.sbody.d1 > .cue-item { margin-left: 14px; width: calc(100% - 14px); }
+.sbody.d2 > .cue-item { margin-left: 28px; width: calc(100% - 28px); }
+.cue-item .snote { margin-top: 4px; font-size: 11px; color: #b99af5; letter-spacing: .4px; text-transform: uppercase; font-weight: 600; }
 .sgroup .muted { letter-spacing: 0; margin-left: auto; font-weight: 600; }
 .sgroup .fold { display: inline-block; width: 14px; color: var(--lime); transition: transform .15s; }
 .sgroup.open .fold { transform: rotate(90deg); }
@@ -298,6 +303,7 @@ details.adv[open] summary { margin-bottom: 12px; }
 
 <script src="motor.js"></script>
 <script src="flujo.js"></script>
+<script src="orden.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
