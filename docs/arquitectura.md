@@ -600,7 +600,17 @@ muestra como bloques. Si añades un efecto, añádelo a `SCENE_EFFECTS` y a
 El antiguo editor de diálogos (misma carpeta y rama) ahora es el **editor de
 escenas**: lista con títulos legibles (`# titulo: …` en el cue, que solo usa
 el editor: `motor.parseFile` lo lee en `cue.title`; si no hay, `humanize` del
-nombre interno), agrupada por días y por tipo en grupos plegables (acordeón: `S.folded`, guardado en `localStorage` «plegadas»; en «Todas», personaje → tipos); pantalla de escena con
+nombre interno), ordenada por `orden.js` (`Orden.buildSections`) en grupos plegables (acordeón: `S.folded`, guardado en `localStorage` «plegadas»). `orden.js`
+lee el guion de `src/data/capitulo1/` (`STEPS`, `PLANS`, `MORNINGS`) y `ChapterDB.GUIDED_DAYS`
+(convierte los `const` de GDScript a JSON): los **días** en orden con su fecha; dentro, «★ Obligatorio»
+en orden cronológico (despertar con guion, escenas de los pasos siguiendo `next`, desayunos y lo que
+saltan con `=>`) y luego cada personaje con lo de ese día (su plan primero, por franjas; luego sus
+escenas con `flag dia_N` o un flag de un plan de ese día); después la historia sin día fijo (planes
+sin día por fase, incursiones y grieta, entrenamiento, generales, mazmorra, anécdotas) y cada
+personaje con sus tipos en orden fijo (`Orden.TYPES`: Clases, Conocerse, Charlas, Confianza,
+Planes, Móvil, Incursiones y grieta, Ligar y citas, Pareja…, Peleas, Encuentros); dentro de un tipo,
+lo general primero y luego por fase, día, franja y etapa, y si empatan, el orden del archivo. Si
+cambian las rutas o el formato de esos datos, actualiza `orden.js` (y `srcPaths` de `app.js`). Pantalla de escena con
 «Cuándo sale» en una frase, bloques (diagrama + barra para añadir líneas,
 respuestas y comandos de escena) y «Avanzado» con lo técnico; y **▶ Ver
 escena** (`openPlayer`, recorre el cue con `walkScene` y pinta fondos de
