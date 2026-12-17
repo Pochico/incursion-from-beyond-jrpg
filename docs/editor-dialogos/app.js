@@ -17,7 +17,7 @@
 	const DIALOGUE_DIR = "src/dialogue";
 	const LS = "editor-dialogos:";
 	const MOMENTS = ["hablar", "ligar", "luchar", "luchar_fin", "harto_hablar", "harto_ligar", "harto_luchar",
-		"no_quiere", "alarma", "tras_incursion", "movil", "cita_pide", "cita", "deja_a_ren"];
+		"no_quiere", "alarma", "tras_incursion", "movil", "despecho_movil", "cita_pide", "cita", "deja_a_ren", "encuentro", "clase"];
 	// Valores de «resultado» según el momento (combates, citas y rupturas: ver Romance).
 	const RESULTS = ["gana", "pierde", "acepta", "rompe", "pareja", "animo", "gustos", "afecto", "no", "descuido", "infiel", "frio"];
 	const KINDS = [
@@ -343,40 +343,43 @@
 		hablar: "Al hablar", ligar: "Al ligar", luchar: "Al retarle", luchar_fin: "Tras la pelea",
 		harto_hablar: "Harto de hablar", harto_ligar: "Harto de que ligue", harto_luchar: "Harto de pelear",
 		no_quiere: "Si no quiere hablar", alarma: "Al empezar una incursión", tras_incursion: "Tras una incursión",
-		movil: "Por el móvil", cita_pide: "Al pedirle una cita", cita: "En una cita", deja_a_ren: "Al dejar a Ren",
+		movil: "Por el móvil", despecho_movil: "Por el móvil, con despecho", cita_pide: "Al pedirle una cita", cita: "En una cita",
+		deja_a_ren: "Al dejar a Ren", encuentro: "Al encontrárselo en un plan", clase: "En clase",
 	};
 	const momentLabel = (m) => MOMENT_LABEL[m] || (m.charAt(0).toUpperCase() + m.slice(1).replace(/_/g, " "));
 	const WORDS = {
 		incursion: "incursión", reunion: "reunión", movil: "móvil", despues: "después", presentacion: "presentación",
-		mama: "Mamá", dia: "día", vuelta: "vuelta a clase ·", cuernos: "cuernos", lio: "lío", primera: "primera vez", clase: "clase", fundido: "fundido", examinar: "examinar", rutina: "rutina",
+		mama: "Mamá", dia: "día", cuernos: "cuernos", lio: "lío", primera: "primera vez", clase: "clase", fundido: "fundido", examinar: "examinar", rutina: "rutina",
 	};
 
-	/** Los cues de la historia «diaN_*» son de antes de la semana de la vuelta a
-	 * clase (días 1–7, cues «vuelta_*»): el día de verdad es N + 7. */
-	const STORY_DAY_OFFSET = 7;
-	const storyDay = (n) => Number(n) + STORY_DAY_OFFSET;
-
-	/** Nombre legible a partir del interno: «dia1_clase» → «Día 8 · clase». */
+	/** Nombre legible a partir del interno: «dia8_clase» → «Día 8 · clase». Los
+	 * nombres llevan el día real del capítulo (1–14), en la historia y en los personajes. */
 	function humanize(name, file) {
 		let s = name;
 		if (charInfo(file) && s.startsWith(file + "_")) s = s.slice(file.length + 1);
+		// El día va siempre delante: «rika_hablar_dia9» → «Día 9 · hablar».
+		let day = "";
 		const out = [];
 		for (const part of s.split("_")) {
 			const d = part.match(/^dia(\d+)$/);
-			// En la historia, «dia1» es el día 8; en las escenas de un personaje, «dia2» es el día 2 (flag dia_2).
-			if (d) { out.push("Día " + (charInfo(file) ? Number(d[1]) : storyDay(d[1])) + " ·"); continue; }
+			if (d && !day) { day = "Día " + Number(d[1]); continue; }
 			out.push(WORDS[part] || part);
 		}
-		const t = out.join(" ").replace(/ ·$/, "");
+		const rest = out.join(" ");
+		const t = day ? day + (rest ? " · " + rest : "") : rest;
 		return t.charAt(0).toUpperCase() + t.slice(1);
 	}
 	const sceneTitle = (c) => c.title || humanize(c.name, c.file);
 
-	/** Nombre del archivo para personas: «Kenji», «Historia · capítulo 1»… */
+	const FILE_PART = {
+		semana1: "semana 1 (días 1–7)", semana2: "semana 2 (días 8–14)", incursiones: "incursiones y sin día fijo",
+		grieta: "la grieta", entreno: "entrenamientos", amistad: "momentos con cada uno",
+	};
+	/** Nombre del archivo para personas: «Kenji», «Historia · capítulo 1 · semana 2»… */
 	function fileLabel(name) {
 		if (charInfo(name)) return charName(name);
-		const m = name.match(/^capitulo(\d+)$/);
-		if (m) return "Historia · capítulo " + m[1];
+		const m = name.match(/^capitulo(\d+)(?:_(.+))?$/);
+		if (m) return "Historia · capítulo " + m[1] + (m[2] ? " · " + (FILE_PART[m[2]] || m[2].replace(/_/g, " ")) : "");
 		if (name === S.cfg.general) return "General (con cualquiera)";
 		if (name === "mazmorra") return "Mazmorra (comentarios del compañero)";
 		return name;

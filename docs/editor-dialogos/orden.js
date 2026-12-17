@@ -9,7 +9,7 @@
  *     las escenas a las que saltan (`=> otra`).
  *   - Opcionales con día: las escenas de los planes con `day` (PLANS), en el orden
  *     de sus franjas, y las de los personajes cuyas reglas piden ese día
- *     (`flag dia_N`) o un plan de ese día (`flag plan_hecho:bowls`…).
+ *     (`flag dia_N`) o un plan de ese día (`flag plan_hecho:dia9_bowls`…).
  * Con eso arma las secciones: los días en orden (dentro, lo obligatorio en orden
  * cronológico y luego cada personaje), lo de la historia sin día fijo y cada
  * personaje con sus tipos de escena.
@@ -200,7 +200,7 @@
 	/** Tipo de una escena de personaje (se mira en este orden; gana el primero que encaja). */
 	function characterType(c) {
 		const n = c.name, m = ((c.rules || [])[0] || {}).moment || "";
-		if (m === "clase" || /^clase_/.test(n)) return "Clases";
+		if (m === "clase" || n.startsWith(c.file + "_clase")) return "Clases";
 		if (/_confianza_\d/.test(n)) return "Confianza";
 		if (/_presentacion|_amistad$|pide_numero/.test(n) || n === c.file + "_charla") return "Conocerse";
 		if (/encuentro|anecdota/.test(n)) return "Encuentros y anécdotas";
@@ -242,8 +242,6 @@
 		if (c.file === "anecdotas") return "Anécdotas";
 		if (/incursion|reunion|temblor|aparece|derrota|grieta|cautivo|captura/.test(c.name) || /grieta|incursiones/.test(c.file)) return "Incursiones y grieta";
 		if (/entreno/.test(c.name) || /entreno/.test(c.file)) return "Entrenamiento";
-		if (c.file === "mazmorra") return "Mazmorra";
-		if (c.file === "anecdotas") return "Anécdotas";
 		if (c.file === "general") return "Generales";
 		return "Otras";
 	}
