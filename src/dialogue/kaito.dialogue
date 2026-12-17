@@ -32,12 +32,12 @@ Kaito: Ya. Te sientas detrás de Rika. Kaito.
 	Kaito: Ey.
 %
 	Kaito: Emi se ha vuelto a dormir en Historia. Si la ves, despiértala tú, que a mí ya no me hace caso.
-% Kaito: Has llegado tarde. Lo he visto. No lo he apuntado.
+% Kaito: Has llegado tarde.
 %
 	Kaito: ¿Me dejas pasar? Voy a la sala de profes.
 	Ren: Claro.
 	Kaito: Gracias.
-% Kaito: Hay excursión en noviembre. Ya os pasaré la autorización. Firmada por vuestros padres, no por vosotros.
+% Kaito: Hay excursión en noviembre. Ya os pasaré la autorización.
 % Kaito: (Sin levantar la vista de los apuntes.) Hola.
 => END
 
@@ -79,28 +79,27 @@ Kaito: No es nada contigo. No se lo doy a cualquiera.
 		Kaito: Gracias.
 %
 	Kaito: Emi dice que soy un aburrido. Puede que tenga razón.
-	Kaito: Pero yo apruebo.
-% Kaito: He bajado dos décimas en los cien. Dos. No se lo digas a nadie, que se gafa.
+% Kaito: He bajado dos décimas en los cien. Dos.
 %
 	Kaito: ¿Vienes mañana a la reunión de delegados? Necesito a alguien que no se duerma.
 	- Vale, voy. [#cariñoso]
-		Kaito: Gracias. Te guardo el sitio al lado del radiador.
+		Kaito: Gracias.
 		$> Story.change("kaito", "afecto", 1)
 	- Ni loco. [#franco, #bromista]
-		Kaito: Ya. Nadie quiere. Por eso soy delegado desde primero.
-% Kaito: Me han puesto un siete en Física. Un siete. Estoy fatal.
+		Kaito: Ya. Nadie quiere ir.
+% Kaito: Me han puesto un siete en Física.
 %
 	Kaito: Ren. ¿Tú cómo estudias?
 	- Con música. [#desenfadado]
 		Kaito: Yo no puedo. Me pongo a cantar.
 	- El día antes, como todo el mundo. [#bromista]
-		Kaito: Como todo el mundo no. Como Emi.
+		Kaito: Como Emi.
 	- Un poco cada día. [#pragmático]
-		Kaito: Bien. Por fin alguien con método.
+		Kaito: Yo igual.
 		$> Story.change("kaito", "respeto", 2)
-% Kaito: Hoy el entreno era a las seis y media. He visto amanecer desde la piscina. Bonito no era.
-% Kaito: Rika me ha pedido los apuntes de Historia. Por tercera vez. Se los he dado. Por tercera vez.
-% Kaito: Si necesitas algo de clase, dímelo. Para eso estoy. Bueno, para eso me eligieron.
+% Kaito: Hoy el entreno era a las seis y media. He visto amanecer desde la piscina.
+% Kaito: Rika me ha pedido los apuntes de Historia. Por tercera vez. Se los he dado.
+% Kaito: Si necesitas algo de clase, dímelo.
 %
 	Kaito: ¿Te puedo preguntar algo? ¿Emi te ha dicho algo de mí?
 	- Que eres un aburrido. [#franco, #bromista]
@@ -144,7 +143,7 @@ Kaito: No me hables, Ren. De verdad. Hoy no.
 	Kaito: Bien. Cansado. Lo normal.
 %
 	Ren: ¿Qué haces?
-	Kaito: Ordenar apuntes por colores. No te rías.
+	Kaito: Ordenar apuntes por colores.
 %
 	Ren: Buenas.
 	Kaito: Buenas. Si es por lo de mañana, está en el grupo de clase.
@@ -153,7 +152,7 @@ Kaito: No me hables, Ren. De verdad. Hoy no.
 	Kaito: Ah. Vale. Hola entonces.
 %
 	Ren: ¿Cómo ha ido la competición?
-	Kaito: Segundo. Por una décima. No quiero hablar de ello. Bueno, sí. Pero mañana.
+	Kaito: Segundo. Por una décima. Mañana te cuento.
 => END
 
 ~ kaito_movil_otra_vez
@@ -163,7 +162,7 @@ Kaito: No me hables, Ren. De verdad. Hoy no.
 	Kaito: Dime.
 %
 	Ren: Ey.
-	Kaito: Sigo aquí. Tengo el móvil en la bolsa de la piscina. Contesto mojado.
+	Kaito: Sigo aquí.
 %
 	Ren: Perdona, una más.
 	Kaito: Tranquilo. Pregunta.
@@ -190,7 +189,7 @@ Kaito: No me hables, Ren. De verdad. Hoy no.
 Kaito deja de escribir. Te mira por encima de los apuntes.
 Kaito: ¿Me estás tirando la caña?
 Kaito: No, no me molesta. Es que no me lo esperaba.
-Vuelve a los apuntes. Lleva un rato sin pasar de la misma línea.
+Vuelve a los apuntes.
 => END
 
 ~ kaito_cita_acepta
@@ -212,7 +211,7 @@ elif Story.mood("kaito") == "triste" or Story.mood("kaito") == "irritado"
 	Kaito: Hoy no. Hoy no estoy para nadie. Perdona.
 else
 	Kaito: Ahora no, Ren. Tengo la cabeza en mil sitios.
-	Kaito: No es un no para siempre. Es un ahora no.
+	Kaito: Pregúntamelo otro día.
 => END
 
 ~ kaito_cita_gustos
@@ -224,30 +223,29 @@ Kaito: {{Story.favourite_place("kaito")}}. Ahí sí. Si quieres.
 ~ kaito_cita
 # cuando: cita
 if Story.partner("kaito") == "ren"
-	Kaito llega cinco minutos antes. Lo sabes porque te lo dice.
-	Kaito: Llevo aquí cinco minutos. No pasa nada, ¿eh? Es para que lo sepas.
+	Kaito llega cinco minutos antes.
+	Kaito: Llevo aquí cinco minutos.
 else
 	Kaito llega con el pelo todavía mojado y una bolsa con dos táperes.
-	Kaito: He hecho arroz. Mi padre dice que comer en la calle es de gente que no se organiza.
-	Kaito: Yo no pienso igual. Pero el arroz me sale bien.
+	Kaito: He hecho arroz.
 if Story.date_taste("kaito") > 0
 	Kaito: Me gusta este sitio. Se está tranquilo.
 elif Story.date_taste("kaito") < 0
-	Kaito: (Mira alrededor, incómodo.) Hay demasiada gente. Da igual. Estoy contigo.
+	Kaito: (Mira alrededor, incómodo.) Hay demasiada gente.
 - Cuéntame algo que no sepa de ti. [#curioso]
 	Kaito: (Se lo piensa mucho.) Cuando pierdo una carrera me meto en el coche de mi padre a gritar. Con las ventanillas subidas.
 	Kaito: No lo sabe nadie. Ni Emi.
 	$> Story.change("kaito", "confianza", 3)
 - El arroz está buenísimo. [#cariñoso]
-	Kaito: Lo sé. (Se le escapa una sonrisa. La esconde rápido.) Gracias.
+	Kaito: (Se le escapa una sonrisa.) Gracias.
 	$> Story.change("kaito", "afecto", 3)
 - Relájate un poco, que no es un examen. [#bromista, #desenfadado]
-	Kaito: Para mí todo es un examen. (Se lo piensa.) Vale. Lo intento.
+	Kaito: Ya. Me cuesta. Vale, lo intento.
 	$> Story.change("kaito", "atraccion", 2)
 if Story.partner("kaito") != "ren" and Story.can_be_partner("kaito")
 	Kaito: Ren. Yo no hago las cosas a medias. Si esto es algo, quiero saberlo.
 	- ¿Quieres salir conmigo? [#franco, #decidido]
-		Kaito: Sí. (Lo dice muy rápido.) Sí. Perdona. Lo tenía preparado.
+		Kaito: Sí. (Lo dice muy rápido.) Sí.
 		$> Story.become_partner("kaito")
 	- Vamos poco a poco. [#prudente]
 		Kaito: Vale. Poco a poco. Pero no me tengas esperando.
@@ -262,7 +260,7 @@ if Story.partner("kaito") != "ren" and Story.can_be_partner("kaito")
 % Kaito: Ayer te escribí a las siete y tardaste cuarenta minutos en contestar. ¿Dónde estabas?
 % Kaito: Mi padre pregunta por ti. Le he dicho que estudias mucho. No me hagas quedar mal.
 - Me alegro de verte. [#cariñoso]
-	Kaito: Y yo. (Lo dice serio. Lo dice en serio.)
+	Kaito: Y yo.
 	$> Story.change("kaito", "afecto", 2)
 - Kaito, tenemos que hablar. Creo que deberíamos dejarlo. [#franco]
 	if Story.heartbreak("kaito") == "toxico"
@@ -280,7 +278,7 @@ if Story.partner("kaito") != "ren" and Story.can_be_partner("kaito")
 	else
 		Kaito: (Asiente una vez.) Entendido.
 		Kaito: No hace falta que me lo expliques. Lo veía venir.
-		Kaito mete sus cosas en la mochila, en orden, y se va. No se le cae nada.
+		Kaito mete sus cosas en la mochila, en orden, y se va.
 		$> Story.break_up_with("kaito")
 - Hoy voy con prisa. [#evasivo]
 	Kaito: ¿Con prisa a dónde? (Espera una respuesta que no llega.) Vale. Ya me lo contarás.
@@ -364,7 +362,7 @@ if Story.heartbreak("kaito") == "toxico"
 		Kaito: No te echo nada. Te lo cuento.
 		$> Story.change("kaito", "resentimiento", 3)
 	- Lo siento. Sé que lo estás pasando mal. [#empático]
-		Kaito: No lo sabes. Pero gracias. (Se le quiebra la voz en el «gracias». Carraspea.)
+		Kaito: No lo sabes. Pero gracias.
 		$> Story.change("kaito", "confianza", 2)
 else
 	Kaito: (Sin levantar la vista.) Hola.
@@ -395,10 +393,10 @@ if Story.partner("ren") != ""
 	% Kaito: Ya veo que estás con {{Story.partner_name("ren")}}. Qué rápido. A mí me costó meses decirte lo que sentía.
 	% Kaito: {{Story.partner_name("ren")}}. Vale. Espero que a esa persona sí le cumplas lo que le prometas.
 else
-	% Kaito: Has llegado tarde a primera. Lo he visto. Esta vez sí lo he apuntado.
-	% Kaito: Mi padre me ha preguntado por ti. No he sabido qué decirle. Gracias por eso.
-	% Kaito: Te he dejado los apuntes de Historia en la taquilla. No es por ti. Es por la media de la clase.
-	% Kaito: ¿Anoche a las once estabas despierto? Lo pregunto por nada.
+	% Kaito: Has llegado tarde a primera. Lo he visto.
+	% Kaito: Mi padre me ha preguntado por ti. No he sabido qué decirle.
+	% Kaito: Te he dejado los apuntes de Historia en la taquilla.
+	% Kaito: ¿Anoche a las once estabas despierto?
 => END
 
 ~ kaito_movil_ex
@@ -456,7 +454,7 @@ else
 		if Story.flirt_broke_up("kaito")
 			Kaito: No. No hablamos luego. Hemos terminado.
 	- Vale. Perdona. [#franco, #conciliador]
-		Kaito: Apuntado.
+		Kaito: Vale.
 		$> Story.change("kaito", "resentimiento", -2)
 	- No me des órdenes, Kaito. [#provocador]
 		Kaito: No es una orden. Es lo que va a pasar.
@@ -492,7 +490,7 @@ if Story.tejos_tone() == "pareja"
 	% Kaito: Mañana vienes a verme a la piscina. Te he guardado sitio.
 	- (Devolverle el cariño.) [#cariñoso]
 		$> Story.flirt_back(true)
-		% Kaito: (No dice nada. No te suelta.)
+		% Kaito: (No te suelta.)
 		% Kaito: Bien. Así.
 	- (Ahora no, que hay gente.) [#reservado]
 		$> Story.flirt_back(false)
@@ -502,8 +500,8 @@ elif Story.tejos_ren_partner_here()
 	% Kaito: (Carraspea, mirando a {{Story.partner_name("ren")}}.) Hoy estás bien, Ren. Muy bien. Ya está.
 	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
 		$> Story.flirt_back(true)
-		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
-		% Kaito: (Sonríe. Poco, pero sonríe.)
+		% Kaito: (Las orejas, rojísimas.) Me alegro.
+		% Kaito: (Sonríe.)
 	- (Cortarle: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Kaito: Entendido. (Asiente. Le cuesta.)
@@ -513,12 +511,12 @@ elif Story.tejos_ren_partner_here()
 		% Kaito: Lo decía en serio.
 		% Kaito: (Aparta la mirada.) Ya.
 elif Story.heartbreak("kaito") != ""
-	% Kaito: Sigo pensando en ti. Lo intento evitar. No funciona.
-	% Kaito: Si cambias de opinión, estoy aquí. No lo voy a repetir.
+	% Kaito: Sigo pensando en ti.
+	% Kaito: Si cambias de opinión, estoy aquí.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
-		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
-		% Kaito: (Sonríe. Poco, pero sonríe.)
+		% Kaito: (Las orejas, rojísimas.) Me alegro.
+		% Kaito: (Sonríe.)
 	- (Recordarle que ya no estáis juntos.) [#franco]
 		$> Story.flirt_back(false)
 		% Kaito: Lo sé.
@@ -532,8 +530,8 @@ elif Story.tejos_tone() == "descarado"
 	% Kaito: Ven a verme nadar el sábado. Quiero que estés tú.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
-		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
-		% Kaito: (Sonríe. Poco, pero sonríe.)
+		% Kaito: (Las orejas, rojísimas.) Me alegro.
+		% Kaito: (Sonríe.)
 	- (Cortarle.) [#cortante]
 		$> Story.flirt_back(false)
 		% Kaito: Entendido. (Asiente. Le cuesta.)
@@ -549,8 +547,8 @@ else
 	% Kaito: Si quieres, el viernes entrenamos juntos. Solo tú y yo.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
-		% Kaito: (Las orejas, rojísimas.) Bien. Me alegro. Mucho.
-		% Kaito: (Sonríe. Poco, pero sonríe.)
+		% Kaito: (Las orejas, rojísimas.) Me alegro.
+		% Kaito: (Sonríe.)
 	- (Cortarle.) [#cortante]
 		$> Story.flirt_back(false)
 		% Kaito: Entendido. (Asiente. Le cuesta.)
@@ -577,7 +575,7 @@ else
 
 ~ kaito_tejos_responde
 if Story.tejos_tone() == "pareja"
-	% Kaito: (Carraspea.) Aquí no. (No se aparta.)
+	% Kaito: (Carraspea.) Aquí no.
 	% Kaito le aprieta la mano. Las orejas, rojas.
 	% Kaito: Yo también.
 elif Story.tejos_follows() and Story.tejos_to_partner_here()
@@ -586,7 +584,7 @@ elif Story.tejos_follows() and Story.tejos_to_partner_here()
 elif Story.tejos_follows()
 	% Kaito: (Las orejas, rojísimas.) Gracias.
 	% Kaito: Me alegro de que lo digas, {{Story.tejos_from_name()}}.
-	% Kaito: (Asiente. Sonríe. Poco.)
+	% Kaito: (Asiente.)
 elif Story.tejos_to_partner_here()
 	% Kaito: Estoy con {{Story.tejos_to_partner_name()}}. No hagas eso. Y menos aquí.
 	% Kaito: {{Story.tejos_from_name()}}. Para.
@@ -612,7 +610,6 @@ elif Story.tejos_follows()
 else
 	%
 		Kaito: Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}} ha sido incómodo.
-		Kaito: Para todos.
 => END
 
 # =====================================================================================

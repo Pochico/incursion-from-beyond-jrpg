@@ -66,8 +66,8 @@ Ren: Ya casi ni me da asco.
 
 ~ entreno_egaleo_descubre
 # titulo: Leer en Egaleo (descubrirlo)
-Egaleo está en silencio. Coges un libro de leyendas de por aquí que nadie ha sacado en años.
-Hay un capítulo sobre «puertas» en el sur de Madrid. Lo lees dos veces.
+Egaleo está en silencio. Coges un libro sobre planos y cómo orientarse en edificios grandes.
+Lo lees entero. Algunas partes, dos veces.
 Ren: Saber más no me va a hacer daño. Igual me salva el pellejo.
 => END
 
@@ -96,7 +96,7 @@ Bowls. Hoy la guerra de nerf es por equipos.
 if Story.companion != ""
 	{{Story.companion_name()}}: Cúbreme. Voy a por la bandera.
 	{{Story.companion_name()}} cae a los diez segundos. Tú llegas.
-	{{Story.companion_name()}}: Ha sido estrategia. Te he abierto camino.
+	{{Story.companion_name()}}: Bueno. Por lo menos te he abierto camino.
 else
 	Te toca el equipo que va perdiendo. Remontáis.
 Ren: Cada vez recargo más rápido.
@@ -114,7 +114,7 @@ Ren: Si allí dentro se va la luz, no puedo quedarme bloqueado.
 Las Cloacas, de noche. Alguien apaga la última linterna.
 if Story.companion != ""
 	{{Story.companion_name()}}: Si me agarras, grito. Te lo advierto.
-	Al final grita igual. Y tú no.
+	Al final grita igual.
 else
 	Te quedas quieto en la oscuridad, escuchando, hasta que pasan de largo.
 Ren: Ya no me tiembla el pulso.

@@ -23,7 +23,7 @@ if Story.anec_activity() == "recreativas"
 	else
 		%
 			{{Story.speaker}}: Ayer en las recreativas {{Story.anec("a")}} se dejó como diez euros en la máquina de los peluches.
-			{{Story.speaker}}: Para nada. Ni un llavero.
+			{{Story.speaker}}: Y no sacó nada.
 		%
 			{{Story.speaker}}: {{Story.anec("a")}} batió el récord del Daytona ayer. Puso sus iniciales y todo.
 			{{Story.speaker}}: Y luego le dio a borrar sin querer.
@@ -38,7 +38,7 @@ if Story.anec_activity() == "recreativas"
 			{{Story.speaker}}: Perdió.
 		%
 			{{Story.speaker}}: Ayer {{Story.anec("a")}} sacó un premio en las bolas esas.
-			{{Story.speaker}}: Un boli. Un boli que no escribe.
+			{{Story.speaker}}: Un boli.
 elif Story.anec_activity() == "tiendas"
 	if Story.anec_role() == "a"
 		%
@@ -83,8 +83,8 @@ elif Story.anec_activity() == "westlake"
 			{{Story.speaker}}: Vinieron todos. Todos.
 elif Story.anec_activity() == "bowls"
 	if Story.anec_role() == "a"
-		% {{Story.speaker}}: Ayer me di una hostia en Bowls. Estoy bien. Me duele hasta el alma, pero bien.
-		% {{Story.speaker}}: Ya sé hacer un ollie. Bueno, casi.
+		% {{Story.speaker}}: Ayer me di una hostia en Bowls. Estoy bien. Me duele todo, pero bien.
+		% {{Story.speaker}}: Ya casi sé hacer un ollie.
 	else
 		%
 			{{Story.speaker}}: Ayer en Bowls {{Story.anec("a")}} se dio una hostia con el skate que sonó en todo el parque.
@@ -114,7 +114,7 @@ elif Story.anec_activity() == "voley"
 elif Story.anec_activity() == "biblioteca"
 	if Story.anec_role() == "a"
 		% {{Story.speaker}}: Ayer me quedé dormid{{Story.speaker_g("a", "o")}} en la biblioteca. Hay foto. No la mires.
-		% {{Story.speaker}}: Me estudié un tema entero ayer. Estoy flipando conmigo.
+		% {{Story.speaker}}: Me estudié un tema entero ayer. Estoy muy content{{Story.speaker_g("a", "o")}}.
 	else
 		%
 			{{Story.speaker}}: Ayer en Egaleo {{Story.anec("a")}} se quedó dormid{{Story.anec_g("a", "a", "o")}} encima de los apuntes.
@@ -126,7 +126,7 @@ elif Story.anec_activity() == "biblioteca"
 		% {{Story.speaker}}: Ayer en la biblioteca nos echaron la bronca porque {{Story.anec("a")}} no paraba de reírse.
 elif Story.anec_activity() == "musica"
 	if Story.anec_role() == "a"
-		% {{Story.speaker}}: Ayer salí del pogo sin una zapatilla. La encontré, eh. Al final.
+		% {{Story.speaker}}: Ayer salí del pogo sin una zapatilla. Al final la encontré.
 		% {{Story.speaker}}: Me he quedado sin voz del concierto. Por eso escribo y no te llamo.
 	else
 		% {{Story.speaker}}: Ayer en el concierto {{Story.anec("a")}} se metió en el pogo y salió sin una zapatilla.
@@ -138,10 +138,10 @@ elif Story.anec_activity() == "musica"
 			{{Story.speaker}}: No era suya.
 		%
 			{{Story.speaker}}: Ayer {{Story.anec("a")}} se quedó sin voz de tanto gritar en el concierto.
-			{{Story.speaker}}: Hoy habla como un pato.
+			{{Story.speaker}}: Hoy casi no puede hablar.
 else
 	if Story.anec_role() == "a"
-		% {{Story.speaker}}: Ayer se me rajó la pantalla del móvil. Sigue funcionando. Más o menos.
+		% {{Story.speaker}}: Ayer se me rajó la pantalla del móvil. Sigue funcionando.
 		% {{Story.speaker}}: Me pilló la lluvia sin paraguas. Ya está, eso es todo.
 	else
 		%
@@ -170,7 +170,7 @@ else
 	{{Story.speaker}}: Nada especial, pero bien.
 %
 	{{Story.speaker}}: Lo de ayer {{Story.anec_place()}} estuvo guay.
-	{{Story.speaker}}: Te echamos de menos un poco. Un poco.
+	{{Story.speaker}}: Te echamos de menos.
 %
 	{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} con {{Story.anec_others()}}.
 	{{Story.speaker}}: Acabamos hablando de todo. De todo.
@@ -191,7 +191,7 @@ else
 if Story.anec_role() == "a"
 	%
 		{{Story.speaker}}: Ayer hice reír tanto a {{Story.anec("b")}} que se atragantó.
-		{{Story.speaker}}: Está bien, eh. Me siento poderos{{Story.speaker_g("a", "o")}}.
+		{{Story.speaker}}: Está bien, eh. Pero qué risa.
 	%
 		{{Story.speaker}}: Ayer le hice a {{Story.anec("b")}} mi imitación de la profe.
 		{{Story.speaker}}: Casi se muere.
@@ -217,7 +217,7 @@ else
 		{{Story.speaker}}: {{Story.anec("b")}} se reía tanto que se atragantó.
 	%
 		{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a contar lo de su primo y {{Story.anec("b")}} acabó en el suelo.
-		{{Story.speaker}}: Literal, en el suelo.
+		{{Story.speaker}}: Se tuvo que sentar en el suelo.
 	%
 		{{Story.speaker}}: Tendrías que haber visto a {{Story.anec("a")}} ayer.
 		{{Story.speaker}}: Le hizo una broma a {{Story.anec("b")}} que todavía me estoy riendo.
@@ -260,7 +260,7 @@ else
 		{{Story.speaker}}: Nos estaba cortando el rollo un poco.
 	%
 		{{Story.speaker}}: Estuvimos {{Story.anec_place()}} y {{Story.anec("a")}} se fue antes.
-		{{Story.speaker}}: Dijo que tenía cosas. Ya, ya.
+		{{Story.speaker}}: Dijo que tenía cosas.
 	% {{Story.speaker}}: {{Story.anec("a")}} estuvo toda la tarde diciendo que tenía frío y que cuándo nos íbamos.
 => END
 
@@ -362,14 +362,14 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 		% {{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 	elif Story.anec_style() == "sarcástico"
 		% {{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
 		%
@@ -377,14 +377,14 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 		% {{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 	elif Story.anec_style() == "provocador"
 		% {{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
 		%
@@ -392,14 +392,14 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 		% {{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 	elif Story.anec_style() == "dominante"
 		%
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
@@ -411,14 +411,14 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
 			{{Story.speaker}}: Y se ve que le sentó mal.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 		% {{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 	else
 		% {{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
 		%
@@ -426,14 +426,14 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 		% {{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 			{{Story.speaker}}: Tampoco fue para tanto.
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
-			{{Story.speaker}}: Igual me pasé. Igual.
+			{{Story.speaker}}: Igual me pasé un poco.
 elif Story.anec_role() == "b"
 	if Story.anec_style() == "cortante"
 		% {{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
@@ -715,7 +715,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -723,7 +723,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -731,7 +731,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -739,7 +739,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -748,7 +748,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -756,7 +756,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -764,7 +764,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -772,7 +772,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -781,7 +781,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -789,7 +789,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -797,7 +797,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -805,7 +805,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -815,7 +815,7 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
 			{{Story.speaker}}: Y se ve que le sentó mal.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
 			{{Story.speaker}}: Y se ve que le sentó mal.
@@ -825,7 +825,7 @@ if Story.anec_role() == "a"
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
 			{{Story.speaker}}: Y se ve que le sentó mal.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
 			{{Story.speaker}}: Y se ve que le sentó mal.
@@ -834,7 +834,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -842,7 +842,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -851,7 +851,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -859,7 +859,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -867,7 +867,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
-			{{Story.speaker}}: Yo no dije nada malo. Bueno. Nada tan malo.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
@@ -875,7 +875,7 @@ if Story.anec_role() == "a"
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 			{{Story.speaker}}: Y acabamos discutiendo.
-			{{Story.speaker}}: Ya se le pasará. O no. Me da igual.
+			{{Story.speaker}}: Ya se le pasará.
 		%
 			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
 			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
@@ -1381,7 +1381,7 @@ if Story.anec_role() == "a"
 		{{Story.speaker}}: Te lo digo antes de que te lo cuente nadie.
 		{{Story.speaker}}: Ayer me peleé con {{Story.anec("b")}}.
 		{{Story.speaker}}: No quiero verl{{Story.anec_g("b", "a", "o")}} en un tiempo.
-		{{Story.speaker}}: Y no me apetece hablar de ello. Bueno, un poco sí.
+		{{Story.speaker}}: No me apetece mucho hablar de ello.
 	%
 		{{Story.speaker}}: Ayer exploté con {{Story.anec("b")}}.
 		{{Story.speaker}}: Llevaba toda la tarde aguantando.
@@ -1439,10 +1439,10 @@ else
 if Story.anec_role() == "a" or Story.anec_role() == "b"
 	%
 		{{Story.speaker}}: Ya me hablo otra vez con {{Story.anec_other()}}.
-		{{Story.speaker}}: No era para tanto. Creo.
+		{{Story.speaker}}: No era para tanto.
 	%
 		{{Story.speaker}}: He hecho las paces con {{Story.anec_other()}}.
-		{{Story.speaker}}: Nos hemos pedido perdón. Los dos. Más o menos.
+		{{Story.speaker}}: Nos hemos pedido perdón los dos.
 	%
 		{{Story.speaker}}: Lo de {{Story.anec_other()}} ya está. Hemos hablado.
 		{{Story.speaker}}: Me quito un peso de encima.
@@ -1466,11 +1466,11 @@ if Story.anec_role() == "a"
 		{{Story.speaker}}: Ayer le dije una cosa bonita a {{Story.anec("b")}}.
 		{{Story.speaker}}: Y me cortó. Pues vale.
 	%
-		{{Story.speaker}}: Bueno, ya sabes lo de ayer. O no. Me lancé con {{Story.anec("b")}}.
+		{{Story.speaker}}: No sé si te lo han contado. Ayer me lancé con {{Story.anec("b")}}.
 		{{Story.speaker}}: No salió. Ya está.
 	%
 		{{Story.speaker}}: Me he hecho un poco el ridículo con {{Story.anec("b")}} ayer.
-		{{Story.speaker}}: No quiero hablar del tema. Bueno, sí, pero un poco.
+		{{Story.speaker}}: No quiero hablar mucho del tema.
 	%
 		{{Story.speaker}}: Ayer intenté algo con {{Story.anec("b")}}.
 		{{Story.speaker}}: Ni caso. Me lo esperaba, pero escuece.
@@ -1628,7 +1628,7 @@ elif Story.anec_role() == "b"
 		%
 			{{Story.speaker}}: Lo de ayer fue un show.
 			{{Story.speaker}}: {{Story.anec("a")}} se puso a ligar conmigo y {{Story.anec("c")}} lo vio todo.
-			{{Story.speaker}}: Ya he hablado con {{Story.anec("c")}}. Más o menos.
+			{{Story.speaker}}: Ya he hablado con {{Story.anec("c")}}.
 else
 	if Story.anec_by_partner()
 		%
@@ -1720,7 +1720,7 @@ elif Story.anec_role() == "b"
 		%
 			{{Story.speaker}}: Lo de {{Story.anec("a")}} y {{Story.anec("c")}} se ha roto. Ayer.
 			{{Story.speaker}}: Por tontear conmigo.
-			{{Story.speaker}}: Yo no hice nada, Ren. Nada. Bueno, reírme.
+			{{Story.speaker}}: Yo no hice nada, Ren. Solo me reí.
 	else
 		%
 			{{Story.speaker}}: {{Story.anec("c")}} me ha dejado.
@@ -1893,9 +1893,9 @@ elif Story.anec_verdict() == "en_contra"
 	% {{Story.speaker}}: ¿En serio? Pues vaya.
 	% {{Story.speaker}}: Vale. Ya veo de qué lado estás.
 	% {{Story.speaker}}: Pues no lo veo así, pero bueno.
-	% {{Story.speaker}}: Gracias por nada, eh.
+	% {{Story.speaker}}: Pues vale.
 else
-	% {{Story.speaker}}: Ya. Tú siempre tan diplomático.
+	% {{Story.speaker}}: Ya. No te quieres meter.
 	% {{Story.speaker}}: Vale, vale.
 	% {{Story.speaker}}: Bueno. Ya hablamos.
 	% {{Story.speaker}}: Ya. Normal.

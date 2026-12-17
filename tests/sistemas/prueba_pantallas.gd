@@ -75,7 +75,7 @@ func prueba_movil_se_desplaza_arrastrando() -> void:
 	m.open()
 	m._go("relations")
 	await _arbol().process_frame
-	ok(m._rows().size() > m._visible_rows(), "hay más relaciones de las que caben")
+	ok(m._max_list() > 0.0, "hay más relaciones de las que caben")
 	var x := PhoneOverlay.LIST_X + 100.0
 	var y := PhoneOverlay.LIST_Y + 200.0
 	var raton := func(kind: String, pos: Vector2, rel := Vector2.ZERO) -> void:
@@ -96,13 +96,32 @@ func prueba_movil_se_desplaza_arrastrando() -> void:
 	for k in 10:
 		raton.call("mover", Vector2(x, y - 40.0 * (k + 1)), Vector2(0, -40))
 	raton.call("soltar", Vector2(x, y - 400.0))
-	ok(m._scroll > 0, "arrastrar hacia arriba baja la lista")
+	ok(m._list_px > 0.0, "arrastrar hacia arriba baja la lista")
 	igual(m._screen, "relations", "y no abre ninguna ficha")
-	var antes: int = m._scroll
+	var antes: float = m._list_px
 	raton.call("pulsar", Vector2(x, y))
 	raton.call("mover", Vector2(x, y + 300.0), Vector2(0, 300))
 	raton.call("soltar", Vector2(x, y + 300.0))
-	ok(m._scroll < antes, "arrastrar hacia abajo la sube")
+	ok(m._list_px < antes, "arrastrar hacia abajo la sube")
+	# Rueda y trackpad con dos dedos, sin pulsar: se desliza con suavidad.
+	m._list_px = 0.0
+	m._list_to = 0.0
+	var pan := InputEventPanGesture.new()
+	pan.delta = Vector2(0, 6)
+	m._gui_input(pan)
+	ok(m._list_to > 0.0 and m._list_px == 0.0, "el trackpad mueve la lista poco a poco")
+	# Sin ventana los fotogramas pueden durar casi nada: se espera por tiempo.
+	var limite := Time.get_ticks_msec() + 2000
+	while absf(m._list_px - m._list_to) >= 1.0 and Time.get_ticks_msec() < limite:
+		await _arbol().process_frame
+	ok(absf(m._list_px - m._list_to) < 1.0, "y llega a donde tiene que llegar")
+	var rueda := InputEventMouseButton.new()
+	rueda.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	rueda.pressed = true
+	rueda.position = Vector2(x, y) * m._k + m._phone.position
+	var antes_rueda := m._list_to
+	m._gui_input(rueda)
+	ok(m._list_to > antes_rueda, "la rueda también")
 	m.queue_free()
 	await _arbol().process_frame
 

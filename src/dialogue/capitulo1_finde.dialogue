@@ -48,76 +48,72 @@ Kenji: Ya me voy, ya me voy. ¡Buen finde, profe!
 ~ dia5_pizza
 if Story.phase("reunion")
 	Las Cloacas. Dos pizzas abiertas encima de una caja de herramientas y la lámpara de camping colgada de una tubería.
-	Rika: Regla número cinco: los viernes hay pizza. Y hoy es viernes. La ley es la ley.
-	Akane: La de piña la ha pedido ella. Que conste en acta.
-	Shiori: Consta.
+	Rika: Los viernes hay pizza. Lo dijimos.
+	Akane: La de piña la ha pedido ella.
 else
-	Westlake. Dos pizzas en la tarima y los patos haciendo cola como si fueran clientes.
-	Rika: Viernes igual a pizza. Es matemática básica. Hasta yo lo entiendo.
-Kenji abre la caja con piña y pone cara de haber visto un fantasma.
-Kenji: ¿Quién ha hecho esto? ¿Quién odia tanto a la humanidad?
-Rika: Yo. Con mucho cariño.
+	Westlake. Dos pizzas en la tarima y los patos haciendo cola
+	Rika: Viernes igual a pizza.
+Kenji abre la caja con piña
+Kenji: ¿Quién ha pedido piña?
+Rika: Yo. Me gusta.
 - Pues a mí me gusta la piña. [#provocador, #bromista]
-	Kenji: Traidor. Desde los seis años juntos y me sales con esto.
+	Kenji: ¿En serio, tío?
 	Rika: ¡Ren! ¡Choca!
 	$> Story.change("rika", "afecto", 2)
 - La piña en la pizza es un crimen. [#franco, #alude=kenji]
-	Kenji: ¡Gracias! Por fin alguien con valores.
+	Kenji: ¡Gracias!
 	$> Story.change("kenji", "afecto", 2)
-Yuna: (Repartiendo servilletas.) Cada uno coge las que va a usar. Que Kenji me ha contado lo del viernes pasado.
-Kenji: Eso fue un accidente, amor.
-Rika: Fue medio paquete. Para él solo.
+Yuna: (Repartiendo servilletas.) Cada uno coge las que va a usar.
 if Story.phase("reunion")
 	Shiori: Antes de que se acabe la pizza, una cosa. He pasado a limpio las reglas de las Cloacas.
 	Akane: Hoy es viernes. Hoy no.
-	Shiori: ...Vale. Hoy no.
-Os quedáis hasta que se enfría la última porción. Nadie se la come. Al final se la come Kenji. Era la de piña.
+	Shiori: ...Vale. Otro día.
+Os quedáis hasta que se enfría la última porción. Al final se la come Kenji. Era la de piña.
 => END
 
 # --- Sábado: desayuno con Mamá (ChapterDB.MORNINGS) --------------------------------
 
 ~ dia6_desayuno
 Mamá está en la cocina en bata, bailando sola con la radio y una espátula en la mano.
-Mamá: ¡Buenos días! Ni se te ocurra reírte. Es el pasodoble de la boda de tu tía.
-Ren: No me río. Te estoy grabando.
-Mamá: ¡Ren!
+Mamá: ¡Buenos días! Es el pasodoble de la boda de tu tía.
+Ren: Buenos días, mamá.
 if Story.flag("ren_aprende_tortilla")
 	Mamá: Bueno. Lo prometido es deuda. Hoy a mediodía te enseño la tortilla. La de papá.
 else
 	Mamá: Oye, ¿y si hoy a mediodía te enseño a hacer la tortilla? La de papá. Ya va siendo hora de que alguien más la sepa hacer.
 - Hecho. Hoy tortilla. [#cariñoso, #decidido]
 	$> Story.plan_answer("tortilla_mama", "si")
-	Mamá: ¡Bien! Tú pelas, yo mando. Así funcionaba con tu padre.
+	Mamá: ¡Bien! Tú pelas, yo mando.
 - Ya he quedado para {{Story.conflict_title("tortilla_mama")}}, mamá. [#franco] [if Story.has_conflict("tortilla_mama") /]
 	$> Story.plan_answer("tortilla_mama", "otro")
-	Mamá: Ah, pues otro día. La receta no se va a ningún lado. Está aquí. (Se toca la cabeza.)
+	Mamá: Ah, pues otro día. La receta no se va a ningún lado.
 - Hoy no, mamá. Otro finde. [#evasivo]
 	$> Story.plan_answer("tortilla_mama", "no")
 	Mamá: Vale, vale. Pero que no se pase el invierno, ¿eh?
-Mamá: Y esta noche, si sales, vuelve a una hora decente. Decente, Ren. No «decente para Kenji».
+Mamá: Y esta noche, si sales, vuelve a una hora decente.
 => END
 
 # --- Sábado: tortilla con Mamá (mediodía) -------------------------------------------
 
 ~ dia6_tortilla
 La cocina. Seis patatas, dos cebollas, cinco huevos y un delantal que pone «La jefa». Lo llevas tú.
-Mamá: Primero, las patatas. Finas. Más finas. ¡Así no, que eso es una teja!
-Pelas, cortas, lloras con la cebolla. Mamá dice que es parte del aprendizaje. Lo dice riéndose.
-Mamá: Tu padre la pochaba a fuego lento. Lento, Ren. La paciencia es el ingrediente secreto. Bueno, y la sal.
+Mamá: Primero, las patatas. Finas. Más finas.
+Pelas, cortas, lloras con la cebolla. Mamá se ríe.
+Mamá: Tu padre la pochaba a fuego lento. Lento, Ren. La paciencia es el ingrediente secreto.
 Mamá: ¿Sabes que la primera vez que me la hizo le salió un desastre? Se le pegó entera. La sacamos a cucharadas.
-Mamá: Y me la comí entera. Y le dije que estaba buenísima. Y ahí supo que me tenía.
+Mamá: Y me la comí entera. Y le dije que estaba buenísima.
 Llega el momento de darle la vuelta. Mamá te pasa el plato.
 Mamá: Esto lo haces tú. De una vez. Sin miedo.
 - (Darle la vuelta de golpe.) [#decidido, #atrevido]
-	La tortilla vuela, gira y cae en la sartén. Perfecta. Bueno, casi.
+	La tortilla vuela, gira y cae en la sartén. Perfecta.
 	Mamá: ¡AHÍ ESTÁ! ¡Ese es mi hijo! (Te aplaude con la espátula.)
 	$> Story.change("madre_ren", "afecto", 3)
 - (Darle la vuelta con mucho cuidado.) [#prudente]
-	Tardas un siglo. Se te rompe un trozo. Mamá lo pega con el dedo como si no hubiera pasado nada.
-	Mamá: Así se la daba tu padre. Igual de cagueta. Igual de bien.
+	Tardas mucho. Se te rompe un trozo. Mamá lo arregla con el dedo.
+	Mamá: Así se la daba tu padre.
 	$> Story.change("madre_ren", "afecto", 2)
 Coméis en la mesa de la cocina, sin mantel, directamente de la sartén. Como antes.
-Mamá: Está buenísima. Y no te lo digo por ser tu madre. Bueno, un poco sí.
+Mamá: Está buenísima.
 Ren: Está buenísima de verdad, mamá.
 Mamá: Ya lo sé. Es la de papá.
 => END
@@ -217,69 +213,68 @@ else
 
 ~ dia6_partido
 Un bar de Zarzaquemada con la tele colgada en la esquina, bufandas del Lega en las paredes y olor a calamares. El bar de los padres de Yuna.
-Kenji: ¡Socio! Te he guardado sitio en la barra. El mejor. Se ve la tele y se llega a las patatas.
-El padre de Yuna te mira desde detrás de la barra. Luego mira tu cabeza.
+Kenji: ¡Socio! Te he guardado sitio en la barra.
+El padre de Yuna te mira desde detrás de la barra.
 if Story.flag("ren_lleva_gorra")
 	Llevas la gorra de tu padre. Te queda grande. Te da igual.
 	El padre de Yuna se acerca, te la recoloca sin decir nada y te pone una caña de mosto delante. Invita la casa.
-Yuna: (A ti.) Mi padre no habla durante los partidos. Es una superstición. Si habla, el Lega pierde.
-Kenji: Lleva así desde 2004.
+Yuna: (A ti.) Mi padre no habla durante los partidos.
 Primera parte. Nada. Segunda parte. Nada. Minuto ochenta y nueve. Córner.
 - (Levantarte a celebrar antes de tiempo.) [#impulsivo]
 	Te levantas. Kenji te agarra de la sudadera. El balón entra. Gol.
 	El bar entero se viene abajo. El padre de Yuna grita por primera vez en todo el partido.
 	$> Story.change("kenji", "afecto", 2)
 - (Agarrarte a la barra sin respirar.) [#prudente]
-	No respiras. Kenji no respira. El padre de Yuna se tapa los ojos. El balón entra. Gol.
+	No respiras. Kenji tampoco. El balón entra. Gol.
 	Kenji te abraza tan fuerte que te tira la gorra. Yuna la recoge del suelo antes que nadie.
 	$> Story.change("yuna", "afecto", 2)
 Kenji: ¡UNO A CERO! ¡Uno a cero, Ren!
 Kenji: (Más bajo, con la mano en tu hombro.) Tu padre lo habría celebrado subido a la barra.
 Ren: Y le habrían echado.
-Kenji: Y le habrían echado. Jajaja.
+Kenji: Jajaja. Seguro.
 => END
 
 # --- Sábado: la fiesta en Westlake (noche) -------------------------------------------
 
 ~ dia6_fiesta
-La terraza de Westlake de noche. Guirnaldas de luces, un altavoz con más bajos que canciones y gente del grupo de Rika que no conoces.
-Rika: ¡Has venido! Mira, mira. Esta es Mio, esta es Natsuki, este es el primo de Natsuki que nadie sabe cómo se llama.
-Rika: Y esa de ahí apoyada en la barandilla, con cara de querer estar en otro sitio, es Akane. La he invitado yo. No preguntes.
+La terraza de Westlake de noche. Guirnaldas de luces, un altavoz y gente del grupo de Rika que no conoces.
+Rika: ¡Has venido! Mira, mira. Esta es Mio, esta es Natsuki
+Rika: Y esa de ahí apoyada en la barandilla, con cara de querer estar en otro sitio, es Akane. La he invitado yo.
 $> Story.introduce("akane")
-Akane: Me ha invitado. No me ha preguntado si quería.
-Rika: ¡Porque sabía que sí!
+Akane: Me ha invitado.
+Rika: ¡Y has venido!
 - (Bailar con Rika.) [#desenfadado, #atrevido]
-	Bailas fatal. Rika baila peor. Os da exactamente igual.
-	Rika: ¡Así se hace! ¡Más! ¡Más ridículo!
+	Bailas fatal. Rika también. Os da igual.
+	Rika: ¡Así se hace!
 	$> Story.change("rika", "afecto", 3)
 - (Quedarte con Akane en la barandilla.) [#reservado, #cariñoso]
 	Akane: ¿Tú tampoco bailas?
-	Ren: Estoy esperando a que me toque una canción buena.
-	Akane: Aquí no va a haber ninguna. Pero esperamos juntos, si quieres.
+	Ren: No mucho.
+	Akane: Yo tampoco. Quédate aquí, si quieres.
 	$> Story.change("akane", "afecto", 3)
-A las doce suena una canción de las que se gritan. Rika arrastra a Akane al centro. Akane se resiste tres segundos.
-Al cuarto, baila. Mal, con los ojos cerrados, como si no la viera nadie.
+A las doce suena una canción de las que se gritan. Rika arrastra a Akane al centro.
+Al final, baila. Con los ojos cerrados.
 Rika: (Sin aliento, a tu lado.) ¿La has visto? ¡La he hecho bailar! ¡A AKANE!
-Rika: Esta noche es perfecta. Apúntatela, Ren. Que luego se olvidan las noches buenas.
+Rika: Esta noche es perfecta.
 => END
 
 # --- Domingo: desayuno con Mamá (ChapterDB.MORNINGS) -------------------------------
 
 ~ dia7_desayuno
 En la mesa, una bolsa de churros todavía caliente. Mamá ha bajado a la churrería en pijama y chanclas.
-Mamá: Nadie me ha visto. Bueno, el churrero. Pero el churrero no cuenta.
-Ren: Mamá, llevas las zapatillas de los conejos.
-Mamá: El churrero tampoco ha dicho nada. Es un caballero.
-Mamá: Oye, esta noche hay capítulo nuevo de la serie de los médicos. ¿Te haces un hueco? Manta, palomitas y criticar a todo el mundo.
+Mamá: ¡Buenos días! He bajado a por churros.
+Ren: ¿En pijama?
+Mamá: En pijama. No había nadie.
+Mamá: Oye, esta noche hay capítulo nuevo de la serie de los médicos. ¿Te haces un hueco? Manta y palomitas.
 - Hecho. Yo pongo las palomitas. [#cariñoso]
 	$> Story.plan_answer("serie_mama", "si")
-	Mamá: ¡Bien! Las de mantequilla. No las de sal, que esas son de gente triste.
+	Mamá: ¡Bien! Las de mantequilla.
 - Ya he quedado para {{Story.conflict_title("serie_mama")}}. [#franco] [if Story.has_conflict("serie_mama") /]
 	$> Story.plan_answer("serie_mama", "otro")
-	Mamá: Pues te la grabo. Y no te cuento quién se muere. Igual.
+	Mamá: Pues te la grabo.
 - Esa serie no hay quien la entienda, mamá. [#bromista]
 	$> Story.plan_answer("serie_mama", "no")
-	Mamá: ¡Pues por eso hay que verla acompañada! Bueno, tú te lo pierdes.
+	Mamá: Por eso hay que verla acompañada. Bueno, otro día.
 => END
 
 # --- Domingo: el abuelo de Shiori (mañana) -------------------------------------------
@@ -287,42 +282,42 @@ Mamá: Oye, esta noche hay capítulo nuevo de la serie de los médicos. ¿Te hac
 ~ dia7_abuelo
 Residencia de la Ribera. Un jardín con bancos verdes que da al río. Shiori empuja una silla de ruedas por el camino de grava.
 En la silla, un hombre pequeño con boina y una sonrisa enorme. El abuelo Tetsuo.
-Shiori: Abuelo, este es Ren. El de la foto de la estación. Bueno, no sale en la foto. Es el que la ha visto conmigo.
+Shiori: Abuelo, este es Ren. El de la foto de la estación.
 El abuelo te da la mano. Aprieta fuerte. Te pregunta si eres el novio de Shiori.
 Shiori: ¡Abuelo!
 if Story.flag("shiori_visita_abuelo")
-	Shiori: (A ti, colorada.) Te dije que no le hablaras de dinosaurios. No te dije nada de esto. Error mío.
+	Shiori: (A ti, colorada.) Perdona. Es así.
 Al rato, el abuelo empieza a hablar de la estación. De los trenes de antes. De la noche que nevó tanto que se quedaron todos a dormir en el andén.
-Shiori lo apunta todo. Con el boli bueno.
+Shiori lo apunta todo.
 - (Preguntarle por la foto de la estación.) [#curioso]
 	El abuelo se acuerda. La hizo desde el andén, con una cámara que le prestó un compañero. Dice que nadie se la quiso comprar.
-	Luego te pregunta si quieres un caramelo. Tiene uno de menta en el bolsillo desde hace semanas.
+	Luego te pregunta si quieres un caramelo.
 	$> Story.change("shiori", "confianza", 2)
 - (Preguntarle por Shiori de pequeña.) [#cariñoso]
-	El abuelo se ríe. Dice que de pequeña Shiori contaba las baldosas del andén. Todas. Y que si alguien la interrumpía, empezaba otra vez.
+	El abuelo se ríe. Dice que de pequeña Shiori contaba las baldosas del andén.
 	Shiori: ...Eso es verdad. No lo recordaba.
-	El abuelo dice que él sí. Y por una vez, es verdad.
+	El abuelo dice que él sí.
 	$> Story.change("shiori", "afecto", 3)
 Desde la sala de dentro se oye una voz conocida. «¡Señora Fumiko, no se mueva, que se le corre el esmalte!».
 Es Rika. Con un neceser enorme y una fila de señoras esperando su turno.
-Rika: ¡Ren! ¡Shiori! ¿Qué hacéis aquí? ...Ah. Ah, vale. (Mira al abuelo, mira a Shiori.) Hola, señor. ¿Quiere unas uñas? Le hago precio.
-El abuelo dice que sí. Rika se las pinta de azul marino. Muy serio. Muy elegante.
-Shiori: (Bajito, a ti.) Gracias por venir. Lo apunto. Con el boli bueno.
+Rika: ¡Ren! ¡Shiori! ¿Qué hacéis aquí? ...Ah. Ah, vale. (Mira al abuelo, mira a Shiori.) Hola, señor. ¿Quiere unas uñas?
+El abuelo dice que sí. Rika se las pinta de azul marino.
+Shiori: (Bajito, a ti.) Gracias por venir.
 => END
 
 # --- Domingo: cocido en casa de la abuela de Akane (mediodía) --------------------------
 
 ~ dia7_cocido
-Un tercero sin ascensor encima de la estación de Zarzaquemada. Cada vez que pasa un tren tiemblan los vasos. Nadie se inmuta.
-La abuela de Akane es bajita, tiene el pelo blanco cortado a lo chico y te mira como si ya supiera todo de ti.
-Akane: Abuela, este es Ren. Ren, mi abuela. No le lleves la contraria. Nunca.
+Un tercero sin ascensor encima de la estación de Zarzaquemada. Cada vez que pasa un tren tiemblan los vasos.
+La abuela de Akane es bajita, tiene el pelo blanco cortado a lo chico
+Akane: Abuela, este es Ren. Ren, mi abuela.
 La abuela te pregunta si comes bien. No espera la respuesta. Te sirve tres cucharones.
-Akane: (Por lo bajo.) Te ha puesto el doble que a mí. Le caes bien. Eso es grave.
-Durante la comida, la abuela cuenta que Akane de pequeña tocaba la guitarra con una raqueta de tenis. Que se subía a la mesa a cantar. Que lloraba con los anuncios de turrón.
+Akane: (Por lo bajo.) Te ha puesto el doble que a mí. Le caes bien.
+Durante la comida, la abuela cuenta que Akane de pequeña tocaba la guitarra con una raqueta de tenis. Que se subía a la mesa a cantar.
 Akane: ¡Abuela!
 - (Pedir que cuente más.) [#bromista, #curioso]
-	La abuela cuenta más. Mucho más. Akane se tapa la cara con la servilleta.
-	Akane: Te voy a matar. A ti primero. A ella después, cuando no me vea.
+	La abuela cuenta más. Akane se tapa la cara con la servilleta.
+	Akane: Abuela, para ya...
 	$> Story.change("akane", "afecto", 2)
 - (Decirle a la abuela que Akane toca increíble.) [#cariñoso, #franco]
 	La abuela deja la cuchara. Mira a Akane. Dice que ya lo sabe, que la oye desde la cocina todas las noches.
@@ -331,25 +326,25 @@ Akane: ¡Abuela!
 	$> Story.change("akane", "afecto", 2)
 Al irte, la abuela te da un táper con garbanzos para tu madre. Dice que no se discute.
 Akane te acompaña al portal.
-Akane: Mi abuela no invita a nadie dos veces. ...Te ha dicho que vuelvas.
-Akane: Eso no lo hace nunca. Así que nada. Eso.
+Akane: Mi abuela no invita a nadie dos veces. Te ha dicho que vuelvas.
+Akane: Así que vuelve, ¿vale?
 => END
 
 # --- Domingo: serie y manta con Mamá (noche) -------------------------------------------
 
 ~ dia7_serie
 El sofá. La manta de cuadros. Un bol de palomitas de mantequilla entre los dos y la serie de los médicos en la tele.
-Mamá: Ese es el cirujano que estaba casado con la anestesista. Pero ahora está con la hermana gemela. Que en realidad no es su hermana.
+Mamá: Ese es el cirujano que estaba casado con la anestesista. Pero ahora está con la hermana gemela.
 Ren: ¿Y quién es ese?
-Mamá: Ni idea. Es nuevo. Me cae mal.
+Mamá: Ni idea. Es nuevo.
 A la mitad del capítulo, Mamá se queda callada. Luego habla sin dejar de mirar la tele.
 Mamá: Ha sido buena semana, ¿no? Te he visto mucho por ahí. Con tus amigos. Riéndote.
 - Ha sido muy buena semana, mamá. [#franco, #cariñoso]
 	Mamá: Me alegro tanto, cariño. Tanto.
 	$> Story.change("madre_ren", "afecto", 3)
 - Y tú con la salsa y el churrero. Vas a tope. [#bromista]
-	Mamá: ¡El churrero es un caballero! Y la salsa es salud.
+	Mamá: (Se ríe.) Pues sí.
 	$> Story.change("madre_ren", "afecto", 2)
 Mamá apoya la cabeza en tu hombro. A los diez minutos ronca un poquito.
-No apagas la tele. Te quedas un rato más, viendo cómo el cirujano descubre que la gemela no es gemela. Total, ya no hay prisa.
+No apagas la tele. Te quedas un rato más
 => END

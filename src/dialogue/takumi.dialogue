@@ -4,11 +4,10 @@
 
 ~ takumi_encuentro
 {{Story.introducer_name()}}: Ren, este es Takumi. Rapea sobre las bases de Kenji.
-Takumi: Rapea no. Revienta las bases de Kenji. Apúntalo bien.
-Ren: Apuntado.
-Takumi: Tú eres el colega de Kenji, ¿no? Un día te paso un tema. Gratis, por ser tú.
-Ren: Qué detalle.
-Takumi: Ya ves. Soy así.
+Takumi: Eso. Encima de las bases de Kenji.
+Ren: ¿Qué tal?
+Takumi: Tú eres el colega de Kenji, ¿no? Un día te paso un tema.
+Ren: Vale. Gracias.
 => END
 
 ~ takumi_encuentro_otra

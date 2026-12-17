@@ -27,7 +27,7 @@ Ren: ¿Novedades? ¿Qué novedades?
 # --- Instituto ------------------------------------------------------------------------
 
 ~ vuelta_clase
-Aula de 2.º B. Primer día y ya huele a goma de borrar. Media clase está morena y la otra media tiene cara de no haber dormido.
+Aula de 2.º B. Primer día y ya huele a goma de borrar.
 Rika: ¡Ren! ¡Cielo! Ven aquí, que te he guardado sitio.
 Rika: ¿Qué tal el verano? Yo he estado tres semanas en el pueblo de mi abuela. Tres. Sin cobertura.
 - Bien. Tranquilo, sin hacer mucho. [#reservado]
@@ -120,16 +120,16 @@ Rika: Tengo la lista en el móvil. Filosofía, Historia, Lengua... y Matemática
 	Rika: ¡Eso! Por fin alguien que me entiende.
 	$> Story.change("rika", "afecto", 2)
 - Los de Mates los podemos pillar de segunda mano. [#prudente]
-	Rika: ¿Ves? Para esto te traigo.
+	Rika: Ah, pues sí. Mejor.
 	$> Story.change("rika", "respeto", 1)
 Rika: Por cierto, mi amiga Nanami trabaja aquí al lado, en una tienda de ropa. Te la tengo que presentar algún día.
 Rika: Es la que más cotillea de todo Leganés. Se entera de todo antes que nadie.
 - ¿Y eso es bueno? [#curioso]
 	Rika: Depende de para quién. Para mí, sí.
 - Entonces mejor no contarle nada. [#prudente, #bromista]
-	Rika: Ya le he hablado de ti. Lo siento.
+	Rika: Ya le he hablado de ti, ¿eh?
 Una hora después salís con dos bolsas que pesan un montón.
-Rika: Mañana me duelen los brazos. Lo sé.
+Rika: Qué pesan, madre mía.
 => END
 
 # --- Día 3: carnet de la biblioteca con Shiori ----------------------------------------
@@ -154,7 +154,6 @@ Shiori: Lo lleva un chico de la universidad, Sora. Sabe muchísimo de historia d
 - A lo mejor me paso algún día. [#prudente]
 	Shiori: Vale. Avísame antes.
 Te dan el carnet. En la foto sales con los ojos medio cerrados.
-Shiori: Se te reconoce.
 => END
 
 # --- Día 3: lo que grabó Kenji en verano ----------------------------------------------
@@ -226,12 +225,12 @@ Rika: Por cierto, Kenji. Ayer conocimos a tu novia. En Psicología, la optativa.
 Kenji: ¿A Yuna? ¿Y qué tal? ¿A que es un amor?
 Shiori: Es simpática. Habla poco. Eso me gusta. [#franco]
 Rika: Es monísima. No sé qué hace contigo. [#bromista, #alude=kenji]
-Kenji: Eso me pregunto yo todos los días.
+Kenji: ¿A que sí? Es un amor.
 Kenji: Ren, el lunes en mates te la presento, que ya juntan las clases.
 - Tengo ganas de conocerla. [#cariñoso]
 	Kenji: Te va a caer genial. Seguro.
 - Más le vale aguantarte. [#bromista]
-	Kenji: Me aguanta perfectamente.
+	Kenji: Me aguanta perfectamente, gracias.
 Kenji: ¿Y el finde qué? ¿Algún plan?
 - Mañana como con mi madre, que libra. [#franco]
 	Kenji: Plan familiar. Dale un beso de mi parte.
@@ -256,7 +255,7 @@ Mamá: Bueno, cuéntame. ¿Qué tal la primera semana? Y no me digas «bien».
 	Mamá: ¡Ay, la novia! Ya me lo ha contado su madre. Dice que es un encanto.
 Mamá: Tu padre decía que segundo de Bachillerato fue su peor año. Y luego se pasaba el día contando batallitas de ese año.
 - ¿Qué batallitas? [#curioso]
-	Mamá: Que se escapaba a ver al Lega en vez de estudiar. Y luego aprobaba todo. No sé cómo.
+	Mamá: Que se escapaba a ver al Lega en vez de estudiar. Y luego aprobaba todo.
 	Mamá: Tú estudia, ¿eh?
 	$> Story.change("madre_ren", "afecto", 2)
 - (Sonreír.) [#cariñoso]

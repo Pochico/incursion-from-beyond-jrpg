@@ -29,7 +29,7 @@ Akane: Akane.
 	Akane: Ey. ¿Otra vez por aquí?
 	Ren: Eso parece.
 %
-	Akane: Estoy esperando a alguien. Bueno, a nadie. Pero estoy esperando.
+	Akane: Estoy esperando a una amiga.
 => END
 
 ~ akane_amistad
@@ -78,49 +78,49 @@ Akane: Esta noche cierro yo también. Si te pasas puedes probar alguna sin que t
 %
 	Akane: Ensayo a las nueve. El batería se ha vuelto a ir a vivir con su novia y ahora hay que ir a buscarle a Fuenlabrada. Odio Fuenlabrada.
 	- ¿Qué tiene de malo Fuenlabrada? [#curioso, #provocador]
-		Akane: Que está lejos, Ren. Ese es todo su pecado. Lejos.
+		Akane: Que está lejos, Ren. Nada más.
 	- Me encantaría veros tocar. [#cariñoso]
 		Akane: ¿Sí? El jueves en el bar de la esquina. Si vienes, ponte atrás. En el pogo no hay amigos.
 		$> Story.set_flag("akane_invita_concierto")
 	- Busca otro batería. [#pragmático, #franco]
-		Akane: Ya. Si encontrara uno que no fuera un desastre, lo haría. No hay. Están todos en Fuenlabrada.
+		Akane: Ya. Si encontrara uno que no fuera un desastre, lo cambiaba.
 %
-	Akane: Hoy ha venido un crío a jugar con el dinero de la merienda. Le he dejado tres partidas gratis. Si se lo cuentas a alguien, te mato.
+	Akane: Hoy ha venido un crío a jugar con el dinero de la merienda. Le he dejado tres partidas gratis.
 	- Tu secreto está a salvo. [#cariñoso, #bromista]
-		Akane: Más te vale. Tengo una reputación.
+		Akane: Más te vale.
 	- Eres más blanda de lo que pareces. [#provocador, #franco]
-		Akane: Repite eso y te enseño lo blanda que soy.
-		Akane: ...Bueno. Un poco. Solo con críos y gatos.
+		Akane: No soy blanda.
+		Akane: Bueno. Con los críos, un poco.
 %
 	Akane: ¿Sabes lo que más odio de este trabajo? La gente que dice «yo de pequeño era buenísimo en esto». Nadie era buenísimo de pequeño. Todos perdíais.
 	- Yo era malísimo. [#franco, #tímido]
-		Akane: ¿Ves? Eso me gusta. Sinceridad. Te dejaría jugar gratis si jugaras.
+		Akane: ¿Ves? Eso me gusta.
 	- Yo sí era buenísimo. [#provocador, #atrevido]
-		Akane: Demuéstralo. Moneda en la máquina, ahora. ...¿No? Ya me parecía.
-% Akane: Anoche un crío se dejó la sudadera en la máquina de baile. Ahora es mía. Es la ley.
+		Akane: Demuéstralo. Cuando quieras.
+% Akane: Anoche un crío se dejó la sudadera en la máquina de baile. Se la guardo hasta que vuelva.
 % Akane: He dormido cuatro horas. No me hables muy alto.
 %
 	Akane: ¿Tú qué escuchas?
 	- De todo un poco. [#reservado]
 		Akane: «De todo un poco» es no escuchar nada. Te paso una lista.
 	- Lo que pone Kenji. [#bromista, #alude=kenji]
-		Akane: Pobre. Te paso una lista. Ya.
+		Akane: Te paso una lista.
 	- Punk, obvio. [#atrevido]
 		Akane: (Te mira de arriba abajo.) Ya. Dime un grupo.
 		Ren: ...
 		Akane: Eso pensaba.
 % Akane: El jefe ha subido las fichas diez céntimos. La gente se ha vuelto loca.
-% Akane: Mañana ensayamos. Si suena fatal, es el batería. Siempre es el batería.
+% Akane: Mañana ensayamos. A ver si el batería llega a su hora.
 % Akane: No me mires las botas. Ya sé que están rotas. Así es como me gustan.
 => END
 
 ~ akane_hablar_otra_vez_hoy
 # cuando: hablar, hoy >= 2
-% Akane: ¿Tú otra vez? Esto no es una biblioteca, aquí se viene a jugar.
-% Akane: Si vas a venir tanto, por lo menos echa una moneda. Me pagan por cliente.
-% Akane: Hoy ya te he visto. Mi cupo de gente simpática está cubierto.
+% Akane: ¿Tú otra vez? ¿Qué pasa?
+% Akane: Si vas a venir tanto, por lo menos echa una moneda.
+% Akane: Hoy ya te he visto. ¿Qué quieres?
 % Akane: Otra vez tú. Vale.
-% Akane: Ya me has visto hoy. ¿Te ha gustado o qué?
+% Akane: Ya me has visto hoy, Ren.
 % Akane: Si vienes a por otra ficha gratis, no.
 % Akane: ¿Qué?
 => END
@@ -130,8 +130,8 @@ Akane: Esta noche cierro yo también. Si te pasas puedes probar alguna sin que t
 Akane: El del traje ha vuelto. Tres de la mañana. Misma canción.
 Akane: Esta vez ha fallado una flecha. Se ha ido muy serio.
 - Esta noche me quedo contigo a mirar. [#decidido, #protector]
-	Akane: ¿Para protegerme? ¿De un contable? No me hace falta.
-	Akane: ...Pero vale. Tráete café. Del bueno, no de máquina.
+	Akane: No me hace falta, pero vale.
+	Akane: Tráete café.
 	$> Story.set_flag("ren_vigila_maquina")
 - Déjale en paz, que no hace daño a nadie. [#prudente]
 	Akane: Ya lo sé. Si me cae bien.
@@ -145,7 +145,7 @@ Akane: Esta vez ha fallado una flecha. Se ha ido muy serio.
 # cuando: hablar, ánimo = irritado, no hoy >= 2
 Akane: Hoy no estoy de humor. Un imbécil ha roto la palanca de la máquina de lucha y encima me ha echado la culpa a mí.
 - ¿Quieres que le busque? [#protector, #impulsivo]
-	Akane: No necesito que nadie me defienda. ...Pero es bonito que lo digas. Un poco.
+	Akane: No hace falta. Pero gracias.
 - Qué imbécil. [#franco, #empático]
 	Akane: ¿Verdad? Gracias. Por fin alguien con sentido común.
 	$> Story.set_mood("akane", "tranquilo", 35)
@@ -157,12 +157,12 @@ Akane: Hoy no estoy de humor. Un imbécil ha roto la palanca de la máquina de l
 ~ akane_hablar_triste
 # cuando: hablar, ánimo = triste, no hoy >= 2
 Akane: ...
-Akane: La banda se ha separado. Bueno, «pausa indefinida». Que es lo mismo, pero con menos vergüenza.
+Akane: La banda se ha separado. Dicen que es una pausa, pero se ha separado.
 - Lo siento mucho. [#empático, #cariñoso]
-	Akane: Ya. Yo también. No me mires con pena, que se me corre el rímel.
+	Akane: Ya. Yo también. No me mires con pena, por favor.
 	$> Story.change("akane", "confianza", 2)
 - Montarás otra mejor. [#idealista, #decidido]
-	Akane: Ja. Eso dicen todos. ...Pero igual tienes razón. Igual.
+	Akane: Puede. No lo sé.
 - ¿Te apetece una partida? Invito yo. [#desenfadado]
 	Akane: ¿Tú vas a jugar? ¿Por fin? Vale. Esto lo tengo que ver.
 	$> Story.set_mood("akane", "alegre", 40)
@@ -182,9 +182,9 @@ Akane: Mira quién viene. ¿Qué quieres?
 # cuando: hablar, tramo >= cercana, no hoy >= 2, fase = rutina
 Akane: Eh, Ren. Te he guardado una ficha. Es de las antiguas, de las que ya no se fabrican. Para que algún día juegues de verdad.
 - Me la quedo. Gracias. [#cariñoso]
-	Akane: No es un regalo. Es una inversión. Espero ver resultados.
+	Akane: Pues úsala un día.
 - ¿Y si nunca juego? [#provocador]
-	Akane: Entonces la tendrás en el bolsillo para siempre y te acordarás de mí cada vez que la toques. Tú eliges.
+	Akane: Pues la guardas. Es tuya.
 => END
 
 # =====================================================================================
@@ -196,9 +196,9 @@ Akane: Eh, Ren. Te he guardado una ficha. Es de las antiguas, de las que ya no s
 Akane: Bueno. Un monstruo. En Leganés. Vale.
 Akane: No me gusta no saber contra qué me pego.
 - Tenemos que entender qué son. [#curioso, #criaturas=acoger]
-	Akane: Entender. Claro. Mientras lo entiendes, que no te coma. Yo prefiero tenerlas lejos.
+	Akane: Tú entiéndelas si quieres. Yo prefiero tenerlas lejos.
 - Si vuelven, las echamos a patadas. [#decidido, #criaturas=rechazar]
-	Akane: Así me gusta. Directo. Yo voy delante, tú detrás.
+	Akane: Así me gusta.
 - Lo que sea, no vamos a dejar que hagan daño a nadie. [#protector, #proteger_a_otros=si]
 	Akane: ...Vale. Eso me ha gustado. Cuenta conmigo.
 Akane: Y Ren. La próxima vez no te pongas delante tú solo.
@@ -209,7 +209,7 @@ Akane: Y Ren. La próxima vez no te pongas delante tú solo.
 Akane: Dicen que en la plaza ha pasado algo. Que hay vídeos. ¿Tú sabes algo?
 - Estaba allí. Salió algo de una grieta. [#franco]
 	$> Story.tell("akane", "incursion_1")
-	Akane: ...Joder. Vale. Siéntate. Me lo cuentas todo y luego decidimos a quién le partimos la cara.
+	Akane: ...Joder. Vale. Siéntate y me lo cuentas todo.
 	$> Story.change("akane", "confianza", 2)
 - No tengo ni idea. [#evasivo]
 	Akane: Ya. Tienes cara de saber algo, pero vale.
@@ -220,10 +220,10 @@ Akane: Dicen que en la plaza ha pasado algo. Que hay vídeos. ¿Tú sabes algo?
 # cuando: hablar, fase >= incursion_1
 % Akane: He visto el vídeo de la plaza. Tres veces. No me ha gustado ninguna.
 % Akane: Mi jefe quiere cerrar antes por la noche. Por primera vez en la vida, estoy de acuerdo con él.
-% Akane: Ahora llevo una barra de hierro en la mochila. Para la moto. Ya. Para la moto.
+% Akane: Ahora llevo una barra de hierro en la mochila.
 % Akane: Ya no cierro sola. No es por miedo. Es por sentido común.
 % Akane: Llevo una llave inglesa en la mochila. Por si acaso. No preguntes.
-% Akane: He escrito una canción sobre lo del otro día. Es muy corta y muy fuerte. Como tiene que ser.
+% Akane: He escrito una canción sobre lo del otro día. Es muy corta.
 % Akane: Si alguno de vosotros está solo de noche, me escribe. Lo digo una vez.
 => END
 
@@ -236,25 +236,24 @@ Akane: Dicen que en la plaza ha pasado algo. Que hay vídeos. ¿Tú sabes algo?
 %
 	Ren: Ese tatuaje es casi tan bonito como tú.
 	Akane: ...
-	Akane: Ese ha sido malo. Muy malo. Probablemente el peor intento de esta semana, y eso que es martes.
-	Akane: ...Vale, me he reído un poco. No se lo cuentes a nadie.
+	Akane: Qué malo, Ren.
+	Akane: (Se ríe un poco.) Anda, calla.
 %
 	Ren: Me gusta cómo te queda el pelo así.
-	Akane: Me lo he cortado yo con las tijeras de la cocina. Pero gracias. Supongo.
+	Akane: Me lo corté yo. Gracias.
 => END
 
 ~ akane_ligar_cercana
 # cuando: ligar, tramo >= cercana
 Ren: Cuando sonríes de verdad, se te olvida hacerte la dura.
 Akane: ...
-Akane: Cállate. Y no me mires así.
-Akane: ...Bueno. Míralo un poco más. Pero cállate.
+Akane: ...Cállate, anda.
 => END
 
 ~ akane_ligar_otra_vez
 # cuando: ligar, veces >= 2
 Ren: Te lo vuelvo a decir. Estás genial.
-Akane: Y yo te vuelvo a decir que eres un pesado. Pero uno majo.
+Akane: Ya te he oído, Ren. Gracias.
 => END
 
 ~ akane_ligar_irritada
@@ -270,7 +269,7 @@ Akane: ¿Te parece gracioso? Porque a mí no. Lárgate un rato.
 ~ akane_luchar
 # cuando: luchar
 Ren: ¿Un combate?
-Akane: Ja. Me gusta la actitud. Te va a caer la del pulpo, pero me gusta.
+Akane: Ja. Vale.
 Akane: Venga. Calentamiento antes del ensayo. Intenta durar más de una canción.
 => END
 
@@ -283,16 +282,16 @@ Akane: Por fin dices algo sensato. Si vuelven esas cosas, quiero que sepas dar u
 ~ akane_luchar_gana
 # cuando: luchar_fin, resultado = gana
 Akane: ...Vale. Eso no me lo esperaba.
-Akane: Tienes mejor juego de pies del que pensaba. Para alguien que se pasa la vida mirando las máquinas sin jugar, digo.
+Akane: Tienes mejor juego de pies del que pensaba.
 Ren: Mirar también cuenta.
-Akane: Ya veo que sí. La próxima vez no me contengo. Y la próxima vez invitas tú.
+Akane: La próxima no me contengo.
 => END
 
 ~ akane_luchar_pierde
 # cuando: luchar_fin, resultado = pierde
 Akane: Y se acabó la canción. Dos minutos cuarenta. No está mal para un novato.
-Ren: Creo que he visto a toda tu banda girando a mi alrededor.
-Akane: Eso es que te he dado bien. Anda, toma, que te he visto la cara de necesitar una Pochicola.
+Ren: Me has dejado hecho polvo.
+Akane: Anda, toma una Pochicola.
 => END
 
 # =====================================================================================
@@ -313,7 +312,7 @@ Akane: Vale, ya está. La primera vez tuvo gracia. Ahora das un poco de grima. P
 
 ~ akane_harto_luchar
 # cuando: harto_luchar
-Akane: ¿Otra? No. Si sigo pegándote voy a acabar cogiéndote cariño, y eso no puede ser.
+Akane: ¿Otra? No. Ya está bien por hoy.
 => END
 
 ~ akane_no_quiere
@@ -335,9 +334,9 @@ Ren: Algo viene.
 
 ~ akane_tras_incursion_gana
 # cuando: tras_incursion, resultado = gana
-Akane: Vale. Eso ha sido... lo más raro que he visto nunca. Y trabajo en unas recreativas de noche.
+Akane: Vale. Eso ha sido... lo más raro que he visto nunca.
 Ren: ¿Estás bien?
-Akane: Gracias a ti. Supongo. No te acostumbres a que lo diga.
+Akane: Sí. Gracias a ti.
 $> Story.set_mood("akane", "irritado", 50)
 => END
 
@@ -363,7 +362,7 @@ $> Story.set_mood("akane", "irritado", 50)
 	Akane: Ensayando. El batería ha vuelto a romper un parche. Lo voy a matar.
 %
 	Ren: Ey.
-	Akane: Ey. Si es para que te cuele gratis en las recreativas, la respuesta es quizá.
+	Akane: Ey. ¿Qué pasa?
 %
 	Ren: Ey.
 	Akane: Qué.
@@ -388,19 +387,19 @@ $> Story.set_mood("akane", "irritado", 50)
 # cuando: movil, veces >= 2
 %
 	Ren: Ey, otra vez yo.
-	Akane: Ya te he contestado. No soy un contestador.
+	Akane: Dime.
 %
 	Ren: ¿Sigues por ahí?
-	Akane: ¿Otra vez? Vale. Hola. Otra vez.
+	Akane: ¿Otra vez? Dime.
 %
 	Ren: Otra cosa.
 	Akane: Venga.
 %
 	Ren: Ey.
-	Akane: Dos mensajes. No te acostumbres.
+	Akane: Dime.
 %
 	Ren: ¿Sigues?
-	Akane: Sigo. Me estás distrayendo y no me quejo. Apúntatelo.
+	Akane: Sigo. Dime.
 => END
 
 ~ akane_movil_bajon
@@ -430,20 +429,20 @@ Akane: ...Y tú cuídate. No hagas el idiota.
 ~ akane_hablar_charla
 # cuando: hablar, fase = rutina
 %
-	Akane: Mi batería ha roto otro parche. Van tres este mes. Toca como si el tambor le debiera dinero.
+	Akane: Mi batería ha roto otro parche. Van tres este mes.
 	- ¿Y tú cómo tocas? [#curioso]
-		Akane: Yo toco la guitarra como si me debiera dinero el mundo entero. Es distinto.
+		Akane: Fuerte. Pero yo no rompo nada.
 	- Suena a que os va bien. [#cariñoso]
-		Akane: Nos va fatal. Pero suena bien. Que es lo que importa.
+		Akane: Bien no nos va. Pero suena bien.
 %
-	Akane: Un crío de doce años me ha ganado hoy al de lucha. Doce. Le he dado una ficha gratis por humillarme con tanta elegancia.
+	Akane: Un crío de doce años me ha ganado hoy al de lucha. Doce. Le he dado una ficha gratis.
 %
 	Akane: ¿Por qué me miras así? ¿Tengo algo en la cara?
 	- Tienes rotulador en la mejilla. [#franco]
-		Akane: ...Mierda. Llevo así todo el turno. Y nadie me ha dicho nada. Eres el único que se atreve.
+		Akane: ...Mierda. Llevo así todo el turno y nadie me ha dicho nada.
 		$> Story.change("akane", "confianza", 1)
 	- No, nada. [#reservado]
-		Akane: Vale. Pues deja de mirar. Me pones nerviosa. Bueno, nerviosa no. Me pones... algo.
+		Akane: Vale. Pues deja de mirar, que me pones nerviosa.
 => END
 
 ~ akane_hablar_martes
@@ -452,26 +451,26 @@ Akane: Anoche cerré a las dos. A las dos y cinco, el del traje llamando a la pe
 - ¿Y le abriste? [#curioso]
 	Akane: Una partida. Una. No soy de piedra.
 - Deberías dejar ese trabajo. [#protector]
-	Akane: ¿Y quién me paga el alquiler del local de ensayo? ¿Tú? Ya me imaginaba.
-Akane: Esta tarde igual me paso por Bowls. A patinar. No a veros a vosotros. A patinar.
+	Akane: ¿Y quién me paga el alquiler del local de ensayo?
+Akane: Esta tarde igual me paso por Bowls a patinar.
 => END
 
 ~ akane_hablar_miercoles
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Akane: Han puesto una máquina nueva en las recres. De coches. Todavía no me ha ganado nadie.
 - ¿Ni Kenji? [#bromista, #alude=kenji]
-	Akane: Kenji se choca en la primera curva. Siempre. Es un don.
+	Akane: Kenji se choca en la primera curva. Siempre.
 - Algún día te gano yo. [#provocador]
 	Akane: Ya. Eso dicen todos.
-Akane: Esta tarde estoy en las recres. Pásate si quieres. O no. Me da igual. Pásate.
+Akane: Esta tarde estoy en las recres. Pásate si quieres.
 => END
 
 ~ akane_hablar_plantada_recreativas
 # cuando: hablar, flag reproche:recreativas, flag plan_plantado:recreativas, no flag plan_hecho:recreativas, una vez
 $> Story.set_flag("reproche:recreativas", false)
-Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrador. Cogiendo polvo.
+Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrador.
 - Lo siento, me lié. [#conciliador]
-	Akane: Ya. Todos os liais. La ficha no caduca. Yo sí me canso.
+	Akane: Ya. La próxima avisa.
 - Me la guardas otro día. [#desenfadado]
 	Akane: Ya veremos. Depende de lo que tardes.
 	$> Story.change("akane", "afecto", -1)
@@ -484,7 +483,7 @@ Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrad
 	elif Story.lie_result() == "cubierto"
 		% {{Story.lie_witness()}}: Es verdad, estaba fatal. Le vi yo. Daba pena.
 		% {{Story.lie_witness()}}: (Te mira un segundo de más.) Sí, sí. Hecho polvo estaba. Pobrecito.
-		% {{Story.lie_witness()}}: Doy fe. Parecía un zombi. Un zombi con fiebre.
+		% {{Story.lie_witness()}}: Doy fe. Estaba fatal.
 		Akane: Vale. Si lo dice {{Story.lie_witness()}}, me lo creo. A ti solo, no tanto.
 	else
 		Akane: Pues cuídate. Y la próxima avisa, que no soy adivina.
@@ -492,22 +491,22 @@ Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrad
 
 ~ akane_hablar_tras_recreativas
 # cuando: hablar, flag plan_hecho:recreativas, una vez, no hoy >= 2
-Akane: El otro día en las recres no estuviste mal. Para ser tú.
-Akane: Si vuelves, la segunda partida va por ti. Que no se diga que no soy justa.
+Akane: El otro día en las recres no estuviste mal.
+Akane: Si vuelves, la segunda partida va por ti.
 => END
 
 ~ akane_hablar_reunion
 # cuando: hablar, fase >= reunion, sabe incursion_1, una vez
-Akane: Oye. Lo de las Cloacas. Que conste que fui porque Rika no paraba de mandar audios. No porque me importe.
-Akane: ...Vale, me importa. Pero no lo digas en el grupo.
+Akane: Oye. Lo de las Cloacas. Fui porque Rika no paraba de mandar audios.
+Akane: Pero me alegro de haber ido.
 - No diré nada. [#cariñoso]
-	Akane: Bien. Ni a Kenji, que lo pone en una canción.
+	Akane: Bien.
 	$> Story.change("akane", "confianza", 2)
 - Me alegro de que vinieras. [#franco]
-	Akane: Ya. Yo también. Un poco.
+	Akane: Ya. Yo también.
 	$> Story.change("akane", "afecto", 2)
 - Lo voy a poner en el grupo ahora mismo. [#bromista, #provocador]
-	Akane: Hazlo y te hago tragar el móvil. Con funda.
+	Akane: Ni se te ocurra.
 Akane: Si vuelve a pasar algo, me escribes. A mí también.
 => END
 
@@ -516,19 +515,19 @@ Akane: Si vuelve a pasar algo, me escribes. A mí también.
 %
 	Akane: Ayer volví andando a casa a las cuatro. Sola. Ya sé lo que dijo Yuna. No pasó nada.
 %
-	Akane: He escrito una canción sobre las Cloacas. Se llama «Huele a hierro». Es la mejor que he hecho. Y la más corta.
+	Akane: He escrito una canción sobre las Cloacas. Se llama «Huele a hierro». Es la mejor que he hecho.
 %
 	Akane: Si ves algo raro, avísame a mí primero. Los demás se asustan.
-% Akane: El grupo de las Cloacas suena mucho. Lo he silenciado. Pero lo miro.
+% Akane: El grupo de las Cloacas suena mucho. Lo he silenciado.
 % Akane: Las Cloacas tienen buen eco. Algún día bajo el ampli.
-% Akane: Shiori me ha preguntado a qué hora salgo cada día. Lo ha apuntado. Me da miedo y me gusta.
+% Akane: Shiori me ha preguntado a qué hora salgo cada día. Lo ha apuntado.
 => END
 
 ~ akane_movil_reunion
 # cuando: movil, fase >= reunion, sabe incursion_1
 Ren: ¿Estás en el turno?
 Akane: Sí. Con el jefe. Y con la barra de hierro. Todo bajo control.
-Akane: No escribas tanto. ...Bueno, escribe.
+Akane: Escríbeme luego.
 => END
 
 # --- Citas y parejas (Romance) ----------------------------------------------------
@@ -536,7 +535,7 @@ Akane: No escribas tanto. ...Bueno, escribe.
 ~ akane_cita_acepta
 # cuando: cita_pide, resultado = acepta
 if Story.partner("akane") == "ren"
-	Akane: ¿Otra? Vale. {{Story.date_place()}}. Y esta vez pierdes tú.
+	Akane: ¿Otra? Vale. {{Story.date_place()}}.
 else
 	Akane: ¿Una cita? (Se ríe por la nariz.) Vale. Me gusta la gente que pregunta sin rodeos.
 	Akane: {{Story.date_place()}}. Si te rajas, me entero.
@@ -544,35 +543,35 @@ else
 
 ~ akane_cita_animo
 # cuando: cita_pide, resultado = animo
-Akane: Hoy no. Hoy le pego a alguien y prefiero que no seas tú.
+Akane: Hoy no, Ren. No estoy de humor.
 => END
 
 ~ akane_cita_gustos
 # cuando: cita_pide, resultado = gustos
-Akane: ¿{{Story.date_place()}}? ¿Qué soy, tu tía? No.
+Akane: ¿{{Story.date_place()}}? No me apetece.
 Akane: {{Story.favourite_place("akane")}}. Ahí sí me tendrías.
 => END
 
 ~ akane_cita_afecto
 # cuando: cita_pide, resultado = afecto
-Akane: No. Pero me ha gustado que tengas huevos de preguntar.
+Akane: No, Ren. Gracias por preguntar.
 => END
 
 ~ akane_cita
 # cuando: cita
 if Story.partner("akane") == "ren"
 	Akane te espera apoyada en la pared, con una bolsa de patatas abierta y tu nombre escrito en ella con rotulador.
-	Akane: Para que nadie me las quite. Son tuyas también, por cierto. Las de abajo.
+	Akane: Para que nadie me las quite. Coge si quieres.
 else
 	Akane llega con la chaqueta de cuero mojada y cara de haber venido corriendo.
-	Akane: No he corrido. Estaba entrenando. Es diferente.
+	Akane: Perdona. Se me ha hecho tarde.
 if Story.date_taste("akane") > 0
-	Akane: Buen sitio. Tú sabes lo que me gusta, ¿eh? Eso es peligroso.
+	Akane: Buen sitio. Sabes lo que me gusta.
 elif Story.date_taste("akane") < 0
-	Akane: El sitio es una mierda. Pero has venido. Eso cuenta.
+	Akane: El sitio no me gusta mucho. Pero bueno, ya que estamos.
 - Te reto. A lo que quieras. [#atrevido, #provocador]
-	Akane: (Le brillan los ojos.) Ahora sí estamos hablando.
-	Perdéis la noción del tiempo. Gana ella. Siempre gana ella.
+	Akane: (Le brillan los ojos.) Vale. Venga.
+	Perdéis la noción del tiempo. Gana ella.
 	$> Story.change("akane", "respeto", 3)
 - Me gusta cómo eres. Sin postureo. [#franco]
 	Akane: (Se encoge de hombros, pero se le escapa una sonrisa.) Ya. A mí también me gusta cómo eres tú.
@@ -584,7 +583,7 @@ elif Story.date_taste("akane") < 0
 if Story.partner("akane") != "ren" and Story.can_be_partner("akane")
 	Akane: Ren. Sin rodeos, que no me van. ¿Vamos en serio o no?
 	- Vamos en serio. [#franco, #decidido]
-		Akane: Bien. Pues ya está. Ahora eres mío. Que lo sepa todo el mundo.
+		Akane: Bien. Pues ya está.
 		$> Story.become_partner("akane")
 	- Déjame pensarlo. [#dubitativo]
 		Akane: Piensa rápido. No me gusta esperar.
@@ -606,21 +605,21 @@ elif Story.dump_reason() == "descuido"
 else
 	Akane: Esto no va. Lo sabes tú y lo sé yo. Prefiero decirlo antes de que se pudra.
 	Akane: Lo dejamos.
-Se da la vuelta y se va sin mirar atrás. Es muy buena en eso.
+Se da la vuelta y se va sin mirar atrás.
 => END
 
 ~ akane_hablar_pareja
 # cuando: hablar, flag pareja_akane, no hoy >= 2
-% Akane: Eh. Tú. Mi novio. (Lo dice como un reto.)
-% Akane: He puesto tu nombre en la tabla de la máquina de baile. Arriba del todo. Aunque juegues fatal.
-% Akane: Kenji me ha preguntado si vamos en serio. Le he dicho que sí y se ha asustado. Me ha encantado.
+% Akane: Eh. Hola.
+% Akane: He puesto tu nombre en la tabla de la máquina de baile. Arriba del todo.
+% Akane: Kenji me ha preguntado si vamos en serio. Le he dicho que sí.
 - Me alegro de verte. [#cariñoso]
-	Akane: Ya. Y yo. No hace falta decirlo todo, ¿eh?
+	Akane: Y yo de verte a ti.
 	$> Story.change("akane", "afecto", 2)
 - Akane, creo que deberíamos dejarlo. [#franco]
 	if Story.heartbreak("akane") == "agresivo"
 		Akane: (Aprieta la mandíbula.) ¿Perdona?
-		Akane le pega un puñetazo a lo primero que tiene al lado. Le duele. No lo dice.
+		Akane le pega un puñetazo a lo primero que tiene al lado.
 		Akane: ¿Sabes lo que me ha costado abrirme contigo? ¿A mí? ¿Lo sabes?
 		- Lo sé. Y lo siento. Pero no funciona. [#franco, #empático]
 			Akane: Lárgate, Ren. Antes de que diga algo que no pueda retirar.
@@ -683,7 +682,7 @@ else
 - ¿Y {{Story.snitch("akane")}} qué sabrá? [#provocador]
 	$> Story.change("akane", "confianza", -3)
 if Story.heartbreak("akane") == "agresivo"
-	Akane: Esta te la paso. La próxima no hablamos. La próxima rompo algo y luego te dejo.
+	Akane: Esta te la paso. La próxima, no.
 else
 	Akane: Mañana te digo. Hoy no te quiero ni ver.
 => END
@@ -693,38 +692,38 @@ else
 ~ akane_hablar_invita_concierto
 # cuando: hablar, flag por_proponer:concierto_akane, flag dia_11, una vez
 Akane: Eh. Esta noche tocamos en el garito de debajo de la estación de Zarzaquemada. A las diez.
-Akane: No te estoy invitando. Te estoy informando.
+Akane: Si quieres venir, ven.
 - Allí estaré. [#decidido, #cariñoso]
 	$> Story.plan_answer("concierto_akane", "si")
-	Akane: Ya. Eso dicen todos. ...Ponte atrás. En el pogo no hay amigos.
+	Akane: Vale. Ponte atrás, que en el pogo se dan fuerte.
 - Ya he quedado para {{Story.conflict_title("concierto_akane")}}. [#franco] [if Story.has_conflict("concierto_akane") /]
 	$> Story.plan_answer("concierto_akane", "otro")
-	Akane: Vale. Me da igual. ...Tocamos cada dos semanas, por si te interesa.
+	Akane: Vale. Tocamos cada dos semanas, por si quieres venir otro día.
 - No es lo mío, Akane. [#franco, #reservado]
 	$> Story.plan_answer("concierto_akane", "no")
-	Akane: Normal. Tampoco es lo nuestro. Lo hacemos igual.
+	Akane: Vale. No pasa nada.
 => END
 
 ~ akane_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
-	% Akane: Vale. Que no me importa, ¿eh? Pero vale.
-	% Akane: Ok. No te emociones.
-	% Akane: Bien. Bueno, me da igual. Pero bien.
+	% Akane: Vale.
+	% Akane: Ok. Allí te veo.
+	% Akane: Bien.
 	% Akane: Vale. Trae monedas.
 	% Akane: Ya. Pues allí te veo. Supongo.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}. Otra vez será.
 	% Akane: Ya. Otra vez.
-	% Akane: Ok. Tampoco te lo había pedido de rodillas.
-	% Akane: Vale. Mejor. Menos gente.
+	% Akane: Ok. Otro día.
+	% Akane: Vale.
 	% Akane: Lo que tú digas.
 else
 	Ren: Hoy no puedo.
 	% Akane: Ok.
 	% Akane: Vale.
-	% Akane: Tampoco iba a pasar nada interesante.
-	% Akane: Me da igual. Pero ok.
+	% Akane: Vale. Otro día.
+	% Akane: Ok.
 	% Akane: Ya. Pues nada.
 => END
 
@@ -738,14 +737,14 @@ elif Story.plan_reply() == "otro"
 	Akane: Pues sí. Que no soy adivina.
 else
 	Ren: Se me olvidó.
-	Akane: Vale. No pasa nada. A mí también se me olvidan cosas. Como tu número, por ejemplo.
+	Akane: ¿Se te olvidó? Vale. Apúntatelo la próxima vez.
 => END
 
 ~ akane_hablar_plantado_concierto
 # cuando: hablar, flag reproche:concierto_akane, flag plan_plantado:concierto_akane, no flag plan_hecho:concierto_akane, una vez
 $> Story.set_flag("reproche:concierto_akane", false)
 Akane: Mira quién viene.
-Akane: Te busqué entre la gente. Tres canciones. Luego dejé de buscar. No es que me importe.
+Akane: Te busqué entre la gente. Tres canciones. Luego dejé de buscar.
 if Story.went_instead("concierto_akane") != ""
 	Akane: Ya sé que estabas en {{Story.went_instead("concierto_akane")}}. Me parece bien. Lo que me jode es que dijeras que sí.
 - Tienes razón. Lo siento. [#franco, #conciliador]
@@ -762,11 +761,11 @@ Akane: Mi abuela quiere conocerte.
 Akane: Le dije que vino «un amigo» a hacerme compañía al curro. Me miró y dijo: «Tú no tienes amigos, tú tienes gente que aguantas».
 Akane: Así que ahora quiere ver al que aguanto. Los domingos hace cocido. No es una invitación. Es...
 - Información. Ya lo sé. [#bromista]
-	Akane: (Casi sonríe.) Eres idiota.
+	Akane: (Casi sonríe.) Eso.
 	$> Story.change("akane", "afecto", 2)
 	$> Story.set_flag("akane_cocido_abuela")
 - Allí estaré. Con postre. [#cariñoso, #decidido]
-	Akane: Sin postre. Mi abuela se ofende si le llevas postre. Dice que en su casa sobra.
+	Akane: Sin postre, que mi abuela se ofende.
 	$> Story.set_flag("akane_cocido_abuela")
 	$> Story.change("akane", "confianza", 2)
 => END
@@ -777,7 +776,6 @@ Akane: Así que ahora quiere ver al que aguanto. Los domingos hace cocido. No es
 Ren: Akane, ¿te apetece {{Story.plan_title()}} {{Story.plan_when()}}?
 if Story.plan_reply() == "si"
 	Akane: ...Vale.
-	Akane: No pongas esa cara. He dicho vale, no te he pedido matrimonio.
 elif Story.plan_reply() == "ocupado"
 	Akane: No puedo. Tengo {{Story.other_plan_title()}}. Otro día. Si eso.
 elif Story.plan_reply() == "pelea"
@@ -790,20 +788,20 @@ else
 
 ~ akane_quedada
 if Story.activity() == "recreativas"
-	Akane: En mi día libre, en mi curro. Qué triste soy. Venga, a la de lucha.
-	Te gana cuatro seguidas. La quinta la gana el chico de siempre, que se ha metido sin pedir permiso.
+	Akane: En mi día libre, en mi curro. Venga, a la de lucha.
+	Te gana cuatro seguidas.
 elif Story.activity() == "bowls"
-	Akane baja la rampa grande sin frenar. Luego la tuya, por si acaso. Luego otra vez la grande.
-	Akane: Venga, ahora tú. Te enseño a caerte otra vez, que se te ha olvidado.
+	Akane baja la rampa grande sin frenar.
+	Akane: Venga, ahora tú. Te enseño a caerte bien.
 elif Story.activity() == "cine"
-	Akane: Si alguien habla durante la peli, le tiro las palomitas. Te lo digo para que no seas tú.
+	Akane: Si alguien habla durante la peli, le tiro las palomitas.
 else
-	Akane: Esto no está mal. Lo digo una vez. No me hagas repetirlo.
+	Akane: Esto no ha estado mal.
 - Me ha encantado verte así de tranquila. [#cariñoso]
-	Akane: ¿Tranquila? Yo no estoy tranquila nunca. ...Bueno. Hoy un poco.
+	Akane: Ya. Hoy estaba a gusto.
 	$> Story.change("akane", "afecto", 2)
 - Eres una bestia. [#bromista]
-	Akane: Gracias. Es lo más bonito que me han dicho esta semana.
+	Akane: Gracias.
 	$> Story.change("akane", "confianza", 1)
 => END
 
@@ -818,7 +816,7 @@ if Story.other_plan_title() != ""
 	Akane: Vale. Una. Te dejo pasar una.
 	$> Story.change("akane", "resentimiento", -2)
 - Relájate un poco. [#provocador]
-	Akane: Relájate tú. Lejos de mí.
+	Akane: No me digas que me relaje.
 	$> Story.change("akane", "confianza", -2)
 => END
 
@@ -848,7 +846,7 @@ Akane: En el curro no me concentro. Se me ha caído una bandeja entera.
 # titulo: Akane, al límite
 # cuando: hablar, flag grieta_etapa_3, una vez
 Akane: Una semana el domingo.
-Akane: Si no entráis, entro yo. No es una amenaza. Es lo que va a pasar.
+Akane: Si no entráis, entro yo.
 => END
 
 # =====================================================================================
@@ -861,12 +859,12 @@ Akane: Si no entráis, entro yo. No es una amenaza. Es lo que va a pasar.
 Akane: ¿Sigues aquí? Vale. Echa una moneda. Te reto.
 Una partida en la máquina de lucha del fondo. Akane juega sin mirar los botones.
 - Dejarte ganar. [#diplomático]
-	Akane: Me has dejado ganar. Lo noto. Qué asco.
+	Akane: Me has dejado ganar. Lo he notado.
 	Akane: Otra. Y esta vez de verdad.
 	$> Story.change("akane", "respeto", -1)
 - Jugar en serio. A muerte. [#atrevido, #testarudo]
 	Pierdes. Por poco. Akane levanta una ceja.
-	Akane: No está mal. Para ser tú.
+	Akane: No está mal.
 	$> Story.change("akane", "respeto", 3)
 	$> Story.change("akane", "afecto", 2)
 => END
@@ -878,7 +876,7 @@ Akane: El batería se quiere ir de la banda. Dice que no tenemos futuro.
 Akane: Me da igual. Que se vaya. Hay mil baterías.
 Lo dice muy deprisa. Demasiado deprisa.
 - No te da igual. [#franco]
-	Akane: ...No. No me da igual. ¿Contento?
+	Akane: ...No. No me da igual.
 	Akane: Es mi sitio, ¿sabes? Lo único que es mío.
 	$> Story.change("akane", "confianza", 3)
 	$> Story.change("akane", "respeto", 2)
@@ -897,7 +895,6 @@ Una maqueta grabada con el móvil. Ruido, guitarras, y la voz de Akane gritando 
 Akane: La he escrito yo. Es la primera que escribo entera.
 - Es buenísima. Va en serio. [#franco, #cariñoso]
 	Akane: ...
-	Akane: Si se lo cuentas a alguien, te mato.
 	Akane: Gracias.
 	$> Story.change("akane", "afecto", 4)
 	$> Story.change("akane", "confianza", 3)
@@ -918,23 +915,23 @@ $> Story.set_flag("akane_cancion")
 Akane: Voy a ser directa porque no sé ser de otra forma.
 Akane: ¿Qué pasa entre tú y {{Story.flag_name("celoso_akane")}}? Porque algo pasa.
 - Nada. Te lo juro. [#franco]
-	Akane: Vale. Si me mientes, me entero. Y luego te enteras tú.
+	Akane: Vale. Te creo.
 - Eso pregúntaselo a ella. [#franco, #testarudo]
-	Akane: Lo haré. Pero quería ver tu cara primero.
+	Akane: Lo haré.
 	$> Story.change("akane", "respeto", 2)
 => END
 
 ~ akane_hablar_pareja_nueva
 # titulo: Akane · pareja nueva
 # cuando: hablar, flag pareja_nueva:akane, una vez, fase >= rutina, no hoy >= 3
-Akane: Antes de que te lo cuente alguien con muchos emojis: estoy con {{Story.flag_name("pareja_nueva:akane")}}.
-Akane: Y no, no me voy a poner moñas. No preguntes.
-- Me alegro. Sin moñadas. [#bromista]
-	Akane: Bien. Así me gusta.
+Akane: Te lo digo yo antes de que te lo cuente nadie: estoy con {{Story.flag_name("pareja_nueva:akane")}}.
+Akane: Y no te voy a contar más.
+- Me alegro mucho. [#cariñoso]
+	Akane: Gracias, Ren.
 	$> Story.change("akane", "afecto", 2)
 - Pues se te nota contenta. [#franco]
-	Akane: ...Cállate.
-	Akane: Un poco. Vale.
+	Akane: ...Ya.
+	Akane: Sí. Estoy contenta.
 	$> Story.change("akane", "confianza", 2)
 $> Story.clear_flag("pareja_nueva:akane")
 => END
@@ -944,13 +941,13 @@ $> Story.clear_flag("pareja_nueva:akane")
 # cuando: hablar, flag ruptura_nueva:akane, una vez, fase >= rutina, no hoy >= 3
 Akane golpea la máquina de los peluches. Fuerte.
 Akane: Se acabó lo de {{Story.flag_name("ruptura_nueva:akane")}}. No quiero hablar.
-Akane: ...Bueno. Un poco sí.
+Akane: ...Bueno. Un poco.
 - Echa una partida conmigo. Pierdes y me lo cuentas. [#atrevido, #bromista]
-	Akane: Pierdes tú. Y aun así te lo cuento.
+	Akane: Vale.
 	$> Story.change("akane", "afecto", 3)
 - Aquí me tienes. Sin preguntas. [#empático, #protector]
-	Akane: No necesito que me cuiden.
-	Akane: ...Pero quédate.
+	Akane: Gracias.
+	Akane: Quédate un rato.
 	$> Story.change("akane", "confianza", 3)
 $> Story.clear_flag("ruptura_nueva:akane")
 => END
@@ -1051,15 +1048,15 @@ if Story.jealousy_level("akane") == "aviso"
 	if Story.partner("akane") == "ren"
 		Akane se acerca sin prisa. Te pasa el brazo por los hombros y aprieta un poco más de la cuenta.
 		Akane: Hola. ¿De qué habláis? (Sonríe a {{Story.flirt_target_name("akane")}}. No parpadea.)
-		Akane: No, nada, seguid. Yo solo estaba aquí. Con mi novio.
+		Akane: No, nada, seguid.
 	else
 		Akane se acerca sin prisa y le pasa el brazo por los hombros a {{Story.flirt_target_name("akane")}}.
 		Akane: Hola, Ren. ¿De qué habláis? (Sonríe. La sonrisa no le llega a los ojos.)
-		Akane: Ah, ¿de nada? Qué bien. Me encanta hablar de nada.
+		Akane: Ah, ¿de nada? Vale.
 	if Story.flirt_follows("akane")
 		Akane: (A {{Story.flirt_target_name("akane")}}, bajito.) Y tú luego me cuentas de qué nada era.
 else
-	Akane suelta el brazo. Se le acabó la sonrisa.
+	Akane suelta el brazo.
 	if Story.partner("akane") == "ren"
 		Akane: ¿Otra vez? ¿Delante de mí? Vete a la mierda, Ren.
 		if Story.flirt_follows("akane")
@@ -1086,10 +1083,10 @@ $> Story.set_flag("le_contaron_ligar_akane", false)
 Akane: Me ha dicho {{Story.flag_name("le_contaron_quien_akane")}} que ayer estuviste muy simpático con {{Story.flag_name("le_contaron_ligar_akane")}}.
 Akane: Muy simpático. Eso me ha dicho.
 - Es verdad. Me pasé. [#franco]
-	Akane: Al menos no me lo niegas. Eso te lo respeto. Lo otro no.
+	Akane: Al menos no me lo niegas.
 	$> Story.change("akane", "respeto", 2)
 - No fue nada. Hablábamos. [#evasivo]
-	Akane: Ya. Hablabais. La próxima vez que habléis, avísame, que me apunto.
+	Akane: Ya. Hablabais.
 	$> Story.change("akane", "confianza", -3)
 => END
 
@@ -1107,19 +1104,19 @@ if Story.tejos_tone() == "pareja"
 	%
 		Akane te agarra de la sudadera y te da un beso.
 		Akane: Ya está. Ahora sí.
-	% Akane te pasa el brazo por los hombros como si fueras suyo. Porque lo eres.
-	% Akane: Eres mío, ¿vale? Que lo vea todo el mundo.
+	% Akane te pasa el brazo por los hombros
+	% Akane: Me alegro de verte.
 	% Akane: Esta noche cierro yo. Pásate. Te dejo jugar gratis.
 	- (Devolverle el cariño.) [#cariñoso]
 		$> Story.flirt_back(true)
 		% Akane: Así me gusta.
-		% Akane: (Te muerde la oreja. Flojito.)
+		% Akane: (Se apoya en ti.)
 	- (Ahora no, que hay gente.) [#reservado]
 		$> Story.flirt_back(false)
-		% Akane: Me la suda que haya gente. Pero vale.
+		% Akane: Vale.
 		% Akane: (Pone los ojos en blanco.) Vale.
 elif Story.tejos_ren_partner_here()
-	% Akane: (Mirando a {{Story.partner_name("ren")}}.) Qué pena que estés pillado. Qué pena.
+	% Akane: (Mirando a {{Story.partner_name("ren")}}.) Qué pena que estés pillado.
 	% Akane: Si no estuviera {{Story.partner_name("ren")}} aquí, ya te habría dicho otra cosa.
 	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
 		$> Story.flirt_back(true)
@@ -1131,11 +1128,11 @@ elif Story.tejos_ren_partner_here()
 		% Akane: ¿No? Pues nada. (Se da la vuelta.)
 	- (Mirar a tu pareja y no decir nada.) [#reservado]
 		$> Story.flirt_back(false)
-		% Akane: Ja. Vale. Por ahora.
+		% Akane: Vale.
 		% Akane: (Resopla.) Lo que tú digas.
 elif Story.heartbreak("akane") != ""
-	% Akane: No me mires así, que todavía te tengo ganas. Y rabia. Las dos cosas.
-	% Akane: Estás bueno. Me jode, pero estás bueno.
+	% Akane: No me mires así, Ren. Que todavía me gustas.
+	% Akane: Hoy estás guapo.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
 		% Akane: (Sonríe de lado.) Lo sabía.
@@ -1150,10 +1147,10 @@ elif Story.heartbreak("akane") != ""
 		% Akane: (Aprieta la mandíbula.) Vale.
 elif Story.tejos_tone() == "descarado"
 	% Akane: Me molas, Ren. Ya está. No pienso repetirlo.
-	% Akane: Esta noche, a las recres. Tú y yo. Y si gano, me debes algo.
+	% Akane: Esta noche, a las recres. Tú y yo.
 	%
 		Akane se te sienta en las rodillas sin preguntar.
-		Akane: ¿Qué? Estaba libre.
+		Akane: ¿Qué pasa?
 	% Akane: Mírame a la cara y dime que no te gusto. Venga.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
@@ -1165,13 +1162,13 @@ elif Story.tejos_tone() == "descarado"
 		% Akane: ¿No? Pues nada. (Se da la vuelta.)
 	- (Reírte y cambiar de tema.) [#bromista]
 		$> Story.flirt_back(false)
-		% Akane: Ja. Vale. Por ahora.
+		% Akane: Vale.
 		% Akane: (Resopla.) Lo que tú digas.
 else
-	% Akane: Esa camiseta te queda bien. No te acostumbres a que te lo diga.
+	% Akane: Esa camiseta te queda bien.
 	% Akane te da un puñetazo flojito en el brazo y deja la mano ahí.
 	% Akane: Oye, ¿tú hoy no tenías nada? Pues ahora sí. Conmigo.
-	% Akane: Te he guardado una ficha de la máquina. No se la guardo a nadie.
+	% Akane: Te he guardado una ficha de la máquina.
 	- (Seguirle el rollo.) [#coqueto]
 		$> Story.flirt_back(true)
 		% Akane: (Sonríe de lado.) Lo sabía.
@@ -1182,7 +1179,7 @@ else
 		% Akane: ¿No? Pues nada. (Se da la vuelta.)
 	- (Reírte y cambiar de tema.) [#bromista]
 		$> Story.flirt_back(false)
-		% Akane: Ja. Vale. Por ahora.
+		% Akane: Vale.
 		% Akane: (Resopla.) Lo que tú digas.
 => END
 
@@ -1196,23 +1193,23 @@ if Story.tejos_tone() == "pareja"
 	% Akane: Que lo vea todo el mundo, {{Story.tejos_to_name()}}. Me la suda.
 elif Story.tejos_tone() == "descarado"
 	% Akane: Me molas, {{Story.tejos_to_name()}}. No pienso repetirlo.
-	% Akane: {{Story.tejos_to_name()}}, esta noche a las recres. Tú y yo. Y si gano, me debes algo.
+	% Akane: {{Story.tejos_to_name()}}, esta noche a las recres. Tú y yo.
 	%
 		Akane se sienta en las rodillas de {{Story.tejos_to_name()}} sin preguntar.
-		Akane: ¿Qué? Estaba libre.
+		Akane: ¿Qué pasa?
 	% Akane: Mírame a la cara, {{Story.tejos_to_name()}}, y dime que no te gusto.
 else
-	% Akane: Eso te queda bien, {{Story.tejos_to_name()}}. No te acostumbres a que te lo diga.
+	% Akane: Eso te queda bien, {{Story.tejos_to_name()}}.
 	% Akane le da un puñetazo flojito en el brazo a {{Story.tejos_to_name()}} y deja la mano ahí.
-	% Akane: {{Story.tejos_to_name()}}, el jueves tocamos. Ponte delante. Por una vez.
-	% Akane: Te he guardado una ficha, {{Story.tejos_to_name()}}. No se la guardo a nadie.
+	% Akane: {{Story.tejos_to_name()}}, el jueves tocamos. Ven a vernos.
+	% Akane: Te he guardado una ficha, {{Story.tejos_to_name()}}.
 => END
 
 ~ akane_tejos_responde
 if Story.tejos_tone() == "pareja"
-	% Akane: Quita, pesadez. (No quita.)
-	% Akane le devuelve el beso. Más fuerte.
-	% Akane: Luego. Luego todo lo que quieras.
+	% Akane: Anda, quita.
+	% Akane le devuelve el beso.
+	% Akane: Luego, ¿vale?
 elif Story.tejos_follows() and Story.tejos_to_partner_here()
 	% Akane: (Mira a {{Story.tejos_to_partner_name()}}. Luego sonríe de lado.) Calla.
 	% Akane: (Se ríe por la nariz. No se aparta.)
@@ -1234,14 +1231,14 @@ if Story.tejos_about_ren() and Story.tejos_follows()
 	% Akane: ¿Tú y {{Story.tejos_from_name()}}? Vale. No me lo esperaba.
 	% Akane: Ya os vale. Delante de todos.
 elif Story.tejos_about_ren()
-	% Akane: {{Story.tejos_from_name()}} iba a por ti. Y tú ni te enteras. Pelele.
-	% Akane: Le has cortado a {{Story.tejos_from_name()}}. Bien. O mal. Yo qué sé.
+	% Akane: {{Story.tejos_from_name()}} iba a por ti. Y tú ni te has enterado.
+	% Akane: Le has cortado a {{Story.tejos_from_name()}}.
 elif Story.tejos_follows()
 	% Akane: ¿{{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Pues ale.
 	% Akane: Que se busquen un cuarto.
 else
 	% Akane: Qué vergüenza ajena. {{Story.tejos_from_name()}} ha ido a saco y {{Story.tejos_to_name()}} ni caso.
-	% Akane: Pobre {{Story.tejos_from_name()}}. Bueno, pobre no. Se lo ha buscado.
+	% Akane: Pobre {{Story.tejos_from_name()}}. Le ha dado igual.
 => END
 
 # =====================================================================================
@@ -1262,7 +1259,7 @@ if Story.jealousy_level("akane") == "aviso"
 		%
 			Akane se acerca sin prisa y le pasa el brazo por los hombros a {{Story.flirt_target_name("akane")}}.
 			Akane: Hola, {{Story.flirt_from_name("akane")}}. ¿De qué habláis?
-			Akane: (Sonríe. No parpadea.) Ah, ¿de nada? Qué bien. Me encanta hablar de nada.
+			Akane: (Sonríe.) Ah, ¿de nada? Vale.
 		%
 			Akane se mete en medio y le planta un beso a {{Story.flirt_target_name("akane")}} sin mirarle.
 			Akane: Ya está. ¿Qué me decías, {{Story.flirt_from_name("akane")}}?
@@ -1274,7 +1271,7 @@ else
 			% Akane: Y tú, {{Story.flirt_target_name("akane")}}, a la mierda también. Que te he visto reírle las gracias.
 	else
 		%
-			Akane suelta el brazo. Se le acabó la sonrisa.
+			Akane suelta el brazo.
 			Akane: {{Story.flirt_from_name("akane")}}, vete a la mierda. Te lo digo una vez.
 		if Story.flirt_follows("akane")
 			% Akane: Y tú, {{Story.flirt_target_name("akane")}}, también. Que no estoy ciega.
@@ -1293,7 +1290,7 @@ if Story.flirt_broke_up("akane")
 % Akane: Te cuento una cosa y no me interrumpas.
 % Akane: Pues ale. Lo de ayer.
 % Akane: Vale. Esto tienes que saberlo.
-% Akane: No te vas a creer el día que tuve ayer. Bueno, sí te lo vas a creer.
+% Akane: No te vas a creer el día que tuve ayer.
 % Akane: Ren. Atento.
 % Akane: Mira, te lo cuento rápido que me pongo de mala leche.
 => END
@@ -1301,16 +1298,16 @@ if Story.flirt_broke_up("akane")
 ~ akane_anecdota_respuesta
 if Story.anec_verdict() == "a_favor"
 	% Akane: Obvio.
-	% Akane: Ya lo sabía. Pero gracias.
+	% Akane: Gracias.
 	% Akane: Eso. Por fin alguien con dos dedos de frente.
-	% Akane: Pues ale. Tengo razón.
+	% Akane: Pues eso.
 elif Story.anec_verdict() == "en_contra"
-	% Akane: Tú también, no. Tú también no.
-	% Akane: Vale. Pues nada. Vete con el otro pelele.
+	% Akane: ¿Tú también? Vaya.
+	% Akane: Vale. Pues nada.
 	% Akane: ¿En serio? Me esperaba más de ti.
-	% Akane: Pues muy bien. Ya está. Pasando.
+	% Akane: Pues muy bien.
 else
-	% Akane: Qué cobarde eres, de verdad.
+	% Akane: Ya. No te quieres meter.
 	% Akane: Ya. Muy cómodo eso.
 	% Akane: Pues vale.
 	% Akane: Siempre igual contigo.

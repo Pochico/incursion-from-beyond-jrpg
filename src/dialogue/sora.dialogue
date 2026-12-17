@@ -8,7 +8,7 @@ Sora: Hola, Ren. Encantado.
 Ren: Igualmente. ¿Y qué leéis?
 Sora: Ahora, una historia de Madrid. Tiene un capítulo entero de Leganés.
 Ren: ¿De Leganés? ¿Qué ha pasado en Leganés?
-Sora: Poca cosa. Pero el capítulo es largo.
+Sora: Cosas de cuando era un pueblo. Está bien.
 => END
 
 ~ sora_encuentro_otra
@@ -17,5 +17,5 @@ Sora: Poca cosa. Pero el capítulo es largo.
 %
 	Sora: Ren. Les estaba contando lo del capítulo de Leganés. ¿Te quedas?
 	Ren: Otro día.
-	Sora: Eso dice todo el mundo.
+	Sora: Vale. Otro día.
 => END

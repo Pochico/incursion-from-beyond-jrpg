@@ -93,6 +93,10 @@ const LIST_X := 22.0
 const LIST_Y := 250.0
 const LIST_W := 424.0
 const LIST_BOTTOM := 840.0
+const LIST_CLIP_TOP := 6.0   ## margen sobre la primera fila (el marco del seleccionado)
+## Lo que avanza una muesca de la rueda (en filas) y lo rápido que se llega (más = antes).
+const WHEEL_ROWS := 0.6
+const SCROLL_EASE := 14.0
 const BACK := Rect2(30, 118, 54, 44)
 const CHAT_AREA := Rect2(SCREEN_INSET + 6, 240, 468 - SCREEN_INSET * 2 - 12, 520)
 const SEND := Rect2(34, 784, 400, 58)
@@ -108,24 +112,30 @@ var weather := "despejado"
 
 var _screen := "home"
 var _selected := 0
-var _scroll := 0             ## primera fila visible de la lista
+## Desplazamiento suave de las listas y del chat: `_*_to` es adonde va (rueda,
+## trackpad con dos dedos, teclado) y el actual lo sigue en `_process`. Con el dedo
+## o arrastrando con el ratón, va pegado.
+var _list_px := 0.0          ## px desplazados de la lista
+var _list_to := 0.0
 var _hover := ""             ## zona bajo el ratón ("app3", "row1", "back", "send")
 var _chat_with := ""
 var _chat_back := "contacts" ## pantalla a la que vuelve el chat
 var _chat_scroll := 0.0      ## px desplazados hacia arriba desde el final del chat
+var _chat_to := 0.0
 var _busy := false           ## el contacto está respondiendo
 var _typing := false
 var _reply_sel := 0          ## respuesta seleccionada con el teclado
 ## Arrastre con el dedo (o el ratón): desplaza la lista o el chat en vez de
 ## elegir. Si no se ha movido más de DRAG_SLOP al soltar, cuenta como toque.
 const DRAG_SLOP := 14.0
+const PAN_PX := 24.0         ## px por unidad del gesto de dos dedos
 var _press := false          ## botón/dedo pulsado sobre el móvil
 var _press_pos := Vector2.ZERO
 var _dragging := false
-var _drag_rest := 0.0        ## px arrastrados que aún no llegan a una fila entera
 var _propose := ""           ## «Proponer plan»: "" | "actividad" | id de la actividad elegida
 var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
+var _list: Control           ## área recortada de las filas de las listas
 var _debug: DebugRelations
 var _card: StatusPanel        ## ficha de una criatura (app Criaturas)
 var _k := 1.0                 ## escala del móvil (ver MAX_SCALE)
@@ -149,6 +159,15 @@ func _ready() -> void:
 	_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chat.draw.connect(_draw_chat)
 	_phone.add_child(_chat)
+	_list = Control.new()
+	_list.position = Vector2(0, LIST_Y - LIST_CLIP_TOP)
+	_list.size = Vector2(BODY.size.x, LIST_BOTTOM - LIST_Y + LIST_CLIP_TOP)
+	_list.clip_contents = true
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.draw.connect(func() -> void:
+		_list.draw_set_transform(-_list.position)
+		_draw_list(_list))
+	_phone.add_child(_list)
 	# El reloj se refresca cada pocos segundos mientras está abierto.
 	var timer := Timer.new()
 	timer.wait_time = 5.0
@@ -195,9 +214,12 @@ func _go(screen: String, selected := 0) -> void:
 	_selected = selected
 	if screen == "quests" or screen == "agenda":
 		_selected = _next_selectable(-1, 1)
-	_scroll = 0
+	_list_px = 0.0
+	_list_to = 0.0
 	_chat_scroll = 0.0
+	_chat_to = 0.0
 	_chat.visible = screen == "chat"
+	_list.visible = screen != "chat" and screen != "home"
 	_redraw()
 
 
@@ -355,6 +377,7 @@ func _redraw() -> void:
 	_chat.size.y = CHAT_AREA.size.y - maxi(_replies().size() - 1, 0) * REPLY_STEP
 	_phone.queue_redraw()
 	_chat.queue_redraw()
+	_list.queue_redraw()
 
 
 # --- Chat -------------------------------------------------------------------------------
@@ -474,6 +497,7 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 			# «Escribiendo...» un rato proporcional a lo largo del mensaje.
 			_typing = true
 			_chat_scroll = 0.0
+			_chat_to = 0.0
 			_redraw()
 			await get_tree().create_timer(clampf(0.5 + line.text.length() * 0.02, 0.7, 1.8)).timeout
 			_typing = false
@@ -481,6 +505,7 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 		if from == CharacterDB.PROTAGONIST:
 			Sfx.play("movil_enviar", 0.02)   # los que llegan suenan en GameState.add_message
 		_chat_scroll = 0.0
+		_chat_to = 0.0
 		_redraw()
 		first = false
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
@@ -553,6 +578,11 @@ func _input_home(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	# Trackpad con dos dedos (macOS lo manda como gesto de desplazamiento).
+	if event is InputEventPanGesture:
+		_scroll_by(event.delta.y * PAN_PX)
+		accept_event()
+		return
 	if not event is InputEventMouse:
 		return
 	var p: Vector2 = (event.position - _phone.position) / _k   # a coordenadas de BODY
@@ -570,16 +600,16 @@ func _gui_input(event: InputEvent) -> void:
 			_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
+			# La rueda o el trackpad (que da `factor` según lo rápido que se mueven los dedos).
 			MOUSE_BUTTON_WHEEL_UP:
-				_wheel(-1)
+				_wheel(-1, event.factor if event.factor > 0.0 else 1.0)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				_wheel(1)
+				_wheel(1, event.factor if event.factor > 0.0 else 1.0)
 			MOUSE_BUTTON_LEFT:
 				# Se decide al soltar: si se arrastra, es desplazar y no elegir.
 				_press = true
 				_press_pos = p
 				_dragging = false
-				_drag_rest = 0.0
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _press:
 		_press = false
@@ -589,7 +619,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## Desplazar con el dedo: el chat, píxel a píxel; las listas, fila a fila.
+## Desplazar con el dedo (o arrastrando): va pegado, píxel a píxel.
 func _drag(p: Vector2, dy: float) -> void:
 	if not _dragging:
 		if p.distance_to(_press_pos) < DRAG_SLOP:
@@ -597,16 +627,11 @@ func _drag(p: Vector2, dy: float) -> void:
 		_dragging = true
 		dy = p.y - _press_pos.y
 	if _screen == "chat":
-		_scroll_chat(dy)
+		_scroll_chat(dy, true)
 	elif _screen != "home":
-		_drag_rest += dy
-		var step := _row_height() + 12.0
-		while _drag_rest <= -step * 0.5:
-			_drag_rest += step
-			_wheel(1)
-		while _drag_rest >= step * 0.5:
-			_drag_rest -= step
-			_wheel(-1)
+		_list_px = clampf(_list_px - dy, 0.0, _max_list())
+		_list_to = _list_px
+		_redraw()
 
 
 ## Toque o clic (sin arrastre) en `p`.
@@ -632,17 +657,49 @@ func _tap(p: Vector2) -> void:
 	_redraw()
 
 
-func _wheel(dir: int) -> void:
+func _wheel(dir: int, amount := 1.0) -> void:
+	_scroll_by(dir * amount * (_row_height() + 12.0) * WHEEL_ROWS)
+
+
+## Desplaza hacia abajo (`dy` > 0) o hacia arriba, con suavidad.
+func _scroll_by(dy: float) -> void:
 	if _screen == "chat":
-		_scroll_chat(-48.0 * dir)
+		_scroll_chat(-dy)
 	elif _screen != "home":
-		_scroll = clampi(_scroll + dir, 0, maxi(_rows().size() - _visible_rows(), 0))
+		_list_to = clampf(_list_to + dy, 0.0, _max_list())
+
+
+## Sube (`amount` > 0) o baja el chat; `now` = sin suavizar (con el dedo).
+func _scroll_chat(amount: float, now := false) -> void:
+	_chat_to = clampf(_chat_to + amount, 0.0, maxf(_chat_height() - _chat.size.y, 0.0))
+	if now:
+		_chat_scroll = _chat_to
 		_redraw()
 
 
-func _scroll_chat(amount: float) -> void:
-	_chat_scroll = clampf(_chat_scroll + amount, 0.0, maxf(_chat_height() - _chat.size.y, 0.0))
-	_redraw()
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	var k := 1.0 - exp(-SCROLL_EASE * delta)
+	var moved := false
+	if absf(_list_to - _list_px) > 0.25:
+		_list_px = lerpf(_list_px, _list_to, k)
+		moved = true
+	elif _list_px != _list_to:
+		_list_px = _list_to
+		moved = true
+	if absf(_chat_to - _chat_scroll) > 0.25:
+		_chat_scroll = lerpf(_chat_scroll, _chat_to, k)
+		moved = true
+	elif _chat_scroll != _chat_to:
+		_chat_scroll = _chat_to
+		moved = true
+	if moved:
+		_redraw()
+
+
+func _max_list() -> float:
+	return maxf(_rows().size() * (_row_height() + 12.0) - 12.0 - (LIST_BOTTOM - LIST_Y), 0.0)
 
 
 func _zone_at(p: Vector2) -> String:
@@ -661,6 +718,8 @@ func _zone_at(p: Vector2) -> String:
 			if replies.is_empty() and SEND.has_point(p) and not _busy:
 				return "send"
 		_:
+			if p.y < LIST_Y - LIST_CLIP_TOP or p.y > LIST_BOTTOM:
+				return ""   # filas cortadas por arriba o por abajo: solo cuenta la parte visible
 			for i in _rows().size():
 				var r := _row_rect(i)
 				if r.size.y > 0 and r.has_point(p):
@@ -687,24 +746,23 @@ func _row_height() -> float:
 	return 96.0
 
 
-func _visible_rows() -> int:
-	return int((LIST_BOTTOM - LIST_Y) / (_row_height() + 12.0))
-
-
-## Rectángulo de la fila `i` (tamaño cero si queda fuera por el desplazamiento).
+## Rectángulo de la fila `i` con el desplazamiento (tamaño cero si no se ve nada de ella).
 func _row_rect(i: int) -> Rect2:
-	var k := i - _scroll
-	if k < 0 or k >= _visible_rows():
+	var y := LIST_Y + i * (_row_height() + 12.0) - _list_px
+	if y + _row_height() <= LIST_Y - LIST_CLIP_TOP or y >= LIST_BOTTOM:
 		return Rect2()
-	return Rect2(LIST_X, LIST_Y + k * (_row_height() + 12.0), LIST_W, _row_height())
+	return Rect2(LIST_X, y, LIST_W, _row_height())
 
 
+## Con el teclado: lleva la lista hasta que se vea entera la fila elegida.
 func _keep_visible() -> void:
-	var n := _visible_rows()
-	if _selected < _scroll:
-		_scroll = _selected
-	elif _selected >= _scroll + n:
-		_scroll = _selected - n + 1
+	var top := _selected * (_row_height() + 12.0)
+	var view := LIST_BOTTOM - LIST_Y
+	if top < _list_to:
+		_list_to = top
+	elif top + _row_height() > _list_to + view:
+		_list_to = top + _row_height() - view
+	_list_to = clampf(_list_to, 0.0, _max_list())
 
 
 # --- Dibujo: marco ----------------------------------------------------------------------
@@ -751,7 +809,7 @@ func _draw_phone() -> void:
 				_draw_replies(c)
 		_:
 			_draw_header(c, w, TITLES[_screen], true)
-			_draw_list(c)
+			_draw_more_arrows(c)   # las filas se dibujan en `_list`, recortadas
 			if _screen == "relations" and DebugRelations.enabled():
 				c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(LIST_X, LIST_Y - 12), Idioma.t("Depuración: toca a alguien para editarlo"),
 						HORIZONTAL_ALIGNMENT_LEFT, LIST_W, 14, Color(UIStyle.LIME, 0.75))
@@ -882,10 +940,16 @@ func _draw_list(c: Control) -> void:
 				_draw_agenda_row(c, r, rows[i], selected)
 			"music":
 				_draw_music_row(c, r, rows[i], selected)
-	# Indicadores de que hay más filas.
-	if _scroll > 0:
+
+
+
+## Indicadores de que hay más filas por arriba o por abajo.
+func _draw_more_arrows(c: Control) -> void:
+	if _rows().is_empty():
+		return
+	if _list_px > 1.0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
-	if _scroll + _visible_rows() < rows.size():
+	if _list_px < _max_list() - 1.0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_BOTTOM + 4), false)
 
 

@@ -444,8 +444,12 @@ Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
   Misiones de `PhoneOverlay` (`_quest_rows`: filas «h|» apartado, «m|i», «p|i»,
   «e|» vacío; `_is_selectable` / `_next_selectable` saltan los apartados).
 - **Móvil**: `PhoneOverlay._gui_input` decide al soltar: si el dedo se ha movido
-  más de `DRAG_SLOP`, es arrastre (`_drag`: el chat píxel a píxel, las listas fila
-  a fila con `_wheel`) y no se elige nada; si no, `_tap`. `UIStyle.fit_text`
+  más de `DRAG_SLOP`, es arrastre (`_drag`, píxel a píxel) y no se elige nada; si
+  no, `_tap`. El desplazamiento es suave: listas y chat tienen destino (`_list_to`,
+  `_chat_to`) y `_process` acerca la posición (`_list_px`…) con `SCROLL_EASE`; la
+  rueda usa `event.factor` y el gesto de dos dedos del trackpad
+  (`InputEventPanGesture`, `PAN_PX`) desplaza sin hacer clic. Las filas se dibujan
+  en `_list`, un `Control` recortado. `UIStyle.fit_text`
   recorta con «…» (lo usan el móvil y `SlantButton.ellipsis`, que activan las
   opciones de `ConversationView`).
 - Variedad: los momentos que se repiten (`<id>_hablar_rutina`, `_otra_vez_hoy`,
