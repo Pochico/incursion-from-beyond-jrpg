@@ -464,7 +464,7 @@ func _play_class() -> void:
 	_fade_cast(false, 0.25)
 	GameState.scene_cast = School.present()
 	await _conversation.play(Story.pick("profesora", "clase"), "profesora")
-	await _black_scene(Story.cue("clase_fin"))
+	await _black_scene(Story.cue("profesora_clase_fin"))
 	GameState.scene_cast = []
 	School.attend()
 	tiempo.pass_time()

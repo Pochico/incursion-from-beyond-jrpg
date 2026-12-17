@@ -1,13 +1,13 @@
 # PROFESORA — tutora de 2.º B y profesora de Matemáticas. Ya le dio clase a Ren, Rika,
 # Shiori, Kaito y Emi en primero (y a Kenji en la ESO): se acuerda de todo.
 # Clases de entre semana (School): momento «clase», al llegar al instituto por la
-# mañana; después, `clase_fin` sobre negro y pasa la franja. Las de los primeros
+# mañana; después, `profesora_clase_fin` sobre negro y pasa la franja. Las de los primeros
 # días van con `flag dia_N`; el resto, al azar entre las genéricas.
 # Presentes: Rika, Shiori, Kaito y Emi (los que Ren conoce reaccionan).
 
 # --- Semana de la vuelta a clase ------------------------------------------------------
 
-~ clase_dia2
+~ profesora_clase_dia2
 # cuando: clase, flag dia_2
 Aula de 2.º B. Martes. Hoy ya hay horario de verdad.
 Profesora: Buenos días. Hoy empezamos en serio. Móviles a la mochila.
@@ -26,7 +26,7 @@ Profesora: Nadie se presenta nunca. Pues ya está.
 Profesora: Tema uno, límites. Lo visteis el año pasado, así que en teoría os suena.
 => END
 
-~ clase_dia3
+~ profesora_clase_dia3
 # cuando: clase, flag dia_3
 Aula de 2.º B. Miércoles. La profesora deja el libro en la mesa y no lo abre.
 Profesora: Antes de empezar, os cuento una cosa.
@@ -46,7 +46,7 @@ Shiori: Lo estaba cerrando. [#cortante]
 Profesora: Ya.
 => END
 
-~ clase_dia5
+~ profesora_clase_dia5
 # cuando: clase, flag dia_5
 Aula de 2.º B. Viernes. Media clase ya está en el fin de semana.
 Profesora: Emi. Emi. Despierta.
@@ -66,7 +66,7 @@ Profesora: Ya lo sé.
 
 # --- Cualquier otro día ---------------------------------------------------------------
 
-~ clase_hablar
+~ profesora_clase
 # cuando: clase
 %
 	Profesora: Buenos días. Abrid por donde lo dejamos.
@@ -120,7 +120,7 @@ Profesora: Ya lo sé.
 => END
 
 # Después de la clase, sobre negro (pasa la franja).
-~ clase_fin
+~ profesora_clase_fin
 % Tres horas más de clase. Por fin, suena el timbre.
 % El resto de la mañana se va entre fotocopias y bostezos. Suena el timbre.
 % Las horas siguientes se hacen eternas. Hasta que suena el timbre.

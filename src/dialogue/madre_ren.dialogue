@@ -97,28 +97,28 @@ else
 			Mamá: ¡Siempre! Comía palomitas en el fútbol.
 => END
 
-~ madre_ren_hablar_invita_cena
-# cuando: hablar, flag por_proponer:cena_mama, flag dia_11, una vez
+~ madre_ren_hablar_invita_dia11_cena
+# cuando: hablar, flag por_proponer:dia11_cena, flag dia_11, una vez
 Mamá: Oye, esta noche cenamos juntos, ¿vale? Hago la tortilla de papá.
 - Hecho. [#cariñoso]
-	$> Story.plan_answer("cena_mama", "si")
+	$> Story.plan_answer("dia11_cena", "si")
 	Mamá: ¡Bien! A las nueve y media.
-- Ya he quedado para {{Story.conflict_title("cena_mama")}}, mamá. [#franco] [if Story.has_conflict("cena_mama") /]
-	$> Story.plan_answer("cena_mama", "otro")
+- Ya he quedado para {{Story.conflict_title("dia11_cena")}}, mamá. [#franco] [if Story.has_conflict("dia11_cena") /]
+	$> Story.plan_answer("dia11_cena", "otro")
 	Mamá: Ah. Pues otro día. Me alegro de que tengas planes.
 - No sé si podré. [#evasivo]
-	$> Story.plan_answer("cena_mama", "no")
+	$> Story.plan_answer("dia11_cena", "no")
 	Mamá: Vale, vale. La tortilla aguanta.
 => END
 
-~ madre_ren_hablar_plantado_cena
-# cuando: hablar, flag reproche:cena_mama, flag plan_plantado:cena_mama, no flag plan_hecho:cena_mama, una vez
-$> Story.set_flag("reproche:cena_mama", false)
+~ madre_ren_hablar_plantado_dia11_cena
+# cuando: hablar, flag reproche:dia11_cena, flag plan_plantado:dia11_cena, no flag plan_hecho:dia11_cena, una vez
+$> Story.set_flag("reproche:dia11_cena", false)
 Mamá: Buenos días.
 Mamá: La tortilla está en la nevera. Tapada. No pasa nada, cariño, de verdad.
 Mamá: Solo... la próxima vez avísame. Me quedé esperando con el mantel puesto
-if Story.went_instead("cena_mama") != ""
-	Mamá: Y me alegro de que estuvieras en {{Story.went_instead("cena_mama")}}, ¿eh? Me alegro de verdad. Pero avisa.
+if Story.went_instead("dia11_cena") != ""
+	Mamá: Y me alegro de que estuvieras en {{Story.went_instead("dia11_cena")}}, ¿eh? Me alegro de verdad. Pero avisa.
 - Lo siento, mamá. Esta noche la cenamos. [#franco, #cariñoso]
 	Mamá: Vale, cariño. Esta noche.
 	$> Story.change("madre_ren", "resentimiento", -3)
@@ -128,8 +128,8 @@ if Story.went_instead("cena_mama") != ""
 	$> Story.change("madre_ren", "confianza", -1)
 => END
 
-~ madre_ren_hablar_tras_cena
-# cuando: hablar, flag plan_hecho:cena_mama, una vez
+~ madre_ren_hablar_tras_dia11_cena
+# cuando: hablar, flag plan_hecho:dia11_cena, una vez
 Mamá: Anoche, después de cenar, me quedé un rato mirando fotos. De las buenas, ¿eh? No de las tristes.
 Mamá: Hay una de papá y tú en la playa con un cubo en la cabeza. Tú tenías cuatro años.
 - Me acuerdo de esa playa. [#cariñoso]

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://bv4ykm7df5mqr"
+path="res://.godot/imported/capitulo1_semana2.dialogue-4bd4a6ddd503d1b704710b904e285385.tres"
+
+[deps]
+
+source_file="res://src/dialogue/capitulo1_semana2.dialogue"
+dest_files=["res://.godot/imported/capitulo1_semana2.dialogue-4bd4a6ddd503d1b704710b904e285385.tres"]
+
+[params]
+
+defaults=true

@@ -1,16 +1,23 @@
-# CAPÍTULO 1 · Semana de la vuelta a clase (días 1 a 7, del lunes 7 al domingo 13 de
-# septiembre): primer día de 2.º de Bachillerato y planes de la primera semana.
-# El orden, los objetivos y los planes están en src/data/capitulo1/ (ChapterDB).
+# CAPÍTULO 1 · Semana 1, la vuelta a clase (días 1 a 7, del lunes 7 al domingo 13 de
+# septiembre). El día 1 es guiado; del 2 al 7 solo hay planes opcionales.
+# Las escenas se llaman diaN_<qué>, con N el día del capítulo. El orden, los
+# objetivos y los planes están en src/data/capitulo1/ (ChapterDB).
 #
 # Yuna todavía no sale: es nueva en el instituto, está en 2.º A con Kenji y Ren la
-# conoce el lunes siguiente (dia1_clase), cuando juntan las clases en Matemáticas II.
+# conoce el día 8 (dia8_clase), cuando juntan las clases en Matemáticas II.
 # Rika y Shiori la conocen antes, el jueves, en la optativa (LifeDB.FIXED).
 #
 # Las líneas de los demás pueden llevar estilos ([#cortante], [#bromista]...): los
 # presentes reaccionan hacia quien habla (Social.on_line). Con [#alude=rika], Rika
 # se da por aludida del todo.
 
-~ vuelta_despertar
+# ======================================================================================
+# DÍA 1 · lunes 7 de septiembre
+# ======================================================================================
+
+# --- Despertar (obligatorio) ----------------------------------------------------------
+
+~ dia1_despertar
 Lunes, siete de septiembre. Siete y cuarto.
 Primer día de 2.º de Bachillerato. La alarma suena y la apagas a la primera.
 Mamá: ¡Ren! ¿Estás despierto? ¡Que hoy empiezas!
@@ -24,9 +31,9 @@ El móvil vibra. Es Kenji.
 Ren: ¿Novedades? ¿Qué novedades?
 => END
 
-# --- Instituto ------------------------------------------------------------------------
+# --- Ve al instituto: primer día de curso (obligatorio, paso dia1_instituto) ----------
 
-~ vuelta_clase
+~ dia1_clase
 Aula de 2.º B. Primer día y ya huele a goma de borrar.
 Rika: ¡Ren! ¡Cielo! Ven aquí, que te he guardado sitio.
 Rika: ¿Qué tal el verano? Yo he estado tres semanas en el pueblo de mi abuela. Tres. Sin cobertura.
@@ -57,12 +64,12 @@ Profesora: Esta semana los horarios están todavía sin cuadrar. Matemáticas II
 Kenji está en 2.º A. Por lo menos tendréis una clase juntos.
 => END
 
-~ vuelta_clase_fundido
+~ dia1_clase_fundido
 Presentaciones, horarios y una lista de libros que no se acaba nunca. Seis horas de lo mismo.
 A las dos y media suena el timbre.
 => END
 
-~ vuelta_salida
+~ dia1_salida
 Puerta del instituto. Kenji te está esperando con la mochila colgada de un hombro.
 Kenji: ¡Ren! ¡My brodel! ¿Qué tal tu clase? La mía es un zoo.
 - Lo de siempre. [#reservado]
@@ -87,9 +94,9 @@ Kenji: Me voy, que mi madre ha hecho lentejas y si llego tarde no me espera.
 Kenji: Mañana te paso lo que grabé este verano. Te va a flipar.
 => END
 
-# --- Casa -----------------------------------------------------------------------------
+# --- Vuelve a casa (obligatorio, paso dia1_casa) --------------------------------------
 
-~ vuelta_casa
+~ dia1_casa
 Mamá: ¿Ren? ¿Qué tal el primer día?
 Ren: Bien. Lo de siempre. Horarios y libros.
 Mamá: ¿Y la lista de libros? Pásamela, que este año los compro de segunda mano. El año pasado me dejé un dineral.
@@ -104,13 +111,13 @@ La gorra del Lega de tu padre sigue colgada en el perchero de la entrada. La pon
 Ren: Buenas noches.
 => END
 
-# =====================================================================================
-# PLANES (no obligatorios), días 2 a 7. Ver ChapterDB.PLANS (`vuelta_*`).
-# =====================================================================================
+# ======================================================================================
+# DÍA 2 · martes 8 de septiembre
+# ======================================================================================
 
-# --- Día 2: libros con Rika -----------------------------------------------------------
+# --- Comprar los libros con Rika (tarde, plan dia2_libros) ----------------------------
 
-~ vuelta_libros
+~ dia2_libros
 Westfield Parquesur. La librería de la segunda planta tiene una cola que da la vuelta.
 Rika: Madre mía. Ha venido todo Leganés.
 Rika: Tengo la lista en el móvil. Filosofía, Historia, Lengua... y Matemáticas II, el más caro, cómo no.
@@ -132,9 +139,13 @@ Una hora después salís con dos bolsas que pesan un montón.
 Rika: Qué pesan, madre mía.
 => END
 
-# --- Día 3: carnet de la biblioteca con Shiori ----------------------------------------
+# ======================================================================================
+# DÍA 3 · miércoles 9 de septiembre
+# ======================================================================================
 
-~ vuelta_biblioteca
+# --- Sacarse el carnet de la biblioteca con Shiori (mediodía, plan dia3_biblioteca) ---
+
+~ dia3_biblioteca
 Biblioteca de Egaleo, en el campus. Fuera hacen treinta grados. Dentro, el aire acondicionado está a tope.
 Shiori: Llegas a tiempo. Es en ese mostrador.
 Shiori: Necesitas el DNI y una foto. ¿Has traído foto?
@@ -156,9 +167,9 @@ Shiori: Lo lleva un chico de la universidad, Sora. Sabe muchísimo de historia d
 Te dan el carnet. En la foto sales con los ojos medio cerrados.
 => END
 
-# --- Día 3: lo que grabó Kenji en verano ----------------------------------------------
+# --- Escuchar lo que ha grabado Kenji en verano (tarde, plan dia3_bases) --------------
 
-~ vuelta_bases
+~ dia3_bases
 Parque de la Ribera. Kenji está sentado en el respaldo de un banco con el altavoz en las rodillas.
 Kenji: ¡Por fin! Siéntate, que esto hay que escucharlo bien.
 Suena una base lenta, con un bajo que se te mete en el pecho.
@@ -184,9 +195,13 @@ Kenji: ¿Otra? Tengo once más.
 Ren: Venga.
 => END
 
-# --- Día 4: Historia a primera hora ----------------------------------------------------
+# ======================================================================================
+# DÍA 4 · jueves 10 de septiembre
+# ======================================================================================
 
-~ vuelta_historia
+# --- Historia a primera hora (mañana, plan dia4_historia) -----------------------------
+
+~ dia4_historia
 Aula de 2.º B. Primera hora, Historia. El profesor todavía no ha llegado.
 Rika llega corriendo y se deja caer en la silla de al lado.
 Rika: Llego. Llego. He llegado.
@@ -212,9 +227,13 @@ Entra el profesor de Historia con un montón de fotocopias.
 Rika: (Bajito.) Fotocopias el primer jueves. Esto va a ser largo.
 => END
 
-# --- Día 5: pipas en Colinas -----------------------------------------------------------
+# ======================================================================================
+# DÍA 5 · viernes 11 de septiembre
+# ======================================================================================
 
-~ vuelta_colinas
+# --- Pipas en Colinas (tarde, plan dia5_colinas) --------------------------------------
+
+~ dia5_colinas
 Colinas. El sol de septiembre todavía pega fuerte. Kenji ha traído dos bolsas de pipas y una Pochicola de dos litros.
 Kenji: ¡Viernes, mi gente! Primera semana superada.
 Rika: Superada a medias. Yo ya llevo dos deberes sin hacer.
@@ -239,9 +258,13 @@ Kenji: ¿Y el finde qué? ¿Algún plan?
 Las pipas se acaban antes que la tarde. Os quedáis un rato más, hasta que el sol se va por detrás de los bloques.
 => END
 
-# --- Día 6: comida con Mamá --------------------------------------------------------------
+# ======================================================================================
+# DÍA 6 · sábado 12 de septiembre
+# ======================================================================================
 
-~ vuelta_comida
+# --- Comer con mamá, que libra (mediodía, plan dia6_comida) ---------------------------
+
+~ dia6_comida
 Casa. Huele a macarrones con chorizo desde la escalera.
 Mamá: ¡Justo a tiempo! Siéntate, que se enfría.
 Mamá: Bueno, cuéntame. ¿Qué tal la primera semana? Y no me digas «bien».
@@ -267,9 +290,13 @@ Mamá: ¿Y esta tarde qué haces?
 	Mamá: Vale. Pero llévate las llaves, que yo esta noche me acuesto pronto.
 => END
 
-# --- Día 7: recreativas con Kenji y Rika ----------------------------------------------
+# ======================================================================================
+# DÍA 7 · domingo 13 de septiembre
+# ======================================================================================
 
-~ vuelta_recreativas
+# --- Recreativas con Kenji y Rika (tarde, plan dia7_recreativas) ----------------------
+
+~ dia7_recreativas
 Recreativas de Parquesur. Luces, ruido y olor a palomitas.
 Rika: ¡Ahí está! El de baile. Kenji, prepárate.
 Kenji: Rika, te lo digo con cariño. Te voy a destrozar. [#provocador, #alude=rika]

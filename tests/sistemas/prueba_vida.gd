@@ -222,9 +222,9 @@ func prueba_semana_de_la_vuelta_a_clase() -> void:
 	ok(not "yuna" in LocationDB.cast("plaza"), "y no sale por el mapa antes del día 8")
 	GameState.advance_days(6)
 	var woke := DayCycle.wake_up()   # día 8
-	igual(woke.guided, "dia1_despertar", "el día 8 empieza con su despertar")
-	igual(GameState.story_step, "dia1_instituto", "y con su paso")
-	ok(ChapterDB.plan_available("bowls") == false, "los planes no salen con un paso en curso")
+	igual(woke.guided, "dia8_despertar", "el día 8 empieza con su despertar")
+	igual(GameState.story_step, "dia8_instituto", "y con su paso")
+	ok(ChapterDB.plan_available("dia9_bowls") == false, "los planes no salen con un paso en curso")
 
 
 func prueba_partida_de_antes_de_la_vuelta_a_clase() -> void:
@@ -244,6 +244,41 @@ func prueba_partida_de_antes_de_la_vuelta_a_clase() -> void:
 	igual(int(GameState.capturer.ready_day), 12, "y el capturador")
 	ok(Acquaintance.is_friend("yuna"), "Yuna ya era amiga")
 	ok(NpcLife.knows("rika", "yuna"), "y todos se conocían")
+	GameState.delete_slot(GameState.save_slot)
+
+
+func prueba_partida_con_los_nombres_antiguos() -> void:
+	# Versión 2: escenas, pasos y planes con los nombres de antes (vuelta_*, dia1_* = día 8...).
+	var vieja := {"version": 2, "date": {"year": 2026, "month": 9, "day": 14}, "time_slot": 0, "phase": "rutina",
+		"story_step": "dia1_instituto", "intro_done": true,
+		"flags": {"visto:vuelta_casa": true, "visto:dia1_despertar": true, "visto:dia6_hugo": true,
+			"visto:akane_hablar_martes": true, "plan_si:cena_mama": true, "plan_otro:tiendas_rika": "cena_mama",
+			"plan_hecho:bowls": true, "plan_dia:bowls": 9, "reproche:recreativas": true,
+			"reproche:ren:3@kenji": true, "hugo_disfrute": 4, "dia1_cita_rika": true, "fase_dia:rutina": 1},
+		"events": {"seq": 2, "events": [
+			{"id": "plan_1", "seq": 1, "date": {"year": 2026, "month": 9, "day": 15}, "phase": "rutina", "location": "parque",
+				"kind": "plan", "actor": "ren", "target": "bowls", "data": {}, "witnesses": ["ren", "bowls", "kenji"]},
+			{"id": "plan_respuesta_2", "seq": 2, "date": {"year": 2026, "month": 9, "day": 15}, "phase": "rutina", "location": "parque",
+				"kind": "plan_respuesta", "actor": "ren", "target": "rika", "data": {"plan": "tiendas_rika", "result": "si"},
+				"witnesses": ["ren", "rika"]}]}}
+	var f := FileAccess.open(GameState.save_path(), FileAccess.WRITE)
+	f.store_string(JSON.stringify(vieja))
+	f.close()
+	ok(GameState.load_game(), "se carga")
+	igual(GameState.story_step, "dia8_instituto", "el paso del día 8 se llama por su día")
+	var fl := GameState.flags
+	ok(fl.has("visto:dia1_casa") and fl.has("visto:dia8_despertar") and not fl.has("visto:dia1_despertar"),
+		"las escenas vistas: la vuelta a clase es el día 1 y el viejo día 1 es el 8")
+	ok(fl.has("visto:dia13_haruto") and fl.has("visto:akane_hablar_dia9"), "y las de Haruto y las de los personajes")
+	ok(fl.has("plan_si:dia11_cena") and fl.has("plan_hecho:dia9_bowls") and fl.has("reproche:dia10_recreativas"),
+		"los planes, con su nombre nuevo")
+	igual(fl.get("plan_otro:dia11_tiendas"), "dia11_cena", "también el plan al que fue en su lugar")
+	igual(int(fl.get("plan_dia:dia9_bowls", 0)), 9, "con su día")
+	ok(fl.has("reproche:ren:3@kenji"), "los planes de Ren no cambian")
+	igual(int(fl.get("haruto_disfrute", 0)), 4, "los contadores de Haruto")
+	ok(fl.has("dia8_cita_rika") and not fl.has("dia1_cita_rika"), "y las citas del día 8")
+	igual(GameState.events.events[0].target, "dia9_bowls", "el registro de planes hechos")
+	igual(GameState.events.events[1].data.plan, "dia11_tiendas", "y el de respuestas")
 	GameState.delete_slot(GameState.save_slot)
 
 

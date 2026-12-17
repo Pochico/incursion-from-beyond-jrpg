@@ -134,7 +134,7 @@ func prueba_kenji_trae_a_yuna() -> void:
 	for n in 3:
 		var estado := {"hecho": false}
 		var jugar := func() -> void:
-			await w._play_plan("voley_colinas")
+			await w._play_plan("dia10_voley")
 			estado.hecho = true
 		jugar.call()
 		ok(await esperar(estado), "el plan %d termina" % (n + 1))
@@ -145,7 +145,7 @@ func prueba_kenji_trae_a_yuna() -> void:
 	Social.change("rika", "yuna", {"afecto": -60.0, "resentimiento": 30.0})
 	var otra := {"hecho": false}
 	var sin_ella := func() -> void:
-		await w._play_plan("voley_colinas")
+		await w._play_plan("dia10_voley")
 		otra.hecho = true
 	sin_ella.call()
 	ok(await esperar(otra), "el plan sin Yuna termina")

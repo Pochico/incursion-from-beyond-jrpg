@@ -99,7 +99,7 @@ const WEEKDAYS_LONG := ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "V
 const SLOTS := 4
 const OLD_SAVE_PATH := "user://partida.json"
 ## 2: semana de la vuelta a clase (start_date), vida de los demás (NpcLife).
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 ## Ranura en uso: la elige el título (nueva partida, cargar) y en ella guarda todo.
 var save_slot := 1
@@ -684,6 +684,8 @@ func load_game(slot: int = 0) -> bool:
 		a.day = int(a.day)
 	if int(data.get("version", 1)) < 2:
 		_migrate_v1()
+	if int(data.get("version", 1)) < 3:
+		_migrate_v2()
 	changed.emit()
 	return true
 
@@ -720,6 +722,48 @@ func _migrate_v1() -> void:
 		for other: String in NpcLife.cast():
 			if id < other:
 				npc_known[NpcLife.key(id, other)] = 1
+
+
+## Partida de antes de que las escenas, pasos y planes se llamaran por su día real
+## (`diaN_<qué>`, ver Chapter1Renames): se cambian los nombres guardados en los
+## indicadores, el paso en curso y el registro de acontecimientos. Todo de una vez,
+## porque los nombres viejos y los nuevos se solapan.
+func _migrate_v2() -> void:
+	const CUES := Chapter1Renames.CUES
+	const STEPS := Chapter1Renames.STEPS
+	const PLANS := Chapter1Renames.PLANS
+	const OLD_FLAGS := Chapter1Renames.FLAGS
+	const PLAN_KEYS: Array[String] = [Invites.SAID_YES, Invites.SAID_NO, Invites.SAID_OTHER,
+		Invites.PENDING, Invites.MISSED, Invites.REPROACH,
+		ChapterDB.PLAN_DONE, ChapterDB.PLAN_INVITED, ChapterDB.PLAN_DAY]
+	var renamed := {}
+	for key: String in flags:
+		var value: Variant = flags[key]
+		var new_key := key
+		if key.begins_with(Story.SEEN_PREFIX):
+			var cue := key.substr(Story.SEEN_PREFIX.length())
+			new_key = Story.SEEN_PREFIX + CUES.get(cue, cue)
+		elif OLD_FLAGS.has(key):
+			new_key = OLD_FLAGS[key]
+		else:
+			for prefix: String in PLAN_KEYS:
+				if key.begins_with(prefix):
+					var rest := key.substr(prefix.length())
+					var at := rest.find("@")
+					var id := rest if at < 0 else rest.substr(0, at)
+					new_key = prefix + PLANS.get(id, id) + ("" if at < 0 else rest.substr(at))
+					break
+		if key.begins_with(Invites.SAID_OTHER) and value is String:
+			value = PLANS.get(value, value)
+		renamed[new_key] = value
+	flags = renamed
+	story_step = STEPS.get(story_step, story_step)
+	for ev: Dictionary in events.events:
+		if ev.kind == "plan":
+			ev.witnesses = ev.witnesses.map(func(w: String) -> String: return PLANS.get(w, w) if w == ev.target else w)
+			ev.target = PLANS.get(ev.target, ev.target)
+		elif ev.data.has("plan") and ev.data.plan is String:
+			ev.data.plan = PLANS.get(ev.data.plan, ev.data.plan)
 
 
 static func _ints(d: Dictionary) -> Dictionary:

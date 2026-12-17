@@ -94,7 +94,7 @@ const ALL := {
 	"yuna": {
 		"name": "Yuna", "color": Color("c58cf0"),
 		# Empieza este curso en el instituto (en la clase de Kenji). Ren no la conoce
-		# hasta que Kenji se la presenta (dia1_clase, día 8): antes no sale por el mapa.
+		# hasta que Kenji se la presenta (dia8_clase, día 8): antes no sale por el mapa.
 		"stranger_name": "Novia de Kenji", "from_day": 8,
 		# Hasta que es del grupo, a los planes la trae Kenji preguntando antes (Tagalong).
 		"brought_by": "kenji",

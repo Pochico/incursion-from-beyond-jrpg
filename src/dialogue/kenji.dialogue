@@ -401,7 +401,7 @@ Kenji: Cada vez que cierro los ojos veo a esa cosa. Si te pasa a ti también, d�
 		Kenji: ...Sí. Lo fue. Tenemos que repetirlo.
 => END
 
-~ kenji_hablar_martes
+~ kenji_hablar_dia9
 # cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo menos tiene drama. No es viernes. Es... martes.
 - A mí los martes me gustan. [#provocador]
@@ -410,7 +410,7 @@ Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo 
 	Kenji: ¡Exacto! Ves, el martes se salva por la tarde. Trae ganas. Y si puedes, un bocadillo.
 => END
 
-~ kenji_hablar_miercoles
+~ kenji_hablar_dia10
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Kenji: ¿Sabes qué me ha dicho Yuna esta mañana? Que nota que estoy nervioso. Que muevo la pierna.
 Kenji: Y es verdad. Llevo tres días con la pierna así.
@@ -424,9 +424,9 @@ Kenji: Y es verdad. Llevo tres días con la pierna así.
 	Kenji: Ya, ya. Lo intento.
 => END
 
-~ kenji_hablar_plantado_bowls
-# cuando: hablar, flag reproche:bowls, flag plan_plantado:bowls, no flag plan_hecho:bowls, una vez
-$> Story.set_flag("reproche:bowls", false)
+~ kenji_hablar_plantado_dia9_bowls
+# cuando: hablar, flag reproche:dia9_bowls, flag plan_plantado:dia9_bowls, no flag plan_hecho:dia9_bowls, una vez
+$> Story.set_flag("reproche:dia9_bowls", false)
 Kenji: Ayer en Bowls te guardamos un bocadillo. Al final me lo comí yo.
 - Lo siento, no pude ir. [#franco, #conciliador]
 	Kenji: Tranqui. Ya irás. El hormigón no se va a ningún lado.
@@ -449,8 +449,8 @@ Kenji: Ayer en Bowls te guardamos un bocadillo. Al final me lo comí yo.
 		Kenji: ¿Malo? Haberlo dicho, hombre. Te habría llevado sopa.
 => END
 
-~ kenji_hablar_tras_bowls
-# cuando: hablar, flag plan_hecho:bowls, una vez, no hoy >= 2
+~ kenji_hablar_tras_dia9_bowls
+# cuando: hablar, flag plan_hecho:dia9_bowls, una vez, no hoy >= 2
 Kenji: Lo de ayer en Bowls fue top. Akane dice que patinas como una jirafa recién nacida, pero con actitud.
 Kenji: Viniendo de ella, eso es un piropo.
 => END
@@ -712,17 +712,17 @@ else
 # <id>_movil_plan y <id>_movil_plantado no tienen regla: las elige Invites al
 # contestar desde el móvil (Story.plan_reply(), Story.plan_title()...).
 
-~ kenji_hablar_invita_parque
-# cuando: hablar, flag por_proponer:parque_kenji, flag dia_11, una vez
+~ kenji_hablar_invita_dia11_parque
+# cuando: hablar, flag por_proponer:dia11_parque, flag dia_11, una vez
 Kenji: ¡Socio! Justo te iba a buscar. Esta tarde, parque de la Ribera. Sin móviles. Como cuando éramos críos.
 - Me apunto. [#decidido]
-	$> Story.plan_answer("parque_kenji", "si")
+	$> Story.plan_answer("dia11_parque", "si")
 	Kenji: ¡Eso! A las cinco. Y no traigas el móvil, ¿eh?
-- Ya he quedado para {{Story.conflict_title("parque_kenji")}}. [#franco] [if Story.has_conflict("parque_kenji") /]
-	$> Story.plan_answer("parque_kenji", "otro")
+- Ya he quedado para {{Story.conflict_title("dia11_parque")}}. [#franco] [if Story.has_conflict("dia11_parque") /]
+	$> Story.plan_answer("dia11_parque", "otro")
 	Kenji: Uy, el señor tiene agenda. Vale. Otro día.
 - Hoy paso, tío. [#reservado]
-	$> Story.plan_answer("parque_kenji", "no")
+	$> Story.plan_answer("dia11_parque", "no")
 	Kenji: Vale... Otro día, entonces.
 => END
 
@@ -763,13 +763,13 @@ else
 	Kenji: Vale. Apuntado.
 => END
 
-~ kenji_hablar_plantado_parque
-# cuando: hablar, flag reproche:parque_kenji, flag plan_plantado:parque_kenji, no flag plan_hecho:parque_kenji, una vez
-$> Story.set_flag("reproche:parque_kenji", false)
+~ kenji_hablar_plantado_dia11_parque
+# cuando: hablar, flag reproche:dia11_parque, flag plan_plantado:dia11_parque, no flag plan_hecho:dia11_parque, una vez
+$> Story.set_flag("reproche:dia11_parque", false)
 Kenji: Ah. Ren. Que existes.
 Kenji: Ayer estuve hora y media en el parque. Sin móvil. Como dijimos. Así que ni pude escribirte para preguntarte dónde coño estabas.
-if Story.went_instead("parque_kenji") != ""
-	Kenji: Y luego me entero de que estabas en {{Story.went_instead("parque_kenji")}}. Genial.
+if Story.went_instead("dia11_parque") != ""
+	Kenji: Y luego me entero de que estabas en {{Story.went_instead("dia11_parque")}}. Genial.
 - Tienes razón. Lo siento. [#franco, #conciliador]
 	Kenji: ...Vale. Ya está. Pero la próxima me avisas.
 	$> Story.change("kenji", "resentimiento", -2)
@@ -779,7 +779,7 @@ if Story.went_instead("parque_kenji") != ""
 => END
 
 ~ kenji_hablar_tras_pipas
-# cuando: hablar, flag plan_hecho:pipas_kenji, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:kenji_pipas, una vez, no hoy >= 2
 Kenji: Oye. Lo de las pipas. Lo de mi padre.
 Kenji: Anoche subí tres canciones. Le mandé el enlace. Me ha contestado con un pulgar. Un pulgar, Ren.
 Kenji: ...Pero las ha escuchado. Pone «visto».

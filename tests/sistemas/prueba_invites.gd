@@ -1,7 +1,7 @@
 extends Prueba
 ## Invitaciones a planes: contestar y plantar.
 
-const PLAN := "lago_yuna"   # día 11, de día, lo propone Yuna por mensaje
+const PLAN := "dia11_lago"   # día 11, de día, lo propone Yuna por mensaje
 
 
 func _al_dia(dia: int, franja: int) -> void:
@@ -52,19 +52,19 @@ func prueba_los_plantones_se_acumulan() -> void:
 
 
 func prueba_segundo_momento_tras_el_primero() -> void:
-	# bar_yuna (after_plan lago_yuna): solo si se hizo el del lago, y desde el día siguiente.
+	# yuna_bar (after_plan dia11_lago): solo si se hizo el del lago, y desde el día siguiente.
 	Acquaintance.befriend("yuna")
 	_al_dia(12, 0)
-	ok(not ChapterDB.plan_available("bar_yuna"), "sin el primer momento no sale el segundo")
-	GameState.set_flag(ChapterDB.PLAN_DONE + "lago_yuna")
-	GameState.set_flag(ChapterDB.PLAN_DAY + "lago_yuna", 12)
-	ok(not ChapterDB.plan_available("bar_yuna"), "el mismo día del primero, todavía no")
-	GameState.set_flag(ChapterDB.PLAN_DAY + "lago_yuna", 11)
-	ok(ChapterDB.plan_available("bar_yuna"), "al día siguiente, sí")
+	ok(not ChapterDB.plan_available("yuna_bar"), "sin el primer momento no sale el segundo")
+	GameState.set_flag(ChapterDB.PLAN_DONE + "dia11_lago")
+	GameState.set_flag(ChapterDB.PLAN_DAY + "dia11_lago", 12)
+	ok(not ChapterDB.plan_available("yuna_bar"), "el mismo día del primero, todavía no")
+	GameState.set_flag(ChapterDB.PLAN_DAY + "dia11_lago", 11)
+	ok(ChapterDB.plan_available("yuna_bar"), "al día siguiente, sí")
 	_al_dia(13, 0)
-	ok(not ChapterDB.plan_available("hugo_yuna"), "Haruto el sábado, solo tras el bar")
-	GameState.set_flag(ChapterDB.PLAN_DONE + "bar_yuna")
-	GameState.set_flag(ChapterDB.PLAN_DAY + "bar_yuna", 12)
-	ok(ChapterDB.plan_available("hugo_yuna"), "tras el bar, sale lo de Haruto")
-	for id in ["fotos_shiori", "bar_yuna", "pipas_kenji", "bubbletea_rika", "turno_akane"]:
+	ok(not ChapterDB.plan_available("dia13_haruto"), "Haruto el sábado, solo tras el bar")
+	GameState.set_flag(ChapterDB.PLAN_DONE + "yuna_bar")
+	GameState.set_flag(ChapterDB.PLAN_DAY + "yuna_bar", 12)
+	ok(ChapterDB.plan_available("dia13_haruto"), "tras el bar, sale lo de Haruto")
+	for id in ["shiori_fotos_abuelo", "yuna_bar", "kenji_pipas", "rika_bubbletea", "akane_turno"]:
 		ok(Story.has_cue(ChapterDB.plan(id).scenes[0].cue), "%s: existe su escena" % id)

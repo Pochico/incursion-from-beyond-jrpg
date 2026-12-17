@@ -42,7 +42,7 @@ func prueba_en_clase_no_esta_en_el_mapa() -> void:
 
 
 func prueba_un_plan_manda_sobre_la_rutina() -> void:
-	var p := ChapterDB.plan("voley_colinas")
+	var p := ChapterDB.plan("dia10_voley")
 	var dia := int(p.day)
 	var franja: String = p.slots[0]
 	igual(Schedule.where("rika", dia, franja), p.target, "Rika está donde es el plan")

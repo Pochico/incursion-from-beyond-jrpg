@@ -84,7 +84,7 @@ func set_flag(id: String, value: Variant = true) -> void:
 
 
 ## Contador guardado como indicador (p. ej. cuánto lo ha pasado bien alguien en una escena):
-## $> Story.add("hugo_disfrute", 2) y luego if Story.count("hugo_disfrute") >= 4.
+## $> Story.add("haruto_disfrute", 2) y luego if Story.count("haruto_disfrute") >= 4.
 func add(id: String, amount: int = 1) -> void:
 	GameState.set_flag(id, count(id) + amount)
 
@@ -652,9 +652,9 @@ func seen(cue: String) -> bool:
 # --- Planes e invitaciones (Invites) ------------------------------------------------------
 # En una invitación en persona:
 #   - Me apunto. [#cariñoso]
-#   	$> Story.plan_answer("lago_yuna", "si")
-#   - Ya he quedado para {{Story.conflict_title("lago_yuna")}}. [if Story.has_conflict("lago_yuna") /]
-#   	$> Story.plan_answer("lago_yuna", "otro")
+#   	$> Story.plan_answer("dia11_lago", "si")
+#   - Ya he quedado para {{Story.conflict_title("dia11_lago")}}. [if Story.has_conflict("dia11_lago") /]
+#   	$> Story.plan_answer("dia11_lago", "otro")
 # En las respuestas del móvil (`<id>_movil_plan`, `_movil_plantado`):
 #   if Story.plan_reply() == "si"   /   {{Story.plan_title()}}   /   {{Story.other_plan_title()}}
 

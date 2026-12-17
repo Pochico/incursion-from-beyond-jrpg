@@ -186,8 +186,7 @@
 		"ren": {
 			"gains": {
 				"FUE": 2.0,
-				"INT": 1.0,
-				"RES": 1.0,
+				"INT": 2.0,
 				"TEC": 1.0,
 				"VOL": 1.0
 			},
@@ -220,8 +219,9 @@
 					"year": 2026.0
 				},
 				"from": "shiori",
+				"read": false,
 				"text": "Con el escáner podemos volver a la grieta. Avísame cuando estés allí.",
-				"time": "15:15"
+				"time": "17:47"
 			}
 		]
 	},
@@ -786,6 +786,6 @@
 	"story_step": "",
 	"time_slot": 1.0,
 	"titulo": "Antes del capturador",
-	"version": 2.0,
+	"version": 3.0,
 	"weapons": {}
 }

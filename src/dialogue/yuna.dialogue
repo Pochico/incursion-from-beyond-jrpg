@@ -89,7 +89,7 @@ Kenji: ...Ren, ¿fue bien?
 	Yuna: Déjale, que es broma.
 => END
 
-~ yuna_hablar_martes
+~ yuna_hablar_dia9
 # cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Yuna: Tengo el vídeo del mortal de Kenji desde dos ángulos. Lo he visto doce veces.
 Yuna: No se lo digas, que se lo cree.
@@ -100,7 +100,7 @@ Yuna: No se lo digas, que se lo cree.
 	$> Story.change("yuna", "afecto", 2)
 => END
 
-~ yuna_hablar_miercoles
+~ yuna_hablar_dia10
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Yuna: Kenji no ha dormido. Ha estado grabando hasta las cuatro. Hoy en clase se ha dormido encima del examen.
 Yuna: La profesora le ha despertado y le ha puesto un cero.
@@ -568,9 +568,9 @@ else
 	Yuna: Vale.
 => END
 
-~ yuna_hablar_plantado_lago
-# cuando: hablar, flag reproche:lago_yuna, flag plan_plantado:lago_yuna, no flag plan_hecho:lago_yuna, una vez
-$> Story.set_flag("reproche:lago_yuna", false)
+~ yuna_hablar_plantado_dia11_lago
+# cuando: hablar, flag reproche:dia11_lago, flag plan_plantado:dia11_lago, no flag plan_hecho:dia11_lago, una vez
+$> Story.set_flag("reproche:dia11_lago", false)
 Yuna: Hola, Ren.
 Yuna: No te voy a montar una escena. Pero me sentó mal.
 Yuna: Quería hablar contigo de una cosa. Ya da igual.
@@ -581,11 +581,11 @@ Yuna: Quería hablar contigo de una cosa. Ya da igual.
 	Yuna: Ya. Vale.
 => END
 
-~ yuna_hablar_tras_lago
-# cuando: hablar, flag plan_hecho:lago_yuna, una vez, no hoy >= 2, no flag kenji_yuna_rotos
+~ yuna_hablar_tras_dia11_lago
+# cuando: hablar, flag plan_hecho:dia11_lago, una vez, no hoy >= 2, no flag kenji_yuna_rotos
 Yuna: Ayer Haruto me preguntó quién era «el del tenedor de Hello Kitty». Le enseñé una foto tuya.
 Yuna: Dice que le caes bien.
-if Story.flag("ren_cuida_hugo")
+if Story.flag("ren_cuida_haruto")
 	Yuna: Te espera en los columpios.
 => END
 

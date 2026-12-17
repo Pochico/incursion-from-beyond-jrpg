@@ -431,7 +431,7 @@ Rika: Escríbeme más a menudo, ¿vale? Me ayuda.
 	Rika: Aunque a veces me gustaría que no me conociera nadie.
 => END
 
-~ rika_hablar_martes
+~ rika_hablar_dia9
 # cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Rika: Ren, me duelen partes del cuerpo que no sabía que tenía.
 - Fue divertido, ¿no? [#desenfadado]
@@ -441,7 +441,7 @@ Rika: Ren, me duelen partes del cuerpo que no sabía que tenía.
 Rika: Por cierto, Kenji dice que el que más alto saltó fue él. Fuiste tú. Lo tengo grabado.
 => END
 
-~ rika_hablar_miercoles
+~ rika_hablar_dia10
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Rika: Miércoles. Ya queda menos para el finde.
 Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches sin pegar ojo. Mi vecino ha empezado a tocar la batería.
@@ -454,9 +454,9 @@ Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches sin pegar oj
 	Rika: Siempre la misma canción. Ya me la sé de memoria.
 => END
 
-~ rika_hablar_plantado_voley
-# cuando: hablar, flag reproche:voley_colinas, flag plan_plantado:voley_colinas, no flag plan_hecho:voley_colinas, una vez
-$> Story.set_flag("reproche:voley_colinas", false)
+~ rika_hablar_plantado_dia10_voley
+# cuando: hablar, flag reproche:dia10_voley, flag plan_plantado:dia10_voley, no flag plan_hecho:dia10_voley, una vez
+$> Story.set_flag("reproche:dia10_voley", false)
 Rika: El miércoles jugamos dos contra dos. Yuna arbitró. Kenji ganó. Te eché de menos en mi equipo.
 - Lo siento, de verdad. [#conciliador]
 	Rika: Vale, te perdono. El próximo miércoles juegas conmigo.
@@ -478,8 +478,8 @@ Rika: El miércoles jugamos dos contra dos. Yuna arbitró. Kenji ganó. Te eché
 		Rika: ¿Malo? Ay, pobrecito. Haberme escrito.
 => END
 
-~ rika_hablar_tras_voley
-# cuando: hablar, flag plan_hecho:voley_colinas, una vez, no hoy >= 2
+~ rika_hablar_tras_dia10_voley
+# cuando: hablar, flag plan_hecho:dia10_voley, una vez, no hoy >= 2
 Rika: Le he hecho una cuenta de Instagram al perro de Colinas. Tiene más seguidores que yo.
 Rika: Lo pasé muy bien el otro día. Lo digo en serio. Gracias por venir.
 => END
@@ -737,9 +737,9 @@ else
 	Rika: ¿Que se te olvidó? Ren.
 => END
 
-~ rika_hablar_plantado_clase_martes
-# cuando: hablar, flag reproche:clase_martes, flag plan_plantado:clase_martes, no flag plan_hecho:clase_martes, una vez
-$> Story.set_flag("reproche:clase_martes", false)
+~ rika_hablar_plantado_dia9_clase
+# cuando: hablar, flag reproche:dia9_clase, flag plan_plantado:dia9_clase, no flag plan_hecho:dia9_clase, una vez
+$> Story.set_flag("reproche:dia9_clase", false)
 Rika: Me sacó a la pizarra. A mí. Por tu culpa.
 Rika: Me quedé ahí plantada con la tiza diez minutos.
 - Lo siento, de verdad. [#conciliador]
@@ -749,9 +749,9 @@ Rika: Me quedé ahí plantada con la tiza diez minutos.
 	Rika: Lo hice fatal. Gracias por decirlo.
 => END
 
-~ rika_hablar_plantado_clase_jueves
-# cuando: hablar, flag reproche:clase_jueves, flag plan_plantado:clase_jueves, no flag plan_hecho:clase_jueves, una vez
-$> Story.set_flag("reproche:clase_jueves", false)
+~ rika_hablar_plantado_dia11_clase
+# cuando: hablar, flag reproche:dia11_clase, flag plan_plantado:dia11_clase, no flag plan_hecho:dia11_clase, una vez
+$> Story.set_flag("reproche:dia11_clase", false)
 Rika: Me senté con Shiori. Por tu culpa. Me estuvo corrigiendo toda la clase.
 - Lo siento, de verdad. [#franco, #conciliador]
 	Rika: Vale. Te perdono.
@@ -761,13 +761,13 @@ Rika: Me senté con Shiori. Por tu culpa. Me estuvo corrigiendo toda la clase.
 	$> Story.change("rika", "afecto", -1)
 => END
 
-~ rika_hablar_plantado_tiendas
-# cuando: hablar, flag reproche:tiendas_rika, flag plan_plantado:tiendas_rika, no flag plan_hecho:tiendas_rika, una vez
-$> Story.set_flag("reproche:tiendas_rika", false)
+~ rika_hablar_plantado_dia11_tiendas
+# cuando: hablar, flag reproche:dia11_tiendas, flag plan_plantado:dia11_tiendas, no flag plan_hecho:dia11_tiendas, una vez
+$> Story.set_flag("reproche:dia11_tiendas", false)
 Rika: Hola. Llevo el vestido. Me lo compré sola.
 Rika: Te esperé en la puerta veinte minutos. Me miraba el de seguridad.
-if Story.went_instead("tiendas_rika") != ""
-	Rika: Y luego me entero de que estabas en {{Story.went_instead("tiendas_rika")}}. Podías habérmelo dicho, cielo. Lo habría entendido.
+if Story.went_instead("dia11_tiendas") != ""
+	Rika: Y luego me entero de que estabas en {{Story.went_instead("dia11_tiendas")}}. Podías habérmelo dicho, cielo. Lo habría entendido.
 - Lo siento. Y te queda muy bien. [#franco, #cariñoso]
 	Rika: ...¿De verdad? ¿Sincero?
 	Ren: Sincero.
@@ -779,7 +779,7 @@ if Story.went_instead("tiendas_rika") != ""
 => END
 
 ~ rika_hablar_tras_bubbletea
-# cuando: hablar, flag plan_hecho:bubbletea_rika, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:rika_bubbletea, una vez, no hoy >= 2
 Rika: ¿Sabes qué? Le conté a mi madre lo del salón de uñas. Lo de verdad, no en broma.
 Rika: No dijo nada durante un rato. Y luego me preguntó cuánto cuesta un local.
 Rika: No es un sí. Pero tampoco me ha dicho que no.
@@ -843,17 +843,17 @@ if Story.other_plan_title() != ""
 	$> Story.change("rika", "afecto", -2)
 => END
 
-~ rika_hablar_invita_fiesta
-# cuando: hablar, flag por_proponer:fiesta_rika, flag dia_13, una vez
+~ rika_hablar_invita_dia13_fiesta
+# cuando: hablar, flag por_proponer:dia13_fiesta, flag dia_13, una vez
 Rika: ¡Ren! Esta noche, fiesta en la terraza de Westlake. Una de mi grupo. Vienes.
 - Vale, voy. [#desenfadado]
-	$> Story.plan_answer("fiesta_rika", "si")
+	$> Story.plan_answer("dia13_fiesta", "si")
 	Rika: ¡Bien! A las diez, ¿vale?
-- Ya he quedado para {{Story.conflict_title("fiesta_rika")}}. [#franco] [if Story.has_conflict("fiesta_rika") /]
-	$> Story.plan_answer("fiesta_rika", "otro")
+- Ya he quedado para {{Story.conflict_title("dia13_fiesta")}}. [#franco] [if Story.has_conflict("dia13_fiesta") /]
+	$> Story.plan_answer("dia13_fiesta", "otro")
 	Rika: Jo. Pues pásate después, que acaban tardísimo.
 - Las fiestas no me van. [#reservado]
-	$> Story.plan_answer("fiesta_rika", "no")
+	$> Story.plan_answer("dia13_fiesta", "no")
 	Rika: Vale. Otra vez será.
 => END
 

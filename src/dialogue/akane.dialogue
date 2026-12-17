@@ -445,7 +445,7 @@ Akane: ...Y tú cuídate. No hagas el idiota.
 		Akane: Vale. Pues deja de mirar, que me pones nerviosa.
 => END
 
-~ akane_hablar_martes
+~ akane_hablar_dia9
 # cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Akane: Anoche cerré a las dos. A las dos y cinco, el del traje llamando a la persiana. Quería una última partida.
 - ¿Y le abriste? [#curioso]
@@ -455,7 +455,7 @@ Akane: Anoche cerré a las dos. A las dos y cinco, el del traje llamando a la pe
 Akane: Esta tarde igual me paso por Bowls a patinar.
 => END
 
-~ akane_hablar_miercoles
+~ akane_hablar_dia10
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Akane: Han puesto una máquina nueva en las recres. De coches. Todavía no me ha ganado nadie.
 - ¿Ni Kenji? [#bromista, #alude=kenji]
@@ -465,9 +465,9 @@ Akane: Han puesto una máquina nueva en las recres. De coches. Todavía no me ha
 Akane: Esta tarde estoy en las recres. Pásate si quieres.
 => END
 
-~ akane_hablar_plantada_recreativas
-# cuando: hablar, flag reproche:recreativas, flag plan_plantado:recreativas, no flag plan_hecho:recreativas, una vez
-$> Story.set_flag("reproche:recreativas", false)
+~ akane_hablar_plantado_dia10_recreativas
+# cuando: hablar, flag reproche:dia10_recreativas, flag plan_plantado:dia10_recreativas, no flag plan_hecho:dia10_recreativas, una vez
+$> Story.set_flag("reproche:dia10_recreativas", false)
 Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrador.
 - Lo siento, me lié. [#conciliador]
 	Akane: Ya. La próxima avisa.
@@ -489,8 +489,8 @@ Akane: Te guardé la ficha. La de la primera partida gratis. Sigue en el mostrad
 		Akane: Pues cuídate. Y la próxima avisa, que no soy adivina.
 => END
 
-~ akane_hablar_tras_recreativas
-# cuando: hablar, flag plan_hecho:recreativas, una vez, no hoy >= 2
+~ akane_hablar_tras_dia10_recreativas
+# cuando: hablar, flag plan_hecho:dia10_recreativas, una vez, no hoy >= 2
 Akane: El otro día en las recres no estuviste mal.
 Akane: Si vuelves, la segunda partida va por ti.
 => END
@@ -689,18 +689,18 @@ else
 
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
 
-~ akane_hablar_invita_concierto
-# cuando: hablar, flag por_proponer:concierto_akane, flag dia_11, una vez
+~ akane_hablar_invita_dia11_concierto
+# cuando: hablar, flag por_proponer:dia11_concierto, flag dia_11, una vez
 Akane: Eh. Esta noche tocamos en el garito de debajo de la estación de Zarzaquemada. A las diez.
 Akane: Si quieres venir, ven.
 - Allí estaré. [#decidido, #cariñoso]
-	$> Story.plan_answer("concierto_akane", "si")
+	$> Story.plan_answer("dia11_concierto", "si")
 	Akane: Vale. Ponte atrás, que en el pogo se dan fuerte.
-- Ya he quedado para {{Story.conflict_title("concierto_akane")}}. [#franco] [if Story.has_conflict("concierto_akane") /]
-	$> Story.plan_answer("concierto_akane", "otro")
+- Ya he quedado para {{Story.conflict_title("dia11_concierto")}}. [#franco] [if Story.has_conflict("dia11_concierto") /]
+	$> Story.plan_answer("dia11_concierto", "otro")
 	Akane: Vale. Tocamos cada dos semanas, por si quieres venir otro día.
 - No es lo mío, Akane. [#franco, #reservado]
-	$> Story.plan_answer("concierto_akane", "no")
+	$> Story.plan_answer("dia11_concierto", "no")
 	Akane: Vale. No pasa nada.
 => END
 
@@ -740,13 +740,13 @@ else
 	Akane: ¿Se te olvidó? Vale. Apúntatelo la próxima vez.
 => END
 
-~ akane_hablar_plantado_concierto
-# cuando: hablar, flag reproche:concierto_akane, flag plan_plantado:concierto_akane, no flag plan_hecho:concierto_akane, una vez
-$> Story.set_flag("reproche:concierto_akane", false)
+~ akane_hablar_plantado_dia11_concierto
+# cuando: hablar, flag reproche:dia11_concierto, flag plan_plantado:dia11_concierto, no flag plan_hecho:dia11_concierto, una vez
+$> Story.set_flag("reproche:dia11_concierto", false)
 Akane: Mira quién viene.
 Akane: Te busqué entre la gente. Tres canciones. Luego dejé de buscar.
-if Story.went_instead("concierto_akane") != ""
-	Akane: Ya sé que estabas en {{Story.went_instead("concierto_akane")}}. Me parece bien. Lo que me jode es que dijeras que sí.
+if Story.went_instead("dia11_concierto") != ""
+	Akane: Ya sé que estabas en {{Story.went_instead("dia11_concierto")}}. Me parece bien. Lo que me jode es que dijeras que sí.
 - Tienes razón. Lo siento. [#franco, #conciliador]
 	Akane: ...Vale. Tocamos dentro de dos semanas. Esta vez no digas que sí si no vas a venir.
 	$> Story.change("akane", "resentimiento", -2)
@@ -756,7 +756,7 @@ if Story.went_instead("concierto_akane") != ""
 => END
 
 ~ akane_hablar_tras_turno
-# cuando: hablar, flag plan_hecho:turno_akane, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:akane_turno, una vez, no hoy >= 2
 Akane: Mi abuela quiere conocerte.
 Akane: Le dije que vino «un amigo» a hacerme compañía al curro. Me miró y dijo: «Tú no tienes amigos, tú tienes gente que aguantas».
 Akane: Así que ahora quiere ver al que aguanto. Los domingos hace cocido. No es una invitación. Es...

@@ -1,4 +1,4 @@
-# CAPÍTULO 1 · Segundos momentos con cada uno (desde el día 5, tras el primero del día 4).
+# CAPÍTULO 1 · Segundos momentos con cada uno (desde el día 12, tras el primero del día 11).
 # Ahí ya cuentan lo importante. Planes en src/data/capitulo1/planes.gd (`after_plan`).
 # Después vienen los del fin de semana (Haruto, el abuelo de Shiori, el cocido).
 
@@ -92,7 +92,7 @@ Yuna: No me quejo, ¿eh? Pero a veces estoy muy cansada. Y como no lo digo, nadi
 	Yuna: ¿Tú? ¿En serio?
 	Ren: En serio.
 	Yuna: (Se ríe.) Vale. Un día de estos vamos a los columpios de Colinas.
-	$> Story.set_flag("ren_cuida_hugo")
+	$> Story.set_flag("ren_cuida_haruto")
 	$> Story.change("yuna", "afecto", 3)
 - ¿Y tus padres no te ayudan? [#franco, #curioso]
 	Yuna: Me ayudan como pueden. Que es poco, porque no paran. No es culpa de nadie.

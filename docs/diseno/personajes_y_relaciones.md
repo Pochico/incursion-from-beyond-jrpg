@@ -181,7 +181,7 @@ El ánimo multiplica las reacciones. Si alguien está triste, lo *sarcástico* d
 
 ## Invitaciones a planes
 
-**[DEFINIDO]** (petición del usuario): los planes te los ofrecen en persona o por mensaje. Puedes aceptar o rechazar, sin que sea excluyente, y decir que ya tienes otro plan. Si dices que sí y luego no vas, te escriben y baja la relación; si no contestas al mensaje, te lo dicen cuando te ven. El jueves (día 4) no todo es a la vez, pero hay que elegir: a mediodía, por la tarde y por la noche coinciden dos planes.
+**[DEFINIDO]** (petición del usuario): los planes te los ofrecen en persona o por mensaje. Puedes aceptar o rechazar, sin que sea excluyente, y decir que ya tienes otro plan. Si dices que sí y luego no vas, te escriben y baja la relación; si no contestas al mensaje, te lo dicen cuando te ven. El jueves (día 11) no todo es a la vez, pero hay que elegir: a mediodía, por la tarde y por la noche coinciden dos planes.
 
 **[PROPUESTA]** Cómo funciona (`src/systems/invites.gd`, valores provisionales):
 

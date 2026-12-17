@@ -6,9 +6,9 @@ extends RefCounted
 
 ## Escena extra de la mañana de algunos días, después del despertar (`intro`).
 const MORNINGS := {
-	11: {"cue": "dia4_desayuno", "npc": "madre_ren"},
-	13: {"cue": "dia6_desayuno", "npc": "madre_ren"},
-	14: {"cue": "dia7_desayuno", "npc": "madre_ren"},
+	11: {"cue": "dia11_desayuno", "npc": "madre_ren"},
+	13: {"cue": "dia13_desayuno", "npc": "madre_ren"},
+	14: {"cue": "dia14_desayuno", "npc": "madre_ren"},
 }
 
 
@@ -18,9 +18,9 @@ const MORNINGS := {
 const MESSAGES := [
 	{"day": 11, "slot": "dia", "from": "madre_ren",
 		"text": "¿Has comido? Y no me digas que un Chocopolvo, que la madre de Kenji ya me ha contado lo de su hijo."},
-	{"day": 11, "slot": "tarde", "from": "madre_ren", "if": "plan_si:cena_mama",
+	{"day": 11, "slot": "tarde", "from": "madre_ren", "if": "plan_si:dia11_cena",
 		"text": "Si llegas antes que yo, pela tres patatas. Tres, Ren. No una y media."},
-	{"day": 11, "slot": "tarde", "from": "madre_ren", "unless": "plan_si:cena_mama",
+	{"day": 11, "slot": "tarde", "from": "madre_ren", "unless": "plan_si:dia11_cena",
 		"text": "Pásalo bien esta noche, cariño. Yo me pongo la serie de los médicos y me quedo frita en el sofá. Lo normal."},
 	{"day": 12, "slot": "manana", "from": "madre_ren",
 		"text": "Turno de mañana. Te he dejado dinero en la entrada para el finde. Para el finde, Ren, no para hoy."},

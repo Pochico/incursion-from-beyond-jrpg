@@ -386,7 +386,7 @@ Shiori: Hay más de los que debería. Mañana te enseño lo que he encontrado.
 	Shiori: He terminado el libro de las diecinueve leyendas. Ahora lo estoy leyendo otra vez, desde el final.
 => END
 
-~ shiori_hablar_martes
+~ shiori_hablar_dia9
 # cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Shiori: Ayer saltaste más alto que Kenji. Él dice que fue el viento.
 - ¿Por qué apuntas esas cosas? [#curioso]
@@ -396,7 +396,7 @@ Shiori: Ayer saltaste más alto que Kenji. Él dice que fue el viento.
 Shiori: Hoy a mediodía hay una charla en Egaleo. Por si te interesa.
 => END
 
-~ shiori_hablar_miercoles
+~ shiori_hablar_dia10
 # cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Shiori: Anoche estuve hasta las dos en la estación con mi padre. Contando trenes. Para el trabajo de estadística.
 Shiori: Ciento doce. Mi padre se durmió en el banco.
@@ -410,9 +410,9 @@ Shiori: Ciento doce. Mi padre se durmió en el banco.
 	Shiori: No volví sola. Me acompañó mi padre.
 => END
 
-~ shiori_hablar_plantada_charla
-# cuando: hablar, flag reproche:charla_shiori, flag plan_plantado:charla_shiori, no flag plan_hecho:charla_shiori, una vez
-$> Story.set_flag("reproche:charla_shiori", false)
+~ shiori_hablar_plantado_dia9_charla
+# cuando: hablar, flag reproche:dia9_charla, flag plan_plantado:dia9_charla, no flag plan_hecho:dia9_charla, una vez
+$> Story.set_flag("reproche:dia9_charla", false)
 Shiori: La charla de Egaleo estuvo bien.
 Shiori: Te habría gustado.
 - La próxima voy. [#conciliador]
@@ -435,8 +435,8 @@ Shiori: Te habría gustado.
 		Shiori: Vaya. ¿Ya estás mejor?
 => END
 
-~ shiori_hablar_tras_charla
-# cuando: hablar, flag plan_hecho:charla_shiori, una vez, no hoy >= 2
+~ shiori_hablar_tras_dia9_charla
+# cuando: hablar, flag plan_hecho:dia9_charla, una vez, no hoy >= 2
 Shiori: He escrito al ponente de la charla. Me ha contestado. Dice que nadie le había hecho nunca una pregunta tan buena.
 => END
 
@@ -634,17 +634,17 @@ else
 
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
 
-~ shiori_hablar_invita_hemeroteca
-# cuando: hablar, flag por_proponer:hemeroteca_shiori, flag dia_11, una vez
+~ shiori_hablar_invita_dia11_hemeroteca
+# cuando: hablar, flag por_proponer:dia11_hemeroteca, flag dia_11, una vez
 Shiori: Ren. A mediodía estoy en la hemeroteca del campus. He encontrado algo y quiero que lo veas tú.
 - Allí estaré. [#curioso, #decidido]
-	$> Story.plan_answer("hemeroteca_shiori", "si")
+	$> Story.plan_answer("dia11_hemeroteca", "si")
 	Shiori: Bien. A la una y media.
-- Ya he quedado para {{Story.conflict_title("hemeroteca_shiori")}}. [#franco] [if Story.has_conflict("hemeroteca_shiori") /]
-	$> Story.plan_answer("hemeroteca_shiori", "otro")
+- Ya he quedado para {{Story.conflict_title("dia11_hemeroteca")}}. [#franco] [if Story.has_conflict("dia11_hemeroteca") /]
+	$> Story.plan_answer("dia11_hemeroteca", "otro")
 	Shiori: Vale. Otro día te lo enseño.
 - Hoy no puedo. [#reservado]
-	$> Story.plan_answer("hemeroteca_shiori", "no")
+	$> Story.plan_answer("dia11_hemeroteca", "no")
 	Shiori: Vale. Otro día.
 => END
 
@@ -683,9 +683,9 @@ else
 	Shiori: Ya. Me ha sentado mal, Ren.
 => END
 
-~ shiori_hablar_plantado_examen
-# cuando: hablar, flag reproche:clase_miercoles, flag plan_plantado:clase_miercoles, no flag plan_hecho:clase_miercoles, una vez
-$> Story.set_flag("reproche:clase_miercoles", false)
+~ shiori_hablar_plantado_dia10_clase
+# cuando: hablar, flag reproche:dia10_clase, flag plan_plantado:dia10_clase, no flag plan_hecho:dia10_clase, una vez
+$> Story.set_flag("reproche:dia10_clase", false)
 Shiori: El examen no contaba. Pero te avisé. Dijiste que venías.
 Shiori: No pasa nada. Solo me gusta que la gente haga lo que dice.
 - Tienes razón. Perdona. [#franco, #conciliador]
@@ -696,13 +696,13 @@ Shiori: No pasa nada. Solo me gusta que la gente haga lo que dice.
 	$> Story.change("shiori", "respeto", -2)
 => END
 
-~ shiori_hablar_plantado_hemeroteca
-# cuando: hablar, flag reproche:hemeroteca_shiori, flag plan_plantado:hemeroteca_shiori, no flag plan_hecho:hemeroteca_shiori, una vez
-$> Story.set_flag("reproche:hemeroteca_shiori", false)
+~ shiori_hablar_plantado_dia11_hemeroteca
+# cuando: hablar, flag reproche:dia11_hemeroteca, flag plan_plantado:dia11_hemeroteca, no flag plan_hecho:dia11_hemeroteca, una vez
+$> Story.set_flag("reproche:dia11_hemeroteca", false)
 Shiori: Te guardé sitio hasta las dos y cuarto.
 Shiori: Era algo de mi abuelo. No se lo enseño a cualquiera. Por eso me ha molestado. Prefiero decírtelo que hacer como que no.
-if Story.went_instead("hemeroteca_shiori") != ""
-	Shiori: Sé que estabas en {{Story.went_instead("hemeroteca_shiori")}}. Me parece bien. Lo que no me parece bien es no saberlo.
+if Story.went_instead("dia11_hemeroteca") != ""
+	Shiori: Sé que estabas en {{Story.went_instead("dia11_hemeroteca")}}. Me parece bien. Lo que no me parece bien es no saberlo.
 - Lo siento. ¿Me lo enseñas otro día? [#franco, #curioso]
 	Shiori: ...Sí. Otro día.
 	$> Story.change("shiori", "resentimiento", -2)
@@ -711,8 +711,8 @@ if Story.went_instead("hemeroteca_shiori") != ""
 	$> Story.change("shiori", "confianza", -1)
 => END
 
-~ shiori_hablar_tras_fotos
-# cuando: hablar, flag plan_hecho:fotos_shiori, una vez, no hoy >= 2
+~ shiori_hablar_tras_fotos_abuelo
+# cuando: hablar, flag plan_hecho:shiori_fotos_abuelo, una vez, no hoy >= 2
 Shiori: Ayer fui a ver a mi abuelo. Le enseñé la foto de la estación.
 Shiori: Se acordó de que la hizo él. A la primera. Hacía meses que no se acordaba de nada así.
 - ¿Y qué te contó? [#curioso]

@@ -422,18 +422,37 @@ quien la trae no está en el plan, es un plan suyo y está. Las partidas de ante
 de la vuelta a clase la dan por del grupo (`_migrate_v1`).
 Saltarse sus líneas no basta si Yuna hace una pregunta con opciones o la nombra
 la narración: ese trozo va dentro de `if Story.present("yuna")` (así está la
-charla del bordillo en `dia2_bowls`).
+charla del bordillo en `dia9_bowls`).
 
 ### Semana de la vuelta a clase y días con guion
 
 El juego empieza el lunes 7 de septiembre de 2026 (`GameState.START_DATE`).
 `ChapterDB.GUIDED_DAYS` = días con despertar y pasos propios: el 1
-(`vuelta_despertar` → `vuelta_instituto` → `vuelta_casa`) y el 8 (`dia1_*`, los
-de antes, en los que Kenji presenta a Yuna). Los planes de los días 2–7 son
-`vuelta_*` en `planes.gd`, escenas en `capitulo1_vuelta.dialogue`. Yuna tiene
+(`dia1_despertar` → `dia1_instituto` → `dia1_casa`) y el 8 (`dia8_*`, en el
+que Kenji presenta a Yuna). Los planes de los días 2–7 están en `planes.gd`;
+las escenas, en `capitulo1_semana1.dialogue` (días 1–7) y
+`capitulo1_semana2.dialogue` (días 8–14). Yuna tiene
 `stranger_name` y `from_day: 8` (no sale por el mapa antes) y se hace amiga en
-`dia1_clase` (`Story.introduce`; el número se pide aparte). Todo lo que era del día N de antes es ahora del
+`dia8_clase` (`Story.introduce`; el número se pide aparte). Todo lo que era del día N de antes es ahora del
 N + 7 (planes, mensajes, mañanas, `min_day`, `flag dia_N`, `cast_when`).
+
+### Nombres de la historia (escenas, pasos y planes)
+
+Todo lo que tiene día fijo se llama por su día real del capítulo, del 1 al 14:
+`diaN_<qué>` (escenas `dia11_cena`, pasos `dia8_instituto`, planes con el mismo id
+que su escena principal: `dia11_cena`, `dia9_bowls`; si un plan tiene dos sitios,
+`dia12_pizza_cloacas` / `dia12_pizza_lago`). Lo que no tiene día fijo va sin
+número: `reunion_cloacas`, `kenji_a_solas`, `investigacion_colinas` y los planes
+de cada personaje `<id>_<qué>` (`yuna_bar`, `shiori_fotos_abuelo`). Las escenas de
+los personajes que dependen de un plan: `<id>_hablar_invita_<plan>`,
+`<id>_hablar_plantado_<plan>`, `<id>_hablar_tras_<plan>` (el plan sin el prefijo del
+personaje), y las de un día concreto, `<id>_hablar_diaN`. Archivos: un
+`capitulo1_semanaN.dialogue` por semana, con una cabecera «DÍA N · fecha» por día y
+un separador por escena o plan en orden de franja; lo que no tiene día, en
+`capitulo1_incursiones.dialogue`. Las partidas de antes de estos nombres
+(versión 2) se pasan con `GameState._migrate_v2` y la tabla `Chapter1Renames`
+(`src/data/capitulo1/renombres.gd`); si renombras algo que se guarda, añádelo ahí
+y sube `SAVE_VERSION`.
 Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
 
 ### Clases de entre semana y Misiones (`School`, `Quests`)
@@ -442,8 +461,8 @@ Los mensajes de `MESSAGES` se recuerdan por posición: los nuevos van al final.
   y no `GUIDED_DAYS`; `pending()` = día lectivo, por la mañana, sin paso de guion
   y sin `flag clase_dia` = hoy. `WorldScreen._travel`, tras los planes,
   `class_at(location)` → `_play_class`: `Story.pick("profesora", "clase")`
-  (`profesora.dialogue`: `clase_dia2/3/5` con `flag dia_N`, `clase_hablar` con
-  variantes), `clase_fin` sobre negro, `attend()` (flag y registro `clase`) y
+  (`profesora.dialogue`: `profesora_clase_dia2/3/5` con `flag dia_N`, `profesora_clase` con
+  variantes), `profesora_clase_fin` sobre negro, `attend()` (flag y registro `clase`) y
   `tiempo.pass_time()`. `scene_cast` = `School.present()` (los de `CAST` que Ren
   conoce). `_play_plan` llama a `attend()` si el plan es en el instituto por la
   mañana (`is_class_plan`). `_show_objective` avisa de «ve a clase» si no hay paso.
@@ -523,7 +542,7 @@ Mazmorras: `DungeonMap`, `DungeonBuilder`, `DungeonExplorer`, `DungeonTextures`,
 
 ### Planes, mañanas y mensajes (`src/data/tablas/chapter_db.gd`)
 
-`PLANS` (condiciones `phase`, `before_phase`, `min_day`, `days_after_phase`; `investigacion_colinas` = fase 4, pasa a `grieta`) con `invite` {from, text, via mensaje\|persona, at, text_late} y `missed_text`; `MORNINGS` (escena con Mamá tras el despertar de los días 4, 6 y 7), `REN_ACTIVITIES` (lo que Ren puede proponer), `REN_MISSED_TEXT` y `MESSAGES` (mensajes sueltos por día y franja, con `if`/`unless` de flag; o `phase` + `phase_day` = días después de empezar una fase)
+`PLANS` (condiciones `phase`, `before_phase`, `min_day`, `days_after_phase`; `investigacion_colinas` = fase 4, pasa a `grieta`) con `invite` {from, text, via mensaje\|persona, at, text_late} y `missed_text`; `MORNINGS` (escena con Mamá tras el despertar de los días 11, 13 y 14), `REN_ACTIVITIES` (lo que Ren puede proponer), `REN_MISSED_TEXT` y `MESSAGES` (mensajes sueltos por día y franja, con `if`/`unless` de flag; o `phase` + `phase_day` = días después de empezar una fase)
 
 **Reglas:** Los textos de invitación y reproche viven aquí (llegan como mensajes); lo que se dice en persona o al contestar va en el `.dialogue` (`<id>_movil_plan`, `<id>_movil_plantado`, `<id>_hablar_invita_<plan>`, `<id>_hablar_plantado_<plan>`; de los planes de Ren: `<id>_quedar`, `<id>_quedada`, `<id>_hablar_plantado` y `quedada_<actividad>` en general).
 
@@ -600,7 +619,8 @@ muestra como bloques. Si añades un efecto, añádelo a `SCENE_EFFECTS` y a
 El antiguo editor de diálogos (misma carpeta y rama) ahora es el **editor de
 escenas**: lista con títulos legibles (`# titulo: …` en el cue, que solo usa
 el editor: `motor.parseFile` lo lee en `cue.title`; si no hay, `humanize` del
-nombre interno), ordenada por `orden.js` (`Orden.buildSections`) en grupos plegables (acordeón: `S.folded`, guardado en `localStorage` «plegadas»). `orden.js`
+nombre interno, con el día real delante: `dia8_clase` → «Día 8 · clase»; los archivos
+`capitulo1_<parte>` se rotulan con `FILE_PART`), ordenada por `orden.js` (`Orden.buildSections`) en grupos plegables (acordeón: `S.folded`, guardado en `localStorage` «plegadas»). `orden.js`
 lee el guion de `src/data/capitulo1/` (`STEPS`, `PLANS`, `MORNINGS`) y `ChapterDB.GUIDED_DAYS`
 (convierte los `const` de GDScript a JSON): los **días** en orden con su fecha; dentro, «★ Obligatorio»
 en orden cronológico (despertar con guion, escenas de los pasos siguiendo `next`, desayunos y lo que

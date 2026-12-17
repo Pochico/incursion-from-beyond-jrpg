@@ -51,9 +51,9 @@ La partida empieza el **lunes 7 de septiembre de 2026** (`GameState.START_DATE`)
 
 | Días | Fechas | Qué pasa | Fase al terminar |
 |---|---|---|---|
-| 1 | lun 7 sep | Día con guion de la vuelta a clase (`vuelta_*`): Rika, Shiori, la tutora; Kenji cuenta que sale con Yuna | `rutina` |
+| 1 | lun 7 sep | Día con guion de la vuelta a clase (`dia1_*`): Rika, Shiori, la tutora; Kenji cuenta que sale con Yuna | `rutina` |
 | 2–7 | mar 8 – dom 13 | Planes opcionales de la vuelta a clase (libros, biblioteca, bases de Kenji, Historia, Colinas, comida con Mamá, recreativas). Yuna aún no sale; el jueves Rika y Shiori la conocen en la optativa (sin Ren) | `rutina` |
-| 8 | lun 14 | Día guiado de antes (`dia1_*`): Kenji presenta a Yuna | `rutina` |
+| 8 | lun 14 | Día con guion (`dia8_*`): Kenji presenta a Yuna | `rutina` |
 | 9–14 | mar 15 – dom 20 | Días normales con planes (ya hechos). Akane es una desconocida hasta que Ren habla con ella; dos compañeros de instituto nuevos salen en las imágenes | `rutina` |
 | 15–16 | lun 21 – mar 22 | Primera ocasión a solas con alguien → **incursión 1**. Si el martes por la noche no ha pasado, un plan a solas la provoca | `incursion_1` |
 | día siguiente | | **Reunión en las Cloacas** (ya existe; se reescribe un poco): no se lo creen | `reunion` |
@@ -104,12 +104,12 @@ carga fases, desbloqueos y grupo sin romper las partidas viejas.
 
 ### Fase 1 — Días normales y personaje nuevo (Akane hecha; faltan los dos compañeros)
 
-- **Hay**: día 1 guiado, planes de los días 2–7, mensajes, citas, mentiras,
+- **Hay**: día 8 guiado, planes de los días 9–14, mensajes, citas, mentiras,
   invitaciones, Westlake.
 - **Falta**:
-  - Que la incursión 1 **no** pueda saltar antes del día 8 (hoy puede pasar el
-    día 2).
-  - Repasar que ninguna escena de los días 2–7 dé por sabidas las criaturas.
+  - Que la incursión 1 **no** pueda saltar antes del día 15 (hoy puede pasar el
+    día 9).
+  - Repasar que ninguna escena de los días 9–14 dé por sabidas las criaturas.
   - **Desconocidos** [DEFINIDO]: Akane, los dos compañeros de instituto nuevos
     y los que vengan (vendedores, etc.) empiezan sin que Ren los conozca. Tres
     estados por personaje:
@@ -122,7 +122,7 @@ carga fases, desbloqueos y grupo sin romper las partidas viejas.
        sale en Mensajes y Relaciones, con planes y conversaciones normales.
     Hace falta: `GameState.acquaintance` (id → estado) que lean
     `CharacterDB.display_name`, el menú del personaje y el móvil; y revisar las
-    escenas que nombran a Akane antes (`dia2_bowls`: Kenji la conoce, Ren no) y
+    escenas que nombran a Akane antes (`dia9_bowls`: Kenji la conoce, Ren no) y
     sus mensajes y planes previos.
   - **Dos compañeros de instituto nuevos**: salen en las imágenes del
     instituto; el usuario prepara las imágenes.

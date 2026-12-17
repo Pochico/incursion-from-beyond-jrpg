@@ -16,10 +16,10 @@ extends RefCounted
 ## Días con guion (pasos obligatorios): Ren despierta con su propia escena (en vez
 ## de la intro de rutina) y empieza el paso `step`. El 1 es la vuelta a clase tras el
 ## verano (lunes 7 de septiembre); el 8, el lunes siguiente, en el que Kenji le
-## presenta a Yuna (los cues `dia1_*` son de ese día: se llaman así de antes).
+## presenta a Yuna. Escenas y pasos se llaman por su día: `dia1_*`, `dia8_*`.
 const GUIDED_DAYS := {
-	1: {"cue": "vuelta_despertar", "step": "vuelta_instituto"},
-	8: {"cue": "dia1_despertar", "step": "dia1_instituto"},
+	1: {"cue": "dia1_despertar", "step": "dia1_instituto"},
+	8: {"cue": "dia8_despertar", "step": "dia8_instituto"},
 }
 const START_CUE: String = GUIDED_DAYS[1].cue
 const FIRST_STEP: String = GUIDED_DAYS[1].step

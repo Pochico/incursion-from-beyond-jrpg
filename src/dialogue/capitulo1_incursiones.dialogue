@@ -1,5 +1,6 @@
-# CAPÍTULO 1 · Incursiones 2 y 3 en la calle (ChapterDB.BEATS, WorldIncursions).
-# El orden, los objetivos y los planes están en src/data/tablas/chapter_db.gd.
+# CAPÍTULO 1 · Incursiones en la calle (ChapterDB.BEATS, WorldIncursions) y lo que no
+# tiene día fijo: la reunión en las Cloacas y el rato a solas con Kenji. El orden, los
+# objetivos y los planes están en src/data/capitulo1/ (ChapterDB).
 
 # --- Incursiones 2 y 3 (ChapterDB.BEATS) ---------------------------------------------
 # Saltan al llegar a un sitio con alguien del grupo, días después de la anterior.
@@ -40,4 +41,99 @@ Ren: Van hacia allí. Como el barro de la otra vez.
 {{Story.speaker}}: Por ahí está Colinas.
 $> Story.set_flag("pista_colinas")
 $> Story.text("shiori", "Ya lo he visto en el grupo. El barro de la otra vez, las marcas de hoy. Todo va hacia Colinas. Mañana hablamos.")
+=> END
+
+# --- Reunión en las Cloacas (tras la primera incursión, paso reunion_cloacas) ---------
+
+~ reunion_cloacas
+Las Cloacas. El canal baja en escalones y la cascada tapa cualquier otro ruido. Huele a humedad.
+Alguien ha bajado unas sillas plegables y una lámpara de camping.
+if Story.is_friend("akane")
+	Akane está apoyada en la pared, un poco apartada. Kenji le ha escrito y ha venido.
+Kenji: Vale. Ya estamos todos.
+Rika: ¿Y por qué aquí? Huele fatal.
+Kenji: Porque aquí no nos oye nadie. Y lo que nos tienen que contar no se cuenta en un bar.
+Yuna: (Repartiendo zumos.) Hay de piña y de melocotón.
+{{Story.incursion_with_name()}}: Cuéntalo tú, Ren. Yo todavía no me lo creo.
+$> Story.tell("kenji", "incursion_1")
+$> Story.tell("yuna", "incursion_1")
+$> Story.tell("rika", "incursion_1")
+$> Story.tell("shiori", "incursion_1")
+if Story.is_friend("akane")
+	$> Story.tell("akane", "incursion_1")
+- (Contarlo tal cual.) [#franco]
+	Les cuentas el temblor, el aire rasgándose y la criatura. Cómo le plantasteis cara los dos.
+	Nadie te interrumpe.
+	$> Story.change("shiori", "confianza", 2)
+- (Quitarle hierro.) [#bromista, #protector]
+	Ren: Un bicho feo. Le dimos un par de hostias y se fue.
+	Rika: ¿Un par de hostias? ¿A un bicho?
+	$> Story.change("rika", "afecto", 1)
+- (No sabes ni cómo contarlo.) [#reservado]
+	Ren: No sé ni por dónde empezar.
+	{{Story.incursion_with_name()}}: Por el principio. Yo te ayudo.
+if Story.incursion_with() != "rika"
+	Rika: A ver, a ver. ¿Un {{Story.enemy_name()}}? ¿Aquí? ¿En Leganés? [#cara=sorpresa]
+if Story.incursion_with() != "kenji"
+	Kenji: Tío... ¿en serio?
+if Story.incursion_with() != "shiori"
+	Shiori: ¿A qué hora fue? ¿Cuánto duró? ¿Lo vio alguien más?
+	Ren: No había nadie más. Solo nosotros.
+if Story.incursion_with() != "yuna"
+	Yuna: ¿Pero estáis bien? ¿Os hizo algo?
+{{Story.incursion_with_name()}}: Yo lo vi. Estaba ahí, a dos metros. No me lo estoy inventando.
+Se hace un silencio. Solo se oye la cascada.
+Shiori: No ha salido en ninguna noticia. Lo he mirado todo esta mañana.
+Rika: Pues yo no quiero creérmelo. Lo siento.
+Yuna: Yo sí. Hace nada que os conozco, pero esa cara no es de broma.
+Kenji: Ren no se inventaría algo así.
+- Si vuelve a pasar, estamos juntos. Nadie se queda solo. [#protector, #decidido, #proteger_a_otros=si]
+	Kenji: Eso. Nadie solo.
+	$> Story.change("kenji", "confianza", 2)
+	$> Story.change("rika", "confianza", 2)
+	$> Story.change("yuna", "confianza", 2)
+- Quiero saber qué era. [#curioso, #criaturas=acoger]
+	Shiori: Yo también. A partir de hoy lo apunto todo.
+	$> Story.change("shiori", "respeto", 2)
+- Lo que sea, que no vuelva. [#decidido, #criaturas=rechazar]
+	Rika: Eso. Que no vuelva.
+	$> Story.change("rika", "respeto", 1)
+- No sé si estoy preparado para esto. [#franco, #dubitativo]
+	Rika: Nadie lo está, Ren.
+	$> Story.change("rika", "afecto", 2)
+Shiori: Propongo una cosa. Seguimos con lo de siempre. Clase, casa, lo normal. Pero si alguien ve algo raro, lo pone en el grupo.
+Yuna: Y de noche nadie va solo por ahí.
+Kenji: Hecho.
+if Story.is_friend("akane")
+	Akane: Yo trabajo de noche.
+	Kenji: Pues nos escribes cuando salgas.
+	Akane: Vale.
+Rika: ¿Y ya está? ¿Nos vamos a casa como si nada?
+Shiori: Como si nada no. Atentos.
+=> END
+
+~ reunion_cloacas_fin
+Subís la escalera de hierro uno detrás de otro. Arriba la calle está igual que siempre.
+En el móvil, el grupo cambia de nombre\: «Cloacas FC». Lo ha puesto Kenji.
+=> END
+
+# --- A solas con Kenji (si la primera incursión no ha saltado antes) ------------------
+# Plan `kenji_a_solas` (desde el día 17). Al terminar salta la incursión (ChapterDB.BEATS).
+
+~ kenji_a_solas
+Bowls, a última hora. No queda nadie en las rampas. Kenji está sentado en el bordillo con el altavoz en las rodillas.
+Kenji: ¡Socio! Siéntate, siéntate. Esto lo tienes que oír con calma.
+Kenji: Tres noches con ella.
+- Dale. [#decidido]
+- ¿Es la de los bowls? [#curioso]
+	Kenji: Esa. Pero con el final arreglado.
+Kenji le da al play. Es buena. Más que buena.
+Kenji: ¿Y? Sé sincero.
+- Es lo mejor que has hecho. [#cariñoso, #franco]
+	Kenji: ¿Sí? ¿De verdad? No me lo digas por decir, loco.
+	$> Story.change("kenji", "afecto", 2)
+- Le sobra el último minuto. [#franco]
+	Kenji: Ya... Lo sabía. Lo sabía y no lo quería quitar.
+	$> Story.change("kenji", "respeto", 2)
+Kenji: Se la voy a mandar a mi padre. Cuando esté terminada del todo.
 => END
