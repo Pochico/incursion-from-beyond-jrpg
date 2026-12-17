@@ -270,9 +270,10 @@ func _label_rect(i: int) -> Rect2:
 	return _label_boxes[i] if i < _label_boxes.size() else Rect2()
 
 
-## Coloca las etiquetas sin que se pisen entre sí ni tapen los rombos: la
-## elegida primero, luego el resto de arriba abajo; cada una en el primer sitio
-## libre de LABEL_SPOTS (si no hay, en el que menos pisa).
+## Coloca las etiquetas sin que se pisen entre sí ni tapen los rombos: de arriba
+## abajo, cada una en el primer sitio libre de LABEL_SPOTS (si no hay, en el que
+## menos pisa). No depende de cuál está elegida: si no, al pasar el ratón por
+## encima de una se recolocaban todas y el nombre se movía bajo el cursor.
 func _place_labels() -> void:
 	_label_boxes.resize(locations.size())
 	var points: Array[Vector2] = []
@@ -280,9 +281,7 @@ func _place_labels() -> void:
 		points.append(_to_local(i))
 	var order: Array = range(locations.size())
 	order.sort_custom(func(a: int, b: int) -> bool:
-		if (a == selected) != (b == selected):
-			return a == selected
-		return points[a].y < points[b].y)
+		return points[a].y < points[b].y or (points[a].y == points[b].y and a < b))
 	var taken: Array[Rect2] = []
 	for p in points:
 		taken.append(Rect2(p - Vector2(18, 18), Vector2(36, 36)))

@@ -171,3 +171,18 @@ func prueba_pantalla_de_subida_de_nivel() -> void:
 	igual(c.get_child_count(), 0, "un toque la cierra")
 	c.queue_free()
 	await _arbol().process_frame
+
+
+## En el mapa, las etiquetas no se recolocan al cambiar de ubicación elegida (con
+## el ratón por encima, el nombre se movía bajo el cursor).
+func prueba_mapa_etiquetas_quietas_al_elegir() -> void:
+	var mapa := MapView.new()
+	mapa.size = Vector2(1920, 1080)
+	mapa.selected = 0
+	mapa._place_labels()
+	var antes := mapa._label_boxes.duplicate()
+	for i in [1, mapa.locations.size() - 1]:
+		mapa.selected = i
+		mapa._place_labels()
+		igual(mapa._label_boxes, antes, "las etiquetas siguen en su sitio al elegir la %d" % i)
+	mapa.free()
