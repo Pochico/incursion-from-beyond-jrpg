@@ -18,6 +18,18 @@ extends Control
 ##  - Ascensor: cabina en la casilla. Las cabinas en la misma casilla de varias
 ##    plantas forman un hueco (pueden saltarse plantas); derecho la quita.
 ##
+## Al aire libre (para mazmorras con cielo; ver «Al aire libre» en DungeonMap):
+##  - Cielo (sección «Cielo» del panel): imagen panorámica de assets/dungeon/skies,
+##    niebla, luz ambiente, suelo hasta el horizonte y luna. «Ninguno» = interior.
+##  - Techo abierto: clic izquierdo quita el techo de la casilla (se ve el cielo);
+##    derecho lo vuelve a poner. Se puede arrastrar.
+##  - Alturas: clic en una pared o puerta le pone la altura elegida (una tapia baja
+##    deja ver lo de detrás; una alta parece un edificio); derecho, la normal.
+##  - Decorados: modelos que solo se ven (DecorDB o un .glb/.tscn propio). Clic
+##    en un sitio vacío lo pone (también fuera de las casillas: edificios a lo
+##    lejos); clic en uno lo selecciona y arrastrando se mueve; derecho lo borra.
+##    El rectángulo es su huella.
+##
 ## Una puerta seleccionada puede abrirse solo desde un lado («Se abre desde»):
 ## sirve para atajos que se abren al volver por el otro camino.
 ##
@@ -44,11 +56,13 @@ const SIDEBAR_W := 560.0
 const PREVIEW_H := 380.0
 const UNDO_MAX := 100
 
-const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "elevator", "lights"]
+const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "elevator", "lights",
+		"open", "heights", "decor"]
 const TOOL_LABELS := {"cells": "Casillas  [1]", "walls": "Muros  [2]", "doors": "Puertas  [3]", "paint": "Texturas  [4]",
 		"start": "Inicio  [5]", "enemies": "Enemigos  [6]", "stairs": "Escaleras  [7]", "items": "Objetos  [8]",
 		"switches": "Interruptores  [9]", "extraction": "Extracción  [0]", "save": "Guardado",
-		"elevator": "Ascensor", "lights": "Luces"}
+		"elevator": "Ascensor", "lights": "Luces", "open": "Techo abierto", "heights": "Alturas",
+		"decor": "Decorados"}
 const TOOL_HELP := {
 	"cells": "Clic izquierdo: pintar casillas. Clic derecho: borrar. Se puede arrastrar. Las paredes del contorno salen solas.",
 	"walls": "Clic en el borde entre dos casillas pintadas: muro. Clic derecho: quitarlo. Se puede arrastrar.",
@@ -62,6 +76,9 @@ const TOOL_HELP := {
 	"stairs": "Clic en una casilla: escalera hacia donde apunta la flecha (se entra andando en esa dirección). Clic otra vez: girarla. Clic derecho: quitarla. Crea la planta y la escalera de vuelta.",
 	"items": "Elige el objeto y la cantidad, y haz clic en una casilla: queda en el suelo y en el juego se coge desde la casilla de al lado. Clic derecho: quitarlo.",
 	"extraction": "Clic en una casilla: zona de extracción segura (saliendo desde ella el jugador se lleva lo que ha conseguido; la casilla de inicio ya lo es). Clic derecho: quitarla.",
+	"open": "Clic izquierdo: quita el techo de la casilla (se ve el cielo; elige uno en «Cielo»). Clic derecho: lo vuelve a poner. Se puede arrastrar. En el plano, las casillas al aire libre salen en violeta.",
+	"heights": "Clic en una pared o una puerta (también las del contorno): le pone la altura de abajo. Clic derecho: la normal. Se puede arrastrar. Una tapia baja deja ver lo que hay detrás; una alta parece un edificio.",
+	"decor": "Clic en un sitio vacío: pone el decorado elegido (también fuera de las casillas, para edificios a lo lejos). Clic en uno: lo selecciona (y arrastrando se mueve). Clic derecho: lo borra. Solo se ven: no se pisan ni bloquean.",
 	"switches": "Clic en una casilla: palanca (o la selecciona). Con una seleccionada, clic en una puerta para vincularla o desvincularla: la palanca la abre y la cierra. Clic derecho: quitarla.",
 }
 const SURFACES := ["floor", "ceiling", "wall"]
@@ -142,6 +159,22 @@ var _light_color: ColorPickerButton
 var _light_sliders := {}             ## clave -> HSlider
 
 # --- Web y táctil ---------------------------------------------------------------------
+var _height_slider: HSlider          ## altura de muro que pone «Alturas»
+var _height_box: Control
+var _decor_box: VBoxContainer
+var _decor_opt: OptionButton
+var _decor_ids: Array[String] = []
+var _decor_path: LineEdit             ## modelo propio (res://…glb)
+var _decor_sliders := {}             ## rot / scale / h -> HSlider
+var _decor_values := {"rot": 0.0, "scale": 1.0, "h": 0.0}
+var _sel_decor := -1                 ## índice del decorado seleccionado
+var _decor_grab := Vector2.ZERO      ## al arrastrar: del ratón al centro del decorado
+var _sky_opt: OptionButton
+var _sky_ids: Array[String] = []
+var _sky_more: VBoxContainer         ## ajustes que solo salen con cielo
+var _sky_sliders := {}               ## clave ("fog", "moon.energy"…) -> HSlider
+var _sky_colors := {}                ## clave -> ColorPickerButton
+var _preview_env: Environment
 var _web := GithubStore.enabled()
 var _store: GithubStore
 var _remote_maps: Array[String] = [] ## mazmorras de main en GitHub (web)
@@ -302,6 +335,7 @@ func _build_preview(parent: Control) -> void:
 	_viewport.add_child(_world)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
+	_preview_env = e
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("1a1a20")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -388,6 +422,8 @@ func _build_sidebar(col: VBoxContainer) -> void:
 	irow.add_child(_item_count)
 	col.add_child(_field("Objeto a colocar · cantidad", irow))
 	_build_light_box(col)
+	_build_height_box(col)
+	_build_decor_box(col)
 
 	# --- Selección ---
 	col.add_child(_section("Selección"))
@@ -500,6 +536,10 @@ func _build_sidebar(col: VBoxContainer) -> void:
 	_path_label = _small("")
 	_path_label.add_theme_color_override("font_color", Color(UIStyle.LIME, 0.85))
 	col.add_child(_path_label)
+
+	# --- Cielo ---
+	col.add_child(_section("Cielo"))
+	_build_sky_box(col)
 
 	# --- Texturas ---
 	col.add_child(_section("Texturas"))
@@ -710,6 +750,8 @@ func _small(text: String) -> Label:
 
 func _load_into_ui() -> void:
 	_name_edit.text = _map.id
+	_sel_decor = -1
+	_refresh_sky()
 	_refresh_level()
 	_refresh_themes()
 	_refresh_maps()
@@ -894,6 +936,195 @@ func _build_light_box(col: VBoxContainer) -> void:
 	_light_box.visible = false
 
 
+# --- Alturas, decorados y cielo ---
+
+## Fila con deslizador y su valor; `changed(v)` al moverlo, `started()` al empezar a arrastrar.
+func _slider(lo: float, hi: float, step: float, value: float, fmt: String, changed: Callable,
+		started := Callable()) -> HSlider:
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step
+	sl.value = value
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var val := Label.new()
+	val.custom_minimum_size = Vector2(64, 0)
+	val.text = fmt % value
+	sl.set_meta("fmt", fmt)
+	sl.value_changed.connect(func(v: float) -> void:
+		val.text = fmt % v
+		changed.call(v))
+	if started.is_valid():
+		sl.drag_started.connect(started)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(sl)
+	row.add_child(val)
+	sl.set_meta("label", val)
+	sl.set_meta("row", row)
+	return sl
+
+
+func _set_slider(sl: HSlider, v: float) -> void:
+	sl.set_value_no_signal(v)
+	(sl.get_meta("label") as Label).text = str(sl.get_meta("fmt")) % v
+
+
+func _build_height_box(col: VBoxContainer) -> void:
+	_height_slider = _slider(0.2, 12.0, 0.1, 1.2, "%.1f m", func(_v: float) -> void: pass)
+	_height_box = _field("Altura del muro (la normal: %.1f m)" % TextureFormats.WALL_HEIGHT_M, _height_slider.get_meta("row"))
+	col.add_child(_height_box)
+	_height_box.visible = false
+
+
+func _build_decor_box(col: VBoxContainer) -> void:
+	_decor_box = VBoxContainer.new()
+	_decor_box.add_theme_constant_override("separation", 8)
+	col.add_child(_decor_box)
+	_decor_opt = OptionButton.new()
+	for id: String in DecorDB.ORDER:
+		_decor_ids.append(id)
+		_decor_opt.add_item(DecorDB.name_of(id))
+	_decor_opt.add_item("Modelo propio (.glb / .tscn)")
+	_decor_opt.item_selected.connect(func(_i: int) -> void:
+		_decor_path.get_parent().visible = _decor_opt.selected >= _decor_ids.size()
+		if _sel_decor >= 0:
+			_push_undo()
+			_map.decor[_sel_decor].model = _decor_model()
+			_changed())
+	_decor_box.add_child(_field("Modelo", _decor_opt))
+	_decor_path = LineEdit.new()
+	_decor_path.placeholder_text = "res://assets/models/…/edificio.glb"
+	_decor_path.text_submitted.connect(func(_t: String) -> void:
+		if _sel_decor >= 0:
+			_push_undo()
+			_map.decor[_sel_decor].model = _decor_model()
+			_changed())
+	_decor_box.add_child(_field("Ruta del modelo propio", _decor_path))
+	_decor_path.get_parent().visible = false
+	for spec: Array in [["rot", "Giro (grados)", 0.0, 359.0, 5.0, "%.0f°"], ["scale", "Escala", 0.1, 4.0, 0.05, "%.2f"],
+			["h", "Altura sobre el suelo (m)", -10.0, 30.0, 0.1, "%.1f m"]]:
+		var key: String = spec[0]
+		var on_change := func(v: float) -> void:
+			_decor_values[key] = v
+			if _sel_decor >= 0:
+				_map.decor[_sel_decor][key] = v
+				_changed()
+		var on_start := func() -> void:
+			if _sel_decor >= 0:
+				_push_undo()
+		var sl := _slider(spec[2], spec[3], spec[4], float(_decor_values[key]), spec[5], on_change, on_start)
+		_decor_sliders[key] = sl
+		_decor_box.add_child(_field(spec[1], sl.get_meta("row")))
+	_decor_box.add_child(_small("Los valores se usan para el próximo decorado y cambian el seleccionado. " +
+			"Supr: borrar el seleccionado. Para ver los lejanos, aleja el plano con la rueda."))
+	_decor_box.visible = false
+
+
+## Modelo elegido en el panel: id de DecorDB o la ruta del modelo propio.
+func _decor_model() -> String:
+	if _decor_opt.selected < _decor_ids.size():
+		return _decor_ids[_decor_opt.selected]
+	return _decor_path.text.strip_edges()
+
+
+## Pone en el panel los valores del decorado seleccionado.
+func _refresh_decor_box() -> void:
+	if _sel_decor < 0 or _sel_decor >= _map.decor.size():
+		_sel_decor = -1
+		return
+	var dd: Dictionary = _map.decor[_sel_decor]
+	var m := str(dd.model)
+	var idx := _decor_ids.find(m)
+	_decor_opt.select(idx if idx >= 0 else _decor_ids.size())
+	if idx < 0:
+		_decor_path.text = m
+	_decor_path.get_parent().visible = idx < 0
+	for key: String in _decor_sliders:
+		_decor_values[key] = float(dd[key])
+		_set_slider(_decor_sliders[key], float(dd[key]))
+	_set_status("%s en (%.2f, %.2f): cambia sus valores en el panel o arrástralo." % [DecorDB.name_of(m), float(dd.x), float(dd.y)])
+
+
+func _build_sky_box(col: VBoxContainer) -> void:
+	_sky_opt = OptionButton.new()
+	_sky_opt.item_selected.connect(func(i: int) -> void:
+		_push_undo()
+		if i == 0:
+			_map.sky = {}
+		else:
+			_map.sky["id"] = _sky_ids[i - 1]
+		_refresh_sky()
+		_changed())
+	col.add_child(_field("Imagen del cielo", _sky_opt))
+	col.add_child(_small("Panorámicas de assets/dungeon/skies (2:1). «Ninguno» = interior, con su niebla. " +
+			"Se ve donde haya casillas sin techo (herramienta «Techo abierto») o muros bajos."))
+	_sky_more = VBoxContainer.new()
+	_sky_more.add_theme_constant_override("separation", 8)
+	col.add_child(_sky_more)
+	var undo := func() -> void: _push_undo()
+	for spec: Array in [["rot", "Giro del cielo", 0.0, 359.0, 1.0, "%.0f°"], ["energy", "Brillo del cielo", 0.2, 2.0, 0.05, "%.2f"],
+			["fog", "Niebla", 0.0, 0.08, 0.001, "%.3f"], ["ambient_energy", "Luz ambiente", 0.0, 2.0, 0.05, "%.2f"],
+			["moon.energy", "Luz de la luna", 0.0, 3.0, 0.05, "%.2f"], ["moon.yaw", "Luna: dirección", 0.0, 359.0, 1.0, "%.0f°"],
+			["moon.pitch", "Luna: altura", 5.0, 89.0, 1.0, "%.0f°"]]:
+		var key: String = spec[0]
+		var sl := _slider(spec[2], spec[3], spec[4], 0.0, spec[5], func(v: float) -> void: _set_sky(key, v), undo)
+		_sky_sliders[key] = sl
+		_sky_more.add_child(_field(spec[1], sl.get_meta("row")))
+	for spec: Array in [["fog_color", "Color de la niebla"], ["ambient", "Color de la luz ambiente"],
+			["moon.color", "Color de la luna"], ["ground", "Suelo hasta el horizonte"]]:
+		var key: String = spec[0]
+		var cp := ColorPickerButton.new()
+		cp.custom_minimum_size = Vector2(0, 36)
+		cp.edit_alpha = false
+		cp.pressed.connect(undo)
+		cp.color_changed.connect(func(cc: Color) -> void: _set_sky(key, cc.to_html(false)))
+		_sky_colors[key] = cp
+		_sky_more.add_child(_field(spec[1], cp))
+	var no_ground := _button("Sin suelo hasta el horizonte", func() -> void:
+		_push_undo()
+		_set_sky("ground", ""))
+	_sky_more.add_child(no_ground)
+
+
+## Cambia un valor del cielo («moon.x» para los de la luna).
+func _set_sky(key: String, v: Variant) -> void:
+	if not _map.has_sky():
+		return
+	if key.begins_with("moon."):
+		if not _map.sky.get("moon") is Dictionary:
+			_map.sky["moon"] = {}
+		_map.sky.moon[key.trim_prefix("moon.")] = v
+	else:
+		_map.sky[key] = v
+	_changed()
+
+
+func _refresh_sky() -> void:
+	if _sky_opt == null:
+		return
+	_sky_ids = DungeonExplorer.sky_ids()
+	var current := str(_map.sky.get("id", ""))
+	if current != "" and not current in _sky_ids:
+		_sky_ids.append(current)   # el del mapa, aunque falte su imagen
+	_sky_opt.clear()
+	_sky_opt.add_item("Ninguno (interior)")
+	for id in _sky_ids:
+		_sky_opt.add_item(id)
+	_sky_opt.select(_sky_ids.find(current) + 1 if current != "" else 0)
+	_sky_more.visible = _map.has_sky()
+	if not _map.has_sky():
+		return
+	var s := _map.sky_settings()
+	for key: String in _sky_sliders:
+		var v: Variant = s.moon[key.trim_prefix("moon.")] if key.begins_with("moon.") else s[key]
+		_set_slider(_sky_sliders[key], float(v))
+	for key: String in _sky_colors:
+		var v: String = str(s.moon[key.trim_prefix("moon.")] if key.begins_with("moon.") else s[key])
+		(_sky_colors[key] as ColorPickerButton).color = Color(v) if v != "" else Color.BLACK
+
+
 func _set_light_value(key: String, v: Variant) -> void:
 	_light_values[key] = v
 	if _sel_light.is_empty() or _map.light(_sel_light.cell).is_empty():
@@ -926,8 +1157,12 @@ func _set_tool(t: String) -> void:
 	_stairs_opt.get_parent().visible = t == "stairs"
 	_item_opt.get_parent().get_parent().visible = t == "items"
 	_light_box.visible = t == "lights"
+	_height_box.visible = t == "heights"
+	_decor_box.visible = t == "decor"
 	if t != "lights":
 		_sel_light = {}
+	if t != "decor":
+		_sel_decor = -1
 	if t != "switches":
 		_sel_switch = {}
 	if _door_box:
@@ -981,6 +1216,9 @@ func _changed() -> void:
 func _restore(d: Dictionary) -> void:
 	_map = DungeonMap.from_dict(d)
 	_name_edit.text = _map.id
+	if _sel_decor >= _map.decor.size():
+		_sel_decor = -1
+	_refresh_sky()
 	_refresh_level()
 	_refresh_themes()
 	_refresh_palette()
@@ -1163,7 +1401,7 @@ func _pick(p: Vector2) -> Dictionary:
 	for d in 4:
 		if dists[d] < dists[best]:
 			best = d
-	return {"cell": c, "dir": best if dists[best] < 0.28 else -1}
+	return {"cell": c, "dir": best if dists[best] < 0.28 else -1, "pos": g}
 
 
 func _fit_plan() -> void:
@@ -1204,8 +1442,10 @@ func _on_plan_input(event: InputEvent) -> void:
 		if h != _hover:
 			_hover = h
 			_plan.queue_redraw()
-			if _stroke_button != 0 and _tool in ["cells", "paint", "walls"]:
+			if _stroke_button != 0 and _tool in ["cells", "paint", "walls", "open", "heights"]:
 				_apply_tool(h, _stroke_button == MOUSE_BUTTON_LEFT, false)
+		if _stroke_button == MOUSE_BUTTON_LEFT and _tool == "decor" and _sel_decor >= 0:
+			_move_decor(_cell_at(mm.position))
 	elif event is InputEventMagnifyGesture:
 		_zoom_plan((event as InputEventMagnifyGesture).factor, event.position)
 	elif event is InputEventPanGesture:
@@ -1235,6 +1475,43 @@ func _apply_tool(h: Dictionary, primary: bool, first: bool) -> void:
 	var c: Vector2i = h.cell
 	var d: int = h.dir
 	match _tool:
+		"open":
+			if _map.has_cell(c) and _map.is_open_sky(c) != primary:
+				_map.set_open_sky(c, primary)
+				_changed()
+				if primary and first and not _map.has_sky():
+					_set_status("Casilla sin techo. Elige un cielo en «Cielo» para que se vea algo arriba.")
+		"heights":
+			if d < 0 or _map.edge_type(c, d) in [DungeonMap.OPEN, DungeonMap.NONE]:
+				return
+			var hh := _height_slider.value if primary else 0.0
+			if not is_equal_approx(_map.edge_height(c, d), hh):
+				_map.set_edge_height(c, d, hh)
+				_changed()
+		"decor":
+			if not first:
+				return
+			var at: Vector2 = h.pos
+			var i := _decor_hit(at)
+			if not primary:
+				if i >= 0:
+					_map.erase_decor(i)
+					_sel_decor = -1
+					_refresh_decor_box()
+					_changed()
+				return
+			if i < 0:
+				var data := _decor_values.duplicate()
+				data.model = _decor_model()
+				var snap := at.snapped(Vector2(0.25, 0.25))
+				data.x = snap.x
+				data.y = snap.y
+				i = _map.add_decor(data)
+				_changed()
+			_sel_decor = i
+			_decor_grab = at - Vector2(float(_map.decor[i].x), float(_map.decor[i].y))
+			_refresh_decor_box()
+			_plan.queue_redraw()
 		"cells":
 			if primary and _map.set_cell(c):
 				_changed()
@@ -1439,6 +1716,8 @@ func _draw_plan() -> void:
 			_plan.draw_set_transform(Vector2.ZERO)
 		if _map.cell_texture(c, show_surface) != "" and _tool == "paint":
 			_plan.draw_rect(r.grow(-3), Color(UIStyle.LIME, 0.55), false, 2.0)
+		if _map.is_open_sky(c):
+			_plan.draw_rect(r, Color(UIStyle.VIOLET, 0.32 if _tool == "open" else 0.16))
 	# Paredes y puertas
 	var wall_w := maxf(3.0, _cell_px * 0.08)
 	for c: Vector2i in _map.cells:
@@ -1464,6 +1743,9 @@ func _draw_plan() -> void:
 					var base := mid + to_side * k * 1.6
 					var w := to_side.orthogonal() * k * 0.7
 					_plan.draw_colored_polygon(PackedVector2Array([tip, base + w, base - w]), Color("f2c230"))
+	if _tool == "heights":
+		_draw_heights()
+	_draw_decor()
 	_draw_things()
 	# Selección y cursor
 	if not _sel_edge.is_empty():
@@ -1623,6 +1905,75 @@ func _draw_things() -> void:
 
 
 ## Puntos de luz: su alcance (círculo tenue) y la bombilla con su color.
+## Altura de cada muro que no es la normal (con «Alturas»).
+func _draw_heights() -> void:
+	for c: Vector2i in _map.cells:
+		for d in 4:
+			var hh := _map.edge_height(c, d)
+			if hh <= 0.0 or _map.edge_type(c, d) in [DungeonMap.OPEN, DungeonMap.NONE]:
+				continue
+			# Cada borde una vez: el de la casilla dueña o, si la vecina no existe, este.
+			var other := c + DungeonMap.DIRS[d]
+			if not (d == DungeonMap.N or d == DungeonMap.W) and _map.has_cell(other):
+				continue
+			var seg := _side(_cell_rect(c), d)
+			var low := hh < TextureFormats.WALL_HEIGHT_M
+			var col := Color("5fd3ff") if low else Color("ff9a3c")
+			_plan.draw_line(seg[0], seg[1], col, maxf(4.0, _cell_px * 0.1))
+			if _cell_px >= 28.0:
+				var mid: Vector2 = (seg[0] + seg[1]) * 0.5
+				_plan.draw_string(UIStyle.FONT_BOLD, mid + Vector2(-16, 5), "%.1f" % hh,
+						HORIZONTAL_ALIGNMENT_CENTER, 32, 13, UIStyle.WHITE)
+
+
+## Huellas de los decorados (rectángulo girado) con su nombre si caben.
+func _draw_decor() -> void:
+	for i in _map.decor.size():
+		var dd: Dictionary = _map.decor[i]
+		var foot := _decor_foot(dd)
+		var center := _origin + Vector2(float(dd.x), float(dd.y)) * _cell_px
+		var selected := i == _sel_decor
+		var col := UIStyle.VIOLET if selected else Color("c98a4a")
+		var alpha := 1.0 if _tool == "decor" else 0.55
+		_plan.draw_set_transform(center, deg_to_rad(float(dd.rot)))
+		var r := Rect2(-foot * _cell_px * 0.5, foot * _cell_px)
+		_plan.draw_rect(r, Color(col, 0.18 * alpha))
+		_plan.draw_rect(r, Color(col, (0.95 if selected else 0.6) * alpha), false, 3.0 if selected else 1.5)
+		# Frente del modelo (su +z, hacia abajo en el plano sin girar).
+		_plan.draw_line(Vector2.ZERO, Vector2(0, r.size.y * 0.5), Color(col, 0.6 * alpha), 1.5)
+		_plan.draw_set_transform(Vector2.ZERO)
+		if _tool == "decor" and r.size.x >= 46.0:
+			_plan.draw_string(UIStyle.FONT_REGULAR, center + Vector2(-r.size.x * 0.5, 5), DecorDB.name_of(str(dd.model)),
+					HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Color(UIStyle.WHITE, 0.8))
+
+
+## Huella del decorado en casillas.
+func _decor_foot(dd: Dictionary) -> Vector2:
+	var m := str(dd.model)
+	var size := DecorDB.size_of(m) if DecorDB.MODELS.has(m) else Vector2(2, 2)
+	return size * float(dd.scale) / DungeonBuilder.tile()
+
+
+## Decorado bajo el punto `p` (en casillas): dentro de su huella o muy cerca de su centro.
+func _decor_hit(p: Vector2) -> int:
+	for i in range(_map.decor.size() - 1, -1, -1):   # el último puesto, encima
+		var dd: Dictionary = _map.decor[i]
+		var local := (p - Vector2(float(dd.x), float(dd.y))).rotated(-deg_to_rad(float(dd.rot)))
+		var half := _decor_foot(dd) * 0.5
+		if absf(local.x) <= half.x and absf(local.y) <= half.y:
+			return i
+	return _map.decor_at(p, 0.5)
+
+
+func _move_decor(at: Vector2) -> void:
+	var p := (at - _decor_grab).snapped(Vector2(0.25, 0.25))
+	var dd: Dictionary = _map.decor[_sel_decor]
+	if not is_equal_approx(float(dd.x), p.x) or not is_equal_approx(float(dd.y), p.y):
+		dd.x = p.x
+		dd.y = p.y
+		_changed()
+
+
 func _draw_lights() -> void:
 	for c: Vector2i in _map.lights:
 		var l: Dictionary = _map.lights[c]
@@ -1668,7 +2019,20 @@ func _rebuild() -> void:
 	_model = DungeonBuilder.build(_map)
 	_world.add_child(_model)
 	_apply_ceiling()
+	_apply_preview_sky()
 	_refresh_info()
+
+
+## Con cielo, la vista 3D lo pone de fondo (con la luz del editor, más clara que la del juego).
+func _apply_preview_sky() -> void:
+	if _map.has_sky():
+		var e := DungeonExplorer.make_environment(_map)
+		_preview_env.background_mode = Environment.BG_SKY
+		_preview_env.sky = e.sky
+		_preview_env.sky_rotation = e.sky_rotation
+	else:
+		_preview_env.background_mode = Environment.BG_COLOR
+		_preview_env.sky = null
 
 
 func _apply_ceiling() -> void:
@@ -1697,7 +2061,7 @@ func _on_preview_input(event: InputEvent) -> void:
 		if mb.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_LEFT]:
 			_orbiting = mb.pressed
 		elif mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_dist = clampf(_dist * (0.9 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1), 3.0, 200.0)
+			_dist = clampf(_dist * (0.9 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1), 3.0, 400.0)
 			_update_camera()
 	elif event is InputEventMouseMotion and _orbiting:
 		var rel := (event as InputEventMouseMotion).relative
@@ -1705,7 +2069,7 @@ func _on_preview_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch + rel.y * 0.006, 0.15, 1.5)
 		_update_camera()
 	elif event is InputEventMagnifyGesture:
-		_dist = clampf(_dist / (event as InputEventMagnifyGesture).factor, 3.0, 200.0)
+		_dist = clampf(_dist / (event as InputEventMagnifyGesture).factor, 3.0, 400.0)
 		_update_camera()
 
 
@@ -1790,6 +2154,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_map.set_cell_rot(_hover.cell, _map.cell_rot(_hover.cell) + (3 if key.shift_pressed else 1))
 			_changed()
 			_set_status("Suelo girado: lo de arriba de la imagen mira al %s." % DungeonMap.DIR_NAMES[_map.cell_rot(_hover.cell)].to_lower())
+		KEY_DELETE, KEY_BACKSPACE when _tool == "decor" and _sel_decor >= 0:
+			_push_undo()
+			_map.erase_decor(_sel_decor)
+			_sel_decor = -1
+			_changed()
 		KEY_PAGEUP:
 			_change_level(1)
 		KEY_PAGEDOWN:
