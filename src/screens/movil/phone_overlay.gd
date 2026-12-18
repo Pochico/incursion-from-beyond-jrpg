@@ -48,6 +48,8 @@ signal notice(text: String)
 signal quit_requested
 ## App Mapa: WorldScreen cierra el móvil y abre el mapa.
 signal map_requested
+## App «Mapa nuevo» (de prueba): entrar en la mazmorra al aire libre.
+signal test_dungeon_requested
 
 const BODY := Rect2(726, 90, 468, 900)
 ## Escala máxima del móvil (cabe a lo alto con un margen de MARGIN).
@@ -66,6 +68,8 @@ const APPS := [
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
 	{"id": "music", "label": "Música", "icon": "music"},
 	{"id": "settings", "label": "Ajustes", "icon": "gear"},
+	# De prueba: lleva a la mazmorra al aire libre (DungeonMap «grieta_exterior»).
+	{"id": "test_dungeon", "label": "Mapa nuevo", "icon": "sky"},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
 	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas",
@@ -246,6 +250,8 @@ func _open_app(i: int) -> void:
 	var id: String = APPS[i].id
 	if id == "map":
 		map_requested.emit()
+	elif id == "test_dungeon":
+		test_dungeon_requested.emit()
 	elif id in READY_APPS:
 		_go(id)
 	else:
@@ -1474,6 +1480,11 @@ func _app_icon(c: Control, icon: String, p: Vector2, col: Color) -> void:
 			c.draw_polyline(PackedVector2Array([p + Vector2(2, -16), p + Vector2(-14, -16), p + Vector2(-14, 16), p + Vector2(2, 16)]), col, 2.5)
 			c.draw_line(p + Vector2(-4, 0), p + Vector2(16, 0), col, 2.5)
 			c.draw_polyline(PackedVector2Array([p + Vector2(9, -7), p + Vector2(16, 0), p + Vector2(9, 7)]), col, 2.5)
+		"sky":   # luna sobre edificios
+			c.draw_arc(p + Vector2(6, -9), 9, 0, TAU, 20, col, 2.5, true)
+			c.draw_rect(Rect2(p + Vector2(-18, 2), Vector2(10, 16)), col)
+			c.draw_rect(Rect2(p + Vector2(-6, -4), Vector2(8, 22)), col)
+			c.draw_rect(Rect2(p + Vector2(4, 6), Vector2(14, 12)), col)
 		"orbit":
 			for k in 3:
 				var pts := PackedVector2Array()

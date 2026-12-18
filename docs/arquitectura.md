@@ -71,7 +71,7 @@ mensajes sin leer.
 | Mazmorra | `src/screens/mazmorra/dungeon_screen.gd` (`DungeonScreen`): construcción, exploración, combate, registro, dibujo | `cautivo` (`DungeonCaptive`: la criatura capturada y las charlas dentro), `incursion` (`DungeonRun`: salir, guardar, extracción, perder lo ganado) |
 | Combate | `src/screens/combate/combat_view.gd` (`CombatView`) | tarjetas, rivales, estados, efectos (mismo directorio). La usan el mundo y la mazmorra. |
 | Conversación | `src/screens/conversacion/conversation_view.tscn` (`ConversationView`) | La instancian el mundo y la mazmorra. |
-| Móvil | `src/screens/movil/phone_overlay.gd` (`PhoneOverlay`) y `debug_relations.gd` | — |
+| Móvil | `src/screens/movil/phone_overlay.gd` (`PhoneOverlay`) y `debug_relations.gd`; la app de prueba «Mapa nuevo» emite `test_dungeon_requested` y el mundo abre la mazmorra con `GameState.dungeon_test` (mapa que manda sobre el del sitio; `DungeonRun.exit` lo vacía sin pasar la franja) | — |
 | Mapa de viaje | `src/screens/mapa/map_overlay.gd`, `map_view.gd` | — (el mapa 3D está en `src/map3d/`) |
 
 Las partes usan los miembros de su pantalla con `world.` (p. ej.

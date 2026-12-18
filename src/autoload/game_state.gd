@@ -49,6 +49,9 @@ var stat_bonus: Dictionary = {}
 ## Quiénes entran con Ren en la grieta (elegidos antes de entrar; ChapterDB.EXPEDITION).
 ## Vacío = mazmorra con un compañero al azar (sin expedición).
 var expedition: Array = []
+## Mapa de prueba abierto desde el móvil (app «Mapa nuevo»); "" = ninguno. No se
+## guarda: al salir de la mazmorra se vacía y no pasa la franja.
+var dungeon_test := ""
 ## Criaturas capturadas que van con el grupo en esta incursión (hasta
 ## TeamDB.MAX_CREATURES; ver Team). Se vacía al salir.
 var expedition_creatures: Array = []

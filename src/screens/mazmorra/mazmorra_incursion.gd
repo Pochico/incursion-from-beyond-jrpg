@@ -67,6 +67,11 @@ func exit(extracted: bool) -> void:
 			GameState.set_phase("captura")   # sale de la grieta con el capturador
 		GameState.expedition = []
 	GameState.expedition_creatures = []
+	if GameState.dungeon_test != "":   # mapa de prueba del móvil: sin pasar la franja
+		GameState.dungeon_test = ""
+		GameState.save_game()
+		SceneRouter.go_to(world.WORLD_SCREEN)
+		return
 	# Sale una franja más tarde (los mensajes de esa franja los anuncia el mundo al volver).
 	if GameState.slot_id() != "noche":
 		GameState.advance_slot()

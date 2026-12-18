@@ -107,6 +107,13 @@ func _ready() -> void:
 	_phone.map_requested.connect(func() -> void:
 		_phone.close()
 		_open_map())
+	# App «Mapa nuevo» (de prueba): la mazmorra al aire libre, sin pasar la franja.
+	_phone.test_dungeon_requested.connect(func() -> void:
+		_phone.close()
+		GameState.dungeon_test = "grieta_exterior"
+		GameState.expedition = []
+		GameState.save_game()
+		SceneRouter.go_to(DUNGEON_SCREEN))
 	_hint_bar.item_pressed.connect(_on_hint_pressed)
 	# Numerito del botón del móvil: personas con mensajes sin leer.
 	GameState.inbox_changed.connect(_update_phone_badge)

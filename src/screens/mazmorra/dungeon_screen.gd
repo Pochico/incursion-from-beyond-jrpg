@@ -125,7 +125,8 @@ func _ready() -> void:
 	cautivo = DungeonCaptive.new(self)
 	incursion = DungeonRun.new(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_map_id = LocationDB.get_location(GameState.location_id).get("dungeon_map", ChapterDB.RIFT_MAP)
+	_map_id = GameState.dungeon_test if GameState.dungeon_test != "" \
+			else LocationDB.get_location(GameState.location_id).get("dungeon_map", ChapterDB.RIFT_MAP)
 	_rift = not GameState.expedition.is_empty()
 	_map = DungeonMap.load_map(_map_id)
 	_build()
@@ -699,6 +700,8 @@ func _close_lift_menu() -> void:
 
 ## Nombre de la mazmorra: la grieta o el sitio.
 func _place_name() -> String:
+	if GameState.dungeon_test != "":
+		return Idioma.t("mapa de prueba")
 	return "la grieta" if _rift else LocationDB.display_name(GameState.location_id)
 
 
