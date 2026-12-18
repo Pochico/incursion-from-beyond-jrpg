@@ -40,11 +40,17 @@ extends RefCounted
 ## Al aire libre (todo opcional; sin nada es un interior como siempre):
 ##  - `sky` del mapa: {id (imagen panorámica de assets/dungeon/skies/<id>.*), rot
 ##    (grados), energy, fog (densidad), fog_color, ambient, ambient_energy, ground
-##    (color del suelo que se extiende hasta el horizonte; "" = sin él), moon:
+##    (color del suelo que se extiende hasta el horizonte; "" = sin él), ground_y (m:
+##    altura de ese suelo; por debajo de 0, las casillas quedan en alto: las cubiertas
+##    son edificios que bajan hasta él y las abiertas, pasarelas de losa fina), moon:
 ##    {color, energy, yaw, pitch}} (ver SKY_DEFAULT). Vacío = fondo oscuro con niebla.
 ##  - Casilla `open: true`: sin techo (se ve el cielo).
 ##  - Borde `height` (m): altura de ese muro; por defecto la de la pared
-##    (TextureFormats.WALL_HEIGHT_M). Una tapia baja deja ver lo de detrás.
+##    (TextureFormats.WALL_HEIGHT_M). Una tapia baja deja ver lo de detrás. En un
+##    paso libre entre una casilla cubierta y una abierta, `height` es la fachada que
+##    sigue por encima del hueco (desde la altura del techo).
+##  - Borde `style`: "railing" (barandilla: se ve a través, bloquea como un muro) o
+##    "window" (muro con ventana de cristal en medio). Vacío = muro normal.
 ##  - Decorados (`decor`, por planta): modelos 3D que solo se ven (no se pisan ni
 ##    bloquean): {model (id de DecorDB o ruta de un .glb/.tscn), x, y (casilla,
 ##    con decimales; pueden estar fuera de las casillas), h (m de altura), rot
@@ -104,7 +110,7 @@ var lights: Dictionary = {}
 const LIGHT_DEFAULT := {"color": "ffc98a", "energy": 1.5, "range": 5.0, "decay": 1.0, "height": 2.2}
 ## Cielo del mapa (vacío = interior). Ver arriba «Al aire libre».
 var sky: Dictionary = {}
-const SKY_DEFAULT := {"id": "", "rot": 0.0, "energy": 1.0, "fog": 0.025, "fog_color": "1a0610", "ground": "141117",
+const SKY_DEFAULT := {"id": "", "rot": 0.0, "energy": 1.0, "fog": 0.025, "fog_color": "1a0610", "ground": "141117", "ground_y": 0.0,
 		"ambient": "6a4a8a", "ambient_energy": 0.6,
 		"moon": {"color": "7c6cff", "energy": 0.6, "yaw": 0.0, "pitch": 35.0}}
 ## Decorados de la planta activa (ver arriba).
@@ -553,6 +559,26 @@ func set_edge_height(c: Vector2i, dir: int, h: float) -> void:
 		e.erase("height")
 	else:
 		e["height"] = snappedf(h, 0.05)
+	_store_edge(k, e)
+
+
+const STYLE_RAILING := "railing"
+const STYLE_WINDOW := "window"
+const STYLES := ["", STYLE_RAILING, STYLE_WINDOW]
+
+
+## Estilo del muro del borde: "" (normal), STYLE_RAILING o STYLE_WINDOW.
+func edge_style(c: Vector2i, dir: int) -> String:
+	return str(edge(c, dir).get("style", ""))
+
+
+func set_edge_style(c: Vector2i, dir: int, style: String) -> void:
+	var k := edge_key(c, dir)
+	var e: Dictionary = edges.get(k, {})
+	if style == "":
+		e.erase("style")
+	else:
+		e["style"] = style
 	_store_edge(k, e)
 
 

@@ -24,6 +24,29 @@ func prueba_ida_y_vuelta_al_json() -> void:
 	ok(m2.erase_decor(0) and m2.decor.is_empty(), "y se borra")
 
 
+func prueba_barandillas_ventanas_y_pasarelas() -> void:
+	var m := DungeonMap.new()
+	for x in 3:
+		m.set_cell(Vector2i(x, 0))
+	m.set_open_sky(Vector2i(0, 0), true)
+	m.set_open_sky(Vector2i(1, 0), true)
+	m.sky = {"id": "luna_roja", "ground_y": -20.0}
+	m.set_edge_style(Vector2i(0, 0), DungeonMap.N, DungeonMap.STYLE_RAILING)
+	m.set_edge_style(Vector2i(2, 0), DungeonMap.S, DungeonMap.STYLE_WINDOW)
+	m.set_edge_height(Vector2i(1, 0), DungeonMap.E, 6.0)   # fachada sobre el paso a la casilla cubierta
+	var m2 := DungeonMap.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	igual(m2.edge_style(Vector2i(0, 0), DungeonMap.N), DungeonMap.STYLE_RAILING, "la barandilla se guarda")
+	igual(m2.edge_style(Vector2i(2, 0), DungeonMap.S), DungeonMap.STYLE_WINDOW, "la ventana se guarda")
+	igual(float(m2.sky_settings().ground_y), -20.0, "y la altura del suelo lejano")
+	ok(not m2.can_cross(Vector2i(0, 0), DungeonMap.N), "la barandilla no se cruza")
+	var root := DungeonBuilder.build(m2)
+	ok(root.get_node_or_null("Barandillas") != null, "se construyen las barandillas")
+	ok(root.get_node_or_null("Cristales") != null, "y los cristales de las ventanas")
+	root.free()
+	m2.set_edge_style(Vector2i(0, 0), DungeonMap.N, "")
+	igual(m2.edge_style(Vector2i(0, 0), DungeonMap.N), "", "se quita el estilo")
+
+
 func prueba_todos_los_decorados_se_montan() -> void:
 	for id: String in DecorDB.ORDER:
 		ok(DecorDB.MODELS.has(id), "%s está en el catálogo" % id)
