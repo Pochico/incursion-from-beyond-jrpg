@@ -25,6 +25,8 @@ extends Control
 ##    derecho lo vuelve a poner. Se puede arrastrar.
 ##  - Alturas: clic en una pared o puerta le pone la altura elegida (una tapia baja
 ##    deja ver lo de detrás; una alta parece un edificio); derecho, la normal.
+##  - Barandillas y ventanas: convierte una pared en barandilla o en pared con
+##    ventana de cristal; derecho, pared normal.
 ##  - Decorados: modelos que solo se ven (DecorDB o un .glb/.tscn propio). Clic
 ##    en un sitio vacío lo pone (también fuera de las casillas: edificios a lo
 ##    lejos); clic en uno lo selecciona y arrastrando se mueve; derecho lo borra.
@@ -57,11 +59,11 @@ const PREVIEW_H := 380.0
 const UNDO_MAX := 100
 
 const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "elevator", "lights",
-		"open", "heights", "decor"]
+		"open", "heights", "styles", "decor"]
 const TOOL_LABELS := {"cells": "Casillas  [1]", "walls": "Muros  [2]", "doors": "Puertas  [3]", "paint": "Texturas  [4]",
 		"start": "Inicio  [5]", "enemies": "Enemigos  [6]", "stairs": "Escaleras  [7]", "items": "Objetos  [8]",
 		"switches": "Interruptores  [9]", "extraction": "Extracción  [0]", "save": "Guardado",
-		"elevator": "Ascensor", "lights": "Luces", "open": "Techo abierto", "heights": "Alturas",
+		"elevator": "Ascensor", "lights": "Luces", "open": "Techo abierto", "heights": "Alturas", "styles": "Barandillas y ventanas",
 		"decor": "Decorados"}
 const TOOL_HELP := {
 	"cells": "Clic izquierdo: pintar casillas. Clic derecho: borrar. Se puede arrastrar. Las paredes del contorno salen solas.",
@@ -77,7 +79,8 @@ const TOOL_HELP := {
 	"items": "Elige el objeto y la cantidad, y haz clic en una casilla: queda en el suelo y en el juego se coge desde la casilla de al lado. Clic derecho: quitarlo.",
 	"extraction": "Clic en una casilla: zona de extracción segura (saliendo desde ella el jugador se lleva lo que ha conseguido; la casilla de inicio ya lo es). Clic derecho: quitarla.",
 	"open": "Clic izquierdo: quita el techo de la casilla (se ve el cielo; elige uno en «Cielo»). Clic derecho: lo vuelve a poner. Se puede arrastrar. En el plano, las casillas al aire libre salen en violeta.",
-	"heights": "Clic en una pared o una puerta (también las del contorno): le pone la altura de abajo. Clic derecho: la normal. Se puede arrastrar. Una tapia baja deja ver lo que hay detrás; una alta parece un edificio.",
+	"heights": "Clic en una pared o una puerta (también las del contorno): le pone la altura de abajo. Clic derecho: la normal. Se puede arrastrar. Una tapia baja deja ver lo que hay detrás; una alta parece un edificio. En el paso entre una casilla con techo y una al aire libre, la altura es la fachada que sigue por encima del hueco.",
+	"styles": "Clic en una pared (también las del contorno): la convierte en lo elegido abajo, barandilla (se ve a través, no se pasa) o pared con ventana de cristal. Clic derecho: pared normal. Se puede arrastrar. En el plano, la barandilla sale a trazos y la ventana en cian.",
 	"decor": "Clic en un sitio vacío: pone el decorado elegido (también fuera de las casillas, para edificios a lo lejos). Clic en uno: lo selecciona (y arrastrando se mueve). Clic derecho: lo borra. Solo se ven: no se pisan ni bloquean.",
 	"switches": "Clic en una casilla: palanca (o la selecciona). Con una seleccionada, clic en una puerta para vincularla o desvincularla: la palanca la abre y la cierra. Clic derecho: quitarla.",
 }
@@ -161,6 +164,8 @@ var _light_sliders := {}             ## clave -> HSlider
 # --- Web y táctil ---------------------------------------------------------------------
 var _height_slider: HSlider          ## altura de muro que pone «Alturas»
 var _height_box: Control
+var _style_opt: OptionButton         ## estilo que pone «Barandillas y ventanas»
+var _style_box: Control
 var _decor_box: VBoxContainer
 var _decor_opt: OptionButton
 var _decor_ids: Array[String] = []
@@ -423,6 +428,12 @@ func _build_sidebar(col: VBoxContainer) -> void:
 	col.add_child(_field("Objeto a colocar · cantidad", irow))
 	_build_light_box(col)
 	_build_height_box(col)
+	_style_opt = OptionButton.new()
+	for l in ["Barandilla", "Ventana con cristal"]:
+		_style_opt.add_item(l)
+	_style_box = _field("Poner en las paredes", _style_opt)
+	_style_box.visible = false
+	col.add_child(_style_box)
 	_build_decor_box(col)
 
 	# --- Selección ---
@@ -1065,7 +1076,7 @@ func _build_sky_box(col: VBoxContainer) -> void:
 	col.add_child(_sky_more)
 	var undo := func() -> void: _push_undo()
 	for spec: Array in [["rot", "Giro del cielo", 0.0, 359.0, 1.0, "%.0f°"], ["energy", "Brillo del cielo", 0.2, 2.0, 0.05, "%.2f"],
-			["fog", "Niebla", 0.0, 0.08, 0.001, "%.3f"], ["ambient_energy", "Luz ambiente", 0.0, 2.0, 0.05, "%.2f"],
+			["fog", "Niebla", 0.0, 0.08, 0.001, "%.3f"], ["ground_y", "Altura del suelo lejano (bajo 0: casillas en alto)", -60.0, 0.0, 0.5, "%.1f m"], ["ambient_energy", "Luz ambiente", 0.0, 2.0, 0.05, "%.2f"],
 			["moon.energy", "Luz de la luna", 0.0, 3.0, 0.05, "%.2f"], ["moon.yaw", "Luna: dirección", 0.0, 359.0, 1.0, "%.0f°"],
 			["moon.pitch", "Luna: altura", 5.0, 89.0, 1.0, "%.0f°"]]:
 		var key: String = spec[0]
@@ -1158,6 +1169,7 @@ func _set_tool(t: String) -> void:
 	_item_opt.get_parent().get_parent().visible = t == "items"
 	_light_box.visible = t == "lights"
 	_height_box.visible = t == "heights"
+	_style_box.visible = t == "styles"
 	_decor_box.visible = t == "decor"
 	if t != "lights":
 		_sel_light = {}
@@ -1442,7 +1454,7 @@ func _on_plan_input(event: InputEvent) -> void:
 		if h != _hover:
 			_hover = h
 			_plan.queue_redraw()
-			if _stroke_button != 0 and _tool in ["cells", "paint", "walls", "open", "heights"]:
+			if _stroke_button != 0 and _tool in ["cells", "paint", "walls", "open", "heights", "styles"]:
 				_apply_tool(h, _stroke_button == MOUSE_BUTTON_LEFT, false)
 		if _stroke_button == MOUSE_BUTTON_LEFT and _tool == "decor" and _sel_decor >= 0:
 			_move_decor(_cell_at(mm.position))
@@ -1482,11 +1494,20 @@ func _apply_tool(h: Dictionary, primary: bool, first: bool) -> void:
 				if primary and first and not _map.has_sky():
 					_set_status("Casilla sin techo. Elige un cielo en «Cielo» para que se vea algo arriba.")
 		"heights":
-			if d < 0 or _map.edge_type(c, d) in [DungeonMap.OPEN, DungeonMap.NONE]:
+			if d < 0 or _map.edge_type(c, d) == DungeonMap.NONE:
 				return
+			if _map.edge_type(c, d) == DungeonMap.OPEN and _map.is_open_sky(c) == _map.is_open_sky(c + DungeonMap.DIRS[d]):
+				return   # en un paso libre, solo la fachada entre techo y aire libre
 			var hh := _height_slider.value if primary else 0.0
 			if not is_equal_approx(_map.edge_height(c, d), hh):
 				_map.set_edge_height(c, d, hh)
+				_changed()
+		"styles":
+			if d < 0 or _map.edge_type(c, d) != DungeonMap.WALL:
+				return
+			var style: String = (DungeonMap.STYLE_RAILING if _style_opt.selected == 0 else DungeonMap.STYLE_WINDOW) if primary else ""
+			if _map.edge_style(c, d) != style:
+				_map.set_edge_style(c, d, style)
 				_changed()
 		"decor":
 			if not first:
@@ -1730,7 +1751,16 @@ func _draw_plan() -> void:
 				_draw_face_strip(c, d, r)
 			var seg := _side(r, d)
 			if t == DungeonMap.WALL:
-				_plan.draw_line(seg[0], seg[1], UIStyle.WHITE, wall_w)
+				match _map.edge_style(c, d):
+					DungeonMap.STYLE_RAILING:   # a trazos: se ve a través
+						_plan.draw_dashed_line(seg[0], seg[1], Color(UIStyle.WHITE, 0.8), maxf(2.0, wall_w * 0.5), maxf(4.0, _cell_px * 0.12))
+					DungeonMap.STYLE_WINDOW:
+						_plan.draw_line(seg[0], seg[1], UIStyle.WHITE, wall_w)
+						var mid: Vector2 = (seg[0] + seg[1]) * 0.5
+						var half: Vector2 = (seg[1] - seg[0]) * 0.3
+						_plan.draw_line(mid - half, mid + half, Color("5fd3ff"), wall_w)
+					_:
+						_plan.draw_line(seg[0], seg[1], UIStyle.WHITE, wall_w)
 			elif d == DungeonMap.N or d == DungeonMap.W:   # cada puerta, una vez
 				_draw_door(seg[0], seg[1], wall_w, _map.is_secret(DungeonMap.edge_key(c, d)))
 				# Puerta de un solo lado: flecha ámbar en el lado desde el que se abre.
@@ -1910,7 +1940,7 @@ func _draw_heights() -> void:
 	for c: Vector2i in _map.cells:
 		for d in 4:
 			var hh := _map.edge_height(c, d)
-			if hh <= 0.0 or _map.edge_type(c, d) in [DungeonMap.OPEN, DungeonMap.NONE]:
+			if hh <= 0.0 or _map.edge_type(c, d) == DungeonMap.NONE:
 				continue
 			# Cada borde una vez: el de la casilla dueña o, si la vecina no existe, este.
 			var other := c + DungeonMap.DIRS[d]
