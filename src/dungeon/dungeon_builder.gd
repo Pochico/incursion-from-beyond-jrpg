@@ -19,6 +19,10 @@ extends RefCounted
 ##     Objetos      un Node3D por objeto del suelo (nombre = "x,y")
 ##     Interruptores  un Node3D por palanca (nombre = "x,y") con su «Palanca»
 ##     Ascensores   un Node3D por cabina (nombre = "x,y") con su «Panel» en una pared
+##     Decorados    modelos que solo se ven (DecorKit), en el orden de `map.decor`
+##
+## Al aire libre: las casillas `open` no llevan techo y cada muro tiene su altura
+## (`map.edge_height`), con la parte de arriba cerrada para que se vea desde fuera.
 ##
 ## Construye la planta activa del mapa (`map.set_level`).
 
@@ -84,7 +88,7 @@ static func build(map: DungeonMap) -> Node3D:
 			var rot := map.cell_rot(c)
 			_quad(_st(structure, tex_f), [Vector3(x0, 0, z0 + t), Vector3(x0 + t, 0, z0 + t), Vector3(x0 + t, 0, z0), Vector3(x0, 0, z0)],
 					Vector3.UP, _flat_uv if rot == 0 else _rotated_uv.bind(c, rot))
-		if not (stairs and th.up):
+		if not (stairs and th.up) and not map.is_open_sky(c):
 			_quad(_st(ceilings, tex_c), [Vector3(x0, h, z0), Vector3(x0 + t, h, z0), Vector3(x0 + t, h, z0 + t), Vector3(x0, h, z0 + t)],
 					Vector3.DOWN, _flat_uv)
 		for d in 4:
@@ -94,7 +98,7 @@ static func build(map: DungeonMap) -> Node3D:
 			if type == DungeonMap.DOOR and map.is_secret(DungeonMap.edge_key(c, d)):
 				continue   # la pared falsa va aparte (se hunde al descubrirla)
 			var tex_w := DungeonTextures.resolve(map.theme, "wall", map.face_texture(c, d))
-			_wall_face(_st(structure, tex_w), c, d, type == DungeonMap.DOOR)
+			_wall_face(_st(structure, tex_w), c, d, type == DungeonMap.DOOR, _height_of(map, c, d))
 	_posts(map, _st(structure, DungeonTextures.resolve(map.theme, "wall", "")))
 
 	var structure_node := _meshes(structure)
@@ -121,6 +125,14 @@ static func build(map: DungeonMap) -> Node3D:
 			var side: String = info.get("opens_from", "")
 			set_door_lock(door, can and (open or side != "b"), can and (open or side != "a"))
 			doors.add_child(door)
+
+	var decor := Node3D.new()
+	decor.name = "Decorados"
+	root.add_child(decor)
+	if map.has_sky() and str(map.sky_settings().ground) != "":
+		decor.add_child(_ground(map))
+	for d: Dictionary in map.decor:
+		decor.add_child(DecorKit.create(d))
 
 	var lights := Node3D.new()
 	lights.name = "Luces"
@@ -610,9 +622,10 @@ static func _hover_shadow() -> MeshInstance3D:
 ## Cara del muro del borde `d` vista desde la casilla `c`: metida medio grosor en
 ## la casilla y sin los extremos (los cubren los pilares de `_posts`). Con puerta,
 ## deja el hueco y pone su mitad de jambas y dintel.
-static func _wall_face(st: SurfaceTool, c: Vector2i, d: int, with_door: bool) -> void:
+static func _wall_face(st: SurfaceTool, c: Vector2i, d: int, with_door: bool, h: float = 0.0) -> void:
 	var t := tile()
-	var h := wall_h()
+	if h <= 0.0:
+		h = wall_h()
 	var k := WALL_THICK * 0.5
 	var center := cell_center(c)
 	var out := Vector3(DungeonMap.DIRS[d].x, 0, DungeonMap.DIRS[d].y)   # hacia el borde
@@ -620,13 +633,16 @@ static func _wall_face(st: SurfaceTool, c: Vector2i, d: int, with_door: bool) ->
 	var right := out.cross(Vector3.UP)                               # derecha vista de frente
 	var line := center + out * t * 0.5                               # eje del muro
 	var mid := line - out * k                                        # su cara
-	var wall_uv := func(p: Vector3) -> Vector2: return Vector2(p.dot(right) / t, 1.0 - p.y / h)
+	var wh := wall_h()   # la textura se repite cada altura de pared normal
+	var wall_uv := func(p: Vector3) -> Vector2: return Vector2(p.dot(right) / t, 1.0 - p.y / wh)
 	var a0 := -t * 0.5 + k
 	var a1 := t * 0.5 - k
 	var spans := [[a0, a1, 0.0, h]]
 	if with_door:
 		var hw := DOOR_W * 0.5
-		spans = [[a0, -hw, 0.0, h], [hw, a1, 0.0, h], [-hw, hw, DOOR_H, h]]
+		spans = [[a0, -hw, 0.0, h], [hw, a1, 0.0, h]]
+		if h > DOOR_H:
+			spans.append([-hw, hw, DOOR_H, h])
 		# Jambas y dintel: del eje del muro hasta la cara, por este lado.
 		var depth_uv := func(p: Vector3) -> Vector2: return Vector2(p.dot(out) / t, 1.0 - p.y / h)
 		for side: float in [-1.0, 1.0]:
@@ -642,6 +658,32 @@ static func _wall_face(st: SurfaceTool, c: Vector2i, d: int, with_door: bool) ->
 		var cc: Vector3 = mid + right * s[1] + Vector3.UP * s[3]
 		var dd: Vector3 = mid + right * s[0] + Vector3.UP * s[3]
 		_quad(st, [a, b, cc, dd], n, wall_uv)
+	# Remate: la mitad de arriba del grosor del muro (se ve al aire libre o si es bajo).
+	var top := Vector3.UP * h
+	_quad(st, [line + right * a0 + top, line + right * a1 + top, mid + right * a1 + top, mid + right * a0 + top],
+			Vector3.UP, func(p: Vector3) -> Vector2: return Vector2(p.dot(right) / t, p.dot(out) / t))
+
+
+## Suelo hasta el horizonte (al aire libre), un pelo por debajo de las casillas.
+static func _ground(map: DungeonMap) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Suelo"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(800, 800)
+	mi.mesh = plane
+	var b := map.bounds()
+	mi.position = Vector3((b.position.x + b.size.x * 0.5) * tile(), -0.03, (b.position.y + b.size.y * 0.5) * tile())
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(str(map.sky_settings().ground))
+	m.roughness = 1.0
+	mi.material_override = m
+	return mi
+
+
+## Altura del muro del borde (la suya o la normal).
+static func _height_of(map: DungeonMap, c: Vector2i, d: int) -> float:
+	var h := map.edge_height(c, d)
+	return h if h > 0.0 else wall_h()
 
 
 ## Pilares de las esquinas: en cada vértice de la cuadrícula al que llega algún
@@ -653,6 +695,7 @@ static func _posts(map: DungeonMap, st: SurfaceTool) -> void:
 	var h := wall_h()
 	var k := WALL_THICK * 0.5
 	var attached := {}   # vértice -> máscara de direcciones con muro
+	var heights := {}    # vértice -> altura del muro más alto que llega
 	# Extremos de cada borde: [vértice, dirección del muro desde él] por lado de la casilla.
 	var ends := [
 		[[Vector2i(0, 0), DungeonMap.E], [Vector2i(1, 0), DungeonMap.W]],   # N
@@ -671,6 +714,7 @@ static func _posts(map: DungeonMap, st: SurfaceTool) -> void:
 			for e: Array in ends[d]:
 				var v: Vector2i = c + e[0]
 				attached[v] = attached.get(v, 0) | (1 << int(e[1]))
+				heights[v] = maxf(heights.get(v, 0.0), _height_of(map, c, d))
 	# Casillas a los dos lados del medio borde que sale de un vértice hacia cada dirección.
 	var sides := [
 		[Vector2i(0, -1), Vector2i(-1, -1)],   # N
@@ -680,6 +724,10 @@ static func _posts(map: DungeonMap, st: SurfaceTool) -> void:
 	]
 	for v: Vector2i in attached:
 		var base := Vector3(v.x * t, 0.0, v.y * t)
+		h = heights[v]
+		# Tapa del pilar.
+		_quad(st, [base + Vector3(-k, h, -k), base + Vector3(k, h, -k), base + Vector3(k, h, k), base + Vector3(-k, h, k)],
+				Vector3.UP, func(p: Vector3) -> Vector2: return Vector2(p.x, p.z) / t)
 		for d in 4:
 			if attached[v] & (1 << d):
 				continue
@@ -689,7 +737,7 @@ static func _posts(map: DungeonMap, st: SurfaceTool) -> void:
 			var across := n.cross(Vector3.UP)
 			var mid := base + n * k
 			_quad(st, [mid - across * k, mid + across * k, mid + across * k + Vector3.UP * h, mid - across * k + Vector3.UP * h],
-					n, func(p: Vector3) -> Vector2: return Vector2(p.dot(across) / t, 1.0 - p.y / h))
+					n, func(p: Vector3) -> Vector2: return Vector2(p.dot(across) / t, 1.0 - p.y / wall_h()))
 
 
 static func _flat_uv(p: Vector3) -> Vector2:

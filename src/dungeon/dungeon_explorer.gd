@@ -58,7 +58,8 @@ const BUMP := 0.18
 const PULSE_RANGE := 5            ## casillas
 const PULSE_TIME := 1.8           ## s que tarda el frente en llegar al final
 const PULSE_SHADER := preload("res://src/dungeon/pulse.gdshader")
-const SECRET_GLOW := 0.5          ## brillo del borde de una pared detectada desde 1 casilla
+const SECRET_GLOW := 0.5
+const SKY_DIR := "res://assets/dungeon/skies"          ## brillo del borde de una pared detectada desde 1 casilla
 
 var map: DungeonMap
 var cell := Vector2i.ZERO
@@ -97,18 +98,11 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	_build_level()
 
 	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = UIStyle.INK
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("5a5f8a")
-	e.ambient_light_energy = 0.35
-	e.fog_enabled = true
-	e.fog_light_color = UIStyle.INK
-	e.fog_density = 0.09
-	env.environment = e
-	environment = e
+	environment = make_environment(map)
+	env.environment = environment
 	add_child(env)
+	if map.has_sky():
+		add_child(make_moon(map))
 
 	_camera = Camera3D.new()
 	_camera.fov = 72
@@ -124,6 +118,70 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	_camera.add_child(lamp)
 
 	place(at.get("cell", map.start), at.get("dir", map.start_dir))
+
+
+## Entorno de la vista: interior (fondo oscuro con niebla cerrada) o, si el mapa
+## tiene cielo, su panorámica con su niebla y su luz ambiente.
+static func make_environment(dungeon: DungeonMap) -> Environment:
+	var e := Environment.new()
+	e.fog_enabled = true
+	if not dungeon.has_sky():
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = UIStyle.INK
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color("5a5f8a")
+		e.ambient_light_energy = 0.35
+		e.fog_light_color = UIStyle.INK
+		e.fog_density = 0.09
+		return e
+	var s := dungeon.sky_settings()
+	var mat := PanoramaSkyMaterial.new()
+	mat.panorama = sky_texture(str(s.id))
+	mat.energy_multiplier = float(s.energy)
+	var sky := Sky.new()
+	sky.sky_material = mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.sky_rotation = Vector3(0, deg_to_rad(float(s.rot)), 0)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(str(s.ambient))
+	e.ambient_light_energy = float(s.ambient_energy)
+	e.fog_light_color = Color(str(s.fog_color))
+	e.fog_density = float(s.fog)
+	e.fog_sky_affect = 0.0   # el cielo se ve limpio; la niebla solo en lo construido
+	return e
+
+
+## Imagen del cielo `id` (assets/dungeon/skies/<id>.jpg, .png o .webp).
+static func sky_texture(id: String) -> Texture2D:
+	for ext in ["jpg", "png", "webp"]:
+		var path := "%s/%s.%s" % [SKY_DIR, id, ext]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+## Ids de los cielos disponibles (para el editor).
+static func sky_ids() -> Array[String]:
+	var out: Array[String] = []
+	for f in ResourceLoader.list_directory(SKY_DIR):
+		var id := f.get_basename()
+		if f.get_extension() in ["jpg", "png", "webp"] and not id in out:
+			out.append(id)
+	out.sort()
+	return out
+
+
+## Luz de la luna (o el sol) del cielo: direccional, sin sombras (van mejor en el móvil).
+static func make_moon(dungeon: DungeonMap) -> DirectionalLight3D:
+	var m: Dictionary = dungeon.sky_settings().moon
+	var light := DirectionalLight3D.new()
+	light.name = "Luna"
+	light.light_color = Color(str(m.color))
+	light.light_energy = float(m.energy)
+	light.rotation = Vector3(deg_to_rad(-float(m.pitch)), deg_to_rad(-float(m.yaw)), 0)
+	return light
 
 
 func _lk() -> String:

@@ -43,8 +43,11 @@ static func apply(container: SubViewportContainer, explorer: DungeonExplorer) ->
 		return
 	var e := explorer.environment
 	if e:
-		e.fog_density = p.fog
-		e.fog_light_color = p.fog_color
+		# Al aire libre manda la niebla del cielo del mapa (el estilo la escala).
+		var outdoor := explorer.map != null and explorer.map.has_sky()
+		var sky: Dictionary = explorer.map.sky_settings() if outdoor else {}
+		e.fog_density = float(sky.fog) * p.fog / 0.09 if outdoor else p.fog
+		e.fog_light_color = Color(str(sky.fog_color)) if outdoor else p.fog_color
 		e.glow_enabled = p.glow
 		e.glow_intensity = 0.9
 		e.glow_bloom = 0.15
