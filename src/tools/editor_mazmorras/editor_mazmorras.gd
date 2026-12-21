@@ -27,6 +27,7 @@ extends Control
 ##    deja ver lo de detrás; una alta parece un edificio); derecho, la normal.
 ##  - Barandillas y ventanas: convierte una pared en barandilla o en pared con
 ##    ventana de cristal; derecho, pared normal.
+##  - Patrullas: ruta de los enemigos que andan (DungeonMap.set_patrol).
 ##  - Cielo por planta («Cielo en esta planta»), niebla baja y luz de interior en
 ##    las cubiertas: un mapa de interior que acaba en un exterior en alto.
 ##  - Decorados: modelos que solo se ven (DecorDB o un .glb/.tscn propio). Clic
@@ -61,12 +62,12 @@ const PREVIEW_H := 380.0
 const UNDO_MAX := 100
 
 const TOOLS := ["cells", "walls", "doors", "paint", "start", "enemies", "stairs", "items", "switches", "extraction", "save", "elevator", "lights",
-		"open", "heights", "styles", "decor"]
+		"open", "heights", "styles", "decor", "patrols"]
 const TOOL_LABELS := {"cells": "Casillas  [1]", "walls": "Muros  [2]", "doors": "Puertas  [3]", "paint": "Texturas  [4]",
 		"start": "Inicio  [5]", "enemies": "Enemigos  [6]", "stairs": "Escaleras  [7]", "items": "Objetos  [8]",
 		"switches": "Interruptores  [9]", "extraction": "Extracción  [0]", "save": "Guardado",
 		"elevator": "Ascensor", "lights": "Luces", "open": "Techo abierto", "heights": "Alturas", "styles": "Barandillas y ventanas",
-		"decor": "Decorados"}
+		"decor": "Decorados", "patrols": "Patrullas"}
 const TOOL_HELP := {
 	"cells": "Clic izquierdo: pintar casillas. Clic derecho: borrar. Se puede arrastrar. Las paredes del contorno salen solas.",
 	"walls": "Clic en el borde entre dos casillas pintadas: muro. Clic derecho: quitarlo. Se puede arrastrar.",
@@ -84,6 +85,7 @@ const TOOL_HELP := {
 	"heights": "Clic en una pared o una puerta (también las del contorno): le pone la altura de abajo. Clic derecho: la normal. Se puede arrastrar. Una tapia baja deja ver lo que hay detrás; una alta parece un edificio. En el paso entre una casilla con techo y una al aire libre, la altura es la fachada que sigue por encima del hueco.",
 	"styles": "Clic en una pared (también las del contorno): la convierte en lo elegido abajo, barandilla (se ve a través, no se pasa) o pared con ventana de cristal. Clic derecho: pared normal. Se puede arrastrar. En el plano, la barandilla sale a trazos y la ventana en cian.",
 	"decor": "Clic en un sitio vacío: pone el decorado elegido (también fuera de las casillas, para edificios a lo lejos). Clic en uno: lo selecciona (y arrastrando se mueve). Clic derecho: lo borra. Solo se ven: no se pisan ni bloquean.",
+	"patrols": "Clic en un enemigo que ande (la torreta y el centinela no): lo selecciona. Luego, clic en casillas: los puntos de su ruta, en orden (va de uno a otro en línea recta, primero en horizontal). Si el último queda al lado de su casilla, da vueltas; si no, va y vuelve. Clic derecho: quita el último punto (sobre el enemigo, toda la ruta). Da un paso por cada paso del grupo; si llega al grupo por la espalda, es emboscada.",
 	"switches": "Clic en una casilla: palanca (o la selecciona). Con una seleccionada, clic en una puerta para vincularla o desvincularla: la palanca la abre y la cierra. Clic derecho: quitarla.",
 }
 const SURFACES := ["floor", "ceiling", "wall"]
@@ -157,6 +159,7 @@ var _door_secret: CheckBox
 var _door_hidden: CheckBox
 var _door_side: OptionButton
 var _sel_switch: Dictionary = {}     ## {cell}
+var _sel_patrol: Dictionary = {}     ## {cell}: enemigo cuya ruta se edita
 var _sel_light: Dictionary = {}      ## {cell}
 var _light_box: VBoxContainer
 var _light_values := DungeonMap.LIGHT_DEFAULT.duplicate()   ## valores de la próxima luz (o de la seleccionada)
@@ -1202,6 +1205,8 @@ func _set_tool(t: String) -> void:
 		_sel_decor = -1
 	if t != "switches":
 		_sel_switch = {}
+	if t != "patrols":
+		_sel_patrol = {}
 	if _door_box:
 		_refresh_selection()
 	_plan.queue_redraw()
@@ -1679,6 +1684,40 @@ func _apply_tool(h: Dictionary, primary: bool, first: bool) -> void:
 				_map.set_light(c, _light_values)
 				_changed()
 			_select_light(c)
+		"patrols":
+			if not first:
+				return
+			var is_foe: bool = _map.thing(c).get("type", "") == DungeonMap.ENEMY
+			if is_foe and (_sel_patrol.is_empty() or _sel_patrol.cell != c or not primary):
+				if not primary:
+					_map.set_patrol(c, [])
+					_changed()
+					_set_status("Ruta borrada: se queda quieto.")
+				elif not CharacterDB.is_mobile(str(_map.thing(c).enemy)):
+					_set_status("%s no anda: no puede patrullar." % CharacterDB.display_name(str(_map.thing(c).enemy)), true)
+					return
+				else:
+					_sel_patrol = {"cell": c}
+					_set_status("%s seleccionado: clic en las casillas de su ruta, en orden." % CharacterDB.display_name(str(_map.thing(c).enemy)))
+				_plan.queue_redraw()
+				return
+			if _sel_patrol.is_empty() or _map.thing(_sel_patrol.cell).get("type", "") != DungeonMap.ENEMY:
+				_sel_patrol = {}
+				_set_status("Primero, clic en el enemigo que va a patrullar.", true)
+				return
+			var pts := _map.patrol_points(_sel_patrol.cell)
+			if not primary:
+				if not pts.is_empty():
+					pts.pop_back()
+					_map.set_patrol(_sel_patrol.cell, pts)
+					_changed()
+				return
+			if not _map.has_cell(c) or (not pts.is_empty() and pts.back() == c):
+				return
+			pts.append(c)
+			_map.set_patrol(_sel_patrol.cell, pts)
+			_changed()
+			_set_status("Punto %d de la ruta%s." % [pts.size(), " (da vueltas)" if _map.patrol_loops(_sel_patrol.cell) else ""])
 		"switches":
 			if not first:
 				return
@@ -1801,6 +1840,7 @@ func _draw_plan() -> void:
 	if _tool == "heights":
 		_draw_heights()
 	_draw_decor()
+	_draw_patrols()
 	_draw_things()
 	# Selección y cursor
 	if not _sel_edge.is_empty():
@@ -1979,6 +2019,25 @@ func _draw_heights() -> void:
 				var mid: Vector2 = (seg[0] + seg[1]) * 0.5
 				_plan.draw_string(UIStyle.FONT_BOLD, mid + Vector2(-16, 5), "%.1f" % hh,
 						HORIZONTAL_ALIGNMENT_CENTER, 32, 13, UIStyle.WHITE)
+
+
+## Rutas de las patrullas: línea por el centro de las casillas y un punto en cada
+## punto de la ruta (la seleccionada, en lima; las demás, en naranja).
+func _draw_patrols() -> void:
+	for c: Vector2i in _map.things:
+		var route := _map.patrol_route(c)
+		if route.size() < 2:
+			continue
+		var sel: bool = not _sel_patrol.is_empty() and _sel_patrol.cell == c
+		var col := UIStyle.LIME if sel else Color("ff9a3c", 0.85 if _tool == "patrols" else 0.45)
+		var pts := PackedVector2Array()
+		for r: Vector2i in route:
+			pts.append(_cell_rect(r).get_center())
+		if _map.patrol_loops(c):
+			pts.append(pts[0])
+		_plan.draw_polyline(pts, col, maxf(2.0, _cell_px * (0.09 if sel else 0.06)))
+		for p in _map.patrol_points(c):
+			_plan.draw_circle(_cell_rect(p).get_center(), _cell_px * 0.12, col)
 
 
 ## Huellas de los decorados (rectángulo girado) con su nombre si caben.
