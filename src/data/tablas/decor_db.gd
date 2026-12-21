@@ -19,6 +19,11 @@ extends RefCounted
 ## gastado, chapa oscura y óxido, con luces lima, violeta y rojas.
 ##
 ## Modelos propios (.glb o .tscn): en el mapa, `model` puede ser su ruta res://.
+##
+## Modelos de archivo (`file`): mallas hechas fuera (assets/models/scenery/<id>.glb,
+## sin textura) que DecorKit viste con el material de mole (src/dungeon/megalito.gdshader:
+## oscuro, con ventanas encendidas al azar). Miden 10–18 m a escala 1: para el fondo
+## (megalitos entre la niebla) se ponen a escala 5–10, lejos y con la base hundida.
 
 const COLORS := {
 	"hormigon": {"color": "3d3a40", "rough": 0.95},
@@ -50,9 +55,26 @@ const COLORS := {
 const ORDER: Array[String] = ["nave", "fabrica", "bloque_oficinas", "chimenea", "chimeneas_dobles",
 	"silos", "deposito", "torre_refrigeracion", "grua", "torre_electrica", "tuberias",
 	"contenedores", "farola", "muro_roto", "cascotes", "tanque_agua", "pilar", "pasarela",
-	"bloque_escalonado", "torre_industrial", "edificio_ventanales", "tuberia_vertical", "tubo_verde", "foco", "ventanal"]
+	"bloque_escalonado", "torre_industrial", "edificio_ventanales", "tuberia_vertical", "tubo_verde", "foco", "ventanal",
+	"plataforma_acorazada", "central_siderurgica", "bloque_alto", "bloque_alto_nervado", "bloques_gemelos",
+	"central_refrigeracion", "fundicion_puente"]
 
 const MODELS := {
+	# --- De archivo (megalitos de fondo) ---
+	"plataforma_acorazada": {"name": "Plataforma acorazada", "size": [22, 24], "top": 14.0,
+		"file": "res://assets/models/scenery/plataforma_acorazada.glb"},
+	"central_siderurgica": {"name": "Central siderúrgica", "size": [18, 18], "top": 10.0,
+		"file": "res://assets/models/scenery/central_siderurgica.glb"},
+	"bloque_alto": {"name": "Bloque alto", "size": [5, 5], "top": 15.0,
+		"file": "res://assets/models/scenery/bloque_alto.glb"},
+	"bloque_alto_nervado": {"name": "Bloque alto nervado", "size": [6, 6], "top": 18.0,
+		"file": "res://assets/models/scenery/bloque_alto_nervado.glb"},
+	"bloques_gemelos": {"name": "Bloques gemelos", "size": [8, 3], "top": 14.0,
+		"file": "res://assets/models/scenery/bloques_gemelos.glb"},
+	"central_refrigeracion": {"name": "Central de refrigeración", "size": [22, 21], "top": 12.0,
+		"file": "res://assets/models/scenery/central_refrigeracion.glb"},
+	"fundicion_puente": {"name": "Fundición con puente", "size": [30, 13], "top": 18.0,
+		"file": "res://assets/models/scenery/fundicion_puente.glb"},
 	"tanque_agua": {"name": "Tanque de agua", "size": [7, 7], "parts": [
 		{"s": "cyl", "at": [0, 0, 0], "size": [3.2, 9], "c": "metal_verde", "seg": 16},
 		{"s": "cyl", "at": [0, 2.5, 0], "size": [3.25, 0.35], "c": "oxido", "seg": 16},

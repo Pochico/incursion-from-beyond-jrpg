@@ -8,6 +8,9 @@ extends RefCounted
 
 static var _meshes := {}       ## id -> ArrayMesh
 static var _materials := {}    ## color -> StandardMaterial3D
+static var _mole_mats := {}    ## id de modelo de archivo -> ShaderMaterial
+
+const MOLE_SHADER := preload("res://src/dungeon/megalito.gdshader")
 
 
 ## Nodo del decorado `d` del mapa ({model, x, y, h, rot, scale}), ya colocado.
@@ -35,11 +38,19 @@ static func model(id: String) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.name = id
 	mi.mesh = mesh(id)
+	if DecorDB.MODELS[id].has("file"):
+		if mi.mesh == null:
+			mi.free()
+			return _missing()
+		mi.material_override = _mole_material(id)
 	return mi
 
 
 static func mesh(id: String) -> ArrayMesh:
 	if _meshes.has(id):
+		return _meshes[id]
+	if DecorDB.MODELS[id].has("file"):
+		_meshes[id] = _file_mesh(str(DecorDB.MODELS[id].file))
 		return _meshes[id]
 	var by_color := {}   # color -> SurfaceTool
 	for part: Dictionary in DecorDB.MODELS[id].parts:
@@ -57,6 +68,31 @@ static func mesh(id: String) -> ArrayMesh:
 		out.surface_set_material(out.get_surface_count() - 1, material(c))
 	_meshes[id] = out
 	return out
+
+
+## Malla del primer MeshInstance3D de un .glb (null si no está).
+static func _file_mesh(path: String) -> ArrayMesh:
+	if not ResourceLoader.exists(path):
+		return null
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return null
+	var inst := scene.instantiate()
+	var out: ArrayMesh = null
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		out = (mi as MeshInstance3D).mesh as ArrayMesh
+		break
+	inst.free()
+	return out
+
+
+static func _mole_material(id: String) -> ShaderMaterial:
+	if not _mole_mats.has(id):
+		var m := ShaderMaterial.new()
+		m.shader = MOLE_SHADER
+		m.set_shader_parameter("top", float(DecorDB.MODELS[id].get("top", 16.0)))
+		_mole_mats[id] = m
+	return _mole_mats[id]
 
 
 ## La pieza, o sus trozos si lleva `rep` (una tira de ventanas en n ventanas).

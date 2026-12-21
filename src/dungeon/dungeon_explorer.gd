@@ -73,6 +73,11 @@ var _lights_cell := Vector2i(1 << 30, 0)   ## casilla con la que se eligieron la
 ## Entorno de la vista (niebla, brillo): lo ajusta el estilo visual (DungeonLook).
 var environment: Environment
 var _model: Node3D
+var _moon: DirectionalLight3D
+## Cuánto se está «fuera» (0 = luz y niebla de interior, 1 = las del cielo). Con
+## `indoor_dark`, sigue a la casilla: cubierta o abierta.
+var _air := 1.0
+var _air_tween: Tween
 var _yaw := 0.0
 var _busy := false
 var _queued := ""
@@ -101,8 +106,7 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	environment = make_environment(map)
 	env.environment = environment
 	add_child(env)
-	if map.has_sky():
-		add_child(make_moon(map))
+	_refresh_sky()
 
 	_camera = Camera3D.new()
 	_camera.fov = 72
@@ -120,20 +124,32 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	place(at.get("cell", map.start), at.get("dir", map.start_dir))
 
 
-## Entorno de la vista: interior (fondo oscuro con niebla cerrada) o, si el mapa
+const INDOOR_AMBIENT := Color("5a5f8a")
+const INDOOR_AMBIENT_ENERGY := 0.35
+
+
+## Entorno de la vista: interior (fondo oscuro con niebla cerrada) o, si la planta
 ## tiene cielo, su panorámica con su niebla y su luz ambiente.
 static func make_environment(dungeon: DungeonMap) -> Environment:
 	var e := Environment.new()
+	configure_environment(e, dungeon)
+	return e
+
+
+## Deja `e` como el entorno de la planta activa de `dungeon` (cambia al cambiar de planta).
+static func configure_environment(e: Environment, dungeon: DungeonMap) -> void:
 	e.fog_enabled = true
+	e.fog_height_density = 0.0
 	if not dungeon.has_sky():
 		e.background_mode = Environment.BG_COLOR
 		e.background_color = UIStyle.INK
+		e.sky = null
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		e.ambient_light_color = Color("5a5f8a")
-		e.ambient_light_energy = 0.35
+		e.ambient_light_color = INDOOR_AMBIENT
+		e.ambient_light_energy = INDOOR_AMBIENT_ENERGY
 		e.fog_light_color = UIStyle.INK
 		e.fog_density = 0.09
-		return e
+		return
 	var s := dungeon.sky_settings()
 	var mat := PanoramaSkyMaterial.new()
 	mat.panorama = sky_texture(str(s.id))
@@ -150,7 +166,9 @@ static func make_environment(dungeon: DungeonMap) -> Environment:
 	e.fog_light_color = Color(str(s.fog_color))
 	e.fog_density = float(s.fog)
 	e.fog_sky_affect = 0.0   # el cielo se ve limpio; la niebla solo en lo construido
-	return e
+	# Niebla baja: un mar de niebla que tapa el suelo lejano y la base de lo de abajo.
+	e.fog_height = float(s.fog_height)
+	e.fog_height_density = float(s.fog_height_density)
 
 
 ## Imagen del cielo `id` (assets/dungeon/skies/<id>.jpg, .png o .webp).
@@ -182,6 +200,68 @@ static func make_moon(dungeon: DungeonMap) -> DirectionalLight3D:
 	light.light_energy = float(m.energy)
 	light.rotation = Vector3(deg_to_rad(-float(m.pitch)), deg_to_rad(-float(m.yaw)), 0)
 	return light
+
+
+## Pone el cielo (o el interior) de la planta activa y la luna, si la tiene.
+func _refresh_sky() -> void:
+	if environment == null:
+		return
+	configure_environment(environment, map)
+	if _moon:
+		_moon.queue_free()
+		_moon = null
+	if map.has_sky():
+		_moon = make_moon(map)
+		add_child(_moon)
+	if _air_tween:
+		_air_tween.kill()
+	_air = _air_target()
+	apply_air()
+
+
+## 0 dentro, 1 fuera: en una planta con cielo y `indoor_dark`, según la casilla.
+func _air_target() -> float:
+	if not map.has_sky():
+		return 0.0
+	if not bool(map.sky_settings().indoor_dark):
+		return 1.0
+	return 1.0 if map.is_open_sky(cell) else 0.0
+
+
+## Al moverse: si cambia de dentro a fuera (o al revés), pasa poco a poco.
+func _update_air() -> void:
+	var target := _air_target()
+	if environment == null or is_equal_approx(target, _air):
+		return
+	if _air_tween:
+		_air_tween.kill()
+	_air_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_air_tween.tween_method(func(v: float) -> void:
+		_air = v
+		apply_air(), _air, target, 0.9)
+
+
+## Niebla, luz ambiente y luna según `_air` y el estilo visual (DungeonLook).
+func apply_air() -> void:
+	if environment == null:
+		return
+	var look: Dictionary = DungeonLook.PRESETS[DungeonLook.current]
+	var fog_in: float = look.fog
+	var col_in: Color = look.fog_color
+	if not map.has_sky():
+		environment.fog_density = fog_in
+		environment.fog_light_color = col_in
+		return
+	var s := map.sky_settings()
+	var t := _air
+	environment.fog_density = lerpf(fog_in, float(s.fog) * fog_in / 0.09, t)
+	environment.fog_light_color = col_in.lerp(Color(str(s.fog_color)), t)
+	environment.fog_height_density = float(s.fog_height_density) * t
+	environment.ambient_light_color = INDOOR_AMBIENT.lerp(Color(str(s.ambient)), t)
+	environment.ambient_light_energy = lerpf(INDOOR_AMBIENT_ENERGY, float(s.ambient_energy), t)
+	if _moon:
+		_moon.light_energy = float(s.moon.energy) * t
+		_moon.visible = t > 0.01
 
 
 func _lk() -> String:
@@ -216,6 +296,7 @@ func _build_level() -> void:
 		if not doors.is_empty():
 			DungeonBuilder.set_switch_on(sw, door_open(doors[0]), false)
 	_setup_pulse_layer()
+	_refresh_sky()
 
 
 # --- Resonador -------------------------------------------------------------------------------
@@ -543,11 +624,17 @@ func place(at: Vector2i, facing: int) -> void:
 	_camera.rotation = Vector3(0, _yaw, 0)
 	_busy = false
 	_queued = ""
+	# Llegar de golpe (inicio, escalera, ascensor): la luz de donde se está, sin fundido.
+	if _air_tween:
+		_air_tween.kill()
+	_air = _air_target()
+	apply_air()
 	_visit()
 	moved.emit(cell, dir)
 
 
 func _visit() -> void:
+	_update_air()
 	if not state.visited.has(_lk()):
 		state.visited[_lk()] = {}
 	state.visited[_lk()]["%d,%d" % [cell.x, cell.y]] = true

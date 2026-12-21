@@ -43,7 +43,12 @@ extends RefCounted
 ##    (color del suelo que se extiende hasta el horizonte; "" = sin él), ground_y (m:
 ##    altura de ese suelo; por debajo de 0, las casillas quedan en alto: las cubiertas
 ##    son edificios que bajan hasta él y las abiertas, pasarelas de losa fina), moon:
-##    {color, energy, yaw, pitch}} (ver SKY_DEFAULT). Vacío = fondo oscuro con niebla.
+##    {color, energy, yaw, pitch}, fog_height / fog_height_density (niebla baja: por
+##    debajo de esa altura en m se espesa; tapa el suelo lejano), indoor_dark (en las
+##    casillas cubiertas, la luz y la niebla cerrada de un interior; al salir a una
+##    abierta se pasa poco a poco a las del cielo), levels (plantas con cielo; sin
+##    él, todas)} (ver SKY_DEFAULT). Vacío = fondo oscuro con niebla. Con `levels`, un
+##    mapa de interior puede acabar en un exterior: solo esa planta lleva cielo.
 ##  - Casilla `open: true`: sin techo (se ve el cielo).
 ##  - Borde `height` (m): altura de ese muro; por defecto la de la pared
 ##    (TextureFormats.WALL_HEIGHT_M). Una tapia baja deja ver lo de detrás. En un
@@ -111,6 +116,7 @@ const LIGHT_DEFAULT := {"color": "ffc98a", "energy": 1.5, "range": 5.0, "decay":
 ## Cielo del mapa (vacío = interior). Ver arriba «Al aire libre».
 var sky: Dictionary = {}
 const SKY_DEFAULT := {"id": "", "rot": 0.0, "energy": 1.0, "fog": 0.025, "fog_color": "1a0610", "ground": "141117", "ground_y": 0.0,
+		"fog_height": 0.0, "fog_height_density": 0.0, "indoor_dark": false,
 		"ambient": "6a4a8a", "ambient_energy": 0.6,
 		"moon": {"color": "7c6cff", "energy": 0.6, "yaw": 0.0, "pitch": 35.0}}
 ## Decorados de la planta activa (ver arriba).
@@ -444,9 +450,34 @@ func set_open_sky(c: Vector2i, open: bool) -> void:
 		cells[c].erase("open")
 
 
-## ¿Tiene cielo el mapa?
+## ¿Se ve el cielo en la planta activa? (El mapa lo tiene y es una de sus `levels`.)
 func has_sky() -> bool:
+	return sky_defined() and sky_on_level(level)
+
+
+## ¿Tiene cielo el mapa (en alguna planta)?
+func sky_defined() -> bool:
 	return str(sky.get("id", "")) != ""
+
+
+## ¿Lleva cielo la planta `i`? Sin `levels`, todas.
+func sky_on_level(i: int) -> bool:
+	var lv: Variant = sky.get("levels", [])
+	return not lv is Array or (lv as Array).is_empty() or (lv as Array).has(i) or (lv as Array).has(float(i))
+
+
+## Pone o quita el cielo de la planta `i` (sin `levels` = en todas).
+func set_sky_on_level(i: int, on: bool) -> void:
+	var lv: Array = []
+	for k in floors.size():
+		if (k == i and on) or (k != i and sky_on_level(k)):
+			lv.append(k)
+	if lv.is_empty():
+		return   # al menos una planta (sin ninguna, mejor quitar el cielo)
+	if lv.size() == floors.size():
+		sky.erase("levels")
+	else:
+		sky["levels"] = lv
 
 
 ## Cielo con los valores por defecto donde falten.
@@ -703,7 +734,7 @@ func to_dict() -> Dictionary:
 		"start": {"x": start.x, "y": start.y, "dir": start_dir, "level": start_level},
 		"ground": ground, "level": level, "floors": fl,
 	}
-	if has_sky():
+	if sky_defined():
 		out.sky = sky.duplicate(true)
 	return out
 

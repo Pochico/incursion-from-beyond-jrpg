@@ -55,7 +55,7 @@ func prueba_todos_los_decorados_se_montan() -> void:
 		n.free()
 	for id: String in DecorDB.MODELS:
 		ok(id in DecorDB.ORDER, "%s sale en el catálogo del editor" % id)
-		for part: Dictionary in DecorDB.MODELS[id].parts:
+		for part: Dictionary in DecorDB.MODELS[id].get("parts", []):
 			ok(DecorDB.COLORS.has(str(part.get("c", "hormigon"))), "%s: color %s definido" % [id, part.get("c")])
 	var falta := DecorKit.model("no_existe")
 	ok(falta.get_child_count() == 1, "un modelo que no existe sale como caja de aviso")
@@ -91,3 +91,28 @@ func prueba_un_interior_no_cambia() -> void:
 	ok(not m.has_sky(), "la grieta sigue siendo un interior")
 	var env := DungeonExplorer.make_environment(m)
 	ok(env.background_mode != Environment.BG_SKY, "sin cielo")
+
+
+func prueba_cielo_solo_en_una_planta() -> void:
+	var m := DungeonMap.load_map("grieta")
+	ok(m.sky_defined(), "la grieta tiene cielo")
+	m.set_level(0)
+	ok(not m.has_sky(), "pero no en la planta baja (interior)")
+	m.set_level(3)
+	ok(m.has_sky(), "sí en la última, la de la salida al exterior")
+	ok(bool(m.sky_settings().indoor_dark), "con luz de interior en las cubiertas")
+	ok(float(m.sky_settings().fog_height_density) > 0.0, "y niebla baja")
+	var out := m.to_dict()
+	ok(out.has("sky"), "el cielo se guarda aunque la planta activa no lo tenga")
+	m.set_sky_on_level(0, true)
+	ok(m.sky_on_level(0) and m.sky_on_level(3), "se añade una planta")
+	m.set_sky_on_level(0, false)
+	m.set_sky_on_level(3, false)
+	ok(m.sky_on_level(3), "no se queda sin ninguna planta")
+	var root := DungeonBuilder.build(m)
+	var found := 0
+	for n in root.find_children("*", "MeshInstance3D", true, false):
+		if (n as MeshInstance3D).material_override is ShaderMaterial and str(n.name) in DecorDB.MODELS:
+			found += 1
+	ok(found > 0, "los megalitos se montan con su material")
+	root.free()
