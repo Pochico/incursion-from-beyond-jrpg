@@ -27,6 +27,8 @@ extends Control
 ##    deja ver lo de detrás; una alta parece un edificio); derecho, la normal.
 ##  - Barandillas y ventanas: convierte una pared en barandilla o en pared con
 ##    ventana de cristal; derecho, pared normal.
+##  - Cielo por planta («Cielo en esta planta»), niebla baja y luz de interior en
+##    las cubiertas: un mapa de interior que acaba en un exterior en alto.
 ##  - Decorados: modelos que solo se ven (DecorDB o un .glb/.tscn propio). Clic
 ##    en un sitio vacío lo pone (también fuera de las casillas: edificios a lo
 ##    lejos); clic en uno lo selecciona y arrastrando se mueve; derecho lo borra.
@@ -177,6 +179,8 @@ var _decor_grab := Vector2.ZERO      ## al arrastrar: del ratón al centro del d
 var _sky_opt: OptionButton
 var _sky_ids: Array[String] = []
 var _sky_more: VBoxContainer         ## ajustes que solo salen con cielo
+var _sky_level_check: CheckBox       ## cielo en la planta que se edita
+var _sky_indoor_check: CheckBox      ## en las cubiertas, luz y niebla de interior
 var _sky_sliders := {}               ## clave ("fog", "moon.energy"…) -> HSlider
 var _sky_colors := {}                ## clave -> ColorPickerButton
 var _preview_env: Environment
@@ -848,6 +852,7 @@ func _change_level(delta: int) -> void:
 
 
 func _after_level_switch() -> void:
+	_refresh_sky()
 	_refresh_level()
 	_refresh_info()
 	_rebuild_pending = true
@@ -1074,9 +1079,27 @@ func _build_sky_box(col: VBoxContainer) -> void:
 	_sky_more = VBoxContainer.new()
 	_sky_more.add_theme_constant_override("separation", 8)
 	col.add_child(_sky_more)
+	_sky_level_check = CheckBox.new()
+	_sky_level_check.text = "Cielo en esta planta"
+	_sky_level_check.toggled.connect(func(on: bool) -> void:
+		_push_undo()
+		_map.set_sky_on_level(_map.level, on)
+		_refresh_sky()
+		_changed())
+	_sky_more.add_child(_sky_level_check)
+	_sky_indoor_check = CheckBox.new()
+	_sky_indoor_check.text = "Dentro, luz de interior (al salir se pasa a la del cielo)"
+	_sky_indoor_check.toggled.connect(func(on: bool) -> void:
+		_push_undo()
+		_set_sky("indoor_dark", on))
+	_sky_more.add_child(_sky_indoor_check)
+	_sky_more.add_child(_small("Para que un mapa de interior acabe en un exterior: deja el cielo solo en la " +
+			"planta de la salida y marca «Dentro, luz de interior»."))
 	var undo := func() -> void: _push_undo()
 	for spec: Array in [["rot", "Giro del cielo", 0.0, 359.0, 1.0, "%.0f°"], ["energy", "Brillo del cielo", 0.2, 2.0, 0.05, "%.2f"],
-			["fog", "Niebla", 0.0, 0.08, 0.001, "%.3f"], ["ground_y", "Altura del suelo lejano (bajo 0: casillas en alto)", -60.0, 0.0, 0.5, "%.1f m"], ["ambient_energy", "Luz ambiente", 0.0, 2.0, 0.05, "%.2f"],
+			["fog", "Niebla", 0.0, 0.08, 0.001, "%.3f"], ["ground_y", "Altura del suelo lejano (bajo 0: casillas en alto)", -100.0, 0.0, 0.5, "%.1f m"],
+			["fog_height", "Niebla baja: altura (por debajo se espesa)", -80.0, 20.0, 0.5, "%.1f m"],
+			["fog_height_density", "Niebla baja: densidad (0 = sin ella)", 0.0, 1.0, 0.01, "%.2f"], ["ambient_energy", "Luz ambiente", 0.0, 2.0, 0.05, "%.2f"],
 			["moon.energy", "Luz de la luna", 0.0, 3.0, 0.05, "%.2f"], ["moon.yaw", "Luna: dirección", 0.0, 359.0, 1.0, "%.0f°"],
 			["moon.pitch", "Luna: altura", 5.0, 89.0, 1.0, "%.0f°"]]:
 		var key: String = spec[0]
@@ -1101,7 +1124,7 @@ func _build_sky_box(col: VBoxContainer) -> void:
 
 ## Cambia un valor del cielo («moon.x» para los de la luna).
 func _set_sky(key: String, v: Variant) -> void:
-	if not _map.has_sky():
+	if not _map.sky_defined():
 		return
 	if key.begins_with("moon."):
 		if not _map.sky.get("moon") is Dictionary:
@@ -1124,10 +1147,12 @@ func _refresh_sky() -> void:
 	for id in _sky_ids:
 		_sky_opt.add_item(id)
 	_sky_opt.select(_sky_ids.find(current) + 1 if current != "" else 0)
-	_sky_more.visible = _map.has_sky()
-	if not _map.has_sky():
+	_sky_more.visible = _map.sky_defined()
+	if not _map.sky_defined():
 		return
 	var s := _map.sky_settings()
+	_sky_level_check.set_pressed_no_signal(_map.sky_on_level(_map.level))
+	_sky_indoor_check.set_pressed_no_signal(bool(s.indoor_dark))
 	for key: String in _sky_sliders:
 		var v: Variant = s.moon[key.trim_prefix("moon.")] if key.begins_with("moon.") else s[key]
 		_set_slider(_sky_sliders[key], float(v))
