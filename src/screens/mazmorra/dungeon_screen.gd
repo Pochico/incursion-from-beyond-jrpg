@@ -901,7 +901,10 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 	# Un encuentro puede ser un grupo (`group`: los que acompañan al líder) y el jefe (`boss`).
 	var th := _map.thing(cell)
 	var ids: Array = [enemy_id] + th.get("group", [])
-	_combat.setup(ids, fighters, ally_skills, _vitals, _map.creature_level(), th.get("boss", false), _combat_rules())
+	var rules := _combat_rules()
+	if _explorer.ambush:
+		rules.ambush = true   # una patrulla ha llegado por la espalda: atacan primero
+	_combat.setup(ids, fighters, ally_skills, _vitals, _map.creature_level(), th.get("boss", false), rules)
 	await SceneRouter.fade_in(0.25)
 	_combat.begin()
 	var won: bool = await _combat.finished

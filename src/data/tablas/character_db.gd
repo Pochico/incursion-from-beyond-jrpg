@@ -284,6 +284,7 @@ const ALL := {
 		"nature": "mechanical",
 		"portrait": "res://assets/enemies/torreta.png",
 		"hover": 1.4,   # cuelga del techo
+		"fixed": true,  # no anda: no patrulla
 		"battle_rect": Rect2(420, 120, 840, 560),
 		"combat": {"level": 1, "tier": 1, "attack": "Ráfaga",
 			"stats": {"FUE": 8, "TEC": 13, "INT": 8, "VOL": 6, "RES": 12, "AGI": 9},
@@ -294,6 +295,7 @@ const ALL := {
 		"name": "Centinela", "color": Color("5b6f9e"), "enemy": true,
 		"nature": "mechanical",
 		"portrait": "res://assets/enemies/centinela.png",
+		"fixed": true,  # no anda: no patrulla
 		"battle_rect": Rect2(360, 150, 900, 600),
 		"combat": {"level": 1, "tier": 2, "boss": true, "attack": "Cañón rotativo",
 			"stats": {"FUE": 13, "TEC": 12, "INT": 7, "VOL": 6, "RES": 14, "AGI": 6},
@@ -478,6 +480,11 @@ static func display_name(id: String) -> String:
 
 
 ## Altura (m) a la que flota una criatura voladora en la mazmorra; 0 = de pie.
+## ¿La criatura anda? (puede patrullar en la mazmorra). Todas menos las `fixed`.
+static func is_mobile(id: String) -> bool:
+	return is_enemy(id) and not get_character(id).get("fixed", false)
+
+
 static func hover(id: String) -> float:
 	return float(get_character(id).get("hover", 0.0))
 

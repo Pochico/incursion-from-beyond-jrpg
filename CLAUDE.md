@@ -237,7 +237,7 @@ Hecho: editor de diálogos web (también móvil), capítulo 1 (empieza el lunes 
 relaciones y ánimo, móvil, combate en grupo con 61 habilidades (las de inicio `bas_*`, ver «3.b» de `habilidades_1.md`; 12 del escuadrón, `esc_*`) (tiers, escalado
 por nivel, estados y compatibilidades; todos en nivel 1), criaturas y
 recompensas, guardado automático, mapa 3D con luz por franjas, mazmorra de la
-grieta (muros con grosor, palancas, puertas con tarjeta, ascensor, paredes
+grieta (enemigos a la vista, con patrullas que andan y emboscadas por la espalda; muros con grosor, palancas, puertas con tarjeta, ascensor, paredes
 secretas, compañeros con comentarios), dos momentos con cada personaje (uno ligero el jueves y otro
 más hondo después, `after_plan`, en `capitulo1_amistad.dialogue`),
 editores de mazmorras, relieve, mapa y Estudio de texturas.

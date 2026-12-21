@@ -21,6 +21,10 @@ extends RefCounted
 ##
 ## Cosas (una por casilla, `things`):
 ##  - {type: "enemy", enemy: <id de CharacterDB>}: bloquea el paso; al chocar, combate.
+##    Con `patrol: [[x, y], ...]` (solo criaturas que andan, CharacterDB.is_mobile)
+##    patrulla: da un paso por cada paso del grupo, de su casilla a cada punto en
+##    línea recta (primero en x, luego en y). Si el último punto está al lado de la
+##    de salida, da vueltas; si no, va y vuelve. No abre puertas ni pisa otras cosas.
 ##  - {type: "item", item: <id de ItemDB>, count}: en el suelo; se coge desde la casilla de al lado.
 ##  - {type: "switch", doors: [claves de borde]}: palanca; bloquea el paso y abre o
 ##    cierra las puertas vinculadas (de la misma planta).
@@ -236,6 +240,51 @@ func erase_enemy(c: Vector2i) -> bool:
 		return false
 	things.erase(c)
 	return true
+
+
+## Puntos de la patrulla del enemigo de `c` (sin su casilla de salida).
+func patrol_points(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for p in thing(c).get("patrol", []):
+		out.append(Vector2i(int(p[0]), int(p[1])))
+	return out
+
+
+## Pone la patrulla del enemigo de `c` (vacía = quieto).
+func set_patrol(c: Vector2i, points: Array) -> void:
+	if thing(c).get("type", "") != ENEMY:
+		return
+	if points.is_empty():
+		things[c].erase("patrol")
+	else:
+		things[c]["patrol"] = points.map(func(p: Vector2i) -> Array: return [p.x, p.y])
+
+
+## Recorrido completo de la patrulla, casilla a casilla, desde la de salida.
+## Vacío si no patrulla.
+func patrol_route(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var pts := patrol_points(c)
+	if pts.is_empty():
+		return out
+	out.append(c)
+	var at := c
+	for p in pts:
+		while at.x != p.x:
+			at.x += signi(p.x - at.x)
+			out.append(at)
+		while at.y != p.y:
+			at.y += signi(p.y - at.y)
+			out.append(at)
+	if out.size() > 1 and out.back() == c:
+		out.pop_back()   # vuelve a la salida: da vueltas
+	return out
+
+
+## ¿La patrulla da vueltas (el final toca la salida) o va y vuelve?
+func patrol_loops(c: Vector2i) -> bool:
+	var r := patrol_route(c)
+	return r.size() > 2 and (r.back() - c).length_squared() == 1
 
 
 ## Quita lo que haya en `c` salvo escaleras (enemigo, objeto o interruptor).

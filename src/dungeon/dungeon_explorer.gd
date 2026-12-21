@@ -55,6 +55,7 @@ const EYE_H := 1.55
 const STEP_TIME := 0.2
 const TURN_TIME := 0.16
 const BUMP := 0.18
+const FOE_STEP_TIME := 0.42   ## s que tarda una patrulla en pasar de casilla (anda, no corre)
 const PULSE_RANGE := 5            ## casillas
 const PULSE_TIME := 1.8           ## s que tarda el frente en llegar al final
 const PULSE_SHADER := preload("res://src/dungeon/pulse.gdshader")
@@ -78,6 +79,12 @@ var _moon: DirectionalLight3D
 ## `indoor_dark`, sigue a la casilla: cubierta o abierta.
 var _air := 1.0
 var _air_tween: Tween
+## Enemigos vivos de la planta activa: casilla donde están -> su casilla de salida
+## (la de `map.things`, que es su identidad: vencidos, botín, nombre del nodo).
+var _foe_at := {}
+## ¿El último combate lo ha empezado una patrulla que ha llegado por la espalda?
+## (DungeonScreen lo lee en `encounter`: los rivales actúan primero.)
+var ambush := false
 var _yaw := 0.0
 var _busy := false
 var _queued := ""
@@ -296,6 +303,7 @@ func _build_level() -> void:
 		if not doors.is_empty():
 			DungeonBuilder.set_switch_on(sw, door_open(doors[0]), false)
 	_setup_pulse_layer()
+	_place_foes()
 	_refresh_sky()
 
 
@@ -466,12 +474,139 @@ func door_open(key: String) -> bool:
 	return open_doors.get(key, map.edges.get(key, {}).get("door", {}).get("open", false))
 
 
-## Enemigo vivo en `c` (id) o "".
+## Enemigo vivo que está ahora en `c` (id) o "". Con patrullas, puede no ser su
+## casilla de salida: `foe_origin` da esa.
 func enemy_at(c: Vector2i) -> String:
-	var th := map.thing(c)
-	if th.get("type", "") != DungeonMap.ENEMY or state.defeated.has(_ck(c)):
+	if not _foe_at.has(c):
 		return ""
-	return th.enemy
+	return str(map.thing(_foe_at[c]).get("enemy", ""))
+
+
+## Casilla de salida (identidad) del enemigo que está en `c` (`c` si no hay ninguno).
+func foe_origin(c: Vector2i) -> Vector2i:
+	return _foe_at.get(c, c)
+
+
+## Dónde está ahora el enemigo que sale de `origin` (`origin` si no patrulla).
+func foe_cell(origin: Vector2i) -> Vector2i:
+	for c: Vector2i in _foe_at:
+		if _foe_at[c] == origin:
+			return c
+	return origin
+
+
+# --- Patrullas ---------------------------------------------------------------------------
+
+## Coloca a los enemigos vivos de la planta: los que patrullan, donde se quedaron.
+func _place_foes() -> void:
+	_foe_at.clear()
+	var nodes: Node3D = _model.get_node("Enemigos")
+	for c: Vector2i in map.things:
+		var th: Dictionary = map.things[c]
+		if th.get("type", "") != DungeonMap.ENEMY or state.defeated.has(_ck(c)):
+			continue
+		var at := c
+		var st: Dictionary = state.get("patrols", {}).get(_ck(c), {})
+		if st.has("at") and not map.patrol_route(c).is_empty():
+			var xy := str(st.at).split(",")
+			at = Vector2i(int(xy[0]), int(xy[1]))
+		_foe_at[at] = c
+		var node: Node3D = nodes.get_node_or_null("%d,%d" % [c.x, c.y])
+		if node:
+			node.position = DungeonBuilder.cell_center(at)
+
+
+func _patrol_state(origin: Vector2i) -> Dictionary:
+	if not state.has("patrols"):
+		state.patrols = {}
+	var k := _ck(origin)
+	if not state.patrols.has(k):
+		state.patrols[k] = {"at": "%d,%d" % [origin.x, origin.y], "i": 0, "back": false}
+	return state.patrols[k]
+
+
+## ¿Puede una patrulla pisar `c`? (no abre nada ni pisa cosas: solo suelo libre)
+func _foe_can_enter(c: Vector2i) -> bool:
+	if not map.has_cell(c) or _foe_at.has(c) or c == cell:
+		return false
+	var th := map.thing(c)
+	match th.get("type", ""):
+		"", DungeonMap.ENEMY:
+			return true
+		DungeonMap.ITEM:
+			return state.taken.has(_ck(c))
+	return false
+
+
+## Un paso de cada patrulla (uno por cada paso del grupo). Si la siguiente casilla
+## de una es la del grupo, se le echa encima: combate (emboscada si llega por detrás).
+func _advance_patrols() -> void:
+	var hit := {}
+	for cur: Vector2i in _foe_at.keys():
+		var origin: Vector2i = _foe_at.get(cur, Vector2i.MAX)
+		if origin == Vector2i.MAX:
+			continue
+		var route := map.patrol_route(origin)
+		if route.size() < 2 or not CharacterDB.is_mobile(str(map.thing(origin).enemy)):
+			continue
+		var st := _patrol_state(origin)
+		var i := clampi(int(st.i), 0, route.size() - 1)
+		var back := bool(st.get("back", false))
+		var ni := 0
+		if map.patrol_loops(origin):
+			ni = (i + 1) % route.size()
+		else:
+			if not back and i + 1 >= route.size():
+				back = true
+			elif back and i - 1 < 0:
+				back = false
+			ni = i + (-1 if back else 1)
+		var nxt: Vector2i = route[ni]
+		var d := DungeonMap.DIRS.find(nxt - cur)
+		if d < 0 or not map.can_cross(cur, d, open_doors):
+			continue   # algo la ha sacado de su ruta (o una puerta cerrada): espera
+		if nxt == cell:
+			if hit.is_empty():
+				hit = {"origin": origin, "from": cur}
+			continue
+		if not _foe_can_enter(nxt):
+			continue
+		_foe_at.erase(cur)
+		_foe_at[nxt] = origin
+		st.at = "%d,%d" % [nxt.x, nxt.y]
+		st.i = ni
+		st.back = back
+		_walk_foe(origin, nxt)
+	if hit.is_empty():
+		return
+	# Se le echa encima al grupo: amago hacia su casilla y combate.
+	var origin: Vector2i = hit.origin
+	var from: Vector2i = hit.from
+	ambush = from == cell - DungeonMap.DIRS[dir]
+	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [origin.x, origin.y])
+	if node:
+		var base := DungeonBuilder.cell_center(from)
+		var toward := (DungeonBuilder.cell_center(cell) - base) * 0.35
+		var tw := create_tween().set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(node, "position", base + toward, STEP_TIME * 0.8).set_ease(Tween.EASE_OUT)
+		tw.tween_property(node, "position", base, STEP_TIME).set_ease(Tween.EASE_IN)
+		await tw.finished
+	encounter.emit(str(map.thing(origin).enemy), origin)
+
+
+## Anima a la criatura que sale de `origin` andando hasta `to`.
+func _walk_foe(origin: Vector2i, to: Vector2i) -> void:
+	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [origin.x, origin.y])
+	if node == null:
+		return
+	var target := DungeonBuilder.cell_center(to)
+	var model := node.get_node_or_null("Modelo") as EnemyModel
+	if model:
+		model.set_walking(target - node.position)
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "position", target, FOE_STEP_TIME)
+	if model:
+		tw.tween_callback(model.set_walking.bind(Vector3.ZERO))
 
 
 func _item_at(c: Vector2i) -> Dictionary:
@@ -552,8 +687,9 @@ func front() -> Dictionary:
 	var nk := "%d,%d" % [ahead.x, ahead.y]
 	var foe := enemy_at(ahead)
 	if foe != "":
-		return {"kind": "enemy", "cell": ahead, "enemy": foe, "name": CharacterDB.display_name(foe), "verb": "Luchar",
-				"node": _model.get_node("Enemigos").get_node_or_null(nk)}
+		var o := foe_origin(ahead)
+		return {"kind": "enemy", "cell": o, "enemy": foe, "name": CharacterDB.display_name(foe), "verb": "Luchar",
+				"node": _model.get_node("Enemigos").get_node_or_null("%d,%d" % [o.x, o.y])}
 	var item := _item_at(ahead)
 	if not item.is_empty():
 		var n: int = item.get("count", 1)
@@ -609,6 +745,7 @@ func front_rect(target: Dictionary) -> Rect2:
 ## Marca como vencido el enemigo de `c` y lo hace desaparecer.
 func defeat(c: Vector2i) -> void:
 	state.defeated[_ck(c)] = true
+	_foe_at.erase(foe_cell(c))
 	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [c.x, c.y])
 	if node:
 		var tw := create_tween()
@@ -684,7 +821,8 @@ func _step(d: int) -> void:
 		tw.tween_property(_camera, "position", from, STEP_TIME * 0.5).set_ease(Tween.EASE_IN)
 		await tw.finished
 		if can and enemy_at(target) != "":
-			encounter.emit(enemy_at(target), target)
+			ambush = false
+			encounter.emit(enemy_at(target), foe_origin(target))
 		return
 	cell = target
 	Sfx.play("paso", 0.15, -8.0)
@@ -699,6 +837,7 @@ func _step(d: int) -> void:
 		_change_level(exit)
 		return
 	_visit()
+	await _advance_patrols()   # antes de avisar, para que lo de delante ya esté al día
 	moved.emit(cell, dir)
 	if map.thing(cell).get("type", "") == DungeonMap.ELEVATOR and map.elevator_stops(cell).size() > 1:
 		elevator_entered.emit(cell, map.elevator_stops(cell))
@@ -761,6 +900,7 @@ func _interact() -> void:
 		"door":
 			await _use_door(t.key)
 		"enemy":
+			ambush = false
 			encounter.emit(t.enemy, t.cell)
 		"item":
 			var th := map.thing(t.cell)

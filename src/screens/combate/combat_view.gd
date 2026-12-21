@@ -230,7 +230,8 @@ const DEFAULT_ENEMY_SIZE := Vector2(560, 600)
 ## criaturas (ver ProgressionDB). `boss`: el primero es el jefe de la zona.
 ## Reglas (`combat_rules`): `basic_only` (sin habilidades, objetos ni analizar),
 ## `retreat` (retirada forzada, Battle.should_retreat) y `no_restore` (sin
-## objetos que curen: se entra con lo puesto).
+## objetos que curen: se entra con lo puesto) y `ambush` (emboscada: una patrulla
+## ha pillado al grupo por la espalda y los rivales actúan antes).
 func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], vitals: Dictionary = {},
 		enemy_level: int = 0, boss: bool = false, combat_rules: Dictionary = {}) -> void:
 	rules = combat_rules
@@ -372,6 +373,16 @@ func begin() -> void:
 	# el diálogo previo no ejecuten una acción sin querer.
 	await get_tree().create_timer(0.3).timeout
 	_current_command = 0
+	if rules.get("ambush", false):
+		_skill_banner(Idioma.t("¡Emboscada!"), UIStyle.RED)
+		_log(Idioma.t("Os han pillado por la espalda: atacan ellos primero."))
+		await get_tree().create_timer(0.9).timeout
+		await _foes_act()
+		if not _battle.is_over():
+			_battle.end_round()
+			var alive := _battle.alive_party()
+			if not alive.is_empty():
+				_actor = alive[0]
 	await _prompt()
 
 
@@ -868,7 +879,17 @@ func _advance() -> void:
 	if next != "":
 		_actor = next
 		return
-	# Cada rival en pie actúa por orden; la guardia dura hasta que acaban todos.
+	await _foes_act()
+	if _battle.is_over():
+		return
+	_battle.end_round()
+	var alive := _battle.alive_party()
+	if not alive.is_empty():
+		_actor = alive[0]
+
+
+## Cada rival en pie actúa por orden; la guardia dura hasta que acaban todos.
+func _foes_act() -> void:
 	for who in _battle.foes:
 		if _battle.is_over():
 			break
@@ -877,12 +898,6 @@ func _advance() -> void:
 		await get_tree().create_timer(0.35).timeout
 		await _play_events(_battle.enemy_turn(who))
 		await _check_retreat()
-	if _battle.is_over():
-		return
-	_battle.end_round()
-	var alive := _battle.alive_party()
-	if not alive.is_empty():
-		_actor = alive[0]
 
 
 ## Retirada forzada (regla `retreat`): si va demasiado mal, alguien del grupo
