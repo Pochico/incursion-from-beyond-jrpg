@@ -116,6 +116,13 @@ var _last_comment := -99
 var _comment_gen := 0
 var _last_pos := Vector3i(0, 0, -999)    ## (x, y, planta) de la última casilla
 var _remarked := {}                      ## criaturas y paredes falsas ya comentadas
+# Ayudas (Tutorial): fichas y primera vez guiada.
+## Pasos mínimos entre dos fichas que no son de lo que hay delante.
+const TUTORIAL_GAP := 3
+var _coach: CoachLine
+var _coach_step := 0       ## 1 = andar y girar, 2 = de lado y usar, 3 = mapa, 0 = sin guía
+var _coach_moves := 0
+var _moves_since_card := 99
 
 ## Partes de la pantalla por tema (src/screens/mazmorra/).
 var cautivo: DungeonCaptive   ## la criatura capturada y las charlas dentro
@@ -163,6 +170,7 @@ func _ready() -> void:
 		_find_scanner_at_entry()
 	else:
 		_comment("enter", 1.8, true)
+	get_tree().create_timer(1.0).timeout.connect(_tutorial_check)
 
 
 ## Segunda entrada sin el escáner: alguien del grupo lo encuentra en la entrada.
@@ -199,7 +207,9 @@ func _build() -> void:
 	_view.add_child(vp)
 	_explorer = DungeonExplorer.new()
 	vp.add_child(_explorer)
-	_explorer.moved.connect(func(_c: Vector2i, _d: int) -> void: _on_moved())
+	_explorer.moved.connect(func(_c: Vector2i, _d: int) -> void:
+		_coach_moved()   # solo los pasos y giros de verdad (no usar)
+		_on_moved())
 	_explorer.level_changed.connect(func(_l: int) -> void:
 		queue_redraw()
 		_on_moved()
@@ -288,6 +298,10 @@ func _build() -> void:
 	_options.clip_contents = true
 	_options.add_theme_constant_override("separation", 18)
 	add_child(_options)
+
+	# Guía de la primera vez (Tutorial), sobre el visor.
+	_coach = CoachLine.new()
+	add_child(_coach)
 
 	_status = StatusPanel.new()
 	_status.size = Vector2(1920, 1080)
@@ -423,6 +437,7 @@ func _on_moved() -> void:
 		_log("Zona de extracción segura: desde aquí puedes salir sin perder nada.")
 	_was_extraction = safe
 	_banter_on_move()
+	_tutorial_check()
 	_automap.queue_redraw()
 	_big_map.queue_redraw()
 	queue_redraw()
@@ -631,6 +646,53 @@ func _touch_move(action: String) -> void:
 func _toggle_map() -> void:
 	_big_map.visible = not _big_map.visible
 	_big_map.queue_redraw()
+	if _coach_step == 3 and _big_map.visible:
+		_set_coach(0)
+
+
+# --- Ayudas (Tutorial) -------------------------------------------------------------------------
+
+## La ficha de ayuda que toque (una), al entrar y al moverse. Las de lo que hay
+## delante salen en el momento; las demás, con unos pasos de margen.
+func _tutorial_check() -> void:
+	if not is_inside_tree() or _map == null or _busy or _combat.visible or _status.visible or Tutorial.showing:
+		return
+	var id := Tutorial.dungeon_next({"front": _target.get("kind", ""), "extraction": _explorer.at_extraction(),
+			"scanner": GameState.item_count(ItemDB.SCANNER) > 0})
+	if id == "" or (_coach_step != 0 and id != "criaturas") \
+			or (not id in ["criaturas", "usar", "guardado"] and _moves_since_card < TUTORIAL_GAP):
+		return
+	_busy = true
+	await Tutorial.show(self, id)
+	_busy = false
+	_moves_since_card = 0
+	if id == "mazmorra":
+		_set_coach(1)
+
+
+## Primera vez en una mazmorra: la línea de arriba guía paso a paso.
+func _set_coach(step: int) -> void:
+	_coach_step = step
+	_coach_moves = 0
+	var touch := App.is_touch()
+	match step:
+		1:
+			_coach.say("Avanza y gira con la cruceta" if touch else "Avanza con [W] o ↑ · gira con [A] [D] o ← →")
+		2:
+			_coach.say("Toca lo que tengas delante para usarlo" if touch else "[Q] [E]: paso de lado · [Espacio]: usar lo de delante")
+		3:
+			_coach.say("Botón Mapa: el mapa de la planta" if touch else "[M]: el mapa de la planta")
+		_:
+			_coach.say("")
+	_coach.position = _view.position + Vector2((_view.size.x - _coach.size.x) * 0.5, 18)
+
+
+func _coach_moved() -> void:
+	_moves_since_card += 1
+	if _coach_step in [1, 2]:
+		_coach_moves += 1
+		if _coach_moves >= 3:
+			_set_coach(_coach_step + 1)
 
 
 func _show_items() -> void:

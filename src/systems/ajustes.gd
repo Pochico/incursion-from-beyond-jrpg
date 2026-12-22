@@ -29,13 +29,15 @@ const OPCIONES := [
 		"valores": ["si", "no"], "nombres": {"si": "Sí", "no": "No"}, "solo_tactil": true},
 	{"id": "pantalla_completa", "tipo": "lista", "label": "Pantalla completa", "desc": "Ventana o pantalla completa (también con F11).",
 		"valores": ["no", "si"], "nombres": {"si": "Sí", "no": "No"}, "solo_escritorio": true},
+	{"id": "ayudas", "tipo": "lista", "label": "Ayudas", "desc": "Fichas que explican cada cosa la primera vez que sale. Se pueden releer en Móvil → Guía.",
+		"valores": ["si", "no"], "nombres": {"si": "Sí", "no": "No"}},
 	{"id": "idioma", "tipo": "lista", "label": "Idioma", "desc": "El idioma de los textos del juego."},
 ]
 
 const POR_DEFECTO := {
 	"volumen_general": 8, "volumen_musica": 8, "volumen_efectos": 8,
 	"visualizacion": "normal", "velocidad_texto": "normal", "temblor": "si",
-	"vibracion": "si", "pantalla_completa": "no",
+	"vibracion": "si", "pantalla_completa": "no", "ayudas": "si",
 }
 ## Letras por segundo de cada velocidad del texto (0 = de golpe).
 const LETRAS_POR_SEGUNDO := {"lenta": 28.0, "normal": 48.0, "rapida": 90.0, "instantanea": 0.0}

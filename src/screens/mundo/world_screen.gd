@@ -50,7 +50,12 @@ const BED_ACTIONS := [
 @onready var _combat: CombatView = %Combat
 @onready var _empty_hint: Label = %EmptyHint
 
-var mode := Mode.INTRO
+var mode := Mode.INTRO:
+	set(v):
+		mode = v
+		# De vuelta a explorar: puede tocar una ficha de ayuda (Tutorial).
+		if v == Mode.EXPLORE and is_inside_tree():
+			_queue_tutorial.call_deferred()
 var _sprites: Dictionary = {}     # id -> CharacterSprite
 var _tags: Dictionary = {}        # id -> NameTag
 var _bubbles: Dictionary = {}     # id -> TalkIndicator (solo personajes)
@@ -60,6 +65,8 @@ var _last_character := ""
 var _hint_toast: Toast
 var _phone: PhoneOverlay
 var _room_tween: Tween
+var _tutorial_queued := false
+var _tutorial_rest := false   ## acaba de salir una ficha: la siguiente, en otro momento
 var _cast_tween: Tween
 ## Partes de la pantalla por tema (cada una en su archivo de src/screens/mundo/).
 var tiempo: WorldTime              ## paso del tiempo, dormir, la mañana y los avisos
@@ -146,8 +153,29 @@ func _ready() -> void:
 		_show_objective(false)
 		tiempo.announce_plans()
 		tiendas.first_capture_scene()
+		_start_tour_stage()
 	else:
 		_play_intro()
+
+
+## Recorrido de tutoriales (TutorialTour): lo que arranca la lección al cargar
+## (la primera incursión, la segunda...).
+func _start_tour_stage() -> void:
+	var start := TutorialTour.take_start()
+	if not start.begins_with("beat:"):
+		return
+	var parts := start.split(":")
+	mode = Mode.TALK
+	_set_cast_interactive(false)
+	await get_tree().create_timer(1.6).timeout   # deja ver el cartel de la ubicación
+	await incursiones.run_beat(parts[1], parts[2], "")
+	GameState.save_game()
+	if mode != Mode.EXPLORE:   # la primera incursión no vuelve sola a explorar
+		_fade_cast(true, 0.3)
+		_show_hud(true)
+		mode = Mode.EXPLORE
+		_set_cast_interactive(true)
+		_update_empty_hint()
 
 
 func _play_intro() -> void:
@@ -220,6 +248,8 @@ func _refresh_hints() -> void:
 		items.append({"id": "shop", "key": "C", "label": "Wez y Delta" if tiendas.shop_here() == Merchants.SHOP else "Comprar"})
 	if tiendas.can_repair_here():
 		items.append({"id": "repair", "key": "R", "label": "Reparar capturador"})
+	if TutorialTour.has_next():
+		items.append({"id": "tour", "key": "N", "label": "Siguiente lección"})
 	_hint_bar.set_items(items)
 
 
@@ -250,6 +280,48 @@ func _on_hint_pressed(id: String) -> void:
 			tiempo.wait()
 		"menu":
 			SceneRouter.go_to(TITLE_SCREEN)
+		"tour":
+			_next_lesson()
+
+
+## Recorrido de tutoriales: salta a la siguiente lección (TutorialTour).
+func _next_lesson() -> void:
+	if not TutorialTour.has_next():
+		return
+	mode = Mode.MENU
+	var ok: bool = await ConfirmPopup.ask(self, "Siguiente lección", Idioma.f("Saltas a «%s».", TutorialTour.next_name()),
+			"Saltar", "Seguir aquí", UIStyle.LIME)
+	if not ok:
+		mode = Mode.EXPLORE
+		return
+	TutorialTour.go_next()
+
+
+## Ficha de ayuda pendiente al volver a explorar (Tutorial.world_next). Sale una
+## cada vez: la siguiente, la próxima vez que se vuelva a explorar.
+func _queue_tutorial() -> void:
+	if _tutorial_rest:
+		_tutorial_rest = false
+		return
+	if _tutorial_queued:
+		return
+	_tutorial_queued = true
+	await get_tree().create_timer(0.9).timeout
+	_tutorial_queued = false
+	if mode != Mode.EXPLORE or Tutorial.showing or SceneRouter.is_busy() or _conversation.is_active():
+		return
+	var strangers := _sprites.keys().any(func(k: String) -> bool:
+		return not _props.has(k) and not CharacterDB.is_extra(k) and not Acquaintance.is_friend(k))
+	var id := Tutorial.world_next({"strangers": strangers, "rift": grieta.has_rift()})
+	if id == "":
+		return
+	mode = Mode.MENU   # que no responda nada debajo
+	_set_cast_interactive(false)
+	await Tutorial.show(self, id)
+	if mode == Mode.MENU:
+		_tutorial_rest = true
+		mode = Mode.EXPLORE
+		_set_cast_interactive(true)
 
 
 ## Ajustes del móvil → «Salir al menú principal»: pregunta, guarda y vuelve al título.
@@ -280,6 +352,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					and (event as InputEventKey).physical_keycode == KEY_P:
 				tiempo.wait()
 			elif event is InputEventKey and event.pressed and not event.echo \
+					and (event as InputEventKey).physical_keycode == KEY_N and TutorialTour.has_next():
+				_next_lesson()
+			elif event is InputEventKey and event.pressed and not event.echo \
 					and (event as InputEventKey).physical_keycode == KEY_G and grieta.has_rift():
 				grieta.look_at_rift()
 			elif event is InputEventKey and event.pressed and not event.echo \
@@ -309,6 +384,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _open_phone() -> void:
 	if mode != Mode.EXPLORE:
 		return
+	if Tutorial.pending("movil"):
+		mode = Mode.MENU
+		await Tutorial.show(self, "movil")
 	mode = Mode.PHONE
 	if is_instance_valid(_hint_toast):
 		_hint_toast.queue_free()
@@ -320,6 +398,10 @@ func _open_phone() -> void:
 # --- Mapa y viajes -------------------------------------------------------------------
 
 func _open_map() -> void:
+	if Tutorial.pending("mapa"):
+		mode = Mode.MENU
+		_set_cast_interactive(false)
+		await Tutorial.show(self, "mapa")
 	mode = Mode.MAP
 	if is_instance_valid(_hint_toast):
 		_hint_toast.queue_free()

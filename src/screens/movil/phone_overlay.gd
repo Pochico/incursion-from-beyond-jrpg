@@ -68,15 +68,16 @@ const APPS := [
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
 	{"id": "music", "label": "Música", "icon": "music"},
 	{"id": "settings", "label": "Ajustes", "icon": "gear"},
+	{"id": "guide", "label": "Guía", "icon": "guide"},
 	# De prueba: lleva a la mazmorra al aire libre (DungeonMap «grieta_exterior»).
 	{"id": "test_dungeon", "label": "Mapa nuevo", "icon": "sky"},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
 	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas",
-	"agenda": "Agenda", "music": "Música"}
+	"agenda": "Agenda", "music": "Música", "guide": "Guía"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
 const READY_APPS := ["messages", "contacts", "relations", "quests", "inventory", "gear", "settings", "creatures",
-	"agenda", "map", "music"]
+	"agenda", "map", "music", "guide"]
 ## Acciones de Ajustes (después de las opciones de Ajustes): id → texto y explicación.
 const SETTINGS := {
 	"guardar": {"label": "Guardar partida", "desc": "Guarda ahora. También se guarda sola."},
@@ -127,6 +128,7 @@ var _chat_back := "contacts" ## pantalla a la que vuelve el chat
 var _chat_scroll := 0.0      ## px desplazados hacia arriba desde el final del chat
 var _chat_to := 0.0
 var _busy := false           ## el contacto está respondiendo
+var _busy_guide := false     ## hay una ficha de la Guía abierta encima
 var _typing := false
 var _reply_sel := 0          ## respuesta seleccionada con el teclado
 ## Arrastre con el dedo (o el ratón): desplaza la lista o el chat en vez de
@@ -291,6 +293,8 @@ func _rows() -> Array:
 			return Bestiary.all().filter(Bestiary.is_listed)
 		"quests":
 			return _quest_rows()
+		"guide":
+			return Tutorial.seen_list()
 	return []
 
 
@@ -376,6 +380,10 @@ func _activate_row(i: int) -> void:
 	elif _screen == "music":
 		Music.pin(rows[i])
 		_redraw()
+	elif _screen == "guide":
+		_busy_guide = true
+		await TutorialCard.open(self, rows[i], true)
+		_busy_guide = false
 	elif _screen == "relations" and DebugRelations.enabled():
 		_debug.open(rows[i], _origin + Vector2(18, 50))
 	else:
@@ -527,7 +535,7 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 # --- Entrada ----------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	if not visible or _debug.visible or _card.visible:
+	if not visible or _debug.visible or _card.visible or _busy_guide:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
@@ -933,7 +941,8 @@ func _draw_list(c: Control) -> void:
 	var rows := _rows()
 	if rows.is_empty():
 		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" \
-				else "Aún no has derrotado a ninguna criatura." if _screen == "creatures" else "No hay nada."
+				else "Aún no has derrotado a ninguna criatura." if _screen == "creatures" \
+				else "Aquí se guardan las fichas de ayuda que vayan saliendo." if _screen == "guide" else "No hay nada."
 		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), Idioma.t(msg),
 				HORIZONTAL_ALIGNMENT_CENTER, LIST_W, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
@@ -967,6 +976,8 @@ func _draw_list(c: Control) -> void:
 				_draw_agenda_row(c, r, rows[i], selected)
 			"music":
 				_draw_music_row(c, r, rows[i], selected)
+			"guide":
+				_draw_guide_row(c, r, rows[i], selected)
 
 
 
@@ -1046,6 +1057,17 @@ func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 			HORIZONTAL_ALIGNMENT_RIGHT, 70, 24, UIStyle.WHITE)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
 			Idioma.t(_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Ficha de ayuda vista (Tutorial): su zona y su título.
+func _draw_guide_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	var card := TutorialDB.card(id)
+	var box := _icon_box(c, r)
+	_app_icon(c, "guide", box.get_center(), UIStyle.LIME if selected else UIStyle.WHITE)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), card.get("title", id), selected, 280)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			Idioma.t(String(TutorialDB.AREAS.get(card.get("area", ""), ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
 
 
 ## Criatura: cara, nombre y si está capturada (en dorado) o cuánto se sabe.
@@ -1485,6 +1507,12 @@ func _app_icon(c: Control, icon: String, p: Vector2, col: Color) -> void:
 			c.draw_rect(Rect2(p + Vector2(-18, 2), Vector2(10, 16)), col)
 			c.draw_rect(Rect2(p + Vector2(-6, -4), Vector2(8, 22)), col)
 			c.draw_rect(Rect2(p + Vector2(4, 6), Vector2(14, 12)), col)
+		"guide":
+			var ring := PackedVector2Array()
+			for k in 33:
+				ring.append(p + Vector2.from_angle(TAU * k / 32.0) * 19)
+			c.draw_polyline(ring, col, 2.5, true)
+			c.draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(-8, 10), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, col)
 		"orbit":
 			for k in 3:
 				var pts := PackedVector2Array()

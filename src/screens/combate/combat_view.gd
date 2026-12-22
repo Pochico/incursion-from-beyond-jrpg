@@ -80,6 +80,10 @@ var _tension_shown := 0.0
 var _banner_text := ""           # nombre de la habilidad en curso
 var _banner_color := UIStyle.WHITE
 var _banner_t := 0.0
+## Primer combate guiado (Tutorial): 1 = que ataque, 2 = que pruebe a defenderse, 0 = sin guía.
+var _coach_step := 0
+var _coach: CoachLine
+var _coach_tween: Tween
 
 
 ## Ancho de más sobre 1920 (pantallas alargadas): lo gana el visor.
@@ -209,6 +213,8 @@ func _build() -> void:
 	add_child(_options)
 	_tip = OptionTooltip.new()
 	add_child(_tip)
+	_coach = CoachLine.new()
+	add_child(_coach)
 
 	# Pantalla de estado, por encima de todo.
 	_status = StatusPanel.new()
@@ -396,6 +402,71 @@ func _enter_command_state(index: int) -> void:
 	_set_commands_enabled(true)
 	_commands[index].grab_focus()
 	_on_command_focused(index)
+	_update_coach()
+
+
+# --- Ayudas (Tutorial) -----------------------------------------------------------------------
+
+## Al empezar el turno de alguien del grupo: la ficha de ayuda que toque (una).
+## Tras la del combate, el primer combate va guiado (`_coach_step`).
+func _tutorial_turn() -> void:
+	if Tutorial.showing:
+		return
+	var items: bool = not _blocked("item") and _options_for("item").any(
+			func(o: Dictionary) -> bool: return not o.get("disabled", false))
+	var id := Tutorial.combat_next({
+		"ambush": rules.get("ambush", false),
+		"skills": not _blocked("skill") and not _battle.fighter(_actor).get("skills", []).is_empty(),
+		"items": items,
+		"statuses": _battle.fighters.values().any(func(f: Dictionary) -> bool: return not f.statuses.is_empty()),
+		"analyze": not _blocked("analyze"),
+		"capture": not _blocked("capture"),
+	})
+	if id == "":
+		return
+	await Tutorial.show(self, id)
+	if id == "combate":
+		_coach_step = 1
+
+
+## Línea de guía y comando que late en el primer combate.
+func _update_coach() -> void:
+	if _coach_tween and _coach_tween.is_valid():
+		_coach_tween.kill()
+	for b in _commands:
+		b.modulate = Color.WHITE
+	var target := ""
+	match _coach_step:
+		1:
+			_coach.say("Elige Atacar y, abajo, el golpe")
+			target = "attack"
+		2:
+			_coach.say("Prueba Defender: el siguiente golpe te hará menos daño")
+			target = "defend"
+		_:
+			_coach.say("")
+	# Arriba en el centro del visor (abajo están la Tensión y el registro).
+	_coach.position = Vector2(VIEWPORT_RECT.position.x + (VIEWPORT_RECT.size.x + _extra - _coach.size.x) * 0.5,
+			VIEWPORT_RECT.position.y + 130)
+	var i := COMMANDS.map(func(c: Dictionary) -> String: return c.id).find(target)
+	if i >= 0 and _state == State.COMMAND:
+		var b := _commands[i]
+		_coach_tween = create_tween().set_loops()
+		_coach_tween.tween_property(b, "modulate", Color(1.5, 1.5, 1.5), 0.45)
+		_coach_tween.tween_property(b, "modulate", Color.WHITE, 0.45)
+
+
+## Avanza la guía al hacer algo (atacar en el paso 1; cualquier cosa en el 2).
+func _coach_after(action: String) -> void:
+	if _coach_step == 1 and action.begins_with("attack"):
+		_coach_step = 2
+	elif _coach_step == 2:
+		_coach_step = 0
+	_coach.say("")
+	if _coach_tween and _coach_tween.is_valid():
+		_coach_tween.kill()
+	for b in _commands:
+		b.modulate = Color.WHITE
 
 
 func _set_commands_enabled(on: bool) -> void:
@@ -825,6 +896,7 @@ func _prompt() -> void:
 		else:
 			if _battle.party.size() > 1:
 				_log(Idioma.f("Turno de %s.", _fighter_name(_actor)))
+			await _tutorial_turn()
 			_enter_command_state(_current_command)
 			return
 	await _show_result()
@@ -832,6 +904,7 @@ func _prompt() -> void:
 
 ## Ejecuta la acción de `_actor` y, si gasta el turno, pasa al siguiente.
 func _run_action(action: String) -> void:
+	_coach_after(action)
 	_tip.hide()
 	_state = State.ANIMATING
 	get_viewport().gui_release_focus()
@@ -1308,6 +1381,8 @@ func _skill_banner(text: String, color: Color) -> void:
 
 
 func _show_result() -> void:
+	_coach_step = 0
+	_coach.say("")
 	var won := _battle.player_won()
 	Sfx.play("victoria" if won else ("huida" if _battle.retreated else "derrota"), 0.0)
 	_result_text = "VICTORIA" if won else ("RETIRADA" if _battle.retreated else "DERROTA")

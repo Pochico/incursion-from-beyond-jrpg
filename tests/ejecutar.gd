@@ -22,6 +22,7 @@ func _ejecutar() -> void:
 		filtro = args[0]
 	GameState.save_slot = TEST_SLOT
 	Bitacora.on = false   # el registro legible es para jugar desde el editor
+	Tutorial.on = false   # las fichas de ayuda esperan a que alguien las cierre
 	TranslationServer.set_locale(Idioma.ORIGINAL)   # en español, sea cual sea el del sistema
 	var total := 0
 	var fallidas := 0
