@@ -83,7 +83,11 @@ func prueba_como_mucho_unas_pocas_al_dia_y_sin_desconocidos() -> void:
 	var raro := Anecdotes.from_outing(_plan(["kenji", "akane"]), [], [{"kind": "feud", "a": "kenji", "b": "akane"}], {})
 	GameState.acquaintance.erase("akane")   # Ren no sabe quién es
 	Anecdotes.plan(raro)
-	ok((GameState.get_flag(Anecdotes.QUEUE_FLAG, []) as Array).is_empty(), "de quien Ren no conoce no se cuenta nada")
+	# Puede contar una tontería suya (un suceso de solo él), pero sin nombrar a Akane
+	# ni decir «fui con…» (bien/aburrido).
+	for item: Dictionary in GameState.get_flag(Anecdotes.QUEUE_FLAG, []):
+		ok(not "akane" in [item.a, item.b, item.c], "de quien Ren no conoce no se cuenta nada")
+		ok(not item.type in ["bien", "aburrido"], "ni que fueron juntos")
 
 
 func prueba_llegan_en_su_franja() -> void:
