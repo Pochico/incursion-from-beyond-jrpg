@@ -68,10 +68,22 @@ func _build() -> void:
 	_ok.pressed.connect(_close)
 	_root.add_child(_ok)
 	_ok.grab_focus.call_deferred()
+	var edit := TextEditPopup.edit_button(_on_edit)   # solo en pruebas
+	if edit:
+		_root.add_child(edit)
+		edit.position = Vector2(_panel.position.x + 40, _panel.end.y - 82)
 	_ready_at = Time.get_ticks_msec() + 350   # que la pulsación que la abrió no la cierre
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.18)
 	Sfx.play("movil_mensaje")
+
+
+func _on_edit() -> void:
+	var done: Dictionary = await TextEditPopup.open(self, DialogueEdit.tutorial_items(id))
+	if done.is_empty():
+		return
+	_root.queue_free()
+	_build()
 
 
 func _dismiss() -> void:

@@ -121,5 +121,17 @@ const ORDER := ["mundo", "mapa", "conversacion", "tiempo", "movil", "clases", "p
 	"mazmorra", "usar", "criaturas", "guardado", "salir", "escaner"]
 
 
+## Textos cambiados sobre la marcha (DialogueEdit, solo en pruebas): "id/title" o "id/<n>" → texto.
+static var edits := {}
+
+
 static func card(id: String) -> Dictionary:
-	return CARDS.get(id, {})
+	if not CARDS.has(id):
+		return {}
+	var c: Dictionary = CARDS[id].duplicate(true)
+	if edits.has(id + "/title"):
+		c.title = edits[id + "/title"]
+	for i in (c.lines as Array).size():
+		if edits.has("%s/%d" % [id, i]):
+			c.lines[i] = edits["%s/%d" % [id, i]]
+	return c

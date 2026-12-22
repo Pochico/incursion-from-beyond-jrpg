@@ -128,6 +128,10 @@ var _chat_back := "contacts" ## pantalla a la que vuelve el chat
 var _chat_scroll := 0.0      ## px desplazados hacia arriba desde el final del chat
 var _chat_to := 0.0
 var _busy := false           ## el contacto está respondiendo
+## Edición sobre la marcha (solo en pruebas): líneas de .dialogue de cada chat
+## en esta sesión (contacto → [{res, id}]) y el botón «Editar».
+var _chat_lines := {}
+var _edit_button: PillButton
 var _busy_guide := false     ## hay una ficha de la Guía abierta encima
 var _typing := false
 var _reply_sel := 0          ## respuesta seleccionada con el teclado
@@ -158,6 +162,11 @@ func _ready() -> void:
 	_phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phone.draw.connect(_draw_phone)
 	add_child(_phone)
+	_edit_button = TextEditPopup.edit_button(_on_edit)
+	if _edit_button:
+		add_child(_edit_button)
+		_edit_button.position = Vector2(BODY.end.x + 24, BODY.position.y + 20)
+		_edit_button.visible = false
 	_chat = Control.new()
 	_chat.position = CHAT_AREA.position
 	_chat.size = CHAT_AREA.size
@@ -396,6 +405,33 @@ func _redraw() -> void:
 	_phone.queue_redraw()
 	_chat.queue_redraw()
 	_list.queue_redraw()
+	if _edit_button:
+		_edit_button.visible = _screen == "chat" and not _busy and not (_chat_lines.get(_chat_with, []) as Array).is_empty()
+
+
+## «Editar» (solo en pruebas): uno de los mensajes de este chat que vienen de un .dialogue.
+func _on_edit() -> void:
+	var items := []
+	for l: Dictionary in _chat_lines.get(_chat_with, []):
+		var it := DialogueEdit.locate(l.res, l.id)
+		if not it.is_empty():
+			it.shown = l.text
+			items.append(it)
+	items.reverse()   # lo último, arriba
+	var done: Dictionary = await TextEditPopup.open(self, items)
+	if done.is_empty() or "{{" in done.text:
+		return
+	# El mensaje ya enviado también cambia en el historial.
+	var msgs: Array = GameState.messages.get(_chat_with, [])
+	for i in range(msgs.size() - 1, -1, -1):
+		if msgs[i].text == done.shown:
+			msgs[i].text = done.text
+			break
+	for l: Dictionary in _chat_lines.get(_chat_with, []):
+		if l.text == done.shown:
+			l.text = done.text
+	done.shown = done.text
+	_redraw()
 
 
 # --- Chat -------------------------------------------------------------------------------
@@ -520,6 +556,10 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 			await get_tree().create_timer(clampf(0.5 + line.text.length() * 0.02, 0.7, 1.8)).timeout
 			_typing = false
 		GameState.add_message(who, from, line.text)
+		if _edit_button:
+			if not _chat_lines.has(who):
+				_chat_lines[who] = []
+			_chat_lines[who].append({"res": entry.resource, "id": line.id, "text": line.text})
 		if from == CharacterDB.PROTAGONIST:
 			Sfx.play("movil_enviar", 0.02)   # los que llegan suenan en GameState.add_message
 		_chat_scroll = 0.0

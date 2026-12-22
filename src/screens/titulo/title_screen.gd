@@ -20,6 +20,7 @@ const TEST_SAVES_DIR := "res://src/data/contenido/partidas_prueba/"
 @onready var _new_game: SlantButton = %NewGame
 @onready var _continue: SlantButton = %Continue
 @onready var _load: SlantButton = %Load
+@onready var _tutorial: SlantButton = %Tutorial
 @onready var _options: SlantButton = %Options
 @onready var _quit: SlantButton = %Quit
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_new_game.pressed.connect(_on_new_game)
 	_continue.pressed.connect(_on_continue)
 	_load.pressed.connect(_on_load)
+	_tutorial.pressed.connect(_on_tutorial)
 	_options.pressed.connect(_on_options)
 	_quit.pressed.connect(_on_quit)
 
@@ -111,6 +113,20 @@ func _load_test_save(path: String) -> void:
 		return
 	f.store_string(FileAccess.get_file_as_string(path))
 	f.close()
+	if GameState.load_game(slot):
+		SceneRouter.go_to(WORLD_SCREEN)
+
+
+## «Tutorial»: el recorrido de lecciones (TutorialTour) desde cero, en la ranura que elijas.
+func _on_tutorial() -> void:
+	var slot := await _pick_slot_to_write("Tutorial: ¿en qué ranura?")
+	if slot == 0:
+		return
+	GameState.save_slot = slot
+	GameState.new_game()
+	Tutorial.reset()
+	TutorialTour.setup(0)
+	GameState.save_game()
 	if GameState.load_game(slot):
 		SceneRouter.go_to(WORLD_SCREEN)
 

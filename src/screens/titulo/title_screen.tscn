@@ -99,13 +99,22 @@ label = "Cargar partida"
 index_label = "03"
 description = "Elige una de las cuatro ranuras de guardado."
 
+[node name="Tutorial" type="Button" parent="Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+script = ExtResource("6_btn")
+label = "Tutorial"
+index_label = "04"
+description = "Recorrido por lo básico en cinco lecciones cortas, sin lo que no enseña nada. Se juega en una ranura."
+
 [node name="Options" type="Button" parent="Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 script = ExtResource("6_btn")
 label = "Opciones"
-index_label = "04"
+index_label = "05"
 description = "Volumen, visualización, velocidad del texto e idioma."
 
 [node name="Quit" type="Button" parent="Menu"]
@@ -115,7 +124,7 @@ layout_mode = 2
 focus_neighbor_bottom = NodePath("../NewGame")
 script = ExtResource("6_btn")
 label = "Salir"
-index_label = "05"
+index_label = "06"
 description = "Cierra el juego."
 
 [node name="Info" type="Control" parent="."]

@@ -79,6 +79,10 @@ var _right_face := ""
 var _reactions := {}
 var _line_face := ""   ## [#cara=…] de la línea que se está diciendo (si es del de la derecha)
 var _open := false
+## Edición sobre la marcha (solo en pruebas, DialogueEdit): la línea en pantalla y su recurso.
+var _edit_button: PillButton
+var _edit_line: DialogueLine
+var _edit_res: Resource
 
 
 func _ready() -> void:
@@ -89,6 +93,10 @@ func _ready() -> void:
 		_auto = on
 		if on and _state == State.WAITING:
 			_schedule_auto())
+	_edit_button = TextEditPopup.edit_button(_on_edit)
+	if _edit_button:
+		add_child(_edit_button)
+		_edit_button.visible = false
 
 
 func is_active() -> bool:
@@ -128,6 +136,12 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 		if choices.is_empty() and _speaker_id(line.character) in GameState.scene_absent:
 			line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
 			continue
+		_edit_line = line
+		_edit_res = entry.resource
+		if _edit_button:
+			# En la franja de la caja, a la izquierda de Saltar.
+			_edit_button.position = _box.position + Vector2(_box.size.x - 36.0 - 3 * 262.0 + 90.0, 12)
+			_edit_button.visible = true
 		_show_line({"who": _speaker_id(line.character), "text": line.text.replace(PERSON_PLACEHOLDER, Story.persona_name()),
 				"choices": choices, "face": line.get_tag_value(FACE_TAG)})
 		_line_reactions(line)
@@ -158,6 +172,8 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, next_id)
 
 	_state = State.IDLE
+	if _edit_button:
+		_edit_button.visible = false
 	if keep_open:
 		finished.emit()
 		return
@@ -526,3 +542,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_advance()
 		get_viewport().set_input_as_handled()
+
+
+## «Editar» (solo en pruebas): la línea en pantalla o una de sus opciones.
+func _on_edit() -> void:
+	if _edit_line == null:
+		return
+	var items := [DialogueEdit.locate(_edit_res, _edit_line.id)]
+	for r: DialogueResponse in _edit_line.responses:
+		if r.is_allowed:
+			items.append(DialogueEdit.locate(_edit_res, r.id))
+	items = items.filter(func(i: Dictionary) -> bool: return not i.is_empty())
+	var before := items.map(func(i: Dictionary) -> String: return i.text)
+	var done: Dictionary = await TextEditPopup.open(self, items)
+	if done.is_empty():
+		return
+	var old: String = before[items.find(done)]
+	if done.line == DialogueEdit.locate(_edit_res, _edit_line.id).get("line", -1):
+		if not "{{" in done.text:
+			_box.text = done.text
+			var label := _box.get_text_label()
+			if label:
+				label.visible_ratio = 1.0
+		return
+	for b in _choices.get_children():
+		if b is SlantButton and (b as SlantButton).label == old:
+			(b as SlantButton).label = done.text

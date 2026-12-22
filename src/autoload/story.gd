@@ -809,6 +809,11 @@ func mark_seen(cue_name: String) -> void:
 	GameState.set_flag(SEEN_PREFIX + cue_name)
 
 
+## Cambia el recurso de un archivo por uno recompilado (DialogueEdit).
+func replace_resource(file: String, res: DialogueResource) -> void:
+	_resources[file] = res
+
+
 func resource(file: String) -> DialogueResource:
 	if not _resources.has(file):
 		_resources[file] = load(DIALOGUE_DIR + file + ".dialogue")
