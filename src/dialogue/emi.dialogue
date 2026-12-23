@@ -1,0 +1,712 @@
+# EMI — compañera de clase de Ren. Juega y hace directos de noche; en clase, medio dormida. Lanzada.
+# Ficha: src/data/contenido/personajes/emi.json (infiel: puede liarse con Ren a espaldas de su pareja).
+
+# =====================================================================================
+# CONOCERLA — hasta que Ren tiene su número (Acquaintance; los lanza el menú)
+# =====================================================================================
+
+~ emi_presentacion
+Una chica con la capucha puesta y los cascos al cuello. Tiene la cabeza apoyada en la mesa.
+Ren: Hola. Soy Ren.
+Emi: (Abre un ojo.) Hola... (Vuelve a cerrarlo y se levanta con cara de muerta, casi sin poder abrirlos como si le molestase la luz.)
+- ¿Noche larga? [#curioso]
+	Emi: No te haces idea. Me encanta hacer streamings, pero me mata el horario de sueño la verdad.
+- Vaya, eres pura energía. [#sarcástico]
+	Emi: (Se ríe.) Uy, qué gracioso.
+	Emi: En serio, no son horas.
+- Encantado. [#reservado]
+	Emi: Igual. Despiértame si viene la profe. (Se pone los brazos sobre los ojos.)
+=> END
+
+~ emi_charla
+%
+	Emi: Ren. ¿Tienes un chicle? ¿No? Vale.
+%
+	Emi: Anoche tuve cuarenta personas viéndome. Con un poco de suerte de aquí a unos meses puedo dejar las clases y poder dedicarme a ello a tiempo completo.
+	Ren: Vaya, son bastantes, ¿pero lo dejarías así a la mínima? Lo de estudiar digo.
+	Emi: A la mínima no. En cuanto pueda. Me falta tierra para huir de estudiar.
+%
+	Emi: Kaito ya me ha echado la bronca por llegar tarde. Me la sé de memoria.
+	Ren: ¿Y por qué siempre llegas tarde?
+	Emi: Porque me acuesto muy tarde, tengo que echarle horas si no no despego.
+%
+	Emi: Qué sueño tengo, loco.
+% Emi: (Bosteza.) Perdona. No es por ti. Es por la vida.
+% Emi: ¿Qué hora es? ¿Ya es el recreo? Dime que sí.
+% Emi: Si la profe pregunta, estoy atendiendo. Con los ojos cerrados se atiende mejor.
+=> END
+
+~ emi_amistad
+Ren: Oye, ¿me das tu número?
+Emi: Venga va. Déjame tu móvil.
+Emi te lo quita, se apunta ella misma y se hace un selfi para la foto de contacto.
+Emi: Si te aburres de noche, estoy en directo. Pásate cuando quieras.
+$> Story.change("emi", "afecto", 1)
+=> END
+
+~ emi_numero_no
+Ren: Oye, ¿me das tu número?
+Emi: Hmmm ya te lo daré si eso.
+Emi: Chao.
+=> END
+
+# =====================================================================================
+# CHARLAS (ya con su número)
+# =====================================================================================
+
+~ emi_hablar
+# cuando: hablar
+%
+	Emi: ¿Te vienes un día a las recreativas? Necesito salir un poco.
+	- Vale. [#desenfadado]
+		Emi: Guay. Tú pagas la primera.
+	- No soy de recreativas. [#franco]
+		Emi: Eso es porque nunca has ido conmigo.
+%
+	Emi: Kaito no me deja copiar. Y luego dice que somos amigos.
+	- Normal. [#franco]
+		Emi: Traidor.
+	- Te dejo yo. [#cariñoso]
+		Emi: Ves, tú sí que vales.
+		$> Story.change("emi", "afecto", 2)
+%
+	Emi: Ayer me escribieron en el directo que si tenía novio. Les dije que depende del día.
+% Emi: Anoche me mató un zombi con un casco de obra. En directo. Lo están compartiendo. Soy famosa por fracasar.
+%
+	Emi: Ren, una pregunta. ¿Me corto el flequillo?
+	- Sí, que te tapa los ojos. [#franco]
+		Emi: Ya, pero así no se ve que duermo en clase.
+	- Ni se te ocurra. [#bromista]
+		Emi: Vale. Me lo corto esta noche.
+	- Te quedaría bien. [#coqueto]
+		Emi: Uy. Apuntado.
+		$> Story.change("emi", "atraccion", 1)
+% Emi: Tengo tanto sueño que acabo de saludar a una papelera.
+% Emi: Kaito me ha hecho un horario de estudio. Con colores. Lo he puesto de fondo de pantalla. No lo he mirado.
+%
+	Emi: ¿Me haces un favor? Escribe algo en mi directo esta noche. Lo que sea.
+	- Vale. Pondré «hola». [#cariñoso]
+		Emi: Perfecto. Con eso subo el chat un veinte por ciento.
+		$> Story.change("emi", "afecto", 1)
+	- Ni de broma. [#franco]
+		Emi: Aburrido. Bueno, ya caerás.
+% Emi: He desayunado un donut y he almorzado otro. La dieta del streamer.
+% Emi: Me he pasado el juego de zombis. Ahora no sé qué hacer con mi vida.
+=> END
+
+~ emi_ligar
+# cuando: ligar
+Emi: (Se baja la capucha y te mira.) ¿Estás ligando conmigo, Ren?
+Emi: (Se ríe.) Vale. No está mal.
+=> END
+
+~ emi_cita_acepta
+# cuando: cita_pide, resultado = acepta|rompe
+Emi: ¿Una cita? Venga. {{Story.date_place()}}.
+=> END
+
+~ emi_cita_lio
+# cuando: cita_pide, resultado = lio
+Emi: (Mira alrededor.) Vale. Pero no se lo digas a nadie.
+Emi: Ya sabes por qué. {{Story.date_place()}}.
+=> END
+
+~ emi_cita_no
+# cuando: cita_pide, resultado = pareja|animo|afecto
+Emi: Hoy no, Ren. Otro día.
+=> END
+
+~ emi_cita_gustos
+# cuando: cita_pide, resultado = gustos
+Emi: ¿{{Story.date_place()}}? Qué aburrimiento. Otro sitio y hablamos.
+=> END
+
+~ emi_cita
+# cuando: cita
+Emi llega veinte minutos tarde, con los cascos puestos y un batido en cada mano.
+Emi: Uno es para ti. Perdona, me he dormido.
+Pasáis la tarde dando vueltas por {{Story.date_place()}}. Emi no para de hablar de juegos y de gente del chat.
+- Me lo estoy pasando bien. [#franco]
+	Emi: Ya. Yo también.
+	$> Story.change("emi", "afecto", 2)
+- ¿Siempre hablas tanto? [#sarcástico]
+	Emi: Solo cuando estoy a gusto.
+=> END
+
+~ emi_hablar_cuernos
+# cuando: hablar, flag cuernos_emi
+Ren: Me han contado lo tuyo con {{Story.flag_name("cuernos_emi")}}.
+$> Story.set_flag("cuernos_emi", false)
+Emi: (Se queda callada un momento.) Vale. Sí. Lo siento mucho. No sé qué decir...
+Emi: No es algo que hubiese buscado, pero... Puff sí. Lo siento.
+- Mira, vamos a dejarlo. Cada uno por su lado y listo. Creo que fue un error empezar a salir. [#cortante, #decidido]
+	$> Story.break_up_with("emi")
+	Emi: Por favor. Vamos a hablarlo... Piénsatelo un tiempo y me dices, ¿Vale? Por favor...
+	- Vale. Me lo pienso. Pero ahora déjame. [#prudente]
+		Emi: Vale... Vale. Te escribo, ¿sí? Bueno, no. Escríbeme tú. Cuando quieras.
+		Emi se pone la capucha y se va. Se deja los cascos encima de la mesa.
+	- No hay nada que pensar, Emi. [#franco, #cortante]
+		Emi: (Te agarra de la manga.) Ren, en serio. Una cagada. Una.
+		Emi: ...Vale. Vale, ya me voy. (Se le rompe la voz a mitad de frase.)
+		$> Story.change("emi", "resentimiento", 5)
+- Que no se repita. [#franco]
+	Emi: Vale.
+	$> Story.change("emi", "confianza", 3)
+=> END
+
+~ emi_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_emi
+Emi: Así que tú y {{Story.flag_name("pillado_lio_emi")}}. Muy bien, Ren. Joder... ¿Por qué? ¿Por qué me has hecho esto?
+$> Story.set_flag("pillado_lio_emi", false)
+Emi: ¡No me esperaba esto de ti!
+if Story.partner("emi") != ""
+	Emi: Y no, no lo he dejado. Le he perdonado. No me preguntes por qué, que no lo sé.
+if Story.heartbreak("emi") == "toxico"
+	Emi: Esta noche lo cuento en directo. Con nombres. A ver qué dice el chat de ti.
+	$> Story.change("emi", "resentimiento", 5)
+elif Story.heartbreak("emi") == "dependiente"
+	Emi: Tú eras de los pocos que me caían bien de verdad. De los pocos.
+=> END
+
+~ emi_hablar_otra_vez_hoy
+# cuando: hablar, hoy >= 2
+% Emi: Otra vez tú. ¿Qué pasa?
+% Emi: Hola de nuevo. Sigo despierta, por si te lo preguntabas.
+% Emi: Hola otra vez, Ren.
+% Emi: Dime, que me estoy quedando dormida otra vez.
+=> END
+
+~ emi_movil
+# cuando: movil
+%
+	Ren: Ey.
+	Emi: Ey. Estoy en directo. Saluda al chat.
+%
+	Ren: ¿Qué haces?
+	Emi: Perder al juego de zombis.
+%
+	Ren: Buenas.
+	Emi: Buenas. ¿Qué pasa?
+%
+	Ren: ¿Cómo vas?
+	Emi: Medio dormida.
+%
+	Ren: Hola, Emi.
+	Emi: Holaaa. Me aburría. Llegas en el momento justo.
+%
+	Ren: ¿Estás despierta?
+	Emi: Obvio. Son las dos y tengo veinte personas mirándome comer patatas.
+=> END
+
+~ emi_movil_otra_vez
+# cuando: movil, veces >= 2
+%
+	Ren: Otra cosa.
+	Emi: Dispara.
+%
+	Ren: Ey.
+	Emi: Dime.
+%
+	Ren: ¿Sigues?
+	Emi: Sigo. Estoy en directo, contesto lento.
+=> END
+
+~ emi_harto_hablar
+# cuando: harto_hablar
+% Emi: Ya está por hoy, Ren. Mañana.
+% Emi: Ya está, me voy a dormir.
+=> END
+
+~ emi_no_quiere
+# cuando: no_quiere
+% Emi: Ahora no. Estoy de mal humor y lo pago con cualquiera.
+% Emi: Hoy no, Ren.
+=> END
+
+# =====================================================================================
+# PAREJA DE REN (Romance): charlas, sospechas y cuando le deja
+# =====================================================================================
+
+~ emi_hablar_pareja
+# cuando: hablar, flag pareja_emi, no hoy >= 2
+% Emi: (Se te cuelga del brazo.) Mi novio. Lo dije anoche en directo. El chat ha flipado.
+% Emi: Me he acostado a las cinco y aquí estoy. Porque hay examen.
+% Emi: Kaito dice que desde que salimos llego menos tarde.
+- Te he echado de menos. [#cariñoso]
+	Emi: Y yo a ti.
+	$> Story.change("emi", "afecto", 2)
+- Emi, tenemos que hablar. Creo que deberíamos dejarlo. [#franco]
+	if Story.heartbreak("emi") == "dependiente"
+		Emi: (Se le cae el móvil de la mano.) ¿Qué? ¿Por qué? ¿He hecho algo?
+		Emi: Si es por llegar tarde, lo cambio. Si es por los directos, hago menos. Lo que sea, Ren.
+		- Vale. Vamos a intentarlo otra vez. [#cariñoso, #conciliador]
+			Emi: (Suelta todo el aire.) Vale. Vale. Gracias. Joder, qué susto.
+			$> Story.change("emi", "confianza", -3)
+		- No es por nada de eso. Se acabó. [#franco, #decidido]
+			Emi: No me hagas esto, por favor. Dame una semana. Una.
+			Emi: ...Vale. Vete. Pero no me borres, ¿vale?
+			$> Story.break_up_with("emi")
+	elif Story.heartbreak("emi") == "toxico"
+		Emi: Ah, genial. Justo hoy. Gracias, Ren, de verdad.
+		Emi: ¿Sabes cuánta gente me ha dicho que eras un aburrido? Y yo defendiéndote como una tonta.
+		- Perdona. Olvídalo. No sé lo que digo. [#conciliador]
+			Emi: Ya. Siempre igual. Luego no digas que la rara soy yo.
+			$> Story.change("emi", "resentimiento", 3)
+		- Me da igual lo que diga la gente. Lo dejamos. [#franco, #decidido]
+			Emi: Vale. Esta noche cuento mi versión en directo. Y el chat es mío, no tuyo.
+			$> Story.break_up_with("emi")
+	else
+		Emi: (Se encoge de hombros.) Vale. GG.
+		Emi: No pongas esa cara, que estoy bien.
+		- ¿Ya está? ¿No te importa? [#curioso, #dubitativo]
+			Emi: Claro que me importa. Pero no te lo voy a enseñar a ti.
+		- Mejor así. [#franco]
+			Emi: Mejor así.
+		$> Story.break_up_with("emi")
+- Hoy no tengo el día. [#evasivo]
+	Emi: Vale. Luego hablamos.
+	$> Story.change("emi", "afecto", -1)
+=> END
+
+~ emi_deja_a_ren
+# cuando: deja_a_ren
+Te llega un mensaje de Emi a las cuatro de la mañana. Acaba de cerrar el directo.
+if Story.dump_reason() == "infiel"
+	Emi: Me lo ha contado gente del chat. Gente que ni conozco sabe que me has puesto los cuernos, Ren.
+	Emi: Se acabó. No me escribas.
+elif Story.dump_reason() == "descuido"
+	Emi: Te escribo y no contestas. Te propongo cosas y no vienes.
+	Emi: Me aburro, Ren. Y cuando me aburro me voy. Lo dejamos.
+else
+	Emi: Ya no me acuerdo de ti cuando acabo el directo. Antes sí. Antes era lo primero.
+	Emi: Lo dejamos. Perdona por hacerlo por mensaje. Es que si te veo no me sale.
+=> END
+
+~ emi_hablar_ex
+# cuando: hablar, flag ex_emi, no flag despecho_emi, una vez
+Emi: Ey. (Se baja un casco.) Estamos bien, ¿no? Normal.
+Emi: Si te veo en las recres, te saludo. Que no somos enemigos ni nada.
+=> END
+
+~ emi_hablar_sospecha
+# cuando: hablar, flag pareja_emi, flag sospecha_emi
+$> Story.set_flag("sospecha_emi", false)
+Emi: Oye. Ayer no te pasaste por el directo. Ni contestaste. ¿Dónde estabas?
+Emi: Y no me digas que durmiendo, que a las seis de la tarde no duerme ni Kaito.
+- Quedé con alguien. Una cita. Lo siento. [#franco]
+	$> Story.confess("emi")
+	Emi: (Se queda callada un momento.) Vale. Gracias por decírmelo.
+- En casa. Toda la tarde. Estaba reventado. [#miente=cita, #evasivo]
+	if Story.lie_result() == "delatado"
+		% {{Story.lie_witness()}}: ¿En casa? Ren... te vi quedar. Lo siento, pero no.
+		% {{Story.lie_witness()}}: No me miréis así. Yo le vi salir con alguien. No pienso callarme.
+		Emi: ¿En casa? (Se ríe sin ninguna gana.) Ya. Muy bien, Ren.
+	elif Story.lie_result() == "cubierto"
+		% {{Story.lie_witness()}}: Es verdad. Le escribí y me dijo que estaba muerto en el sofá.
+		% {{Story.lie_witness()}}: Sí, sí, estaba en casa. Le vi el estado del móvil. «Desconectado».
+		Emi: Ah. Vale. Perdona, que me rayo mucho.
+	else
+		Emi: Vale. (Saca el móvil. Mira a qué hora te conectaste por última vez.)
+- Por ahí. ¿Qué más da? [#evasivo, #reservado]
+	Emi: A mí sí me da. Por eso pregunto.
+	$> Story.change("emi", "confianza", -2)
+=> END
+
+~ emi_hablar_pillado
+# cuando: hablar, flag pillado_emi
+$> Story.set_flag("pillado_emi", false)
+if Story.lied_to("emi")
+	Emi: Me lo ha contado {{Story.snitch("emi")}}. Y me mentiste, Ren. A la cara.
+else
+	Emi: Me he enterado por {{Story.snitch("emi")}}. ¿Tan difícil era decírmelo tú?
+- Tienes razón. Lo siento. [#franco, #conciliador]
+	$> Story.change("emi", "resentimiento", -3)
+- ¿Y {{Story.snitch("emi")}} qué sabrá? [#provocador]
+	$> Story.change("emi", "confianza", -3)
+if Story.heartbreak("emi") == "dependiente"
+	Emi: Te perdono, ¿vale? Te perdono. Pero no me dejes tú ahora.
+elif Story.heartbreak("emi") == "toxico"
+	Emi: A partir de ahora miro con quién hablas. Cada día.
+else
+	Emi: Mañana te digo si sigo. Hoy no me apetece ni mirarte.
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren la ha dejado. Dependiente; enfadada, tóxica;
+# contenta, hace como que le da igual (orgullosa).
+# =====================================================================================
+
+~ emi_hablar_despecho
+# cuando: hablar, flag despecho_emi, no flag despecho_visto_emi
+$> Story.set_flag("despecho_visto_emi")
+$> Story.mark_seen("emi_hablar_ex")
+if Story.heartbreak("emi") == "dependiente"
+	Emi tiene ojeras de tres días.
+	Emi: Hola. ¿Has leído mis mensajes? No contestas.
+	Emi: No duermo, Ren. Ni con directo ni sin directo. Me paso la noche mirando si estás en línea.
+	- Lo siento, Emi. Necesito espacio. [#franco, #prudente]
+		Emi: Espacio. Vale. ¿Cuánto? ¿Días? Dímelo y los cuento.
+		$> Story.change("emi", "afecto", -2)
+	- Tienes que dormir. Lo digo en serio. [#protector, #empático]
+		Emi: Ya. Es que si duermo no pienso, y si no pienso se me pasa. Y no quiero que se me pase.
+		$> Story.change("emi", "confianza", 2)
+elif Story.heartbreak("emi") == "toxico"
+	Emi: Mira quién está aquí. El que me dejó en mitad del pasillo.
+	Emi: Anoche lo conté en directo. Sin decir tu nombre.
+	- ¿Estás contando nuestras cosas en directo? [#franco, #cortante]
+		Emi: Son mis cosas también. Y es mi canal.
+		$> Story.change("emi", "resentimiento", 3)
+	- Haz lo que quieras, Emi. [#reservado, #evasivo]
+		Emi: Eso hago. Siempre.
+else
+	Emi: (Te saluda con dos dedos, sin quitarse los cascos.) Ey.
+	if Story.rebound_name("emi") != ""
+		Emi: Por cierto. Estoy con {{Story.rebound_name("emi")}}. Para que no te enteres por ahí.
+		Emi: Y no, no es por ti.
+	else
+		Emi: Estoy bien. Duermo más y todo.
+	- Me alegro. [#franco]
+		Emi: Ya.
+	- ¿Seguro que estás bien? [#empático]
+		Emi: (Se quita un casco.) Que sí. Estoy bien.
+		$> Story.change("emi", "confianza", 1)
+=> END
+
+~ emi_hablar_volver
+# cuando: hablar, flag vuelve_emi, flag despecho_emi, flag despecho_visto_emi
+$> Story.set_flag("vuelve_emi", false)
+if Story.heartbreak("emi") == "toxico"
+	Emi: Vale, mira. Lo he pensado. Te doy otra oportunidad.
+	Emi: Que sí, que me dejaste tú. Pero te la doy igual.
+else
+	Emi: Ren. ¿Lo has pensado ya? Lo de darnos otra oportunidad.
+	Emi: Llevo días con esto en la cabeza. No sé hacer otra cosa.
+- Vale. Vamos a intentarlo. [#cariñoso, #conciliador] [if Story.can_get_back("emi") /]
+	Emi se te tira encima. Casi os caéis los dos.
+	Emi: ¡Vale! Vale. Ya está. No la cago más, te lo juro.
+	$> Story.get_back("emi")
+- No, Emi. Lo siento. [#franco, #decidido]
+	if Story.heartbreak("emi") == "toxico"
+		Emi: Pues tú te lo pierdes. Luego no vengas llorando, que no voy a estar.
+		$> Story.change("emi", "resentimiento", 8)
+	else
+		Emi: ...Vale.
+		Emi: Ya no te escribo más.
+		$> Story.set_mood("emi", "triste", 70)
+=> END
+
+~ emi_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Emi: ¿{{Story.partner_name("ren")}}? ¿En serio? Han pasado dos días, Ren. Dos.
+	% Emi: Os he visto. A ti y a {{Story.partner_name("ren")}}.
+elif Story.heartbreak("emi") == "toxico"
+	% Emi: Anoche hice un directo hablando de exnovios.
+	% Emi: Tengo un clip tuyo bailando en las recres. No lo voy a subir, tranquilo.
+	% Emi: El chat pregunta por ti. No les he contado nada.
+else
+	% Emi: ¿Estás despierto? Acabo de cerrar el directo. No he dicho nada de ti.
+	% Emi: Ren. ¿Ya te lo has pensado? Lo de darnos un tiempo. ¿Ya ha pasado el tiempo?
+	% Emi: Me he pasado la noche en la máquina de baile yo sola. Me he acordado de ti en todas las canciones.
+	% Emi: Perdona por escribirte tanto.
+=> END
+
+~ emi_movil_ex
+# cuando: movil, flag despecho_emi
+if Story.heartbreak("emi") == "dependiente"
+	Ren: Ey, Emi.
+	Emi: ¡Ey! Hola. ¿Qué tal? ¿Me echas de menos? Perdona.
+elif Story.heartbreak("emi") == "toxico"
+	Ren: Ey.
+	Emi: Ahora escribes. Vale.
+else
+	Ren: ¿Qué tal, Emi?
+	Emi: Bien. Muy bien. Ocupadísima. Ya si eso hablamos.
+=> END
+
+~ emi_no_quiere_ex
+# cuando: no_quiere, flag despecho_emi
+% Emi: (Se sube la capucha y se pone los cascos. Sin música.)
+% Emi: Ahora no, Ren. Ahora no puedo.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Lo expone: lo suelta en voz alta delante de todos y saca el móvil. Triste, insegura.
+# `emi_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `emi_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `emi_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ emi_ligar_delante
+if Story.goes_along("emi")
+	Emi: Uy, Ren. Delante de {{Story.partner_name("emi")}}. Qué peligro.
+	Emi: (Se ríe, nerviosa.) Para, anda.
+else
+	Emi: Ren, que está {{Story.partner_name("emi")}} aquí. ¿Estás tonto?
+=> END
+
+~ emi_ve_ligar
+if Story.jealousy_kind("emi") == "inseguro"
+	Emi se baja la capucha hasta los ojos.
+	Emi: Ah. Vale. No pasa nada. Yo me pongo aquí con el móvil.
+	if Story.jealousy_level("emi") == "descarado"
+		Emi: Me voy, ¿vale? Ya me voy. Pasadlo bien.
+elif Story.jealousy_level("emi") == "aviso"
+	if Story.partner("emi") == "ren"
+		Emi: (A voces.) ¡Eh, gente! ¿Habéis visto? Ren está ligando delante de su novia. Que soy yo, por si acaso.
+	else
+		Emi: (A voces.) ¡Eh, gente! ¿Habéis visto? Ren está ligando con {{Story.flirt_target_name("emi")}}. Delante de mí. Que es mi pareja.
+	if Story.flirt_follows("emi")
+		Emi: Y {{Story.flirt_target_name("emi")}} encantado de la vida,
+else
+	Emi saca el móvil y empieza a grabar.
+	Emi: Saludad al chat.
+	if Story.flirt_follows("emi") and Story.partner("emi") != "ren"
+		Emi: Tú también sales en el vídeo, {{Story.flirt_target_name("emi")}}.
+		if Story.flirt_broke_up("emi")
+			Emi: Y ya de paso: lo dejamos. En directo. GG.
+	- Emi, apaga eso. [#franco, #cortante]
+		Emi: ¿Por qué? ¿Te da vergüenza? Haberlo pensado antes.
+		$> Story.change("emi", "resentimiento", 3)
+	- Vale, me he pasado. Lo siento. [#conciliador]
+		Emi: (Baja el móvil. Un poco.) Ya. Ya sé que lo sientes.
+		$> Story.change("emi", "resentimiento", -2)
+=> END
+
+~ emi_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_emi, flag le_contaron_quien_emi
+$> Story.set_flag("le_contaron_ligar_emi", false)
+Emi: Ren. Me ha llegado una cosa. {{Story.flag_name("le_contaron_quien_emi")}} dice que ayer estabas a tope con {{Story.flag_name("le_contaron_ligar_emi")}}.
+Emi: Yo me entero de todo, ¿eh?
+- Es verdad. Lo siento. [#franco, #conciliador]
+	Emi: Vale. Gracias por no mentirme. Me jode igual.
+	$> Story.change("emi", "confianza", 2)
+- Te han contado mal. [#evasivo]
+	Emi: Ya. Vale.
+	$> Story.change("emi", "confianza", -3)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting), con la voz de Emi.
+# `emi_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `emi_tejos`: a otra persona. `emi_tejos_responde`: cuando se los tiran a Emi.
+# `emi_comenta_tejos` / `emi_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
+# =====================================================================================
+
+~ emi_tejos_ren
+if Story.tejos_tone() == "pareja"
+	%
+		Emi te da un beso.
+		Emi: (Se apoya en tu hombro.)
+	%
+		Emi se te sienta encima y te quita el móvil.
+		Emi: ¿Con quién hablabas?
+	% Emi: Te quiero, ¿vale? No lo digo mucho.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Emi: Guay.
+		% Emi: (Se acurruca y cierra los ojos.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Vale.
+		% Emi: Vale. Luego.
+elif Story.tejos_ren_partner_here()
+	% Emi: (Mirando a {{Story.partner_name("ren")}}.) Qué guapo estás hoy, Ren.
+	%
+		Emi te hace una foto. Mira a {{Story.partner_name("ren")}} de reojo.
+		Emi: Para mi fondo de pantalla.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: (Sonríe.) Guay.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Vale.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Ya.
+		% Emi: (Te saca la lengua.)
+elif Story.heartbreak("emi") != ""
+	% Emi: Sigues saliendo en mis fotos.
+	% Emi: Te echo de menos.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: (Sonríe.) Guay.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Si eso ya lo sé.
+		% Emi: (Mira el móvil.)
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Emi: Ya. Si eso ya lo sé.
+		% Emi: (Mira el móvil.)
+elif Story.tejos_tone() == "descarado"
+	% Emi: Hoy estás tremendo, Ren. Se lo voy a decir al chat.
+	%
+		Emi te coge de la cara y te mira muy de cerca.
+		Emi: Me gustas, ¿sabes?
+	% Emi: Esta noche hago directo. Si te pasas, te saludo. Y si no, te escribo yo.
+	% Emi: Me gustas. Mucho.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: (Sonríe.) Guay.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Vale.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Emi: Ya.
+		% Emi: (Te saca la lengua.)
+else
+	% Emi: Oye, ¿te haces una foto conmigo? Para mí.
+	%
+		Emi te roba una patata.
+		Emi: (Sonríe.)
+	% Emi: Hoy tienes buena cara. ¿Qué has hecho?
+	% Emi: Si quieres un día te enseño a jugar. Yo te llevo.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Emi: (Se ríe.) Venga va. Me gusta.
+		% Emi: (Sonríe.) Guay.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Emi: Uy, qué gracioso. Vale.
+		% Emi: (Se encoge de hombros.) Vale.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Emi: Ya.
+		% Emi: (Te saca la lengua.)
+=> END
+
+~ emi_tejos
+if Story.tejos_tone() == "pareja"
+	%
+		Emi le da un beso a {{Story.tejos_to_name()}}.
+		Emi: (Se le apoya en el hombro.)
+	% Emi se sienta encima de {{Story.tejos_to_name()}} y le quita el móvil.
+	% Emi: Te quiero, {{Story.tejos_to_name()}}. No lo digo mucho.
+elif Story.tejos_tone() == "descarado"
+	% Emi: Hoy estás {{Story.g(Story.tejos_to(), "tremenda", "tremendo")}}, {{Story.tejos_to_name()}}.
+	%
+		Emi le coge la cara a {{Story.tejos_to_name()}} y le mira muy de cerca.
+		Emi: Me gustas, ¿sabes?
+	% Emi: {{Story.tejos_to_name()}}, esta noche hago directo. Pásate.
+	% Emi: Me gustas, {{Story.tejos_to_name()}}.
+else
+	% Emi: {{Story.tejos_to_name()}}, ¿te haces una foto conmigo? Para mí.
+	% Emi le roba una patata a {{Story.tejos_to_name()}}. Y le sonríe.
+	% Emi: Si quieres un día te enseño a jugar, {{Story.tejos_to_name()}}. Yo te llevo.
+	% Emi: {{Story.tejos_to_name()}}, ¿me guardas sitio en clase?
+=> END
+
+~ emi_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Emi: (Sonríe.) Anda.
+	% Emi le devuelve el beso y se le apoya encima.
+	% Emi: (Sonríe.)
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Emi: (Mira a {{Story.tejos_to_partner_name()}} de reojo.) Shh. Luego.
+	% Emi: (Se muerde el labio. No dice nada.)
+elif Story.tejos_follows()
+	% Emi: Venga va. Me gusta.
+	% Emi: Uy, {{Story.tejos_from_name()}}. Gracias.
+	% Emi: (Se ríe.) Guay.
+elif Story.tejos_to_partner_here()
+	% Emi: ¿Estás tonto? Que está {{Story.tejos_to_partner_name()}} aquí.
+	% Emi: {{Story.tejos_from_name()}}, que estoy con {{Story.tejos_to_partner_name()}}. Quieto.
+else
+	% Emi: Uy, qué gracioso.
+	% Emi: No, {{Story.tejos_from_name()}}. Venga va, otra cosa.
+=> END
+
+~ emi_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Emi: Uy. ¿Tú y {{Story.tejos_from_name()}}?
+	% Emi: Ren. Qué callado lo tenías.
+elif Story.tejos_about_ren()
+	% Emi: {{Story.tejos_from_name()}} te estaba tirando la caña. ¿No te has dado cuenta?
+	% Emi: Le has cortado a {{Story.tejos_from_name()}}.
+elif Story.tejos_follows()
+	% Emi: ¿Habéis visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Venga va.
+	% Emi: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Hacen buena pareja.
+else
+	% Emi: Ay. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué dolor.
+	% Emi: Pobre {{Story.tejos_from_name()}}.
+=> END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Emi ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ emi_ve_tejos
+if Story.jealousy_kind("emi") == "inseguro"
+	if Story.jealousy_level("emi") == "aviso"
+		%
+			Emi se baja la capucha hasta los ojos.
+			Emi: Ah. Vale. No pasa nada. Yo me pongo aquí con el móvil.
+	else
+		%
+			Emi: Me voy, ¿vale? Ya me voy. Pasadlo bien.
+elif Story.jealousy_level("emi") == "aviso"
+	if Story.flirt_by_partner("emi")
+		%
+			Emi: (A voces.) ¡Eh, gente! Mi pareja, {{Story.flirt_from_name("emi")}}, ligando con {{Story.flirt_target_name("emi")}}.
+	else
+		%
+			Emi: (A voces.) ¡Eh, gente! ¿Habéis visto? {{Story.flirt_from_name("emi")}} está ligando con {{Story.flirt_target_name("emi")}}. Delante de mí. Que es mi pareja.
+else
+	if Story.flirt_by_partner("emi")
+		%
+			Emi saca el móvil y graba a {{Story.flirt_from_name("emi")}}.
+			Emi: Mirad, mirad. Mi pareja.
+	else
+		%
+			Emi saca el móvil y empieza a grabar.
+			Emi: Saludad al chat.
+		if Story.flirt_follows("emi")
+			% Emi: Tú también sales, {{Story.flirt_target_name("emi")}}.
+if Story.flirt_broke_up("emi")
+	% Emi: Y ya de paso: lo dejamos. En directo. GG.
+=> END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Emi.
+# `emi_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `emi_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ emi_anecdota_entrada
+%
+	Emi: Buenos días. O lo que sea.
+	Emi: Te tengo que contar lo de ayer.
+% Emi: Venga va. Te cuento.
+% Emi: Lo de ayer, te lo tengo que contar.
+% Emi: Qué sueño. Pero esto no puede esperar.
+% Emi: Ren. Salseo. Del bueno.
+% Emi: No he dormido nada pensando en lo de ayer.
+=> END
+
+~ emi_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Emi: Guay. Lo sabía.
+	% Emi: Eso pienso yo.
+	% Emi: Venga va, gracias.
+	% Emi: Pues eso.
+elif Story.anec_verdict() == "en_contra"
+	% Emi: Uf. Vale.
+	% Emi: ¿Ah, sí? Pues vaya.
+	% Emi: Vale. Pensaba que estarías de mi parte.
+	% Emi: Bueno. Tú sabrás.
+else
+	% Emi: Ya. No te quieres meter.
+	% Emi: Vale.
+	% Emi: Jaja. Venga va.
+	% Emi: Bueno, pues nada.
+=> END

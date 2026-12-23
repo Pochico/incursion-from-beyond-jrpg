@@ -270,9 +270,10 @@ func _label_rect(i: int) -> Rect2:
 	return _label_boxes[i] if i < _label_boxes.size() else Rect2()
 
 
-## Coloca las etiquetas sin que se pisen entre sí ni tapen los rombos: la
-## elegida primero, luego el resto de arriba abajo; cada una en el primer sitio
-## libre de LABEL_SPOTS (si no hay, en el que menos pisa).
+## Coloca las etiquetas sin que se pisen entre sí ni tapen los rombos: de arriba
+## abajo, cada una en el primer sitio libre de LABEL_SPOTS (si no hay, en el que
+## menos pisa). No depende de cuál está elegida: si no, al pasar el ratón por
+## encima de una se recolocaban todas y el nombre se movía bajo el cursor.
 func _place_labels() -> void:
 	_label_boxes.resize(locations.size())
 	var points: Array[Vector2] = []
@@ -280,14 +281,12 @@ func _place_labels() -> void:
 		points.append(_to_local(i))
 	var order: Array = range(locations.size())
 	order.sort_custom(func(a: int, b: int) -> bool:
-		if (a == selected) != (b == selected):
-			return a == selected
-		return points[a].y < points[b].y)
+		return points[a].y < points[b].y or (points[a].y == points[b].y and a < b))
 	var taken: Array[Rect2] = []
 	for p in points:
 		taken.append(Rect2(p - Vector2(18, 18), Vector2(36, 36)))
 	for i: int in order:
-		var w := UIStyle.FONT_BOLD_ITALIC.get_string_size(locations[i].name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + 34
+		var w := UIStyle.FONT_BOLD_ITALIC.get_string_size(Idioma.t(locations[i].name), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE).x + 34
 		var best := Rect2()
 		var best_overlap := INF
 		for spot: Vector2 in LABEL_SPOTS:
@@ -342,18 +341,18 @@ func _draw_layer() -> void:
 		c.draw_colored_polygon(box, accent if is_sel else Color(UIStyle.INK, 0.85))
 		if not is_sel:
 			UIStyle.draw_outline(c, box, Color(UIStyle.WHITE, 0.5), 1.0)
-		c.draw_string(font, lp + Vector2(8, 0), loc.name, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE,
+		c.draw_string(font, lp + Vector2(8, 0), Idioma.t(loc.name), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE,
 				UIStyle.INK if is_sel else UIStyle.WHITE)
 
 		# Marca de posición actual.
 		if loc.id == current_id:
 			var tri := PackedVector2Array([p + Vector2(0, 22), p + Vector2(-14, 46), p + Vector2(14, 46)])
 			c.draw_colored_polygon(tri, UIStyle.LIME)
-			c.draw_string(UIStyle.FONT_BOLD, p + Vector2(-26, 70), "AQUÍ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.LIME)
+			c.draw_string(UIStyle.FONT_BOLD, p + Vector2(-26, 70), Idioma.t("AQUÍ"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.LIME)
 
 	# Atribución de los datos del mapa (licencia ODbL).
 	var credit := "© colaboradores de OpenStreetMap"
-	var cw := UIStyle.FONT_MEDIUM.get_string_size(credit, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var cw := UIStyle.FONT_MEDIUM.get_string_size(Idioma.t(credit), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	c.draw_rect(Rect2(size.x - cw - 20, size.y - 28, cw + 20, 28), Color(UIStyle.INK, 0.6))
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(size.x - cw - 10, size.y - 9), credit, HORIZONTAL_ALIGNMENT_LEFT,
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(size.x - cw - 10, size.y - 9), Idioma.t(credit), HORIZONTAL_ALIGNMENT_LEFT,
 			-1, 15, Color(UIStyle.WHITE, 0.6))

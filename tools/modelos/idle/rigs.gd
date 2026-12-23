@@ -6,6 +6,8 @@ extends RefCounted
 ## bob: [hueso, metros, frecuencia]  (sube y baja ese hueso)
 ## zones: [[hueso, esquina mín, esquina máx], ...]  (vértices de esa caja van enteros a ese hueso)
 ## length: segundos del bucle (las frecuencias son vueltas enteras, para que no salte)
+## fixed: true = no anda (sin animación `walk`): torreta y centinela
+## walk: {length, stride, bob, lean} para ajustar el paso (ver generar.gd)
 
 static func V(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
@@ -13,7 +15,7 @@ static func V(x: float, y: float, z: float) -> Vector3:
 
 static func all() -> Dictionary:
 	return {
-	"centinela": {"length": 6.0,
+	"centinela": {"length": 6.0, "fixed": true,
 		"bones": [
 			["base", "", V(-0.47, 0.25, -0.15), V(0.61, 0.25, -0.15), 1.0],
 			["tronco", "base", V(0.07, 0.55, -0.2), V(0.07, 1.2, -0.2), 0.6],
@@ -90,7 +92,7 @@ static func all() -> Dictionary:
 		},
 		"bob": ["tronco", 0.03, 2]},
 
-	"gusano": {"length": 5.0,
+	"gusano": {"length": 5.0, "walk": {"length": 1.0, "bob": 0.04, "lean": 0.0},
 		"bones": [
 			["medio", "", V(0.0, 0.85, 0.2), V(-0.2, 0.9, -0.3), 0.8],
 			["cola1", "medio", V(-0.2, 0.9, -0.3), V(-0.15, 0.95, -0.8), 0.8],
@@ -177,7 +179,7 @@ static func all() -> Dictionary:
 		},
 		"bob": ["cadera", 0.008, 2]},
 
-	"querubin": {"length": 3.0,
+	"querubin": {"length": 3.0, "walk": {"stride": 10.0, "bob": 0.05, "lean": 12.0},
 		"bones": [
 			["cuerpo", "", V(0.0, 0.75, -0.2), V(0.0, 0.4, -0.05), 0.7],
 			["cabeza", "cuerpo", V(0.0, 0.4, -0.05), V(0.0, 0.15, 0.05), 0.8],
@@ -235,7 +237,7 @@ static func all() -> Dictionary:
 		},
 		"bob": ["cadera", 0.015, 2]},
 
-	"torreta": {"length": 6.0,
+	"torreta": {"length": 6.0, "fixed": true,
 		"bones": [
 			["base", "", V(0.0, 0.98, -0.45), V(0.0, 0.85, -0.45), 1.0],
 			["soporte", "base", V(0.0, 0.85, -0.45), V(0.0, 0.65, -0.45), 1.0],
@@ -307,7 +309,7 @@ static func all() -> Dictionary:
 		"bob": ["pelvis", 0.03, 2]},
 
 	# --- Escuadrón mecánico (tier 2) y Crawler ---------------------------------------
-	"crawler": {"length": 5.0,
+	"crawler": {"length": 5.0, "walk": {"length": 0.6, "stride": 18.0, "bob": 0.015, "lean": 2.0},
 		"bones": [
 			["cuerpo", "", V(0.0, 0.45, -0.45), V(0.0, 0.55, 0.05), 0.8],
 			["torreta", "cuerpo", V(0.0, 0.8, -0.3), V(0.0, 0.8, -0.6), 0.9],

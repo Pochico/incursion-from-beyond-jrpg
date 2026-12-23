@@ -6,12 +6,14 @@ extends RefCounted
 ##   pass_slot()     una actividad hecha: franja siguiente, plantones y mensajes nuevos
 ##   messages()      plantones de planes aceptados y mensajes que tocan a esta hora
 ##   wake_up()       se duerme hasta mañana: día nuevo, presión de la grieta, capturador
-##   morning_news()  ya despierto: noticias que corren, relaciones entre los demás,
+##   morning_news()  ya despierto: noticias que corren, planes de los demás sin Ren,
+##                   relaciones entre los demás,
 ##                   secretos descubiertos y la pareja de Ren (que puede dejarle)
 ##
 ## Orden de la mañana (importa: lo que se cuenta hoy se sabe mañana):
 ##   wake_up: GameState.wake_up_next_day → Pressure.on_new_day → Capture.on_new_day
-##   morning_news: RelationEvents.morning → Bonds.morning → Lies.morning → Romance.morning
+##   morning_news: RelationEvents.morning → NpcLife.morning → Bonds.morning → Lies.morning
+##                 → Romance.morning
 
 
 ## Pasa a la franja siguiente. Si era de noche empieza el día siguiente, pero sin la
@@ -35,6 +37,8 @@ static func messages() -> Array[String]:
 
 ## Ren duerme hasta la mañana siguiente. Devuelve:
 ##   repaired_by    quién le devuelve el capturador arreglado ("" si nadie)
+##   guided         cue del despertar si hoy es un día con guion (ChapterDB.GUIDED_DAYS;
+##                  empieza su paso), o ""
 ##   morning        escena de la mañana de hoy ({cue, npc} de ChapterDB.MORNINGS, o {})
 ##   forced_rift    hoy es el día límite de la grieta: entran sí o sí
 static func wake_up() -> Dictionary:
@@ -44,17 +48,23 @@ static func wake_up() -> Dictionary:
 	var morning: Dictionary = ChapterDB.MORNINGS.get(GameState.day_number(), {})
 	if not morning.is_empty() and not Story.has_cue(morning.cue):
 		morning = {}
-	return {"repaired_by": repaired_by, "morning": morning, "forced_rift": Pressure.forced_today()}
+	var guided: Dictionary = ChapterDB.GUIDED_DAYS.get(GameState.day_number(), {})
+	if not guided.is_empty():
+		GameState.story_step = guided.step
+	return {"repaired_by": repaired_by, "guided": guided.get("cue", ""), "morning": morning,
+		"forced_rift": Pressure.forced_today()}
 
 
 ## Ya despierto: lo que ha pasado durante la noche. Devuelve:
+##   life         planes de ayer entre los demás, gente nueva, peleas (NpcLife.morning)
 ##   bonds        sucesos entre los demás (Bonds.morning)
 ##   found        secretos de Ren descubiertos (Lies.morning)
 ##   dumped_by    quién deja a Ren hoy ("" si nadie) y `why`, el motivo
 static func morning_news() -> Dictionary:
 	RelationEvents.morning()   # antes: lo de esta mañana se cuenta mañana
+	var life := NpcLife.morning()
 	var bonds := Bonds.morning()
 	var found := Lies.morning()
 	var partner := Romance.ren_partner()
 	var why := Romance.morning()
-	return {"bonds": bonds, "found": found, "dumped_by": partner if why != "" else "", "why": why}
+	return {"life": life, "bonds": bonds, "found": found, "dumped_by": partner if why != "" else "", "why": why}

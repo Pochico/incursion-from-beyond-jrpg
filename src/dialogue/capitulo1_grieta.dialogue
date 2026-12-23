@@ -100,6 +100,17 @@ Ren: Estoy en la grieta. ¿Te vienes?
 {{Story.speaker}}: Voy para allá.
 => END
 
+~ grieta_aviso_ocupado
+# titulo: Avisar para entrar en la grieta, pero está ocupado
+Ren: Estoy en la grieta. ¿Te vienes?
+if Story.rift_busy() == "clase"
+	{{Story.speaker}}: Estoy en clase. Luego.
+elif Story.rift_busy() == "plan"
+	{{Story.speaker}}: Ahora no puedo, ya he quedado. Otro rato.
+else
+	{{Story.speaker}}: Estoy liado con otra gente. Ahora no puedo.
+=> END
+
 ~ grieta_aviso_kenji
 # titulo: Avisar a Kenji para entrar en la grieta
 Ren: Estoy en la grieta. ¿Te vienes?
@@ -137,7 +148,7 @@ Shiori: Hemos hablado. Si lo seguimos dejando, cualquier día entra alguien que 
 	Kenji: Eso, my brodel.
 - ¿Y si nos esperamos un poco más? [#prudente]
 	Kenji: Ren. Una semana.
-	Shiori: No es una votación. Bueno, sí lo era. Y has perdido.
+	Shiori: Lo hemos hablado entre todos, Ren. Vamos a entrar.
 	Ren: Vale. Vale. Vamos.
 Rika: Voy a coger una linterna.
 => END
@@ -148,7 +159,6 @@ Rika: Voy a coger una linterna.
 # titulo: Wez y Delta (primera vez)
 Al fondo del túnel hay dos tíos sentados en unas cajas, con una lona llena de trastos.
 Wez: Eh, eh, tranqui. Que no mordemos.
-Delta: Nosotros no.
 Wez: Yo soy Wez. Este es Delta. Vendemos cosas para que no te coman.
 Delta: Barato no es. Pero sale más caro no llevar nada.
 => END
@@ -175,9 +185,9 @@ Ren: ...¿Eso ha hablado?
 if Story.present("kenji")
 	Kenji: No me jodas. No me jodas, loco. HABLA.
 if Story.present("rika")
-	Rika: Vale. Una cosa que habla. Genial. Me encanta mi vida.
+	Rika: Vale. Una cosa que habla. Lo que me faltaba.
 if Story.present("shiori")
-	Shiori: Lo apunto. Primera criatura que habla.
+	Shiori: Habla. Esto no lo esperaba nadie.
 if Story.present("yuna")
 	Yuna: (Se pone detrás de Ren.) Que no salga. Que no salga de ahí, por favor.
 {{Story.speaker}}: No me matéis.

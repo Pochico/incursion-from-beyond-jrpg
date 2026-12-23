@@ -1,0 +1,130 @@
+# PROFESORA — tutora de 2.º B y profesora de Matemáticas. Ya le dio clase a Ren, Rika,
+# Shiori, Kaito y Emi en primero (y a Kenji en la ESO): se acuerda de todo.
+# Clases de entre semana (School): momento «clase», al llegar al instituto por la
+# mañana; después, `profesora_clase_fin` sobre negro y pasa la franja. Las de los primeros
+# días van con `flag dia_N`; el resto, al azar entre las genéricas.
+# Presentes: Rika, Shiori, Kaito y Emi (los que Ren conoce reaccionan).
+
+# --- Semana de la vuelta a clase ------------------------------------------------------
+
+~ profesora_clase_dia2
+# cuando: clase, flag dia_2
+Aula de 2.º B. Martes. Hoy ya hay horario de verdad.
+Profesora: Buenos días. Hoy empezamos en serio. Móviles a la mochila.
+Profesora: Rika, va por ti. El año pasado te lo quité tres veces.
+Rika: Dos. La tercera era una calculadora. [#bromista]
+- (Reírte.) [#bromista, #alude=rika]
+	Rika: Tú no te rías.
+- Era una calculadora. Yo la vi. [#cariñoso, #alude=rika]
+	Rika: ¿Ves? Gracias, cielo.
+	Profesora: Ren, tú el año pasado también veías muchas cosas.
+	$> Story.change("rika", "afecto", 1)
+- (No meterte.) [#prudente]
+Profesora: Kaito, delegado otra vez, supongo.
+Kaito: Si nadie más se presenta...
+Profesora: Nadie se presenta nunca. Pues ya está.
+Profesora: Tema uno, límites. Lo visteis el año pasado, así que en teoría os suena.
+=> END
+
+~ profesora_clase_dia3
+# cuando: clase, flag dia_3
+Aula de 2.º B. Miércoles. La profesora deja el libro en la mesa y no lo abre.
+Profesora: Antes de empezar, os cuento una cosa.
+Profesora: Hace cuatro años tuve una alumna, Sayuri. Lista como ella sola. No hizo nada en todo el curso y en mayo quiso estudiarlo todo de golpe.
+Profesora: Aprobó. Por los pelos. Y se pasó el verano con ansiedad.
+Rika: ¿Y qué fue de ella?
+Profesora: Está haciendo Medicina. Pero ese verano no se lo devuelve nadie.
+Profesora: Moraleja: un poquito cada día.
+- Un poquito cada día. Apuntado. [#franco]
+	Profesora: Eso espero, Ren.
+- ¿Y si aprobamos por los pelos también? [#bromista, #provocador]
+	Profesora: Mejor no, Ren. Venga.
+- (Apuntarlo en el cuaderno.) [#reservado]
+	Shiori te mira de reojo.
+Profesora: Shiori, el libro de leyendas debajo de la mesa no, que nos conocemos.
+Shiori: Lo estaba cerrando. [#cortante]
+Profesora: Ya.
+=> END
+
+~ profesora_clase_dia5
+# cuando: clase, flag dia_5
+Aula de 2.º B. Viernes. Media clase ya está en el fin de semana.
+Profesora: Emi. Emi. Despierta.
+Emi: Estoy despierta. [#sarcástico]
+Profesora: Ya. Como el año pasado.
+Profesora: Este año, menos directos entre semana, que hay selectividad.
+Emi: Vale, vale.
+- ¿Tienes seguidores? [#curioso]
+	Emi: Unos cuantos. Más que tú, seguro. [#bromista]
+- Yo también estoy despierto, por si alguien pregunta. [#bromista]
+	Profesora: Me alegro, Ren.
+- (Seguir a lo tuyo.) [#reservado]
+Profesora: El lunes empieza Matemáticas II con 2.º A. Que alguien avise a Kenji de que se traiga el libro.
+Rika: Kenji no ha traído un libro en su vida.
+Profesora: Ya lo sé.
+=> END
+
+# --- Cualquier otro día ---------------------------------------------------------------
+
+~ profesora_clase
+# cuando: clase
+%
+	Profesora: Buenos días. Abrid por donde lo dejamos.
+	Profesora: Kaito, reparte esto, que para algo eres el delegado.
+	Kaito: Ya voy.
+	Rika: (Bajito.) Delegado desde primero.
+%
+	Profesora: Hace dos años tuve un alumno, Daisuke, que decía que las derivadas no servían para nada.
+	Profesora: Ahora es ingeniero.
+%
+	Profesora: Rika, el móvil.
+	Rika: ¡Si no lo he sacado!
+	Profesora: Por si acaso.
+%
+	Profesora: Ren, ¿te acuerdas del examen de junio del año pasado?
+	Ren: Sí.
+	Profesora: Pues este año no quiero sustos. Sal a la pizarra, el ejercicio tres.
+	Ren: ¿Yo? ¿Por qué yo?
+	Profesora: Porque sí. Venga.
+%
+	Profesora: Emi, ¿otra vez directo hasta las tantas?
+	Emi: Hasta las dos. [#sarcástico]
+	Profesora: El año pasado decías lo mismo y luego te dormías en clase.
+%
+	Profesora: Shiori, ¿qué lees debajo de la mesa?
+	Shiori: Un libro.
+	Profesora: Ya veo que es un libro. ¿Es de Matemáticas?
+	Shiori: No.
+	Profesora: Guárdalo, anda.
+%
+	Profesora: El año pasado esta clase sacó la peor media del instituto en el primer examen.
+	Profesora: Y la mejor en el último. Así que sé que podéis.
+	Kaito: (Bajito.) Lo de la peor media fue culpa de Emi.
+	Emi: Te estoy oyendo.
+%
+	Profesora: Hoy viene Sayuri a hablaros de la selectividad. Estuvo sentada donde estás tú, Ren.
+	Ren: ¿Y aprobó?
+	Profesora: Con un nueve.
+%
+	Profesora: Rika, ¿qué es una integral?
+	Rika: Pues... no me acuerdo.
+	Profesora: Sal a la pizarra y lo vemos juntas.
+%
+	Profesora: Os dejo diez minutos para el ejercicio. En silencio.
+	En el minuto dos, Emi ya se ha dormido. En el minuto cinco, Kaito ya ha acabado.
+	Rika te pasa un papelito por debajo de la mesa. Pone «¿el 2 da 7?». No da 7.
+%
+	Profesora: ¿Quién me trae corregido lo del viernes?
+	Silencio absoluto.
+	Profesora: Lo mismo que el curso pasado.
+=> END
+
+# Después de la clase, sobre negro (pasa la franja).
+~ profesora_clase_fin
+% Tres horas más de clase. Por fin, suena el timbre.
+% El resto de la mañana se va entre fotocopias y bostezos. Suena el timbre.
+% Las horas siguientes se hacen eternas. Hasta que suena el timbre.
+% La profesora se va. Entra el de Historia. Se va el de Historia. Suena el timbre.
+% Dos exámenes anunciados y una excursión que nadie se cree. Suena el timbre.
+% Para la última hora ya no atiende nadie. Suena el timbre.
+=> END

@@ -7,7 +7,7 @@
 # Las reglas «# cuando:» de este archivo valen para cualquier personaje y solo
 # se usan si el personaje no tiene una propia que encaje.
 
-# Despertar de cada mañana (salvo el primer día, que tiene el suyo en capitulo1).
+# Despertar de cada mañana (salvo los días con guion, que tienen el suyo: ChapterDB.GUIDED_DAYS).
 # Los planes del día llegan después al móvil (ChapterDB.PLANS).
 ~ intro
 if Story.phase("reunion") and not Story.flag("intro_tras_reunion")
@@ -24,24 +24,37 @@ elif Story.phase("incursion_1") and not Story.flag("intro_tras_incursion")
 	Ren: Escape de gas. Ya.
 	Te miras las manos. Siguen temblando un poco.
 elif Story.flag("dia_2")
+	Martes. Segundo día de curso y ya te cuesta levantarte.
+	En la mesa hay una nota de tu madre\: «Turno de mañana. Hay tostadas. Compra los libros. Te quiero».
+elif Story.flag("dia_3")
+	Miércoles. A las ocho de la mañana ya hace calor. El ventilador de tu cuarto hace un ruido nuevo.
+elif Story.flag("dia_4")
+	Jueves. Te despiertas cinco minutos antes que la alarma y te quedas mirando el techo hasta que suena.
+elif Story.flag("dia_5")
+	Viernes. Primera semana de curso casi superada.
+elif Story.flag("dia_6")
+	Sábado. Sin alarma. Tu madre está en la cocina cantando con la radio. Hoy libra.
+elif Story.flag("dia_7")
+	Domingo. Te despiertas a las once. Nadie te ha llamado.
+elif Story.flag("dia_9")
 	Martes. La alarma suena y, por una vez, la apagas a la primera.
 	Te duelen las piernas de las camas elásticas. Es un dolor raro. Casi agradable.
 	En la nevera hay una nota de tu madre\: «Turno doble. Hay lentejas. Come algo verde. Te quiero, pesado».
-	Ren: Algo verde... Las lentejas son marrones.
-elif Story.flag("dia_3")
+	Ren: Algo verde. Vale.
+elif Story.flag("dia_10")
 	Miércoles. Llueve fino, de ese que no moja pero se queda en el pelo.
 	Anoche te dormiste con el móvil en la cara. Otra vez.
 	Ren: Mitad de semana. Se puede.
-elif Story.flag("dia_5")
+elif Story.flag("dia_12")
 	Viernes. La alarma suena y la apagas con una sonrisa. Hoy es viernes. Eso lo arregla todo.
 	En la entrada hay un billete de veinte con un pósit\: «Para el finde. PARA EL FINDE. Te quiero».
-	Ren: Para el finde. Entendido. El finde empieza esta tarde, ¿no? Técnicamente.
-elif Story.flag("dia_6")
+	Ren: Veinte euros. Pues bien.
+elif Story.flag("dia_13")
 	Sábado. Sin alarma. Te despierta el olor a café y la radio de la cocina con un pasodoble.
-	Ren: Mamá está contenta. O ha perdido una apuesta. Una de dos.
-elif Story.flag("dia_7")
+	Ren: Mamá está de buen humor.
+elif Story.flag("dia_14")
 	Domingo. Las campanas de la iglesia, el perro del vecino y un mensaje de Kenji a las nueve de la mañana que solo dice «buenos días».
-	Ren: ¿Kenji despierto un domingo a las nueve? Algo pasa.
+	Ren: ¿Kenji despierto un domingo a las nueve? Qué raro.
 else
 	Despiertas un día más.
 	El mismo techo. La misma grieta junto a la lámpara. El mismo zumbido del frigorífico al otro lado de la pared.
@@ -65,7 +78,6 @@ if Story.phase("incursion_1")
 	Ren: Sigo notando el temblor en las piernas. No sé si voy a poder dormir esta noche.
 else
 	Ren: Nunca la hago. Total, por la noche se va a deshacer igual.
-	Ren: Lógica pura. Mamá no lo ve así.
 => END
 
 # Cama: siesta (pasa una franja del día) y dormir (hasta la mañana siguiente).
@@ -130,8 +142,20 @@ Todo se vuelve negro. Cuando abres los ojos, la figura ya no está.
 
 ~ generico_hablar
 # cuando: hablar
-{{Story.speaker}}: ¿Qué tal, Ren?
-Ren: Aquí, dando guerra.
+%
+	{{Story.speaker}}: ¿Qué tal, Ren?
+	Ren: Aquí, dando guerra.
+%
+	{{Story.speaker}}: Hombre, Ren. ¿Qué te cuentas?
+	Ren: Poca cosa. ¿Y tú?
+	{{Story.speaker}}: Aquí, tirando.
+%
+	{{Story.speaker}}: Ey. ¿Todo bien?
+	Ren: Todo bien.
+%
+	{{Story.speaker}}: ¿Qué pasa, Ren? Cuánto tiempo.
+	Ren: Nada, aquí. ¿Y tú?
+	{{Story.speaker}}: Bien. Tirando.
 => END
 
 ~ generico_ligar
@@ -153,7 +177,12 @@ Ren: ¿Echamos un combate?
 
 ~ generico_harto
 # cuando: harto_hablar
-{{Story.speaker}}: Ya está bien por hoy, ¿no?
+%
+	{{Story.speaker}}: Ya está bien por hoy, ¿no?
+%
+	{{Story.speaker}}: Lo dejamos aquí por hoy, que estoy frito.
+%
+	{{Story.speaker}}: Mañana seguimos, ¿vale?
 => END
 
 ~ generico_harto_ligar
@@ -168,13 +197,39 @@ Ren: ¿Echamos un combate?
 
 ~ generico_no_quiere
 # cuando: no_quiere
-{{Story.speaker}}: Ahora no me apetece hablar.
+%
+	{{Story.speaker}}: Ahora no me apetece hablar.
+%
+	{{Story.speaker}}: Hoy no estoy para charlas, perdona.
+%
+	{{Story.speaker}}: Déjame un rato, ¿vale?
 => END
 
 ~ generico_alarma
 # cuando: alarma
 {{Story.speaker}}: ¡¿Qué ha sido eso?!
 Ren: Algo viene.
+=> END
+
+# --- Encontrarse con un plan de los demás (WorldOutings.meet_outing) -----------------
+# Lo dice quien saluda a Ren. Para uno propio: `<id>_encuentro_...` con «# cuando: encuentro».
+
+~ generico_encuentro
+# cuando: encuentro
+%
+	{{Story.speaker}}: ¡Ren! ¿Qué haces por aquí?
+	Ren: Pasaba. ¿Y vosotros?
+	{{Story.speaker}}: Aquí, {{Story.outing_name()}}.
+	Ren: Mira qué bien.
+%
+	{{Story.speaker}}: Mira quién está aquí.
+	Ren: ¿Qué pasa? ¿Plan sin mí?
+	{{Story.speaker}}: Ha salido así, loco. La próxima te escribo.
+%
+	{{Story.speaker}}: ¡Ey, Ren!
+	Ren: ¡Ey! ¿Qué hacéis?
+	{{Story.speaker}}: Nada, {{Story.outing_name()}}. ¿Te quedas un rato?
+	Ren: Un rato, vale.
 => END
 
 # --- Gente que Ren aún no conoce (Acquaintance), si no tiene sus propios cues ---
@@ -198,6 +253,36 @@ Ren: ¿Me das tu número?
 {{Story.speaker}}: Sí, claro. Apunta.
 => END
 
+~ conocido_numero_no
+Ren: ¿Me das tu número?
+%
+	{{Story.speaker}}: Mejor no. No te lo tomes a mal.
+%
+	{{Story.speaker}}: Eh... Otro día, ¿vale?
+=> END
+
+~ conocido_pide_numero
+{{Story.speaker}}: Oye, Ren. ¿Me das tu número?
+Ren: Claro.
+=> END
+
+~ generico_trae
+# Respaldo de «<quien>_trae_<id>» (Tagalong): alguien pregunta si puede venir otra persona.
+{{Story.speaker}}: ¿Os importa si se viene {{Story.tagalong_name()}}?
+if Story.tagalong_objector() != ""
+	{{Story.tagalong_objector_name()}}: Prefiero que no.
+	$> Story.set_flag("traer_no", true)
+else
+	- Claro. [#cariñoso]
+		{{Story.speaker}}: Guay.
+	- Hoy mejor no. [#franco]
+		$> Story.set_flag("traer_no", true)
+=> END
+
+~ conocido_numero_ya
+{{Story.speaker}}: Ya te he dicho que hoy no, Ren.
+=> END
+
 ~ generico_tras_incursion
 # cuando: tras_incursion
 {{Story.speaker}}: ¿Qué... qué era eso?
@@ -208,12 +293,14 @@ Ren: No lo sé.
 
 ~ generico_cita_no
 # cuando: cita_pide, resultado = no|pareja|animo|gustos|afecto
-% {{Story.speaker}}: ¿Una cita? No, gracias.
-% {{Story.speaker}}: (Se ríe.) Qué gracioso eres. No.
+%
+	{{Story.speaker}}: ¿Una cita? No, gracias.
+%
+	{{Story.speaker}}: (Se ríe.) No, Ren. Gracias, pero no.
 => END
 
 ~ generico_cita_si
-# cuando: cita_pide, resultado = acepta|rompe
+# cuando: cita_pide, resultado = acepta|rompe|lio
 {{Story.speaker}}: Vale. Nos vemos en {{Story.date_place()}}.
 => END
 
@@ -270,6 +357,8 @@ if Story.plan_reply() == "si"
 	{{Story.speaker}}: ¡Vale! Allí nos vemos.
 elif Story.plan_reply() == "ocupado"
 	{{Story.speaker}}: No puedo, ya tengo plan: {{Story.other_plan_title()}}.
+elif Story.plan_reply() == "pelea"
+	{{Story.speaker}}: ¿Va {{Story.feud_name()}}? Entonces paso. Ya te contaré.
 elif Story.plan_reply() == "ya"
 	{{Story.speaker}}: Que sí, que ya me lo has dicho.
 else
@@ -278,7 +367,7 @@ else
 
 ~ quedada_cine
 Cola del cine de Parquesur. Huele a palomitas y a moqueta. Has quedado con {{Story.other_guests()}}.
-Echan una de miedo y una de dibujos. Gana la de miedo por votación. La de dibujos tenía mejores críticas.
+Echan una de miedo y una de dibujos. Gana la de miedo por votación.
 => END
 
 ~ quedada_recreativas
@@ -287,7 +376,7 @@ Recreativas de Parquesur. Luces, ruido y el chico de siempre jugando al de baile
 
 ~ quedada_westlake
 Westlake. La tarima, el agua quieta y una terraza con sillas que no pegan entre sí. Has quedado con {{Story.other_guests()}}.
-Pedís algo. Os lo traen mal. Da igual.
+Pedís algo y os sentáis en la terraza.
 => END
 
 ~ quedada_bowls
@@ -299,7 +388,7 @@ Colinas. La red atada entre los dos árboles de siempre. El perro que no es de n
 => END
 
 ~ quedada_biblioteca
-Biblioteca del campus. Silencio, calefacción a tope y un señor dormido encima de un libro de derecho. Has quedado con {{Story.other_guests()}}.
+Biblioteca del campus. Silencio, aire acondicionado a tope y un señor dormido encima de un libro de derecho. Has quedado con {{Story.other_guests()}}.
 => END
 
 ~ quedada_generica
@@ -316,4 +405,387 @@ else
 	{{Story.speaker}}: Vale. Eso espero.
 - Se me complicó. [#evasivo]
 	{{Story.speaker}}: Ya.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy), para quien no tiene las suyas (los extras)
+# =====================================================================================
+
+~ generico_ligar_delante
+if Story.goes_along()
+	{{Story.speaker}}: (Se ríe y mira de reojo a su pareja.) Para, anda, que está delante.
+else
+	{{Story.speaker}}: Oye, que mi pareja está aquí mismo.
+=> END
+
+~ generico_ve_ligar
+if Story.jealousy_level() == "aviso"
+	{{Story.speaker}} se acerca y se pone en medio.
+	{{Story.speaker}}: ¿De qué habláis? Que yo también quiero saberlo.
+else
+	{{Story.speaker}}: Ren, déjalo ya. Va en serio.
+	if Story.flirt_broke_up()
+		{{Story.speaker}}: Y tú, {{Story.flirt_target_name()}}, olvídate de mí.
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS POR SU CUENTA (Flirting): entre ellos, delante de los demás.
+# `generico_tejos`: quien se lanza (por tono: pareja, descarado, sutil).
+# `generico_tejos_responde`: quien lo recibe (le sigue el rollo o corta).
+# `generico_ve_tejos`: la pareja que lo ve, según su carácter de celos.
+# `generico_tejos_ren`: un extra a Ren. `ren_ve_tejos`: Ren lo ve con su pareja.
+# Sin géneros en las frases genéricas: cualquiera puede decírselas a cualquiera.
+# =====================================================================================
+
+~ generico_tejos
+if Story.tejos_tone() == "pareja"
+	% {{Story.speaker}}: Ven aquí, anda. Que te echo de menos y estás al lado.
+	% {{Story.speaker}} le da un beso en la mejilla a {{Story.tejos_to_name()}} sin venir a cuento.
+	%
+		{{Story.speaker}}: ¿Te he dicho hoy que te quiero, {{Story.tejos_to_name()}}?
+		{{Story.speaker}}: Pues te quiero.
+	% {{Story.speaker}} se apoya en el hombro de {{Story.tejos_to_name()}} y cierra los ojos.
+	% {{Story.speaker}}: Estás para comerte, {{Story.tejos_to_name()}}. Que lo sepas.
+	% {{Story.speaker}}: Luego te vienes a mi casa, ¿no? No hay nadie.
+	% {{Story.speaker}} le roba la bebida a {{Story.tejos_to_name()}} y le guiña un ojo.
+	% {{Story.speaker}}: Ven aquí, {{Story.tejos_to_name()}}. Dame un beso.
+	% {{Story.speaker}}: Me encanta cuando arrugas la nariz así, {{Story.tejos_to_name()}}.
+	% {{Story.speaker}} entrelaza los dedos con los de {{Story.tejos_to_name()}} y no dice nada.
+	%
+		{{Story.speaker}}: Me da igual que nos miren.
+		{{Story.speaker}} le da un beso a {{Story.tejos_to_name()}}. Largo.
+	% {{Story.speaker}}: Esta sudadera ya es mía, {{Story.tejos_to_name()}}. Huele a ti.
+	% {{Story.speaker}} le pasa el brazo por la cintura a {{Story.tejos_to_name()}} y le acerca.
+	% {{Story.speaker}}: Qué suerte tengo contigo, {{Story.tejos_to_name()}}. En serio te lo digo.
+elif Story.tejos_tone() == "descarado"
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, ¿tú sabes lo bien que te queda eso? Porque yo sí.
+	% {{Story.speaker}}: Si no estuviera toda esta gente, te decía otra cosa, {{Story.tejos_to_name()}}.
+	%
+		{{Story.speaker}} coge de la mano a {{Story.tejos_to_name()}} y tira hacia sí.
+		{{Story.speaker}}: Ven aquí. Te quiero cerca.
+	% {{Story.speaker}}: No me mires así, {{Story.tejos_to_name()}}, que me lo creo.
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, hoy te daba un beso aquí mismo. Delante de todos.
+	%
+		{{Story.speaker}}: Sí, te estoy mirando, {{Story.tejos_to_name()}}.
+		{{Story.speaker}}: ¿Pasa algo?
+	% {{Story.speaker}}: Tú y yo deberíamos quedar, {{Story.tejos_to_name()}}. Solos. Sin esta panda.
+	% {{Story.speaker}} se sienta casi encima de {{Story.tejos_to_name()}}. Sin disimular nada.
+	%
+		{{Story.speaker}}: ¿Sabes qué, {{Story.tejos_to_name()}}? Me gustas.
+		{{Story.speaker}}: Ya está. Ya lo he dicho.
+	% {{Story.speaker}}: Cuando acabe esto te vienes conmigo, {{Story.tejos_to_name()}}. No te lo estoy preguntando.
+	% {{Story.speaker}}: Qué labios tienes, {{Story.tejos_to_name()}}. Madre mía.
+	% {{Story.speaker}}: No me puedo concentrar contigo al lado, {{Story.tejos_to_name()}}. En serio.
+	%
+		{{Story.speaker}}: Mírame, {{Story.tejos_to_name()}}. Así.
+	% {{Story.speaker}} le susurra algo al oído a {{Story.tejos_to_name()}}. Nadie lo oye, pero se nota.
+	% {{Story.speaker}}: Esta noche te escribo, {{Story.tejos_to_name()}}. Y no para hablar de deberes.
+	% {{Story.speaker}}: Bésame y luego hablamos, {{Story.tejos_to_name()}}.
+	% {{Story.speaker}}: Llevo toda la tarde queriendo decírtelo, {{Story.tejos_to_name()}}. Estás increíble.
+	% {{Story.speaker}}: Ven, {{Story.tejos_to_name()}}, baila conmigo. Aunque no haya música.
+	% {{Story.speaker}} le pasa la mano por la espalda a {{Story.tejos_to_name()}} y la deja ahí.
+	% {{Story.speaker}}: Que se entere todo el mundo. Me encantas, {{Story.tejos_to_name()}}.
+	%
+		{{Story.speaker}}: Uf. Es que no puedo contigo, {{Story.tejos_to_name()}}.
+		{{Story.speaker}}: Ven aquí.
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, dame tu tarde del sábado. Entera.
+	% {{Story.speaker}}: Me tienes {{Story.speaker_g("loca", "loco")}}. Fatal me tienes, {{Story.tejos_to_name()}}.
+	% {{Story.speaker}} le coge la cara a {{Story.tejos_to_name()}} con las dos manos y se le queda mirando la boca.
+	%
+		{{Story.speaker}}: ¿Te acuerdas de lo que te dije el otro día, {{Story.tejos_to_name()}}?
+		{{Story.speaker}}: Pues lo sigo pensando. Más.
+else
+	% {{Story.speaker}}: ¿Te has cortado el pelo, {{Story.tejos_to_name()}}? Te queda bien. Muy bien.
+	% {{Story.speaker}}: Qué bien hueles. ¿Qué te has echado?
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, siéntate aquí, a mi lado. Que aquí se está mejor.
+	%
+		{{Story.speaker}}: Oye, {{Story.tejos_to_name()}}, ¿tú tienes algo que hacer luego?
+		{{Story.speaker}}: Por nada. Por preguntar.
+	% {{Story.speaker}} le quita una pelusa del hombro a {{Story.tejos_to_name()}}. Tarda más de la cuenta.
+	%
+		{{Story.speaker}}: Me encanta cuando te ríes así, {{Story.tejos_to_name()}}.
+		{{Story.speaker}}: Bueno, nada. Seguid.
+	%
+		{{Story.speaker}}: Si quieres te acompaño luego a casa.
+		{{Story.speaker}}: Me pilla de camino.
+	% {{Story.speaker}}: Esa sudadera me la vas a tener que dejar un día, {{Story.tejos_to_name()}}.
+	%
+		{{Story.speaker}}: {{Story.tejos_to_name()}}, ¿te he dicho alguna vez que tienes unos ojos muy bonitos?
+		{{Story.speaker}}: Pues ya está. Ya te lo he dicho.
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, hazte una foto conmigo. Para mí. No la subo.
+	% {{Story.speaker}}: A mí me haces gracia, {{Story.tejos_to_name()}}. Mucha gracia.
+	% {{Story.speaker}} le da un toque con el codo a {{Story.tejos_to_name()}} y no se aparta.
+	% {{Story.speaker}}: ¿Me guardas sitio el lunes, {{Story.tejos_to_name()}}? Donde sea.
+	% {{Story.speaker}}: Pásame tu música, {{Story.tejos_to_name()}}. Quiero saber qué escuchas por la noche.
+	% {{Story.speaker}}: Me gustó mucho tu story de ayer, {{Story.tejos_to_name()}}. Mucho.
+	%
+		{{Story.speaker}}: Si un día te apetece un bubble tea, avísame.
+		{{Story.speaker}}: Invito yo.
+	%
+		{{Story.speaker}}: Espera, que tienes algo aquí. (Le roza la mejilla a {{Story.tejos_to_name()}}.)
+		{{Story.speaker}}: Ya está.
+	% {{Story.speaker}}: Qué bien te queda el negro, {{Story.tejos_to_name()}}. En serio.
+	% {{Story.speaker}}: Hoy estás como... no sé, {{Story.tejos_to_name()}}. Me gusta.
+	% {{Story.speaker}}: Me alegro de que hayas venido, {{Story.tejos_to_name()}}. De verdad.
+	%
+		{{Story.speaker}}: Ven, {{Story.tejos_to_name()}}, que te enseño una cosa en el móvil.
+		{{Story.speaker}}: Acércate más, que así no lo ves.
+	% {{Story.speaker}}: Toma mi chaqueta, {{Story.tejos_to_name()}}. Que tienes frío, se te nota.
+	% {{Story.speaker}}: Contigo se me pasa el rato volando, {{Story.tejos_to_name()}}.
+	% {{Story.speaker}}: Si te aburres esta noche, escríbeme, {{Story.tejos_to_name()}}. A la hora que sea.
+	% {{Story.speaker}} se ríe de todo lo que dice {{Story.tejos_to_name()}}. De todo.
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, ¿me ayudas luego con una cosa? Así hablamos un rato. Solos.
+	% {{Story.speaker}} se coloca justo al lado de {{Story.tejos_to_name()}}. Sin decir nada. Muy cerca.
+	% {{Story.speaker}}: Te queda genial ese pendiente, {{Story.tejos_to_name()}}. ¿Es nuevo?
+	%
+		{{Story.speaker}}: ¿Sabes que eres la única persona que me aguanta los audios largos?
+		{{Story.speaker}}: Por algo será, {{Story.tejos_to_name()}}.
+	% {{Story.speaker}}: {{Story.tejos_to_name()}}, el finde podríamos ir al Westlake. Tú y yo. Si quieres.
+=> END
+
+~ generico_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% {{Story.speaker}}: Calla, que nos miran. (Pero sonríe.)
+	% {{Story.speaker}} le devuelve el beso. Más largo.
+	% {{Story.speaker}}: Para, que me pongo {{Story.speaker_g("roja", "rojo")}}.
+	% {{Story.speaker}}: Luego. Luego todo lo que quieras.
+	% {{Story.speaker}}: (Se ríe y le da un empujoncito.) Anda, quita.
+	% {{Story.speaker}}: Mira que eres {{Story.g(Story.tejos_from(), "tonta", "tonto")}}.
+	% {{Story.speaker}}: ¿Y tú qué haces tan {{Story.g(Story.tejos_from(), "cariñosa", "cariñoso")}} hoy? Me gusta, ¿eh?
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% {{Story.speaker}}: (Mira de reojo a {{Story.tejos_to_partner_name()}}.) Para, anda... (Pero se ríe.)
+	% {{Story.speaker}}: Shh. Que está {{Story.tejos_to_partner_name()}} aquí. Luego.
+	% {{Story.speaker}} se pone de todos los colores. No se aparta.
+	% {{Story.speaker}}: (Bajito.) Luego te escribo.
+elif Story.tejos_follows()
+	% {{Story.speaker}}: ¿Ah, sí? Pues sigue, sigue.
+	% {{Story.speaker}}: (Se ríe.) Qué cosas dices, {{Story.tejos_from_name()}}.
+	% {{Story.speaker}} se pone {{Story.speaker_g("roja", "rojo")}}. Se nota que le ha gustado.
+	% {{Story.speaker}}: No me digas esas cosas que me lo creo, {{Story.tejos_from_name()}}.
+	% {{Story.speaker}}: Me encanta que me digas eso.
+	% {{Story.speaker}}: Eres un peligro, {{Story.tejos_from_name()}}.
+	% {{Story.speaker}} se muerde el labio y no contesta.
+elif Story.tejos_to_partner_here()
+	% {{Story.speaker}}: {{Story.tejos_from_name()}}, estoy con {{Story.tejos_to_partner_name()}}. Que está aquí mismo.
+	% {{Story.speaker}} se aparta y se pone al lado de {{Story.tejos_to_partner_name()}}.
+	% {{Story.speaker}}: Te estás pasando. Delante de {{Story.tejos_to_partner_name()}}, encima.
+else
+	% {{Story.speaker}}: Eh... gracias. Supongo.
+	% {{Story.speaker}}: Para, {{Story.tejos_from_name()}}. No va por ahí.
+	% {{Story.speaker}}: (Se aparta un poco.) Ya.
+	% {{Story.speaker}}: Qué dices. Anda, calla.
+	% {{Story.speaker}}: No me hagas esto, que me pongo {{Story.speaker_g("incómoda", "incómodo")}}.
+	% {{Story.speaker}}: Mira, {{Story.tejos_from_name()}}, te quiero mucho, pero no.
+	% {{Story.speaker}} se ríe por compromiso y cambia de tema.
+	% {{Story.speaker}}: No sé qué te ha dado hoy, pero para.
+=> END
+
+~ generico_ve_tejos
+if Story.jealousy_kind() == "territorial"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}} se acerca y le pasa el brazo por los hombros a {{Story.flirt_from_name()}}. Aprieta un poco más de la cuenta.
+				{{Story.speaker}}: Hola. ¿De qué habláis? (A {{Story.flirt_target_name()}}, sin parpadear.)
+			%
+				{{Story.speaker}} se planta al lado de {{Story.flirt_from_name()}} y le coge de la mano.
+				{{Story.speaker}}: Seguid, seguid. Yo solo estoy aquí. Con mi pareja.
+		else
+			%
+				{{Story.speaker}} se acerca sin prisa y le pasa el brazo por los hombros a {{Story.flirt_target_name()}}.
+				{{Story.speaker}}: Hola, {{Story.flirt_from_name()}}. ¿De qué habláis? (Sonríe. La sonrisa no le llega a los ojos.)
+			%
+				{{Story.speaker}} se mete en medio y rodea con el brazo a {{Story.flirt_target_name()}}.
+				{{Story.speaker}}: Ah, ¿de nada? Qué bien. Me encanta hablar de nada.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: ¿Otra vez? ¿Delante de mí? Vete a la mierda, {{Story.flirt_from_name()}}.
+				{{Story.speaker}}: Y tú, {{Story.flirt_target_name()}}, también. Que te he visto reírle las gracias.
+		else
+			%
+				{{Story.speaker}} suelta el brazo. Se le acabó la sonrisa.
+				{{Story.speaker}}: {{Story.flirt_from_name()}}, vete a la mierda. Te lo digo una vez.
+				{{Story.speaker}}: Y tú, {{Story.flirt_target_name()}}, si le sigues el rollo, también.
+elif Story.jealousy_kind() == "yandere"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}} se engancha del brazo de {{Story.flirt_from_name()}} sin decir nada.
+				{{Story.speaker}}: Hola, {{Story.flirt_target_name()}}. ¿Sabías que {{Story.flirt_from_name()}} y yo salimos? Ya lo sabías. Vale. Solo lo comprobaba.
+		else
+			%
+				{{Story.speaker}} aparece al lado de {{Story.flirt_target_name()}}. Nadie le ha oído llegar. Le coge del brazo. Fuerte.
+				{{Story.speaker}}: Hola, {{Story.flirt_from_name()}}. Qué bien os lleváis. Me alegro mucho. Mucho.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: {{Story.flirt_target_name()}}. Apártate. (Lo dice flojito. Muy flojito.)
+				{{Story.speaker}}: (A {{Story.flirt_from_name()}}.) Tú eres {{Story.g(Story.flirt_from(), "mía", "mío")}}. Lo sabes, ¿no? Dímelo.
+		else
+			%
+				{{Story.speaker}} mira a {{Story.flirt_from_name()}}. Sonríe. Tarda mucho en dejar de sonreír.
+				{{Story.speaker}}: La próxima vez no sé qué haría. De verdad que no lo sé.
+elif Story.jealousy_kind() == "inseguro"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: (Se ríe raro.) Bueno, nada, seguid, que yo miro.
+		else
+			%
+				{{Story.speaker}}: Eh, eh, que estoy aquí, ¿eh? Soy su pareja. Por si no se nota.
+				{{Story.speaker}} se ríe. Solo.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: Otra vez, {{Story.flirt_from_name()}}. Delante de mí. ¿Tan poco te importo?
+				{{Story.speaker}} se queda mirando el suelo.
+		else
+			%
+				{{Story.speaker}} deja de reírse de golpe.
+				{{Story.speaker}}: Vale. Me voy, que aquí sobro.
+elif Story.jealousy_kind() == "competitivo"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: Vale. Si tú ligas, yo también. (Se gira hacia el primero que pasa.) ¡Hola! Me encanta tu chaqueta.
+		else
+			%
+				{{Story.speaker}} se cuelga del cuello de {{Story.flirt_target_name()}} y le da un beso enorme. Mirando a {{Story.flirt_from_name()}}.
+				{{Story.speaker}}: Ya está. Seguid.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}} se pone a ligar con otro delante de {{Story.flirt_from_name()}}. A lo grande.
+				{{Story.speaker}}: ¿Qué pasa? ¿Te molesta?
+		else
+			%
+				{{Story.speaker}}: {{Story.flirt_from_name()}}, búscate a otra persona, que esta está cogida.
+				{{Story.speaker}}: Y tú, {{Story.flirt_target_name()}}, hoy ni me mires.
+elif Story.jealousy_kind() == "frio"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: {{Story.flirt_from_name()}}. Te estoy viendo. (Nada más.)
+		else
+			%
+				{{Story.speaker}} mira a {{Story.flirt_from_name()}}. Luego a {{Story.flirt_target_name()}}. No dice nada.
+				{{Story.speaker}}: Continuad. No quería interrumpir.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: Esto lo hablamos luego, {{Story.flirt_from_name()}}. O no lo hablamos.
+				{{Story.speaker}} se aparta y no vuelve a mirarle en toda la tarde.
+		else
+			%
+				{{Story.speaker}}: He visto suficiente.
+				{{Story.speaker}} se va. No corre. No se gira.
+elif Story.jealousy_kind() == "controlador"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: {{Story.flirt_from_name()}}, ven un momento. Necesito que me ayudes con una cosa. Ahora.
+				{{Story.speaker}} le aparta dos pasos de {{Story.flirt_target_name()}}.
+		else
+			%
+				{{Story.speaker}}: {{Story.flirt_target_name()}}, nos tenemos que ir. Tenemos cosas que hacer.
+				{{Story.speaker}}: (A {{Story.flirt_from_name()}}.) Hasta mañana.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: Me diste tu palabra, {{Story.flirt_from_name()}}. Y lo estás haciendo delante de mí.
+				{{Story.speaker}}: Nos vamos.
+		else
+			%
+				{{Story.speaker}}: {{Story.flirt_from_name()}}. Para. Ya.
+				{{Story.speaker}}: Y tú, {{Story.flirt_target_name()}}, a casa. Hablamos luego.
+elif Story.jealousy_kind() == "expone"
+	if Story.jealousy_level() == "aviso"
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}}: (A voces.) ¡Eh, gente! Mi pareja, {{Story.flirt_from_name()}}, ligando con {{Story.flirt_target_name()}}. En directo.
+		else
+			%
+				{{Story.speaker}}: (A voces.) ¡Eh, gente! ¿Habéis visto? {{Story.flirt_from_name()}} está ligando con {{Story.flirt_target_name()}}. Delante de mí. Que es mi pareja.
+	else
+		if Story.flirt_by_partner()
+			%
+				{{Story.speaker}} saca el móvil y graba a {{Story.flirt_from_name()}}.
+				{{Story.speaker}}: Mirad, mirad. Mi pareja. Muy bonito todo.
+		else
+			%
+				{{Story.speaker}} saca el móvil y empieza a grabar.
+				{{Story.speaker}}: Saludad al chat. Mirad lo que hace mi pareja.
+else
+	% {{Story.speaker}}: ¿De qué habláis? Que yo también quiero saberlo.
+if Story.flirt_broke_up()
+	% {{Story.speaker}}: Se acabó. No me sigas.
+	% {{Story.speaker}}: Hemos terminado. Ni me escribas.
+	% {{Story.speaker}}: Lo dejamos. Aquí mismo.
+=> END
+
+~ generico_tejos_ren
+% {{Story.speaker}}: Ren, ¿sabes que me caes muy bien? Muy bien.
+% {{Story.speaker}}: Oye, Ren, ¿tú tienes pareja? Por nada.
+% {{Story.speaker}}: Qué bien te queda eso, Ren.
+% {{Story.speaker}}: Ren, siéntate aquí conmigo.
+% {{Story.speaker}}: Me han hablado mucho de ti. Y bien.
+- (Seguirle el rollo.) [#coqueto]
+	$> Story.flirt_back(true)
+	{{Story.speaker}}: (Sonríe.) Me gusta.
+- (Sonreír y cambiar de tema.) [#evasivo]
+	$> Story.flirt_back(false)
+	{{Story.speaker}}: Vale. Otro día.
+=> END
+
+~ ren_ve_tejos
+if Story.tejos_ren_sees() == "a_tu_pareja"
+	% {{Story.tejos_from_name()}} le está tirando los tejos a {{Story.tejos_to_name()}}. A tu pareja. Delante de ti.
+	% {{Story.tejos_from_name()}} no se corta un pelo con {{Story.tejos_to_name()}}. Y estás delante.
+	- (Rodearle con el brazo a tu pareja.) [#protector]
+		$> Story.change(Story.tejos_to(), "afecto", 2)
+		$> Story.change(Story.tejos_from(), "resentimiento", 2)
+		{{Story.tejos_to_name()}} se apoya en ti.
+	- Eh, {{Story.tejos_from_name()}}. Que está conmigo. [#dominante]
+		$> Story.change(Story.tejos_from(), "resentimiento", 4)
+		{{Story.tejos_from_name()}}: Vale, vale. Tranqui.
+	- (No decir nada.) [#reservado]
+		if Story.tejos_follows()
+			Y {{Story.tejos_to_name()}} le está siguiendo el rollo.
+			$> Story.change(Story.tejos_to(), "confianza", -1)
+else
+	% Tu pareja, {{Story.tejos_from_name()}}, le está tirando los tejos a {{Story.tejos_to_name()}}. Delante de ti.
+	% {{Story.tejos_from_name()}} está ligando con {{Story.tejos_to_name()}}. Como si no estuvieras.
+	- ¿Perdona? [#cortante]
+		$> Story.change(Story.tejos_from(), "respeto", 2)
+		{{Story.tejos_from_name()}}: ¿Qué? Si no estaba haciendo nada.
+	- Muy bien, ¿eh? Delante de mí. [#sarcástico]
+		$> Story.change(Story.tejos_from(), "resentimiento", 2)
+		{{Story.tejos_from_name()}}: No es para tanto, Ren.
+	- (Hacer como que no lo has visto.) [#reservado]
+		$> Story.change(Story.tejos_from(), "respeto", -2)
+=> END
+
+~ generico_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% {{Story.speaker}}: (Bajito.) Oye, ¿lo de {{Story.tejos_from_name()}} contigo qué es?
+	% {{Story.speaker}}: Ya os vale. Delante de todos.
+elif Story.tejos_about_ren()
+	% {{Story.speaker}}: (Bajito.) {{Story.tejos_from_name()}} te estaba tirando los tejos. ¿No lo has visto?
+elif Story.tejos_follows()
+	% {{Story.speaker}}: (Bajito.) ¿Has visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+	% {{Story.speaker}}: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}... ¿desde cuándo?
+else
+	% {{Story.speaker}}: (Bajito.) Pobre {{Story.tejos_from_name()}}. {{Story.tejos_to_name()}} ni caso.
+=> END
+
+~ generico_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% {{Story.speaker}}: Oye, ¿lo de hoy con {{Story.tejos_from_name()}} es algo?
+elif Story.tejos_about_ren()
+	% {{Story.speaker}}: {{Story.tejos_from_name()}} te estaba tirando los tejos hoy. Por si no te enteraste.
+elif Story.tejos_follows()
+	% {{Story.speaker}}: ¿Has visto lo de {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+else
+	% {{Story.speaker}}: Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}} ha sido incómodo, ¿no?
 => END

@@ -17,6 +17,11 @@ func _initialize() -> void:
 		var paths: Array = [c.portrait]
 		paths.append_array(c.get("faces", {}).values())
 		for path: String in paths:
+			# Retratos declarados que aún no existen (el usuario los genera): sin
+			# miniatura. Un error aquí dejaría a Godot abierto y la publicación colgada.
+			if not FileAccess.file_exists(path):
+				print("miniaturas: falta ", path)
+				continue
 			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
 			img.convert(Image.FORMAT_RGBA8)
 			var thumb := img.get_region(_head_square(img))

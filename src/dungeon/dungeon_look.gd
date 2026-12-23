@@ -3,7 +3,7 @@ extends RefCounted
 ## Estilo visual de la mazmorra (solo la vista 3D de la mazmorra), con lo que
 ## trae Godot, sin shaders: resolución interna (stretch_shrink del
 ## SubViewportContainer), filtrado al reescalar y de las texturas, antialiasing,
-## niebla y brillo. Prueba: tecla V en la mazmorra va pasando de uno a otro.
+## niebla y brillo. Se elige en Opciones («Visualización», ver Ajustes), que pone `current`.
 ##
 ##   normal  como siempre
 ##   ps2     ~media resolución reescalada suave, filtrado bilineal sin anisotrópico,
@@ -25,13 +25,8 @@ const PRESETS := {
 		"fog": 0.16, "fog_color": Color("0b0b0d"), "glow": false},
 }
 
-## Estilo en uso (dura lo que la sesión).
+## Estilo en uso (lo pone Ajustes al arrancar y al cambiarlo en Opciones).
 static var current := "normal"
-
-
-static func next() -> String:
-	current = ORDER[(ORDER.find(current) + 1) % ORDER.size()]
-	return current
 
 
 ## Aplica `current` a la vista: contenedor, su SubViewport y el explorador (entorno
@@ -48,8 +43,8 @@ static func apply(container: SubViewportContainer, explorer: DungeonExplorer) ->
 		return
 	var e := explorer.environment
 	if e:
-		e.fog_density = p.fog
-		e.fog_light_color = p.fog_color
+		# Al aire libre manda la niebla del cielo del mapa (el estilo la escala).
+		explorer.apply_air()
 		e.glow_enabled = p.glow
 		e.glow_intensity = 0.9
 		e.glow_bloom = 0.15

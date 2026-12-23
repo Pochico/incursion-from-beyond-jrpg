@@ -6,14 +6,21 @@ extends RefCounted
 ## alimentan el fondo provisional generado por código.
 ## `props` = objetos examinables encajados sobre el fondo, en orden de dibujo.
 ## Su posición y tamaño se ajustan a mano en la escena `layout` (ver RoomLayout).
-## `cast` = personajes que pueden estar en la ubicación. `capacity` = cuántos
-## puede haber a la vez como mucho (por defecto DEFAULT_CAPACITY; se cambia en el
-## editor del mapa). Si el `cast` tiene más, cada franja del día se eligen
-## `capacity` (siempre los mismos durante esa franja). Sin nadie no pasa nada:
-## en el capítulo 1 no hay combates al azar fuera de la mazmorra, solo los del
-## guion (`ChapterDB.BEATS`), que no saltan en los lugares seguros (`safe`) ni en casa.
-## `cast_phase` = el `cast` solo aparece desde esa fase de la historia;
+## Quién está en cada sitio lo dice Schedule (src/systems/schedule.gd): cada
+## personaje con agenda (el grupo, los compañeros de clase y los extras) está en
+## un solo sitio por franja: el de su plan con Ren, el de su plan con otros, en
+## clase o donde le toque en su rutina de la semana (ScheduleDB). `cast` queda
+## para quien no tiene agenda (el dependiente del Pidl), con `cast_when` (`slots`,
+## `from_day`, `weekdays` = solo de lunes a viernes). `capacity` = cuántos puede
+## haber a la vez como mucho (por defecto DEFAULT_CAPACITY; se cambia en el
+## editor del mapa): si hay más, se ven los primeros (los de un plan antes).
+## Sin nadie no pasa nada: en el capítulo 1 no hay combates al azar fuera de la
+## mazmorra, solo los del guion (`ChapterDB.BEATS`), que no saltan en los lugares
+## seguros (`safe`) ni en casa.
+## `cast_phase` = nadie aparece antes de esa fase (Schedule no manda a nadie);
 ## `friends_only` = solo salen los que ya son amigos de Ren, ver Acquaintance.
+## Además: dos peleados no coinciden, quien tiene `from_day` en CharacterDB no
+## sale antes de ese día y quien no tiene retrato todavía no sale.
 ## Mazmorras (hoy solo la grieta de Colinas: `dungeon_map` = mapa de
 ## src/data/contenido/mazmorras/;
 ## `battle_background` = fondo de los combates dentro de la mazmorra).
@@ -35,8 +42,8 @@ const ALL := {
 	"casa": {
 		"name": "Casa", "desc": "Tu habitación. Mamá entra y sale según el turno.",
 		"on_map": true, "pos": Vector2(0.08, 0.52),
-		# Mamá está en casa por la mañana y por la noche desde el jueves (día 4).
-		"cast": ["madre_ren"], "cast_when": {"madre_ren": {"slots": ["manana", "noche"], "from_day": 4}},
+		# Mamá no está dibujada en la habitación: sale solo en sus escenas (desayunos,
+		# cenas), con su retrato de conversación.
 		"layout": "res://src/rooms/casa_layout.tscn",
 		"props": [
 			{"id": "pantalla", "name": "Pantalla", "texture": "res://assets/props/pantalla.png"},
@@ -47,7 +54,7 @@ const ALL := {
 	},
 	"plaza": {
 		"name": "Plaza Mayor", "desc": "Centro del distrito. Siempre hay alguien con quien hablar.",
-		"on_map": true, "pos": Vector2(0.46, 0.46), "cast": ["kenji", "rika", "yuna"],
+		"on_map": true, "pos": Vector2(0.46, 0.46),
 		# La grieta (fase 4): fondo propio cuando exista la imagen (plaza_grieta[_franja]).
 		"from_phase": {"grieta": {"desc": "Pasadas las pistas, entre dos pinos, el aire está rajado.",
 				"backdrop": "plaza_grieta", "rift": true, "dungeon_map": "grieta",
@@ -68,6 +75,10 @@ const ALL := {
 	"instituto": {
 		"name": "Instituto", "desc": "Donde estudian Ren, Rika y Shiori. Fuera de horario, el aula se queda vacía.",
 		"on_map": true, "pos": Vector2(0.50, 0.08), "safe": true,
+		# Los de clase de Ren se quedan al mediodía después de la clase (School, y
+		# Schedule los pone aquí): al llegar por la mañana empieza la clase y pasa la
+		# franja; luego se les habla.
+		"capacity": 4,
 		"sky_top": Color("1a1430"), "sky_bottom": Color("c08aa8"), "trees": true,
 	},
 	"parque": {
@@ -77,18 +88,18 @@ const ALL := {
 	},
 	"campus": {
 		"name": "Campus", "desc": "Facultades, laboratorios y la hemeroteca.",
-		"on_map": true, "pos": Vector2(0.70, 0.24), "cast": ["shiori"],
+		"on_map": true, "pos": Vector2(0.70, 0.24),
 		"sky_top": Color("111a1c"), "sky_bottom": Color("4f8a86"), "trees": true,
 	},
 	"galeria": {
 		"name": "Westfield Parquesur", "desc": "Centro comercial: tiendas, recreativas, cine y camas elásticas.",
-		"on_map": true, "pos": Vector2(0.66, 0.66), "cast": ["akane"],
+		"on_map": true, "pos": Vector2(0.66, 0.66),
 		"sky_top": Color("1d0f22"), "sky_bottom": Color("b04f86"),
 	},
 	"cloacas": {
 		"name": "Cloacas", "desc": "Un canal bajo la ciudad con una cascada en escalones. Por las rejillas entra la luz de la calle.",
 		"on_map": true, "pos": Vector2(0.36, 0.60), "capacity": 5, "safe": true,
-		"cast": ["kenji", "shiori", "rika", "akane", "yuna"], "cast_phase": "incursion_1",
+		"cast_phase": "incursion_1",
 		"friends_only": true,   # el sitio del grupo: quien Ren no conoce no está
 		"layout": "res://src/rooms/cloacas_layout.tscn",
 		"sky_top": Color("120d0a"), "sky_bottom": Color("6a4a2e"), "water": true,
@@ -96,7 +107,6 @@ const ALL := {
 	"lago": {
 		"name": "Westlake", "desc": "La terraza junto al lago del Parquesur: tarima, barandilla de cristal y las terrazas al otro lado del agua.",
 		"on_map": true, "pos": Vector2(0.72, 0.74), "safe": true,
-		"cast": ["kenji", "shiori", "rika", "akane", "yuna"],
 		"layout": "res://src/rooms/lago_layout.tscn",
 		"sky_top": Color("1f4f9a"), "sky_bottom": Color("8fc4e8"), "trees": true, "water": true,
 	},
@@ -152,9 +162,6 @@ static func capacity(id: String) -> int:
 	return clampi(int(get_location(id).get("capacity", DEFAULT_CAPACITY)), 0, MAX_CAPACITY)
 
 
-## Personajes que hay ahora en `id`: nunca más que su `capacity`. Si caben
-## todos, todos; si no, una selección estable durante la franja del día actual,
-## en el orden de `cast`.
 const POSE_DIR := "res://assets/poses/"
 
 
@@ -171,32 +178,52 @@ static func pose(id: String, character: String) -> Dictionary:
 	return {"texture": load(path), "rect": rects[character]}
 
 
+## Personajes que hay ahora en `id` (Schedule y `cast`): nunca más que su `capacity`.
 static func cast(id: String) -> Array:
 	var loc := get_location(id)
 	if loc.has("cast_phase") and not GameState.phase_at_least(loc.cast_phase):
 		return []
 	var when: Dictionary = loc.get("cast_when", {})
 	var friends_only: bool = loc.get("friends_only", false)
-	var all: Array = loc.get("cast", []).filter(func(c: String) -> bool:
-		if friends_only and not Acquaintance.is_friend(c):
+	# Los que tienen agenda están donde diga Schedule (un solo sitio por franja):
+	# primero los que tienen algo aquí (grieta, plan, salida), luego los de rutina.
+	var here: Array = Schedule.here(id)
+	# Los demás (sin agenda: el dependiente del Pidl), con el `cast` de siempre.
+	var fixed_staff: Array = loc.get("cast", []).filter(func(c: String) -> bool:
+		if Schedule.has_schedule(c):
 			return false
 		if not when.has(c):
 			return true
 		var w: Dictionary = when[c]
+		if w.get("weekdays", false) and (GameState.day_number() - 1) % 7 >= 5:
+			return false
 		return GameState.day_number() >= int(w.get("from_day", 0)) and GameState.slot_id() in w.get("slots", [GameState.slot_id()]))
-	var limit := capacity(id)
-	if all.size() <= limit:
-		return all.duplicate()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s|%s|%d" % [id, str(GameState.date), GameState.time_slot])
-	var picked := all.duplicate()
-	for i in range(picked.size() - 1, 0, -1):
-		var j := rng.randi_range(0, i)
-		var tmp = picked[i]
-		picked[i] = picked[j]
-		picked[j] = tmp
-	picked = picked.slice(0, limit)
-	return all.filter(func(c: String) -> bool: return c in picked)
+	var out: Array = []
+	for c: String in fixed_staff + here:
+		if out.size() >= capacity(id):
+			break
+		if friends_only and not Acquaintance.is_friend(c):
+			continue
+		# Personajes que aún no salen (CharacterDB `from_day`: Yuna hasta que Ren la
+		# conoce) o que aún no tienen retrato (salen en las escenas, pero no aquí).
+		if GameState.day_number() < int(CharacterDB.get_character(c).get("from_day", 0)) \
+				or not CharacterDB.has_portrait(c):
+			continue
+		# Dos peleados no están en el mismo sitio: se queda el primero.
+		if NpcLife.feuds_with_any(c, out):
+			continue
+		out.append(c)
+	return out
+
+
+## Quién suele estar en `id` (para el editor del mapa): su `cast` y los que lo
+## tienen en la rutina (ScheduleDB).
+static func regulars(id: String) -> Array:
+	var out: Array = (get_location(id).get("cast", []) as Array).duplicate()
+	for who: String in ScheduleDB.ROUTINES:
+		if id in ScheduleDB.places(who) and not who in out:
+			out.append(who)
+	return out
 
 
 static func is_dungeon(id: String) -> bool:

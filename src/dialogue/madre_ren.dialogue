@@ -12,20 +12,43 @@
 	Mamá: ¡Hola, cariño! ¿Has comido? Hay croquetas en el congelador.
 %
 	Ren: ¿Qué tal el turno?
-	Mamá: Largo, pero bien. ¿Y ese mensajito? ¿Necesitas dinero o es que me quieres?
+	Mamá: Largo, pero bien. ¿Y tú qué tal?
 %
 	Ren: Ey.
-	Mamá: «Ey». Te he parido yo, ¿sabes? Un «hola, mamá» no cuesta tanto. Te quiero.
+	Mamá: Hola, cariño. ¿Todo bien?
+%
+	Ren: ¿Qué haces, mamá?
+	Mamá: Comiendo un bocadillo en diez minutos de descanso. ¿Tú has comido? Dime la verdad.
+%
+	Ren: ¿A qué hora vuelves?
+	Mamá: Tarde, cariño. Hay lentejas en la nevera. Caliéntalas bien, que te conozco.
+%
+	Ren: Te quiero.
+	Mamá: Ay, cariño. ¿Y eso?
+	Ren: Nada. Que te quiero.
+	Mamá: Y yo a ti, mi niño. Muchísimo.
+%
+	Ren: Buenas.
+	Mamá: Buenas, cariño. ¿Qué tal?
+%
+	Ren: Mamá.
+	Mamá: Dime, cariño.
 => END
 
 ~ madre_ren_movil_otra_vez
 # cuando: movil, veces >= 2
 %
 	Ren: Hola otra vez.
-	Mamá: Dos mensajes en un día. Me voy a emocionar.
+	Mamá: Dos mensajes en un día. ¿Pasa algo?
 %
 	Ren: ¿Sigues ahí?
 	Mamá: Siempre, cariño. Estoy en el trabajo, luego te llamo.
+%
+	Ren: Otra cosa, mamá.
+	Mamá: Dime, que estoy en la puerta del súper. ¿Te traigo algo?
+%
+	Ren: Ey.
+	Mamá: ¿Seguro que estás bien, Ren? Que me preocupo.
 => END
 
 ~ madre_ren_movil_tras_incursion
@@ -35,19 +58,20 @@ Mamá: Sí, cariño. Han dicho en la radio que ha habido un problema en Leganés
 => END
 
 # =====================================================================================
-# EN CASA — desde el jueves (día 4) está por la mañana y por la noche (LocationDB
-# «cast_when»). Solo se puede hablar con ella (CharacterDB «talk_only»).
+# EN CASA — Mamá ya no está dibujada en la habitación (decisión del usuario): sale
+# solo en sus escenas (desayunos, cenas). Estas charlas («hablar») no se lanzan
+# mientras no haya un sitio desde el que hablarle.
 # =====================================================================================
 
 ~ madre_ren_hablar
 # cuando: hablar
 if Story.franja() == "manana"
 	%
-		Mamá: ¡Buenos días! Hay café. Bueno, hay agua marrón. La cafetera está dando sus últimos coletazos.
+		Mamá: ¡Buenos días! Hay café. Aunque la cafetera ya está muy vieja.
 		- Le doy un golpe, que funciona. [#bromista]
-			Mamá: Tu padre le daba golpes también. Así está la pobre.
+			Mamá: Tu padre le daba golpes también.
 		- Te compro una por tu cumpleaños. [#cariñoso]
-			Mamá: ¡Si mi cumpleaños es en julio! ...Apuntado, ¿eh? Que me acuerdo.
+			Mamá: ¡Si mi cumpleaños es en julio! Pero gracias, cariño.
 	%
 		Mamá: ¿Has dormido algo? Te oí reírte a las dos de la mañana. Con el móvil.
 		Ren: Era Kenji. Un audio.
@@ -58,58 +82,58 @@ else
 	%
 		Mamá: ¿Qué tal el día, cariño? Cuéntame algo. Lo que sea. Algo que no sea «bien».
 		- Rika me ha obligado a opinar sobre un vestido. [#bromista]
-			Mamá: ¿Y opinaste bien? Porque eso es un examen, Ren. Es un examen.
+			Mamá: ¿Y qué le dijiste?
 		- He estado con los chicos. Muy bien. [#franco]
-			Mamá: «Muy bien». Bueno, es más que «bien». Lo acepto.
+			Mamá: Me alegro, cariño.
 	%
-		Mamá: Estoy viendo la serie de los médicos. Hoy se ha casado uno con otra que estaba en coma. Ya no entiendo nada.
-		Mamá: Siéntate un rato conmigo, anda. Te lo explico. O no te lo explico, que tampoco lo entiendo.
+		Mamá: Estoy viendo la serie de los médicos. Hoy se ha casado uno con otra que estaba en coma.
+		Mamá: Siéntate un rato conmigo, anda.
 	%
 		Mamá: Me he encontrado la gorra del Lega en tu estantería. La he dejado donde estaba, ¿eh? No toco nada.
-		Mamá: Tu padre la llevaba hasta para dormir la siesta. Qué hombre.
+		Mamá: Tu padre la llevaba hasta para dormir la siesta.
 		- Algún día me valdrá. [#cariñoso]
 			Mamá: Ya te queda menos grande que el año pasado. Te lo digo yo, que lo veo.
 		- Olía a palomitas, me acuerdo. [#franco]
-			Mamá: ¡Siempre! Comía palomitas en el fútbol como si fuera el cine.
+			Mamá: ¡Siempre! Comía palomitas en el fútbol.
 => END
 
-~ madre_ren_hablar_invita_cena
-# cuando: hablar, flag por_proponer:cena_mama, flag dia_4, una vez
+~ madre_ren_hablar_invita_dia11_cena
+# cuando: hablar, flag por_proponer:dia11_cena, flag dia_11, una vez
 Mamá: Oye, esta noche cenamos juntos, ¿vale? Hago la tortilla de papá.
 - Hecho. [#cariñoso]
-	$> Story.plan_answer("cena_mama", "si")
+	$> Story.plan_answer("dia11_cena", "si")
 	Mamá: ¡Bien! A las nueve y media.
-- Ya he quedado para {{Story.conflict_title("cena_mama")}}, mamá. [#franco] [if Story.has_conflict("cena_mama") /]
-	$> Story.plan_answer("cena_mama", "otro")
+- Ya he quedado para {{Story.conflict_title("dia11_cena")}}, mamá. [#franco] [if Story.has_conflict("dia11_cena") /]
+	$> Story.plan_answer("dia11_cena", "otro")
 	Mamá: Ah. Pues otro día. Me alegro de que tengas planes.
 - No sé si podré. [#evasivo]
-	$> Story.plan_answer("cena_mama", "no")
+	$> Story.plan_answer("dia11_cena", "no")
 	Mamá: Vale, vale. La tortilla aguanta.
 => END
 
-~ madre_ren_hablar_plantado_cena
-# cuando: hablar, flag reproche:cena_mama, flag plan_plantado:cena_mama, no flag plan_hecho:cena_mama, una vez
-$> Story.set_flag("reproche:cena_mama", false)
+~ madre_ren_hablar_plantado_dia11_cena
+# cuando: hablar, flag reproche:dia11_cena, flag plan_plantado:dia11_cena, no flag plan_hecho:dia11_cena, una vez
+$> Story.set_flag("reproche:dia11_cena", false)
 Mamá: Buenos días.
 Mamá: La tortilla está en la nevera. Tapada. No pasa nada, cariño, de verdad.
-Mamá: Solo... la próxima vez avísame. Me quedé esperando con el mantel puesto como una tonta.
-if Story.went_instead("cena_mama") != ""
-	Mamá: Y me alegro de que estuvieras en {{Story.went_instead("cena_mama")}}, ¿eh? Me alegro de verdad. Pero avisa.
+Mamá: Solo... la próxima vez avísame. Me quedé esperando con el mantel puesto
+if Story.went_instead("dia11_cena") != ""
+	Mamá: Y me alegro de que estuvieras en {{Story.went_instead("dia11_cena")}}, ¿eh? Me alegro de verdad. Pero avisa.
 - Lo siento, mamá. Esta noche la cenamos. [#franco, #cariñoso]
-	Mamá: ...Esta noche. Recalentada. Que está más buena, además.
+	Mamá: Vale, cariño. Esta noche.
 	$> Story.change("madre_ren", "resentimiento", -3)
 	$> Story.change("madre_ren", "afecto", 2)
 - Se me fue el santo al cielo. [#evasivo]
-	Mamá: Ya. A tu padre también se le iba. Siempre al mismo cielo, además.
+	Mamá: Ya. A tu padre también se le iba.
 	$> Story.change("madre_ren", "confianza", -1)
 => END
 
-~ madre_ren_hablar_tras_cena
-# cuando: hablar, flag plan_hecho:cena_mama, una vez
+~ madre_ren_hablar_tras_dia11_cena
+# cuando: hablar, flag plan_hecho:dia11_cena, una vez
 Mamá: Anoche, después de cenar, me quedé un rato mirando fotos. De las buenas, ¿eh? No de las tristes.
-Mamá: Hay una de papá y tú en la playa con un cubo en la cabeza. Tú tenías cuatro años. Él, cuarenta.
-- ¿Quién llevaba el cubo? [#bromista]
-	Mamá: Los dos. Cada uno el suyo. Ahí empezó todo.
+Mamá: Hay una de papá y tú en la playa con un cubo en la cabeza. Tú tenías cuatro años.
+- Me acuerdo de esa playa. [#cariñoso]
+	Mamá: ¿Sí? Eras muy pequeño.
 - Me la quiero quedar. [#cariñoso]
 	Mamá: Te la imprimo. Y otra para la entrada, al lado de la que ya hay.
 	$> Story.change("madre_ren", "afecto", 2)
@@ -117,12 +141,15 @@ Mamá: Hay una de papá y tú en la playa con un cubo en la cabeza. Tú tenías 
 
 ~ madre_ren_harto_hablar
 # cuando: harto_hablar
-Mamá: Cariño, te quiero mucho, pero tengo que acabar esto. Luego hablamos, ¿vale?
+% Mamá: Cariño, te quiero mucho, pero tengo que acabar esto. Luego hablamos, ¿vale?
+% Mamá: Cariño, me caigo de sueño. Mañana me cuentas, ¿vale? Y te escucho entero.
+% Mamá: Ren, déjame un ratito tranquila con la serie
 => END
 
 ~ madre_ren_no_quiere
 # cuando: no_quiere
-Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
+% Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
+% Mamá: Hoy he tenido un día... Déjame un rato, mi niño. No es contigo.
 => END
 
 # --- Planes: respuestas por el móvil y plantones (Invites) --------------------------
@@ -130,13 +157,13 @@ Mamá: Hoy estoy hecha polvo, cariño. Mañana te escucho todo lo que quieras.
 ~ madre_ren_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Esta noche ceno contigo, mamá.
-	% Mamá: ¡Bien! Me pongo el mandil bueno.
+	% Mamá: ¡Bien!
 	% Mamá: ¡Mi niño! Hago tortilla. De la de verdad.
 	% Mamá: Qué ilusión, cariño. Trae hambre.
-	% Mamá: Bien. Pues pongo dos platos y no uno. Qué raro se me hace.
+	% Mamá: Bien. Pues pongo dos platos y no uno.
 elif Story.plan_reply() == "otro"
 	Ren: Esta noche no puedo, mamá. He quedado para {{Story.other_plan_title()}}.
-	% Mamá: ¡Uy, qué social! Me alegro, cariño. Otra noche.
+	% Mamá: Me alegro, cariño. Otra noche.
 	% Mamá: Vale, cariño. Pásalo bien. Y abrígate.
 	% Mamá: Me alegro, de verdad. Te dejo algo en la nevera.
 	% Mamá: Mira qué bien. Otra noche cenamos, ¿eh?
@@ -145,7 +172,7 @@ else
 	% Mamá: Vale. Tú pásalo bien. Pero avisa.
 	% Mamá: Vale, cariño. Te dejo un táper.
 	% Mamá: Ok. Escríbeme cuando vuelvas, que me quedo más tranquila.
-	% Mamá: Bueno. Pues ceno con la tele. Que también habla mucho.
+	% Mamá: Bueno. Vale, cariño.
 => END
 
 ~ madre_ren_movil_plantado
@@ -165,9 +192,9 @@ else
 ~ madre_ren_quedar
 Ren: Mamá, ¿te apetece {{Story.plan_title()}} {{Story.plan_when()}}?
 if Story.plan_reply() == "si"
-	Mamá: ¿Conmigo? ¿Mi hijo me invita a algo? ¡Ay, que me da algo! Sí, sí, sí.
+	Mamá: ¿Conmigo? ¡Ay, qué ilusión! Sí, claro.
 	if Story.other_guests("madre_ren") != ""
-		Mamá: ¿Y viene {{Story.other_guests("madre_ren")}}? ¡Qué bien! Prometo no avergonzarte. Mucho.
+		Mamá: ¿Y viene {{Story.other_guests("madre_ren")}}? ¡Qué bien!
 elif Story.plan_reply() == "ocupado"
 	Mamá: Ay, cariño, a esa hora ya tengo {{Story.other_plan_title()}}. ¿Otro día?
 elif Story.plan_reply() == "ya"
@@ -178,22 +205,22 @@ else
 
 ~ madre_ren_quedada
 if Story.activity() == "recreativas"
-	Mamá: ¡Yo era la reina del Tetris! En el ochenta y... bueno, hace mucho.
-	Mamá gana a todo el mundo en el de baile. Todo el mundo la aplaude. Tú quieres que te trague la tierra y a la vez estás orgulloso.
+	Mamá: ¡Yo era la reina del Tetris!
+	Mamá gana a todo el mundo en el de baile. La gente la aplaude.
 elif Story.activity() == "cine"
-	Mamá llora en una película que no es triste. Luego te lo niega.
+	Mamá llora en una película que no es triste.
 elif Story.activity() == "voley"
 	Mamá: Yo jugaba de líbero en el instituto. ¡Pásamela!
-	Se tira al suelo a por una pelota imposible. La saca. Se queda tumbada en la hierba riéndose.
+	Se tira al suelo a por una pelota imposible. Se queda tumbada en la hierba riéndose.
 else
 	Mamá: Esto hay que hacerlo más, cariño. Tú y yo. Como cuando eras pequeño.
 if Story.present("kenji")
 	Kenji: Tu madre es una leyenda, Ren. Una leyenda.
 - Gracias por venir, mamá. [#cariñoso]
-	Mamá: ¿Gracias? Gracias a ti, tonto. Me has alegrado la semana.
+	Mamá: Gracias a ti, cariño. Me has alegrado la semana.
 	$> Story.change("madre_ren", "afecto", 2)
 - La próxima no me avergüences tanto. [#bromista]
-	Mamá: Ni lo sueñes. Es mi derecho de madre.
+	Mamá: (Se ríe.) Lo intentaré.
 => END
 
 ~ madre_ren_hablar_plantado
@@ -203,7 +230,7 @@ else
 	Mamá: Lo de {{Story.plan_title()}}... Te estuve esperando.
 Mamá: No pasa nada, ¿eh? Pero la próxima me escribes. Me preocupo.
 - Lo siento, mamá. [#franco, #cariñoso]
-	Mamá: Ya está. Ven aquí. (Te da un abrazo que te aplasta.)
+	Mamá: Ya está. Ven aquí. (Te da un abrazo.)
 	$> Story.change("madre_ren", "resentimiento", -3)
 - Se me pasó. [#evasivo]
 	Mamá: Ya. A tu padre también se le pasaban cosas. Pero me avisaba.

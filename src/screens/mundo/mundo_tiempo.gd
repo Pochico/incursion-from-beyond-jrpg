@@ -11,38 +11,70 @@ func _init(screen: WorldScreen) -> void:
 	world = screen
 
 
-## Invitaciones y mensajes que tocan a esta hora (Invites), plantones de planes
-## aceptados y un aviso con los planes de hoy que siguen en pie.
-func announce_plans() -> void:
-	var senders := DayCycle.messages()
-	var y := 250.0
-	if not senders.is_empty():
-		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(world, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 6.0, y)
-		y += 62.0
-	var agenda := Invites.agenda()
-	if agenda.is_empty():
-		return
-	Toast.show_in(world, "Planes de hoy (contesta desde el móvil)", UIStyle.VIOLET, 7.0, y)
-	for label in agenda.slice(0, 5):
-		y += 62.0
-		Toast.show_in(world, label, UIStyle.VIOLET, 7.0, y)
+## Invitaciones y mensajes que tocan a esta hora (Invites) y plantones de planes
+## aceptados. No hay avisos a la derecha: el botón del móvil lleva el numerito de
+## quién ha escrito (GameState.unread_contacts).
+func announce_plans(_extra: Array = []) -> void:
+	DayCycle.messages()
 
 
-## Una actividad hecha: pasa a la franja siguiente del día y lo avisa. (De noche
-## no se llama: para eso está dormir.)
+## Una actividad hecha: pasa a la franja siguiente del día y lo avisa con la
+## franja de la hora (SlotBanner). (De noche no se llama: para eso está dormir.)
 func pass_time() -> void:
 	var step := DayCycle.pass_slot()
 	if step.new_day:
 		return
 	world._backdrop.set_location(GameState.location_id)   # fondo de la nueva franja, si lo hay
 	world._spawn_cast()   # quién está aquí depende de la franja (p. ej. Mamá en casa)
-	Toast.show_in(world, "Ahora: %s" % GameState.slot_name(), UIStyle.VIOLET, 3.0, 250.0)
-	# Mensajes de la nueva franja y plantones de la que acaba de pasar.
-	var senders: Array = step.senders
-	if not senders.is_empty():
-		var names := senders.map(func(w: String) -> String: return CharacterDB.display_name(w))
-		Toast.show_in(world, "Mensajes nuevos: %s (T)" % ", ".join(names), UIStyle.LIME, 5.0, 312.0)
+	show_slot()
+	# Quien vio unos tejos y es de los cortados lo pregunta ahora por el móvil.
+	# Y lo que pasó ayer en las quedadas sin Ren y toca contar a esta hora.
+	await world.tejos.deliver_texts()
+	await deliver_anecdotes()
+
+
+## La franja con la hora nueva cruzando la pantalla de derecha a izquierda.
+func show_slot() -> void:
+	var d := date_info()
+	var banner := SlotBanner.new()
+	world.add_child(banner)
+	await banner.play(GameState.slot_name(), Idioma.f("%s %d %s", [d.weekday, d.day, d.month]))
+	banner.queue_free()
+
+
+## Botón «Esperar» de la exploración: fundido corto y pasa la franja (con su
+## plan, si empieza aquí). De noche, Ren vuelve a casa y duerme hasta mañana.
+## Durante el guion no se puede (hay un objetivo pendiente).
+func wait() -> void:
+	var step := ChapterDB.step(GameState.story_step)
+	if not step.is_empty():
+		Toast.show_in(world, Idioma.f("Ahora no. Objetivo: %s", step.objective), UIStyle.LIME, 3.0, 170.0)
+		return
+	world.mode = WorldScreen.Mode.TALK
+	world._set_cast_interactive(false)
+	world.get_viewport().gui_release_focus()
+	if GameState.slot_id() == "noche":
+		world._show_hud(false)
+		if GameState.location_id != LocationDB.HOME:
+			GameState.set_location(LocationDB.HOME)
+			world._refresh_hints()
+		await go_to_next_morning("dormir")
+		return
+	await SceneRouter.fade_out(0.35)
+	world._fade_cast(false)
+	pass_time()
+	await world.get_tree().process_frame
+	world._fade_cast(true, 0.4)
+	await SceneRouter.fade_in(0.35)
+	var plan_id := ChapterDB.plan_at(GameState.location_id)
+	if plan_id != "":
+		await world.get_tree().create_timer(SlotBanner.IN_TIME + SlotBanner.HOLD_TIME + SlotBanner.OUT_TIME).timeout
+		await world._play_plan(plan_id)
+	GameState.save_game()
+	if world.mode == WorldScreen.Mode.TALK:
+		world.mode = WorldScreen.Mode.EXPLORE
+		world._set_cast_interactive(true)
+		world._update_empty_hint()
 
 
 ## Ren duerme hasta la mañana siguiente (desde cualquier franja): fundido,
@@ -69,7 +101,8 @@ func go_to_next_morning(narration: String = "") -> void:
 	transition.queue_free()
 	await SceneRouter.fade_in(0.2)
 	await world.get_tree().create_timer(0.6).timeout
-	await world._conversation.play(Story.cue("intro"), "", false)
+	# Los días con guion (ChapterDB.GUIDED_DAYS) empiezan con su propio despertar.
+	await world._conversation.play(Story.cue(woke.guided if woke.guided != "" else "intro"), "", false)
 	var morning: Dictionary = woke.morning
 	if not morning.is_empty():
 		await SceneRouter.fade_out(0.3)
@@ -91,10 +124,36 @@ func go_to_next_morning(narration: String = "") -> void:
 	GameState.save_game()
 	world._enter_explore()
 	if repaired_by != "":
-		Toast.show_in(world, "%s te devuelve el capturador arreglado" % CharacterDB.display_name(repaired_by), UIStyle.LIME, 5.0, 250.0)
+		Toast.show_in(world, Idioma.f("%s te devuelve el capturador arreglado", CharacterDB.display_name(repaired_by)), UIStyle.LIME, 5.0, 250.0)
 	await morning_news()
 	world._show_objective(true)
-	announce_plans()
+	announce_plans(await deliver_anecdotes())
+
+
+## Lo que pasó en las quedadas sin Ren y toca contarle ahora (Anecdotes.due): cada
+## línea de la historia llega como un mensaje de quien lo cuenta. Devuelve quién ha escrito.
+func deliver_anecdotes() -> Array[String]:
+	var out: Array[String] = []
+	for item: Dictionary in Anecdotes.due():
+		var who: String = item.teller
+		if not Acquaintance.is_friend(who):
+			continue
+		Anecdotes.current = item
+		Story.speaker = CharacterDB.display_name(who)
+		for cue_name: String in Anecdotes.cues(item):
+			if not Story.has_cue(cue_name):
+				continue
+			var entry := Story.cue(cue_name)
+			var line: DialogueLine = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
+			while line != null:
+				if line.text != "":
+					GameState.add_message(who, who, line.text)
+				line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+		Anecdotes.told(item)
+		Anecdotes.current = {}
+		if not out.has(who):
+			out.append(who)
+	return out
 
 
 ## Siesta: pasa una franja. De noche equivale a dormir hasta la mañana.
@@ -114,10 +173,13 @@ func date_info() -> Dictionary:
 	return {"weekday": GameState.weekday_long(), "day": int(GameState.date.day), "month": GameState.month_short()}
 
 
-## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Si la pareja
-## de Ren le deja, se lo dice.
+## Cada mañana, lo que ha pasado de noche (DayCycle.morning_news). Los ex en
+## despecho escriben (Heartbreak) y, si la pareja de Ren le deja, se lo dice.
 func morning_news() -> void:
 	var news := DayCycle.morning_news()
+	for n: Dictionary in news.bonds:
+		if n.kind == "ex_text":
+			await _text_from(n.a)
 	var partner: String = news.dumped_by
 	var why: String = news.why
 	if why == "":
@@ -132,11 +194,26 @@ func morning_news() -> void:
 	GameState.save_game()
 
 
+## Un mensaje que `who` manda por su cuenta (`despecho_movil` de su .dialogue, con
+## resultado = su carácter): cada línea suya llega al móvil; la narración no.
+func _text_from(who: String) -> void:
+	var entry := Story.pick(who, Heartbreak.TEXT_MOMENT, {"resultado": Heartbreak.current(who)})
+	if entry.is_empty():
+		return
+	Story.speaker = CharacterDB.display_name(who)
+	var line: DialogueLine = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
+	while line != null:
+		if line.character != "":
+			var from := CharacterDB.id_from_name(line.character)
+			GameState.add_message(who, from if from != "" else who, line.text)
+		line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+
+
 ## Siesta o dormir. Durante el guion no se puede (hay un objetivo pendiente).
 func use_bed(id: String, action: String) -> void:
 	var step := ChapterDB.step(GameState.story_step)
 	if not step.is_empty():
-		Toast.show_in(world, "Ahora no. Objetivo: %s" % step.objective, UIStyle.LIME, 3.0, 170.0)
+		Toast.show_in(world, Idioma.f("Ahora no. Objetivo: %s", step.objective), UIStyle.LIME, 3.0, 170.0)
 		world.mode = WorldScreen.Mode.EXPLORE
 		world._set_cast_interactive(true)
 		world._focus_character(id)

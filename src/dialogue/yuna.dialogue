@@ -8,22 +8,22 @@
 
 ~ yuna_hablar_primera
 # cuando: hablar, una vez, fase = rutina
-Yuna: Hola, Ren. Kenji no está. Ha ido a por pipas. Lleva veinte minutos. Creo que se ha perdido en el quiosco.
-- ¿Le esperamos juntos? [#cariñoso]
+Yuna: Hola, Ren. ¿Todo bien? ¿Sabes algo de Kenji?
+- Creía que estaba contigo. ¿Le esperamos juntos? [#cariñoso]
 	Yuna: Vale. Pero no hace falta que hables si no quieres. Yo tampoco hablo mucho.
-- Se habrá entretenido hablando con alguien. [#bromista]
+- ¿No está aquí? A saber dónde anda, este se habrá perdido. [#bromista]
 	Yuna: Seguro. Con el quiosquero. Le estará contando su vida. O la tuya.
-- Vale, ya le veré luego. [#reservado]
+- No, la verdad... ¿Pasa algo? [#reservado]
 	Yuna: Espera. Ya que estás.
 Yuna: ¿Puedo pedirte una cosa? Kenji duerme poco. Se queda grabando hasta las tantas y luego en clase no se entera de nada.
-Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
+Yuna: A mí no me hace caso. ¿Te importaría decirle algo? Empieza a ser preocupante...
 - Te lo prometo. [#protector, #franco]
-	Yuna: Gracias. Sabía que podía contar contigo. Él dice que eres su hermano. Yo le creo.
+	Yuna: Gracias Ren. Ya me vas diciendo, ¿Vale?
 	$> Story.change("yuna", "confianza", 3)
-- Seguro que no es nada. [#pragmático]
+- Nah, lo habrá pillado con ganas y ya. Hasta que se canse. [#pragmático]
 	Yuna: Ojalá. Pero un día se va a quedar dormido en un examen.
 - No quiero ser su madre. [#independiente]
-	Yuna: Ya tiene una. Pero vale. Lo entiendo.
+	Yuna: ¿Ahora las madres son las únicas que se preocupan? ¿Los amigos no se preocupan por sus amigos? Cómo sois los tíos...
 	$> Story.change("yuna", "afecto", -1)
 => END
 
@@ -44,45 +44,66 @@ Yuna: A mí no me hace caso. A ti sí. Dile algo, porfa.
 		Yuna: Kenji ya se ha comido dos. Esta era la tuya desde el principio.
 %
 	Yuna: A veces pienso que la gente habla demasiado. Y luego me acuerdo de que salgo con Kenji. Y me río sola.
+% Yuna: Hoy Haruto me ha despertado para enseñarme que han descubierto una cosa nueva del espinosaurio. Cuanto más descubren más feo me parece, es increíble... Pobre criatura
+% Yuna: He entrenado antes de clase. Me duele todo. Estoy feliz.
+%
+	Yuna: Holita, ¿Sabes si Kenji ha desayunado algo?
+	- Un Chocopolvo. [#franco]
+		Yuna: (Suspira.) Ya... ¿Sabes? A veces... Bueno, a menudo más bien, me gustaría que dejase de comer como un niño pequeño.
+	- Algo ha comido, creo. [#evasivo, #alude=kenji]
+		Yuna: Joder, siempre igual...
+	- No le he visto. [#franco]
+		Yuna: Eso es que no. Bueno, él sabrá.
+% Yuna: En el bar de mis padres ha entrado un señor con un loro. El loro decía «una caña». Mi padre casi se la pone.
+% Yuna: Kenji me ha mandado un audio de nueve minutos. Era una base. Y luego un minuto explicándola. Me ha gustado.
+%
+	Yuna: Ren. ¿En tu clase también os ponen tantos deberes?
+	- Muchísimos. [#franco]
+		Yuna: Menos mal. Pensaba que era cosa de mi clase.
+	- Yo no los hago. [#bromista]
+		Yuna: Ya. Lo mismo dice Kenji. Y luego me los pide a mí.
 => END
 
 ~ yuna_hablar_otra_vez_hoy
 # cuando: hablar, hoy >= 2, no flag kenji_yuna_rotos
 % Yuna: ¿Otra vez por aquí? Kenji sigue sin volver de las pipas.
-% Yuna: Hola de nuevo. Si buscas conversación, Kenji tiene para los dos.
-% Yuna: Te noto con ganas de hablar hoy. Me gusta.
+% Yuna: Hola de nuevo. ¿Qué pasa?
+% Yuna: Hoy tienes ganas de hablar, ¿no?
+% Yuna: Hola otra vez, Ren.
+% Yuna: ¿Buscas a Kenji? Creo que está en el parque.
+% Yuna: Dos veces hoy. ¿Todo bien?
 => END
 
 ~ yuna_hablar_con_kenji
 # cuando: hablar, presente kenji, una vez, visto yuna_hablar_primera, no flag kenji_yuna_rotos
 Kenji: ¿Qué cuchicheáis? ¿Habláis de mí? ¿Bien o mal?
-Yuna: De ti, osito. Siempre de ti.
-Kenji: ¿Ves, Ren? Esto es amor. Que hablen de ti a tus espaldas y siempre bien.
-Yuna: No he dicho que fuera bien.
+Yuna: De ti, osito.
+Kenji: ¿Y qué decíais? ¿Bien o mal?
+Yuna: Pregúntale a Ren.
 Kenji: ...Ren, ¿fue bien?
 - Fue muy bien. [#cariñoso, #alude=kenji]
-	Kenji: Lo sabía. Soy un partidazo.
+	Kenji: Lo sabía.
 	Yuna: (A ti, bajito.) Gracias.
-- Prefiero no comentarlo. [#bromista, #provocador]
-	Kenji: ¡Tío! ¡Que eres mi mejor amigo!
-	Yuna: Déjale, que es broma. ...Creo.
+- Eso es secreto. [#bromista, #provocador]
+	Kenji: ¡Tío! ¿Cómo que secreto?
+	Yuna: Déjale, que es broma.
 => END
 
-~ yuna_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
-Yuna: Tengo el vídeo del mortal de Kenji desde dos ángulos. Lo he visto doce veces. Es lo más bonito que he visto en mi vida.
-Yuna: No se lo digas. Se lo cree demasiado.
+~ yuna_hablar_dia9
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
+Yuna: Tengo el vídeo del mortal de Kenji desde dos ángulos. Lo he visto doce veces.
+Yuna: No se lo digas, que se lo cree.
 - ¿Me lo pasas? [#bromista]
-	Yuna: Ni loca. Es material sensible. Pero te enseño el segundo ángulo. Es el mejor.
+	Yuna: Ni loca. Pero te enseño el segundo ángulo.
 - Estáis hechos el uno para el otro. [#cariñoso, #idealista]
-	Yuna: ...Gracias. Su madre dice lo mismo. Y la mía dice que «ya se le pasará». No se me pasa.
+	Yuna: ...Gracias. Su madre dice lo mismo. La mía no tanto.
 	$> Story.change("yuna", "afecto", 2)
 => END
 
-~ yuna_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+~ yuna_hablar_dia10
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Yuna: Kenji no ha dormido. Ha estado grabando hasta las cuatro. Hoy en clase se ha dormido encima del examen.
-Yuna: La profesora le ha despertado con mucha delicadeza. Y le ha puesto un cero, también con mucha delicadeza.
+Yuna: La profesora le ha despertado y le ha puesto un cero.
 - Hablaré con él. [#protector]
 	Yuna: Gracias. A ti te escucha. A mí me da la razón y luego hace lo que quiere.
 	$> Story.change("yuna", "confianza", 2)
@@ -96,16 +117,16 @@ Yuna: La profesora le ha despertado con mucha delicadeza. Y le ha puesto un cero
 
 ~ yuna_hablar_tras_incursion
 # cuando: hablar, fase >= incursion_1, sabe incursion_1, una vez
-Yuna: Ren. Kenji me lo ha contado todo. Bueno, me lo ha contado tres veces y cada vez la criatura era más grande.
+Yuna: Ren. Kenji me lo ha contado todo.
 Yuna: ¿Estás bien? De verdad. No me digas «bien» por decir.
 - No. Estoy asustado. [#franco]
 	Yuna: Vale. Gracias por decirlo. Kenji también lo está, aunque haga chistes.
 	$> Story.change("yuna", "confianza", 3)
 - Estoy bien. Preocúpate por Kenji. [#protector, #alude=kenji]
-	Yuna: Me preocupo por los dos. Tengo para todos. Es mi superpoder.
+	Yuna: Me preocupo por los dos.
 - Ya pasó. [#reservado, #evasivo]
 	Yuna: Ya. Eso dice Kenji. Y luego no duerme.
-Yuna: Toma. Una mandarina. No arregla nada, pero por algo se empieza.
+Yuna: Toma. Una mandarina.
 => END
 
 ~ yuna_hablar_rumores
@@ -117,14 +138,18 @@ Yuna: ¿Has visto el vídeo de {{Story.incursion_place()}}? Kenji no deja de pon
 	Yuna: Vale. Entonces no es una broma de Kenji. Necesito sentarme.
 	$> Story.change("yuna", "confianza", 2)
 - No sé de qué me hablas. [#evasivo]
-	Yuna: Ya. Tú tampoco sabes mentir, ¿eh? Kenji y tú sois iguales.
+	Yuna: Ya. Vale.
 => END
 
 ~ yuna_hablar_post
 # cuando: hablar, fase >= incursion_1
-% Yuna: Le he cosido a Kenji un bolsillo secreto en la chaqueta. Dentro hay tiritas, una linterna y una foto mía. Por si se asusta.
-% Yuna: Ya no vuelvo sola a casa. Kenji me acompaña. Luego le acompaño yo a él. Damos muchas vueltas.
+% Yuna: Le he cosido a Kenji un bolsillo secreto en la chaqueta. Dentro hay tiritas y una linterna.
+% Yuna: Ya no vuelvo sola a casa. Kenji me acompaña.
 % Yuna: Mi madre pregunta por qué estoy tan callada. Más de lo normal, quiero decir.
+% Yuna: He apuntado a Haruto a taekwondo. Por si acaso.
+% Yuna: Kenji no duerme bien desde lo del otro día. Yo tampoco.
+% Yuna: Si alguna vez tenéis que correr, corred. No os hagáis los valientes.
+% Yuna: Me he comprado un silbato.
 => END
 
 ~ yuna_hablar_reunion
@@ -143,11 +168,14 @@ Yuna: Y si Kenji se mete en algo raro, tú estás con él. Prométemelo.
 ~ yuna_hablar_tras_reunion
 # cuando: hablar, fase >= reunion, no hoy >= 2
 %
-	Yuna: He hecho un botiquín para el grupo. Kenji ha elegido las tiritas. Son de dinosaurios. No había otras, dice.
+	Yuna: He hecho un botiquín para el grupo. Kenji ha elegido las tiritas. Son de dinosaurios.
 %
-	Yuna: Tengo la ubicación de todos activada en el móvil. Si alguno se mete donde no debe, lo sabré. Os lo aviso para que no os enfadéis.
+	Yuna: Tengo la ubicación de todos activada en el móvil. Si alguno se mete donde no debe, lo sabré.
 %
-	Yuna: Shiori me ha pasado su cuaderno para que lo pase a limpio. Tiene una letra preciosa. Y da mucho miedo lo que pone.
+	Yuna: Shiori me ha pasado su cuaderno para que lo pase a limpio. Tiene una letra preciosa.
+% Yuna: En el botiquín he metido chocolate.
+% Yuna: He apuntado los cumpleaños de todos. Para tener algo normal que mirar en el calendario.
+% Yuna: Kenji quiere hacer camisetas del grupo.
 => END
 
 # =====================================================================================
@@ -157,50 +185,52 @@ Yuna: Y si Kenji se mete en algo raro, tú estás con él. Prométemelo.
 ~ yuna_ligar
 # cuando: ligar
 Ren: Hoy estás muy guapa, Yuna.
-Yuna: Gracias, Ren. Pero ya sabes que yo estoy con Kenji. Y se lo voy a contar, porque le va a hacer gracia.
-Yuna: (Sonriendo un poco.) Aunque igual le da un poco de celos. Eso también me hace gracia.
+Yuna: Gracias, Ren. Pero ya sabes que yo estoy con Kenji.
 => END
 
 ~ yuna_ligar_otra_vez
 # cuando: ligar, veces >= 2
-Yuna: Ren. Dos veces. Ya vale, ¿eh? Kenji te quiere mucho, pero hasta cierto punto.
+Yuna: Ren. Dos veces. Ya vale, ¿eh?
 => END
 
 ~ yuna_luchar
 # cuando: luchar
 Ren: ¿Echamos un combate? Para entrenar.
-Yuna: ¿Yo? Vale. Pero no me hagas daño en las manos, que tengo que pasar apuntes.
-Yuna: Y no se lo cuentes a Kenji si gano. Se deprime.
+Yuna: ¿Yo? Vale. Pero con cuidado.
 => END
 
 ~ yuna_luchar_gana
 # cuando: luchar_fin, resultado = gana
-Yuna: Vale, has ganado. Lo sabía. Yo no soy de pelear. Soy de curar a los que pelean.
+Yuna: Vale, has ganado. Lo sabía.
 => END
 
 ~ yuna_luchar_pierde
 # cuando: luchar_fin, resultado = pierde
-Yuna: Ay, perdona. ¿Te he hecho daño? Es que he visto mucho a Kenji jugar al Tekken. Se pega.
+Yuna: Ay, perdona. ¿Te he hecho daño? Es que hago taekwondo.
 => END
 
 ~ yuna_harto_hablar
 # cuando: harto_hablar
-Yuna: Ren, me caes muy bien. Pero ya hemos hablado mucho hoy. Me voy a callar un rato. Es mi forma de descansar.
+% Yuna: Ren, me caes muy bien. Pero ya hemos hablado mucho hoy. Mañana más, ¿vale?
+% Yuna: Ren, hoy ya no puedo más. Mañana hablamos.
+% Yuna: Necesito un rato de silencio. Perdona.
 => END
 
 ~ yuna_harto_ligar
 # cuando: harto_ligar
-Yuna: Ya está, Ren. No tiene gracia la tercera vez.
+Yuna: Ya está, Ren.
 => END
 
 ~ yuna_harto_luchar
 # cuando: harto_luchar
-Yuna: No más. Me duelen los brazos. Y la dignidad.
+Yuna: No más. Me duelen los brazos.
 => END
 
 ~ yuna_no_quiere
 # cuando: no_quiere
-Yuna: Hoy no, Ren. Perdona. Mañana estoy mejor.
+% Yuna: Hoy no, Ren. Perdona. Mañana estoy mejor.
+% Yuna: Ahora no, Ren. No es nada contigo.
+% Yuna: Déjame un rato, porfa.
 => END
 
 # =====================================================================================
@@ -216,7 +246,7 @@ Ren: Quédate detrás de mí.
 ~ yuna_tras_incursion_gana
 # cuando: tras_incursion, resultado = gana
 Yuna: Ren... Tú... ¿Cómo has hecho eso?
-Yuna: No. No me lo expliques. Primero tengo que llamar a Kenji. Y luego tengo que sentarme.
+Yuna: No. No me lo expliques. Primero tengo que llamar a Kenji.
 $> Story.set_mood("yuna", "ansioso", 60)
 => END
 
@@ -235,13 +265,31 @@ $> Story.set_mood("yuna", "ansioso", 60)
 # cuando: movil
 %
 	Ren: Hola, Yuna.
-	Yuna: Hola, Ren. ¿Buscas a Kenji? Está en la ducha cantando. Mal.
+	Yuna: Hola, Ren. ¿Buscas a Kenji? Está en la ducha.
 %
 	Ren: ¿Qué tal?
-	Yuna: Bien. Intentando que Kenji entienda las derivadas. Vamos por la página uno.
+	Yuna: Bien. Intentando que Kenji entienda las derivadas.
 %
 	Ren: Ey.
-	Yuna: Ey. Gracias por aguantar a mi osito. Sé que a veces es mucho.
+	Yuna: Ey. ¿Qué tal?
+%
+	Ren: ¿Qué haces?
+	Yuna: Deberes con Haruto.
+%
+	Ren: Buenas.
+	Yuna: Buenas. Estoy en el bar. Escribo con una mano.
+%
+	Ren: ¿Cómo vas?
+	Yuna: Cansada, pero bien.
+%
+	Ren: Hola.
+	Yuna: Hola. Si es por Kenji, está dormido.
+%
+	Ren: ¿Estás?
+	Yuna: Estoy. Dime.
+%
+	Ren: ¿Qué tal el entreno?
+	Yuna: Bien. He ganado a un chico que me sacaba una cabeza.
 => END
 
 ~ yuna_movil_otra_vez
@@ -252,6 +300,15 @@ $> Story.set_mood("yuna", "ansioso", 60)
 %
 	Ren: ¿Sigues por ahí?
 	Yuna: Sí, sí. Te leo.
+%
+	Ren: Otra cosa.
+	Yuna: Dime, que tengo un minuto.
+%
+	Ren: Ey.
+	Yuna: Sigo aquí.
+%
+	Ren: ¿Sigues?
+	Yuna: Sí. Hoy estás hablador, ¿eh?
 => END
 
 ~ yuna_movil_fria
@@ -264,7 +321,7 @@ Yuna: Hola.
 ~ yuna_movil_tras_incursion
 # cuando: movil, fase >= incursion_1, sabe incursion_1
 Ren: ¿Cómo estás?
-Yuna: Bien. Kenji está aquí. Está componiendo para no pensar. Es su forma de tener miedo.
+Yuna: Bien. Kenji está aquí. Está componiendo para no pensar.
 Yuna: Gracias por estar pendiente, Ren.
 => END
 
@@ -273,8 +330,8 @@ Yuna: Gracias por estar pendiente, Ren.
 ~ yuna_cita_acepta
 # cuando: cita_pide, resultado = acepta
 if Story.partner("yuna") == "ren"
-	Yuna: ¿Me estás pidiendo una cita a mí? ¿Tu novia? Qué formal. Me gusta.
-	Yuna: {{Story.date_place()}}. Voy en chándal. Es mi chándal de cita, que lo sepas.
+	Yuna: ¿Una cita? Claro.
+	Yuna: {{Story.date_place()}}.
 else
 	Yuna: (Te mira un buen rato, sin sonreír.) Vale.
 	Yuna: {{Story.date_place()}}. No le digas nada a nadie todavía.
@@ -282,7 +339,7 @@ else
 
 ~ yuna_cita_rompe
 # cuando: cita_pide, resultado = rompe
-Yuna se queda muy quieta. Luego guarda el móvil en el bolsillo, como quien guarda una decisión.
+Yuna se queda muy quieta. Luego guarda el móvil en el bolsillo
 Yuna: Llevo semanas mirándote cuando no miras, Ren. Y ya no puedo hacer como que no.
 Yuna: Voy a hablar con Kenji. Hoy. Se lo merece. Y luego... luego voy contigo a {{Story.date_place()}}.
 Yuna: No me preguntes si estoy segura. Si lo pienso, no lo hago.
@@ -290,60 +347,60 @@ Yuna: No me preguntes si estoy segura. Si lo pienso, no lo hago.
 
 ~ yuna_cita_pareja
 # cuando: cita_pide, resultado = pareja
-Yuna: ¿Una cita? Ren. Salgo con tu mejor amigo. Que es Kenji. Que está ahí.
-Yuna: Voy a hacer como que no lo has dicho. Por ti, más que nada.
+Yuna: ¿Una cita? Ren, estoy con Kenji.
+Yuna: Hago como que no lo has dicho.
 => END
 
 ~ yuna_cita_animo
 # cuando: cita_pide, resultado = animo
-Yuna: Hoy no. Hoy no aguanto ni mi propia voz.
-Yuna: No es por ti. Bueno, un poco sí, por preguntar hoy.
+Yuna: Hoy no.
+Yuna: No es por ti. Es que no estoy bien.
 => END
 
 ~ yuna_cita_gustos
 # cuando: cita_pide, resultado = gustos
-Yuna: ¿A {{Story.date_place()}}? Ni de broma. Allí hay demasiada gente o demasiada humedad.
+Yuna: ¿A {{Story.date_place()}}? No me apetece mucho.
 Yuna: Si fuera {{Story.favourite_place("yuna")}}... a lo mejor.
 => END
 
 ~ yuna_cita_afecto
 # cuando: cita_pide, resultado = afecto
-Yuna: No, Ren. Pero gracias por preguntar con esa cara.
+Yuna: No, Ren. Pero gracias por preguntar.
 => END
 
 ~ yuna_cita
 # cuando: cita
 if Story.partner("yuna") == "ren"
 	Yuna aparece con dos napolitanas de chocolate y te da la más pequeña.
-	Yuna: La grande es mía. Es la base de esta relación. No la cuestiones.
+	Yuna: La grande es mía.
 else
 	Yuna llega puntual, cosa que no hace nunca. Lleva el pelo suelto, cosa que tampoco.
-	Yuna: No me mires así. Me he peinado. Pasa a veces.
+	Yuna: No me mires así. Me he peinado, nada más.
 if Story.date_taste("yuna") > 0
-	Yuna: Aquí se está bien. Nadie grita. Bueno, casi nadie.
+	Yuna: Aquí se está bien. Nadie grita.
 elif Story.date_taste("yuna") < 0
-	Yuna: Has elegido el sitio fatal. Te lo perdono porque has venido tú.
+	Yuna: El sitio no me encanta. Pero bueno, estás tú.
 - ¿Te puedo hacer una foto? [#atrevido]
-	Yuna: Solo si luego me dejas grabarte haciendo el tonto.
-	Te graba haciendo el tonto. Te graba mucho rato.
+	Yuna: Vale. Pero luego te grabo yo a ti.
+	Te graba haciendo el tonto.
 	$> Story.change("yuna", "afecto", 3)
 - Gracias por venir, Yuna. [#cariñoso]
-	Yuna: Para de dar las gracias. Pareces un cajero.
+	Yuna: Gracias a ti por invitarme.
 	$> Story.change("yuna", "confianza", 2)
 - Hoy estás muy guapa. [#coqueto]
-	Yuna: Lo sé. Pero dilo otra vez, que me ha gustado.
+	Yuna: Gracias, Ren.
 	$> Story.change("yuna", "atraccion", 3)
 if Story.partner("yuna") != "ren" and Story.can_be_partner("yuna")
-	Yuna: Ren. ¿Qué somos? Y no me digas «amigos», que te tiro la napolitana.
+	Yuna: Ren. ¿Qué somos?
 	- Quiero que seas mi novia. [#franco, #decidido]
-		Yuna: ...Vale. Sí. Pero no me cojas de la mano por la calle. Todavía.
+		Yuna: ...Vale. Sí.
 		$> Story.become_partner("yuna")
 	- No lo sé todavía. [#dubitativo]
-		Yuna: Pues averígualo pronto. No soy de esperar.
+		Yuna: Vale. Piénsalo.
 	- Amigos. [#prudente]
-		Yuna te tira la napolitana. Te da en el pecho.
+		Yuna: Ah. Vale. Amigos.
 		$> Story.change("yuna", "afecto", -2)
-Yuna: Me lo he pasado bien. No te acostumbres a oírmelo.
+Yuna: Me lo he pasado bien.
 => END
 
 ~ yuna_deja_a_ren
@@ -373,42 +430,58 @@ else
 - Yuna, creo que deberíamos dejarlo. [#franco]
 	Yuna: (Se queda mirándote.) ¿En serio? ¿Después de todo? [#cara=incomodo]
 	Yuna: Vale. Vale. Vete, Ren. Vete a tomar por culo. Después de lo que hice... Qué puta mierda. [#cara=enfado]
-	$> Story.break_up_with("yuna")
+	if Story.heartbreak("yuna") == "dependiente"
+		Yuna se da la vuelta para irse. A los dos pasos se para.
+		Yuna: No. Espera. Perdona. No quería decir eso.
+		Yuna: Dejé a Kenji por ti. Si ahora te vas tú, me quedo sin nadie. ¿Lo entiendes?
+		- Vale. No me voy. Lo intentamos. [#cariñoso, #protector]
+			Yuna: (Te coge de la sudadera y tarda un buen rato en soltarla.) Vale.
+			$> Story.change("yuna", "confianza", -3)
+		- Lo siento, Yuna. Me voy. [#franco, #decidido]
+			Yuna: (Asiente. No te mira.) Vale.
+			$> Story.break_up_with("yuna")
+	elif Story.heartbreak("yuna") == "agresivo"
+		Yuna le pega una patada a la papelera. La abolla. Se queda mirando la abolladura.
+		Yuna: Ni se te ocurra decirme que me calme.
+		$> Story.break_up_with("yuna")
+	else
+		Yuna: (Ya no tiene cara de nada.) Bórrame del móvil. Yo te borro ahora.
+		$> Story.break_up_with("yuna")
 - Estoy cansado, luego hablamos. [#evasivo]
 	Yuna: Siempre luego. Apúntatelo, que «luego» llega.
 	$> Story.change("yuna", "afecto", -1)
 => END
 
 ~ yuna_hablar_ex
-# cuando: hablar, flag ex_yuna, una vez
+# cuando: hablar, flag ex_yuna, no flag despecho_yuna, una vez
 Yuna: Ah. Eres tú.
-Yuna: No te preocupes, no voy a montar una escena. No grito, ¿recuerdas? Odio a la gente que grita.
+Yuna: No te preocupes, no voy a montar una escena.
 Yuna: Solo... dame espacio. Mucho espacio.
 => END
 
 ~ yuna_hablar_rotos_dejada
 # cuando: hablar, flag dejado_por_ren_yuna, una vez
 Yuna: Kenji me ha dejado. Dice que es por ti. Que siente cosas por ti.
-Yuna: Tres años grabándole haciendo el tonto, Ren. Tengo dos mil vídeos en el móvil. ¿Qué hago ahora con ellos?
+Yuna: Todo el verano grabándole haciendo el tonto, Ren.
 - Lo siento mucho, Yuna. [#franco, #conciliador]
-	Yuna: No lo sientas. Haz algo que no te dé vergüenza, y ya.
+	Yuna: Ya.
 - Yo no le pedí nada. [#evasivo]
-	Yuna: No hacía falta pedirlo. Con existir te ha bastado.
+	Yuna: Ya lo sé. No es culpa tuya. Pero ahora no quiero verte.
 	$> Story.change("yuna", "resentimiento", 8)
 => END
 
 ~ yuna_hablar_rotos_deja
 # cuando: hablar, flag dejado_por_ren_kenji, una vez
 Yuna: Lo he hecho. He dejado a Kenji.
-Yuna: Ha llorado. No le había visto llorar nunca. Ni cuando se rompió el brazo.
+Yuna: Ha llorado. No le había visto llorar nunca.
 Yuna: No me digas nada bonito ahora, Ren. Ahora no.
 => END
 
 ~ yuna_hablar_tras_rotos
 # cuando: hablar, flag kenji_yuna_rotos, no hoy >= 2
-% Yuna: Ya no tengo a quién grabar haciendo el tonto. Es más triste de lo que parece.
-% Yuna: Kenji y yo nos saludamos con la cabeza. Como dos vecinos. Qué asco.
-% Yuna: Estoy bien. Mejor que bien no. Pero bien.
+% Yuna: Ya no tengo a quién grabar haciendo el tonto.
+% Yuna: Kenji y yo nos saludamos con la cabeza. Como dos vecinos.
+% Yuna: Estoy bien. Más o menos.
 => END
 
 
@@ -417,15 +490,15 @@ Yuna: No me digas nada bonito ahora, Ren. Ahora no.
 ~ yuna_hablar_sospecha
 # cuando: hablar, flag pareja_yuna, flag sospecha_yuna
 $> Story.set_flag("sospecha_yuna", false)
-Yuna: ¿Dónde estuviste ayer? Y no me digas «por ahí», que te conozco.
+Yuna: ¿Dónde estuviste ayer?
 - Quedé con alguien. Una cita. Lo siento. [#franco]
 	$> Story.confess("yuna")
-	Yuna: (Se le cae la cara.) Al menos me lo dices tú. Que conste que eso lo valoro. Lo demás, no.
+	Yuna: (Se le cae la cara.) Al menos me lo dices tú.
 - En casa. Toda la tarde. Estaba reventado. [#miente=cita, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿En casa? Ren... te vi quedar. Lo siento, pero no.
 		% {{Story.lie_witness()}}: No me miréis así. Yo le vi salir con alguien. No pienso callarme.
-		Yuna: ¿En casa? (Se gira hacia {{Story.lie_witness()}}.) Gracias. En serio. Alguien tiene que decirme la verdad.
+		Yuna: ¿En casa? (Se gira hacia {{Story.lie_witness()}}.) Gracias por decírmelo.
 	elif Story.lie_result() == "cubierto"
 		% {{Story.lie_witness()}}: Es verdad. Le escribí y me dijo que estaba muerto en el sofá.
 		% {{Story.lie_witness()}}: Sí, sí, estaba en casa. Le vi el estado del móvil. «Desconectado».
@@ -433,7 +506,7 @@ Yuna: ¿Dónde estuviste ayer? Y no me digas «por ahí», que te conozco.
 	else
 		Yuna: Vale. (Te mira un rato largo.) Vale.
 - Por ahí. ¿Qué más da? [#evasivo, #reservado]
-	Yuna: «Por ahí». Ya. Muy bien.
+	Yuna: ¿Por ahí? Vale.
 	$> Story.change("yuna", "confianza", -2)
 => END
 
@@ -442,13 +515,19 @@ Yuna: ¿Dónde estuviste ayer? Y no me digas «por ahí», que te conozco.
 $> Story.set_flag("pillado_yuna", false)
 if Story.lied_to("yuna")
 	Yuna: Me lo ha contado {{Story.snitch("yuna")}}. Todo. Hasta lo de que me mentiste.
-	Yuna: No grito, Ren. Pero esto me lo voy a acordar mucho tiempo.
+	Yuna: No te voy a gritar, Ren. Pero esto no se me va a olvidar.
 else
 	Yuna: Me he enterado por {{Story.snitch("yuna")}}. Por otra persona. ¿Tan difícil era decírmelo?
 - Tienes razón. Lo siento. [#franco, #conciliador]
 	$> Story.change("yuna", "resentimiento", -3)
 - ¿Y {{Story.snitch("yuna")}} qué sabrá? [#provocador]
 	$> Story.change("yuna", "confianza", -3)
+if Story.heartbreak("yuna") == "dependiente"
+	Yuna: No me dejes, ¿vale? Aunque hagas esto.
+elif Story.heartbreak("yuna") == "agresivo"
+	Yuna: Una más, Ren, y se acabó.
+else
+	Yuna: Mañana te digo lo que hago.
 => END
 
 # --- Planes: respuestas por el móvil y plantones (Invites) --------------------------
@@ -456,14 +535,14 @@ else
 ~ yuna_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Allí estaré.
-	% Yuna: Bien. Llevo tenedor para ti. No preguntes de qué.
-	% Yuna: Genial. Puntual, ¿eh? Que te conozco.
-	% Yuna: Perfecto. Así Kenji tiene con quién hacer el tonto y yo descanso.
+	% Yuna: Bien. Te llevo un tenedor.
+	% Yuna: Genial. Puntual, ¿eh?
+	% Yuna: Perfecto. A Kenji le va a hacer ilusión.
 	% Yuna: Bien. Me alegra, de verdad.
 	% Yuna: Vale. Te guardo sitio.
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}. Otro día, ¿vale?
-	% Yuna: Vale. Te guardo un trozo. Si sobrevive a Kenji.
+	% Yuna: Vale. Te guardo un trozo.
 	% Yuna: Normal, si es que no se puede estar en todo. Otro día.
 	% Yuna: Vale. Pásalo bien. Y luego me cuentas.
 	% Yuna: Ok. Te tomo la palabra con lo de otro día.
@@ -472,8 +551,8 @@ else
 	% Yuna: No pasa nada. Otro día.
 	% Yuna: Tranquilo. Ya habrá más.
 	% Yuna: Vale. Descansa, que te hace falta.
-	% Yuna: Ok. Pero la próxima no te libras.
-	% Yuna: Sin problema. Le digo a Kenji que no te dé la lata.
+	% Yuna: Ok.
+	% Yuna: Sin problema.
 => END
 
 ~ yuna_movil_plantado
@@ -489,25 +568,25 @@ else
 	Yuna: Vale.
 => END
 
-~ yuna_hablar_plantado_lago
-# cuando: hablar, flag reproche:lago_yuna, flag plan_plantado:lago_yuna, no flag plan_hecho:lago_yuna, una vez
-$> Story.set_flag("reproche:lago_yuna", false)
+~ yuna_hablar_plantado_dia11_lago
+# cuando: hablar, flag reproche:dia11_lago, flag plan_plantado:dia11_lago, no flag plan_hecho:dia11_lago, una vez
+$> Story.set_flag("reproche:dia11_lago", false)
 Yuna: Hola, Ren.
-Yuna: No te voy a montar una escena. No grito, ya lo sabes. Pero me sentó mal.
+Yuna: No te voy a montar una escena. Pero me sentó mal.
 Yuna: Quería hablar contigo de una cosa. Ya da igual.
 - No da igual. Cuéntamelo ahora. [#empático, #franco]
-	Yuna: ...Otro día. Hoy no me sale. Pero gracias por insistir.
+	Yuna: ...Otro día. Hoy no me sale.
 	$> Story.change("yuna", "resentimiento", -2)
 - Lo siento, Yuna. [#conciliador]
 	Yuna: Ya. Vale.
 => END
 
-~ yuna_hablar_tras_lago
-# cuando: hablar, flag plan_hecho:lago_yuna, una vez, no hoy >= 2, no flag kenji_yuna_rotos
+~ yuna_hablar_tras_dia11_lago
+# cuando: hablar, flag plan_hecho:dia11_lago, una vez, no hoy >= 2, no flag kenji_yuna_rotos
 Yuna: Ayer Haruto me preguntó quién era «el del tenedor de Hello Kitty». Le enseñé una foto tuya.
-Yuna: Dice que tienes cara de saber hacer volcanes con bicarbonato. Es lo mejor que puede decir de alguien.
-if Story.flag("ren_cuida_hugo")
-	Yuna: Te espera en los columpios. Con el dinosaurio. Avisado estás.
+Yuna: Dice que le caes bien.
+if Story.flag("ren_cuida_haruto")
+	Yuna: Te espera en los columpios.
 => END
 
 # --- Planes que propone Ren (Invites.ren_invite) -----------------------------------
@@ -520,6 +599,8 @@ if Story.plan_reply() == "si"
 		Yuna: Ah, que viene {{Story.other_guests("yuna")}}. Perfecto.
 elif Story.plan_reply() == "ocupado"
 	Yuna: No puedo, tengo {{Story.other_plan_title()}}. Lo siento. De verdad.
+elif Story.plan_reply() == "pelea"
+	Yuna: Si va {{Story.feud_name()}}, mejor no. Lo siento.
 elif Story.plan_reply() == "ya"
 	Yuna: Ya me lo dijiste, Ren. Ahí estaré.
 else
@@ -528,17 +609,17 @@ else
 
 ~ yuna_quedada
 if Story.activity() == "westlake"
-	Yuna: Aquí se está bien. Haruto diría que hay patos y que eso lo arregla todo.
-	Yuna mira el agua un rato largo, sin decir nada. Parece que descansa.
+	Yuna: Aquí se está bien.
+	Yuna mira el agua un rato largo, sin decir nada.
 elif Story.activity() == "cine"
-	Yuna: Hace siglos que no vengo al cine sin Haruto. Puedo ver una película sin dibujos. Qué lujo.
+	Yuna: Hace siglos que no vengo al cine sin Haruto.
 else
 	Yuna: Me ha venido bien salir. En casa siempre hay ruido.
 if Story.present("kenji")
 	Kenji: ¿Estáis hablando de mí?
-	Yuna: Siempre, osito.
+	Yuna: No, osito.
 - Gracias por venir. [#cariñoso]
-	Yuna: Gracias por llamarme. No me llama casi nadie para nada que no sea un favor.
+	Yuna: Gracias por llamarme.
 	$> Story.change("yuna", "afecto", 2)
 - Hay que hacer esto más. [#decidido]
 	Yuna: Sí. Hay que hacerlo más.
@@ -550,7 +631,7 @@ if Story.plan_is_ren()
 	Yuna: Me invitaste a {{Story.plan_title()}}. Dejé a Haruto con mi madre para ir. No estabas.
 else
 	Yuna: Dijiste que vendrías a {{Story.plan_title()}}.
-Yuna: No grito, ya lo sabes. Pero me sentó mal.
+Yuna: No pasa nada. Pero me sentó mal.
 - Lo siento, Yuna. No volverá a pasar. [#franco, #conciliador]
 	Yuna: Vale. Te creo.
 	$> Story.change("yuna", "resentimiento", -2)
@@ -577,7 +658,7 @@ Yuna: Yo prefiero no pensar en ella. ¿Está mal?
 # titulo: Yuna tiene miedo
 # cuando: hablar, flag grieta_etapa_2, una vez
 Yuna: He vuelto al gimnasio de taekwondo. Por si acaso.
-Yuna: Pero tengo miedo, Ren. Por Kenji, sobre todo. Él no tiene miedo y eso me da más miedo.
+Yuna: Pero tengo miedo, Ren. Por Kenji, sobre todo. Él no tiene miedo de nada.
 - Yo le vigilo. [#protector]
 	Yuna: Os vigiláis los dos. Prométemelo.
 - Es normal tener miedo. [#empático]
@@ -599,17 +680,16 @@ Yuna: Así que voy. Y tú también, ¿verdad?
 # titulo: Yuna · confianza 1: el chándal y las agujetas
 # cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 38, una vez
 Yuna llega estirando el cuello. Viene del entreno.
-Yuna: Hoy me ha tocado con una cinturón negro de veintitantos. Me ha dejado la pierna como un mapa.
+Yuna: Hoy me ha tocado con una cinturón negro de veintitantos. Me ha dejado la pierna llena de moratones.
 - ¿Y quién ganó? [#curioso]
 	Yuna: Ella. Por poco. La próxima no.
-	Yuna: (Se le escapa una sonrisa.) Me gusta perder así. Aprendes más.
+	Yuna: (Se le escapa una sonrisa.) Me gusta perder así. Se aprende mucho.
 	$> Story.change("yuna", "confianza", 2)
 - Siéntate un rato, anda. [#protector, #cariñoso]
-	Yuna se sienta. No dice nada. Se nota que lo agradece.
-	Yuna: Kenji me habría hecho un masaje con los codos. Literalmente.
+	Yuna se sienta. No dice nada.
 	$> Story.change("yuna", "afecto", 2)
 	$> Story.change("yuna", "confianza", 1)
-Yuna: Gracias por preguntar. Casi nadie pregunta por el taekwondo. Preguntan por Kenji.
+Yuna: Gracias por preguntar.
 => END
 
 ~ yuna_confianza_2
@@ -620,11 +700,11 @@ Yuna: Estoy cansada. No de él. De estar pendiente. De Haruto, de mi madre, del 
 Yuna: Y si se lo digo a Kenji, se preocupa. Y entonces también tengo que estar pendiente de que no se preocupe.
 - A mí me lo puedes decir siempre. Sin que tengas que cuidarme luego. [#empático, #cariñoso]
 	Yuna te mira un buen rato.
-	Yuna: Vale. Me lo apunto.
+	Yuna: Vale. Gracias, Ren.
 	$> Story.change("yuna", "confianza", 3)
 	$> Story.change("yuna", "afecto", 2)
 - ¿Y quién está pendiente de ti? [#protector]
-	Yuna: ...Nadie. Bueno. A lo mejor tú, ahora.
+	Yuna: ...No sé. Nadie, creo.
 	$> Story.change("yuna", "afecto", 3)
 	$> Story.change("yuna", "atraccion", 1)
 - Díselo a Kenji. Se lo merece. [#franco, #alude=kenji]
@@ -637,7 +717,7 @@ Yuna: Y si se lo digo a Kenji, se preocupa. Y entonces también tengo que estar 
 # cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 58, visto yuna_confianza_2, una vez
 Yuna está sentada con las rodillas abrazadas. No te ha oído llegar.
 Yuna: Ah. Eres tú. Menos mal.
-Yuna: ¿Sabes qué me da miedo? Quedarme sola. Es una tontería. Siempre hay gente alrededor.
+Yuna: ¿Sabes qué me da miedo? Quedarme sola.
 Yuna: Pero a veces pienso en qué pasaría si un día no está nadie. Ni Kenji, ni Haruto. Nadie.
 - Yo voy a estar. [#protector, #cariñoso]
 	Yuna: No prometas cosas así, Ren.
@@ -646,10 +726,9 @@ Yuna: Pero a veces pienso en qué pasaría si un día no está nadie. Ni Kenji, 
 	$> Story.change("yuna", "atraccion", 2)
 - No es ninguna tontería. A mí me pasa igual. [#empático, #franco]
 	Yuna: ¿A ti? Si siempre estás de broma.
-	Yuna: ...Ya. Por eso.
 	$> Story.change("yuna", "confianza", 4)
-Yuna apoya un momento la cabeza en tu hombro. Un segundo. Luego se levanta como si nada.
-Yuna: Esto no ha pasado, ¿vale?
+Yuna apoya un momento la cabeza en tu hombro.
+Yuna: Gracias, Ren.
 $> Story.set_flag("yuna_hombro")
 => END
 
@@ -664,7 +743,7 @@ Yuna te ve venir y se cruza de brazos.
 Yuna: ¿Tú has hablado con {{Story.flag_name("celoso_yuna")}}? Porque a mí casi no me habla. Y cuando me habla, es de ti.
 Yuna: No te estoy acusando de nada. Solo te lo pregunto.
 - No pasa nada raro, Yuna. Te lo prometo. [#franco, #conciliador]
-	Yuna: Vale. Te creo. Creo.
+	Yuna: Vale. Te creo.
 	$> Story.change("yuna", "confianza", 1)
 - A lo mejor tenéis que hablar vosotros dos. [#franco]
 	Yuna: Ya. Lo sé. Es que no sé ni cómo empezar.
@@ -675,26 +754,25 @@ Yuna: No te estoy acusando de nada. Solo te lo pregunto.
 # titulo: Yuna · pareja nueva
 # cuando: hablar, flag pareja_nueva:yuna, una vez, fase >= rutina, no hoy >= 3
 Yuna: Te lo digo yo antes de que te enteres por otro. Estoy con {{Story.flag_name("pareja_nueva:yuna")}}.
-Yuna: No pongas esa cara. Ha pasado y ya está.
 - Me alegro por ti. De verdad. [#cariñoso]
 	Yuna: Gracias. (Media sonrisa.) Lo necesitaba.
 	$> Story.change("yuna", "afecto", 2)
 - ¿Y estás bien? [#empático]
-	Yuna: Sí. Estoy bien. Raro de decir, pero sí.
+	Yuna: Sí. Estoy bien.
 $> Story.clear_flag("pareja_nueva:yuna")
 => END
 
 ~ yuna_hablar_ruptura_nueva
 # titulo: Yuna · ruptura
 # cuando: hablar, flag ruptura_nueva:yuna, una vez, fase >= rutina, no hoy >= 3
-Yuna está más callada que de costumbre. Que ya es decir.
-Yuna: Lo he dejado con {{Story.flag_name("ruptura_nueva:yuna")}}. O me ha dejado. Ya no lo tengo claro.
+Yuna está más callada que de costumbre.
+Yuna: Lo he dejado con {{Story.flag_name("ruptura_nueva:yuna")}}.
 Yuna: No quiero hablar mucho de eso. Solo quería decírtelo a ti.
 - Vale. Cuando quieras hablar, aquí estoy. [#empático, #cariñoso]
 	Yuna: Ya. Por eso te lo he dicho a ti.
 	$> Story.change("yuna", "confianza", 3)
 - ¿Necesitas algo? Lo que sea. [#protector]
-	Yuna: Una napolitana de chocolate. Y que no me mires con pena.
+	Yuna: No. Con que estés aquí, vale.
 	$> Story.change("yuna", "afecto", 2)
 $> Story.clear_flag("ruptura_nueva:yuna")
 => END
@@ -703,16 +781,421 @@ $> Story.clear_flag("ruptura_nueva:yuna")
 # titulo: Yuna · Kenji está celoso
 # cuando: hablar, flag celoso_kenji, una vez, fase >= rutina, no hoy >= 3, no flag kenji_yuna_rotos
 Yuna: Kenji está raro. Conmigo. Y contigo.
-Yuna: Anoche me preguntó si me gustabas. Así, a bocajarro. En mitad de la cena.
+Yuna: Anoche me preguntó si me gustabas. En mitad de la cena.
 - ¿Y qué le dijiste? [#curioso]
-	Yuna: Que no fuera tonto.
-	Yuna: ...No le dije que no.
+	Yuna: Que no dijera tonterías.
 	$> Story.change("yuna", "atraccion", 1)
 - Tienes que hablar con él, Yuna. Esto le está haciendo daño. [#franco, #alude=kenji]
 	Yuna: Ya lo sé. Pero no sé qué decirle. Ni qué decirme a mí.
 	$> Story.change("yuna", "respeto", 2)
 - Mejor no nos vemos tanto unos días. [#prudente, #protector]
-	Yuna: ...Vale. Tienes razón. Aunque no me guste.
+	Yuna: ...Vale. Tienes razón.
 	$> Story.change("yuna", "afecto", -1)
 	$> Story.change("kenji", "afecto", 1)
+=> END
+
+# --- Su número (Kenji os presenta el día 8, pero el número hay que pedirlo) ---------
+
+~ yuna_amistad
+Ren: Oye, ¿me pasas tu número? Para no tener que hablar siempre a través de Kenji.
+Yuna: (Sonríe un poco.) Vale.
+Yuna te lo apunta ella misma. En el nombre pone «Yuna 🥋».
+$> Story.change("yuna", "confianza", 2)
+=> END
+
+~ yuna_numero_no
+Ren: Oye, ¿me pasas tu número?
+Yuna: Prefiero que no, Ren. Si hace falta algo, se lo dices a Kenji.
+=> END
+
+~ yuna_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_yuna
+Yuna: Ya sé lo tuyo con {{Story.flag_name("pillado_lio_yuna")}}.
+$> Story.set_flag("pillado_lio_yuna", false)
+if Story.partner("yuna") != ""
+	Yuna: Y seguimos juntos. No me preguntes por qué, que no lo sé ni yo.
+if Story.heartbreak("yuna") == "agresivo"
+	Yuna te empuja contra la pared. No muy fuerte.
+	Yuna: No te vuelvas a acercar a mí.
+elif Story.heartbreak("yuna") == "dependiente"
+	Yuna: ¿Por qué todo el mundo me hace lo mismo? ¿Qué tengo yo?
+else
+	Yuna: No me hables. Hoy no.
+=> END
+
+# --- Ya es del grupo y Ren no tiene su número (Tagalong): se lo pide ella ----------
+
+~ yuna_pide_numero
+Yuna: Oye, Ren. ¿Me das tu número?
+Yuna: Por si Kenji no contesta. A ti siempre te lo coge, que eres su mejor amigo.
+- Claro. Apunta. [#cariñoso]
+	Yuna: Gracias.
+- ¿Ya me vas a controlar a mí también? [#bromista, #alude=kenji]
+	Yuna: (Se ríe.) No, tonto. Dame el móvil.
+$> Story.change("yuna", "confianza", 2)
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren la ha dejado. Corta en seco (fría); triste,
+# no sabe quedarse sola (dependiente); enfadada, agresiva.
+# =====================================================================================
+
+~ yuna_hablar_despecho
+# cuando: hablar, flag despecho_yuna, no flag despecho_visto_yuna
+$> Story.set_flag("despecho_visto_yuna")
+$> Story.mark_seen("yuna_hablar_ex")
+if Story.heartbreak("yuna") == "dependiente"
+	Yuna: Hola. ¿Has comido? Te he guardado media napolitana. Como antes.
+	Yuna: Es que no sé qué hacer por las tardes.
+	- Gracias, Yuna. Pero no hace falta. [#franco, #prudente]
+		Yuna: Ya. Ya sé que no hace falta.
+	- (Coges la napolitana.) Gracias. [#cariñoso]
+		Yuna: (Casi sonríe.) De nada.
+		$> Story.change("yuna", "confianza", 2)
+elif Story.heartbreak("yuna") == "agresivo"
+	Yuna: ¿Ahora me hablas? Dos días sin mirarme y ahora vienes.
+	Yuna: Tienes suerte de que no te dé una patada.
+	- Me la merecería. [#franco]
+		Yuna: Pues sí.
+	- No te pases, Yuna. [#provocador]
+		Yuna se te acerca.
+		Yuna: ¿Que no me pase yo?
+		$> Story.change("yuna", "resentimiento", 5)
+		$> Story.set_mood("yuna", "irritado", 70)
+else
+	Yuna pasa a tu lado. Ni te mira.
+	- Yuna, espera. [#conciliador]
+		Yuna: (Sin pararse.) No.
+	- (La dejas pasar.) [#reservado]
+		No se gira.
+=> END
+
+~ yuna_hablar_volver
+# cuando: hablar, flag vuelve_yuna, flag despecho_yuna, flag despecho_visto_yuna
+$> Story.set_flag("vuelve_yuna", false)
+Yuna: Ren. Te lo voy a decir una vez. No sé decir estas cosas.
+Yuna: Quiero volver.
+- Vale. Volvemos. [#cariñoso] [if Story.can_get_back("yuna") /]
+	Yuna: (Se tapa la cara con las manos un segundo.) Vale. No se lo digas a nadie todavía.
+	$> Story.get_back("yuna")
+- No, Yuna. Lo siento. [#franco, #decidido]
+	Yuna: Vale. No te lo vuelvo a pedir.
+	No llora delante de ti.
+	$> Story.set_mood("yuna", "triste", 70)
+=> END
+
+~ yuna_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Yuna: Ya estás con {{Story.partner_name("ren")}}. Muy bien. Yo dejé a Kenji por ti.
+	% Yuna: {{Story.partner_name("ren")}}. Vale. No me contestes.
+elif Story.heartbreak("yuna") == "agresivo"
+	% Yuna: No me hables en clase. Ni me mires.
+	% Yuna: Hana dice que no te escriba más.
+else
+	% Yuna: ¿Estás bien? Yo no.
+	% Yuna: Hoy he ido sola al lago.
+	% Yuna: Perdona por mandarte a tomar por culo. No lo pensaba.
+	% Yuna: Si quieres hablar, estoy despierta.
+=> END
+
+~ yuna_movil_ex
+# cuando: movil, flag despecho_yuna
+if Story.heartbreak("yuna") == "dependiente"
+	Ren: ¿Cómo estás?
+	Yuna: Mal. Pero gracias por escribir. De verdad.
+elif Story.heartbreak("yuna") == "agresivo"
+	Ren: Ey.
+	Yuna: No me escribas, Ren.
+else
+	Ren: Ey, Yuna.
+	Yuna: ¿Qué quieres?
+=> END
+
+~ yuna_no_quiere_ex
+# cuando: no_quiere, flag despecho_yuna
+if Story.heartbreak("yuna") == "agresivo"
+	Yuna: Aparta.
+else
+	Yuna pasa a tu lado como si no estuvieras.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Yandere, ligeramente: dulce, pegajosa y un poco inquietante. No deja a nadie.
+# `yuna_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `yuna_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `yuna_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ yuna_ligar_delante
+if Story.goes_along("yuna")
+	Yuna: (Se pone roja. Mira a {{Story.partner_name("yuna")}} de reojo.) No digas esas cosas aquí...
+else
+	Yuna: Estoy con {{Story.partner_name("yuna")}}, Ren. Y está aquí al lado.
+=> END
+
+~ yuna_ve_ligar
+if Story.jealousy_level("yuna") == "aviso"
+	if Story.partner("yuna") == "ren"
+		Yuna aparece a tu lado. No la has oído llegar. Se te engancha del brazo.
+		Yuna: Hola, {{Story.flirt_target_name("yuna")}}. ¿Sabías que Ren y yo salimos?
+	else
+		Yuna aparece al lado de {{Story.flirt_target_name("yuna")}}. No la has oído llegar. Le coge del brazo. Fuerte.
+		Yuna: Hola, Ren. Qué bien os lleváis.
+	if Story.flirt_follows("yuna")
+		Yuna: (Sin soltar el brazo, muy dulce.) Luego me cuentas qué te hacía tanta gracia, ¿vale, cariño?
+else
+	Yuna se queda mirándote. Sonríe.
+	if Story.partner("yuna") == "ren"
+		Yuna: {{Story.flirt_target_name("yuna")}}. Apártate de él. (Lo dice flojito. Muy flojito.)
+		if Story.flirt_follows("yuna")
+			Yuna: Tú no sabes lo que es que te quiten algo. Yo sí. Y no me lo vas a hacer tú.
+		Yuna: (A ti.) Que eres mío, Ren. Lo sabes, ¿no?
+	else
+		Yuna: Eres el mejor amigo de {{Story.flirt_target_name("yuna")}}, Ren.
+		Yuna: La próxima vez no sé qué haría. De verdad que no lo sé.
+		if Story.flirt_follows("yuna")
+			Yuna: Cariño, nos vamos a casa. Ya.
+	- Perdona, Yuna. No volverá a pasar. [#franco, #conciliador]
+		Yuna: Ya sé que no volverá a pasar.
+		$> Story.change("yuna", "resentimiento", -2)
+	- Me estás dando un poco de miedo. [#franco]
+		Yuna: ¿Miedo? (Ladea la cabeza.) Perdona. No quería asustarte.
+		$> Story.change("yuna", "confianza", -2)
+=> END
+
+~ yuna_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_yuna, flag le_contaron_quien_yuna
+$> Story.set_flag("le_contaron_ligar_yuna", false)
+Yuna: (Te arregla el cuello de la sudadera. Despacio.) {{Story.flag_name("le_contaron_quien_yuna")}} me ha contado una cosa de ayer.
+Yuna: De ti y de {{Story.flag_name("le_contaron_ligar_yuna")}}. No me ha gustado nada.
+- Fue una tontería. Lo siento. [#franco, #conciliador]
+	Yuna: Ya. Que no se repita, ¿vale?
+	$> Story.change("yuna", "resentimiento", -2)
+- No pasó nada, de verdad. [#evasivo]
+	Yuna: Vale. (No te suelta el cuello.) Te creo.
+	$> Story.change("yuna", "confianza", -3)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting), con la voz de Yuna.
+# `yuna_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `yuna_tejos`: a otra persona. `yuna_tejos_responde`: cuando se los tiran a Yuna.
+# `yuna_comenta_tejos` / `yuna_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
+# =====================================================================================
+
+~ yuna_tejos_ren
+if Story.tejos_tone() == "pareja"
+	% Yuna te coge de la mano por debajo de la mesa. No dice nada.
+	% Yuna: (Bajito.) Me gusta mucho estar contigo.
+	%
+		Yuna: Eres mío, ¿verdad?
+		Yuna: (Sonríe.) Me gusta oírtelo decir.
+	% Yuna: Te he hecho una pulsera. Es igual que la mía.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Yuna: (Te aprieta la mano. Fuerte.)
+		% Yuna: (Se apoya en ti y cierra los ojos.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: Vale. (No te suelta la mano.)
+		% Yuna: Vale. Luego.
+elif Story.tejos_ren_partner_here()
+	% Yuna: (Mirando a {{Story.partner_name("ren")}}.) Qué suerte tiene... (Se calla.) Nada.
+	% Yuna te arregla el pelo. Rápido. Luego mira a {{Story.partner_name("ren")}} y sonríe.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) Ay, Ren...
+		% Yuna: (Sonríe mucho.)
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Yuna: Vale.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
+elif Story.heartbreak("yuna") != ""
+	% Yuna: Me sigo poniendo tu sudadera para dormir. ¿Te importa?
+	% Yuna: Siempre vas a ser un poco mío, Ren.
+	% Yuna: Te escribí anoche. Luego lo borré.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) Ay, Ren...
+		% Yuna: (Sonríe mucho.)
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Yuna: Ya. Ya lo sé.
+		% Yuna: Vale. Pero yo sigo aquí.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Yuna: Ya. Ya lo sé.
+		% Yuna: Vale. Pero yo sigo aquí.
+elif Story.tejos_tone() == "descarado"
+	% Yuna: Me gustas, Ren. Mucho. Desde hace tiempo.
+	% Yuna se te acerca mucho. Te mira la boca. Se aparta.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) Ay, Ren...
+		% Yuna: (Sonríe mucho.)
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Yuna: Vale.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
+else
+	% Yuna: (Se pone colorada.) Hoy... hoy estás muy guapo, Ren.
+	% Yuna: Te he guardado una galleta. Solo a ti.
+	% Yuna te quita una pelusa de la sudadera. Se guarda la pelusa.
+	% Yuna: Me sé tu horario de memoria.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Yuna: (Se tapa la cara con las manos.) Ay, Ren...
+		% Yuna: (Sonríe mucho.)
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Yuna: Vale.
+		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Yuna: (Sonríe también.) Vale.
+		% Yuna: (Te mira un rato largo.) Vale.
+=> END
+
+~ yuna_tejos
+if Story.tejos_tone() == "pareja"
+	% Yuna le coge la mano a {{Story.tejos_to_name()}} por debajo de la mesa.
+	% Yuna: (Bajito.) Me gusta mucho estar contigo, {{Story.tejos_to_name()}}.
+	%
+		Yuna: Eres {{Story.g(Story.tejos_to(), "mía", "mío")}}, ¿verdad, {{Story.tejos_to_name()}}?
+		Yuna: (Sonríe.) Me gusta oírtelo decir.
+elif Story.tejos_tone() == "descarado"
+	% Yuna: Me gustas, {{Story.tejos_to_name()}}. Desde hace tiempo.
+	% Yuna se acerca mucho a {{Story.tejos_to_name()}}. Le mira la boca. Se aparta.
+else
+	% Yuna: (Se pone colorada.) Hoy estás muy {{Story.g(Story.tejos_to(), "guapa", "guapo")}}, {{Story.tejos_to_name()}}.
+	% Yuna: Te he guardado una galleta, {{Story.tejos_to_name()}}. Solo a ti.
+	% Yuna le quita una pelusa a {{Story.tejos_to_name()}} de la manga. Se la guarda.
+=> END
+
+~ yuna_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Yuna: (Se pone colorada.) Aquí no...
+	% Yuna le aprieta la mano y no le suelta.
+	% Yuna: Yo también. Mucho.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Yuna: (Mira a {{Story.tejos_to_partner_name()}}. Se pone roja. No se aparta.)
+	% Yuna: (Muy bajito.) Luego te escribo.
+elif Story.tejos_follows()
+	% Yuna: (Se pone colorada.) ¿De verdad?
+	% Yuna: (Sonríe y mira al suelo.) Gracias...
+	% Yuna: A mí también me gustas, {{Story.tejos_from_name()}}.
+elif Story.tejos_to_partner_here()
+	% Yuna: Estoy con {{Story.tejos_to_partner_name()}}, {{Story.tejos_from_name()}}. Y está aquí al lado.
+	% Yuna: (Se pega a {{Story.tejos_to_partner_name()}}.) No.
+else
+	% Yuna: Ah... gracias, {{Story.tejos_from_name()}}. Pero no.
+	% Yuna: (Se pone colorada y se esconde detrás del pelo.)
+	% Yuna: Perdona. No puedo.
+=> END
+
+~ yuna_movil_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	%
+		Yuna: Oye... ¿lo de hoy con {{Story.tejos_from_name()}} va en serio?
+		Yuna: Por saber. Nada más.
+	%
+		Yuna: ¿Te gusta {{Story.tejos_from_name()}}?
+		Yuna: No pasa nada si te gusta. Solo quiero saberlo.
+elif Story.tejos_about_ren()
+	%
+		Yuna: Hoy he visto a {{Story.tejos_from_name()}} muy {{Story.g(Story.tejos_from(), "pegada", "pegado")}} a ti.
+		Yuna: Solo te lo digo.
+	%
+		Yuna: Has hecho bien con {{Story.tejos_from_name()}}.
+		Yuna: Muy bien.
+elif Story.tejos_follows()
+	%
+		Yuna: ¿Has visto lo de {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}?
+		Yuna: Me he puesto roja yo.
+	%
+		Yuna: ¿{{Story.tejos_from_name()}} y {{Story.tejos_to_name()}} están juntos?
+		Yuna: Qué bonito...
+else
+	%
+		Yuna: Pobre {{Story.tejos_from_name()}}.
+		Yuna: {{Story.tejos_to_name()}} le ha dicho que no delante de todos.
+=> END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Yuna ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ yuna_ve_tejos
+if Story.jealousy_level("yuna") == "aviso"
+	if Story.flirt_by_partner("yuna")
+		%
+			Yuna se engancha del brazo de {{Story.flirt_from_name("yuna")}} sin decir nada.
+			Yuna: Hola, {{Story.flirt_target_name("yuna")}}. ¿Sabías que salimos?
+		%
+			Yuna: {{Story.flirt_from_name("yuna")}}, te he guardado sitio. A mi lado. Ven.
+			Yuna: (Sin dejar de sonreír a {{Story.flirt_target_name("yuna")}}.) Ahora.
+	else
+		%
+			Yuna aparece al lado de {{Story.flirt_target_name("yuna")}}. Nadie la ha oído llegar.
+			Yuna: Hola, {{Story.flirt_from_name("yuna")}}. Qué bien os lleváis.
+		%
+			Yuna coge del brazo a {{Story.flirt_target_name("yuna")}}. Fuerte.
+			Yuna: Nos vamos ya, ¿verdad, cariño? (Sonríe a {{Story.flirt_from_name("yuna")}}.) Adiós.
+else
+	if Story.flirt_by_partner("yuna")
+		%
+			Yuna: {{Story.flirt_target_name("yuna")}}. Apártate. (Lo dice flojito. Muy flojito.)
+			Yuna: (A {{Story.flirt_from_name("yuna")}}.) Que eres {{Story.g(Story.flirt_from("yuna"), "mía", "mío")}}. Lo sabes, ¿no?
+	else
+		%
+			Yuna se queda mirando a {{Story.flirt_from_name("yuna")}}. Sonríe.
+			Yuna: La próxima vez no sé qué haría. De verdad que no lo sé.
+		if Story.flirt_follows("yuna")
+			% Yuna: (A {{Story.flirt_target_name("yuna")}}, muy dulce.) Luego hablamos tú y yo, ¿vale, cariño?
+if Story.flirt_broke_up("yuna")
+	% Yuna: (Muy tranquila.) Vale. Ya está. Ya no.
+=> END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Yuna.
+# `yuna_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `yuna_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ yuna_anecdota_entrada
+% Yuna: Hola, Ren. Perdona que te escriba tan pronto.
+% Yuna: Ren, ¿tienes un momento? Es sobre lo de ayer.
+% Yuna: No sé si debería contarte esto. Pero te lo cuento.
+% Yuna: Ren. Ha pasado una cosa.
+% Yuna: Te escribo porque no sé a quién contárselo.
+=> END
+
+~ yuna_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Yuna: Gracias, Ren. De verdad.
+	% Yuna: Me alegro de que lo veas así.
+	% Yuna: Sabía que me entenderías.
+	% Yuna: Gracias. Me quedo más tranquila.
+elif Story.anec_verdict() == "en_contra"
+	% Yuna: Ah. Vale.
+	% Yuna: Bueno. Lo pensaré.
+	% Yuna: Ya. Entiendo.
+	% Yuna: Vale, Ren. Gracias por ser sincero.
+else
+	% Yuna: Ya. Es normal no querer meterse.
+	% Yuna: Vale. No pasa nada.
+	% Yuna: Bueno. Gracias por leerme, por lo menos.
+	% Yuna: Ya. Perdona por el rollo.
 => END

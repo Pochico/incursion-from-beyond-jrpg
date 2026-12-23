@@ -9,7 +9,9 @@ extends Control
 ##   await conversation.play(Story.pick("kenji", "hablar"), "kenji")
 ## Las etiquetas de las opciones son los estilos de Ren ([#franco, #bromista]) y,
 ## con «=», posturas ([#criaturas=acoger]). Cada personaje presente reacciona por
-## detrás (Social.on_choice); no se muestra nada.
+## detrás (Social.on_choice); no se muestra nada. Las líneas de los demás también
+## pueden llevar estilos (`Kenji: Pues vale. [#cortante]`): los presentes
+## reaccionan hacia quien habla (Social.on_line).
 ##
 ## Si habla alguien que no está en el retrato de la derecha (escenas con varios
 ## personajes), su retrato pasa a ocupar ese lugar.
@@ -37,7 +39,6 @@ const PERSON_PLACEHOLDER := "{persona}"
 
 enum State { IDLE, TYPING, WAITING, CHOOSING }
 
-const CHARS_PER_SECOND := 48.0
 const AUTO_DELAY := 1.4
 const SPEAKING_DIM := 0.0
 const LISTENING_DIM := 0.55
@@ -76,17 +77,31 @@ var _pending_choices: Array = []
 var _right_face := ""
 ## Reacciones en curso: id → {face, lines}.
 var _reactions := {}
+var _line_face := ""   ## [#cara=…] de la línea que se está diciendo (si es del de la derecha)
 var _open := false
+## Edición sobre la marcha (solo en pruebas, DialogueEdit): la línea en pantalla y su recurso.
+var _edit_button: PillButton
+var _edit_line: DialogueLine
+var _edit_res: Resource
+## «Atrás»: se pidió volver a la línea anterior mientras el bucle de `play` esperaba.
+var _going_back := false
+var _awaiting_choice := false
+var _can_back := false
 
 
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_box.skip_pressed.connect(_on_skip)
+	_box.back_pressed.connect(_on_back)
 	_box.auto_toggled.connect(func(on: bool) -> void:
 		_auto = on
 		if on and _state == State.WAITING:
 			_schedule_auto())
+	_edit_button = TextEditPopup.edit_button(_on_edit)
+	if _edit_button:
+		add_child(_edit_button)
+		_edit_button.visible = false
 
 
 func is_active() -> bool:
@@ -120,10 +135,28 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 		Story.mark_seen(entry.cue)
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
 	var shown := 0
+	# «Atrás»: cada línea mostrada con la partida tal como estaba al mostrarla
+	# (GameState.snapshot). Volver a una línea restaura su copia, así que se deshace
+	# lo que cambió después (ánimo, relaciones, indicadores, mentiras...).
+	var history: Array[Dictionary] = []
 	while line != null:
 		var choices := _choices_from(line)
+		# Quien no ha venido al plan (GameState.scene_absent, ver Tagalong) no habla.
+		if choices.is_empty() and _speaker_id(line.character) in GameState.scene_absent:
+			line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
+			continue
+		history.append({"line": line, "state": GameState.snapshot(), "persona": Story.persona})
+		_can_back = history.size() > 1 and stop_after <= 0
+		_box.set_back_enabled(_can_back)
+		_edit_line = line
+		_edit_res = entry.resource
+		if _edit_button:
+			# En la franja de la caja, a la izquierda de Atrás.
+			_edit_button.position = _box.position + Vector2(_box.size.x - 36.0 - 3 * 262.0 - _edit_button.size.x, 12)
+			_edit_button.visible = true
 		_show_line({"who": _speaker_id(line.character), "text": line.text.replace(PERSON_PLACEHOLDER, Story.persona_name()),
 				"choices": choices, "face": line.get_tag_value(FACE_TAG)})
+		_line_reactions(line)
 		shown += 1
 		if stop_after > 0 and shown >= stop_after and choices.is_empty():
 			if _state == State.TYPING:
@@ -133,8 +166,14 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 			await get_tree().create_timer(0.5).timeout
 			break
 		var next_id := line.next_id
-		if not choices.is_empty():
+		_going_back = false
+		_awaiting_choice = not choices.is_empty()
+		if _awaiting_choice:
 			var picked: int = await _choice_made
+			_awaiting_choice = false
+			if _going_back:
+				line = _rewind(history)
+				continue
 			var choice: Dictionary = choices[picked]
 			if choice.has("persona"):
 				Story.persona = choice.persona
@@ -148,9 +187,16 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 			next_id = choice.next_id
 		else:
 			await _line_done
+			if _going_back:
+				line = _rewind(history)
+				continue
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, next_id)
 
+	_can_back = false
+	_box.set_back_enabled(false)
 	_state = State.IDLE
+	if _edit_button:
+		_edit_button.visible = false
 	if keep_open:
 		finished.emit()
 		return
@@ -206,6 +252,23 @@ func _choices_from(line: DialogueLine) -> Array:
 			choice["lie"] = lie   # [#miente=tema]: ver Lies
 		out.append(choice)
 	return out
+
+
+## Lo que dice otro personaje también sienta bien o mal a los demás presentes:
+## `Kenji: Pues vale. [#cortante]` o `[#bromista, #alude=rika]` (ver Social.on_line).
+## Las etiquetas con «=» (cara, alude…) no son estilos.
+func _line_reactions(line: DialogueLine) -> void:
+	var who := _speaker_id(line.character)
+	if who == CharacterDB.NARRATOR or who == CharacterDB.PROTAGONIST or line.tags.is_empty():
+		return
+	var styles: Array[String] = []
+	var mentions: Array[String] = []
+	for tag: String in line.tags:
+		if tag.begins_with(Social.MENTION_TAG + "="):
+			mentions.append_array(tag.get_slice("=", 1).split("|", false))
+		elif not "=" in tag:
+			styles.append(tag)
+	_react(Social.on_line(who, styles, Social.present(), mentions))
 
 
 func _speaker_id(character_name: String) -> String:
@@ -270,7 +333,8 @@ func _react(reactions: Dictionary) -> void:
 			face = "enfado"
 		if face != "":
 			_reactions[who] = {"face": face, "lines": REACTION_LINES}
-	_refresh_face()
+	# Sin pisar el gesto que pide la línea que se está diciendo.
+	_refresh_face(_line_face)
 
 
 func _focus_speaker(who: String) -> void:
@@ -315,6 +379,12 @@ func _animate_in() -> void:
 	t.tween_property(_left, "slide", 0.0, 0.45)
 	t.tween_property(_right, "slide", 0.0, 0.45).set_delay(0.08)
 	await t.finished
+
+
+## Cierra la vista si se quedó abierta (`keep_open`) y no hay más que decir.
+func close() -> void:
+	if _open:
+		await _animate_out()
 
 
 func _animate_out() -> void:
@@ -371,7 +441,8 @@ func _show_line(line: Dictionary) -> void:
 		_right.texture = CharacterDB.portrait(who, _right_face)
 		_right.visible = true
 	# La etiqueta [#cara=…] es de quien habla; el que escucha sigue con la suya.
-	_refresh_face(line.get("face", "") if who == _right_id else "")
+	_line_face = line.get("face", "") if who == _right_id else ""
+	_refresh_face(_line_face)
 	if _reactions.has(who):
 		_reactions[who].lines -= 1
 		if _reactions[who].lines <= 0:
@@ -384,7 +455,9 @@ func _show_line(line: Dictionary) -> void:
 	_pending_choices = line.get("choices", [])
 	if _type_tween:
 		_type_tween.kill()
-	var duration := maxf(label.text.length() / CHARS_PER_SECOND, 0.05)
+	# Velocidad de Opciones (Ajustes); «Al momento» = 0: sale entera.
+	var cps := Ajustes.letras_por_segundo()
+	var duration := 0.01 if cps <= 0.0 else maxf(label.text.length() / cps, 0.05)
 	_type_tween = create_tween()
 	_type_tween.tween_property(label, "visible_ratio", 1.0, duration)
 	_type_tween.finished.connect(_finish_typing)
@@ -434,6 +507,34 @@ func _advance() -> void:
 			_line_done.emit()
 
 
+## Vuelve a la línea anterior de `history` con la partida como estaba al mostrarla.
+func _rewind(history: Array[Dictionary]) -> DialogueLine:
+	_going_back = false
+	history.pop_back()
+	var prev: Dictionary = history.pop_back()
+	GameState.restore(prev.state)
+	Story.persona = prev.persona
+	_reactions.clear()
+	return prev.line
+
+
+## «Atrás»: deja de escribir o de esperar y el bucle de `play` vuelve a la línea anterior.
+func _on_back() -> void:
+	if not _can_back or (_state == State.IDLE and not _awaiting_choice):
+		return
+	_skipping = false
+	_going_back = true
+	_line_token += 1   # cancela un avance automático pendiente
+	if _type_tween:
+		_type_tween.kill()
+	_choices.visible = false
+	_state = State.IDLE
+	if _awaiting_choice:
+		_choice_made.emit(-1)
+	else:
+		_line_done.emit()
+
+
 func _on_skip() -> void:
 	if _state == State.CHOOSING or _state == State.IDLE:
 		return
@@ -456,6 +557,7 @@ func _show_choices(choices: Array) -> void:
 		b.subtle = true
 		b.slant = 18
 		b.custom_minimum_size = Vector2(0, 58)
+		b.ellipsis = true   # las que no caben en la columna, con «…»
 		b.pressed.connect(_on_choice_pressed.bind(idx))
 		_choices.add_child(b)
 		buttons.append(b)
@@ -491,3 +593,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_advance()
 		get_viewport().set_input_as_handled()
+
+
+## «Editar» (solo en pruebas): la línea en pantalla o una de sus opciones.
+func _on_edit() -> void:
+	if _edit_line == null:
+		return
+	var items := [DialogueEdit.locate(_edit_res, _edit_line.id)]
+	for r: DialogueResponse in _edit_line.responses:
+		if r.is_allowed:
+			items.append(DialogueEdit.locate(_edit_res, r.id))
+	items = items.filter(func(i: Dictionary) -> bool: return not i.is_empty())
+	var before := items.map(func(i: Dictionary) -> String: return i.text)
+	var done: Dictionary = await TextEditPopup.open(self, items)
+	if done.is_empty():
+		return
+	var old: String = before[items.find(done)]
+	if done.line == DialogueEdit.locate(_edit_res, _edit_line.id).get("line", -1):
+		if not "{{" in done.text:
+			_box.text = done.text
+			var label := _box.get_text_label()
+			if label:
+				label.visible_ratio = 1.0
+		return
+	for b in _choices.get_children():
+		if b is SlantButton and (b as SlantButton).label == old:
+			(b as SlantButton).label = done.text

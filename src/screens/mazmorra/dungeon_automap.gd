@@ -23,17 +23,17 @@ func _draw() -> void:
 	var area := Rect2(Vector2(18, 18), s - Vector2(36, 36))
 	if big:
 		area = Rect2(Vector2(40, 80), s - Vector2(80, 120))
-		draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(40, 54), "Automapa", HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, UIStyle.WHITE)
+		draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(40, 54), Idioma.t("Automapa"), HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, UIStyle.WHITE)
 	draw_rect(area, Color(UIStyle.GRAPHITE, 0.5))
 	if explorer == null or explorer.map == null:
 		return
 	var m := explorer.map
 	var lvl := m.level
 	if big:
-		draw_string(UIStyle.FONT_MEDIUM, Vector2(220, 54), m.level_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+		draw_string(UIStyle.FONT_MEDIUM, Vector2(220, 54), Idioma.t(m.level_name()), HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 				Color(UIStyle.WHITE, 0.65))
 	else:
-		draw_string(UIStyle.FONT_MEDIUM, Vector2(s.x - 140, 40), m.level_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+		draw_string(UIStyle.FONT_MEDIUM, Vector2(s.x - 140, 40), Idioma.t(m.level_name()), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
 				Color(UIStyle.WHITE, 0.75))
 
 	# Escala: casillas fijas centradas en el grupo (pequeño) o todo lo visitado (grande).
@@ -63,7 +63,7 @@ func _draw() -> void:
 		var th := m.thing(c)
 		match th.get("type", ""):
 			DungeonMap.STAIRS:
-				draw_string(UIStyle.FONT_BOLD_ITALIC, r.position + Vector2(px * 0.2, px * 0.8), "▲" if th.up else "▼",
+				draw_string(UIStyle.FONT_BOLD_ITALIC, r.position + Vector2(px * 0.2, px * 0.8), Idioma.t("▲" if th.up else "▼"),
 						HORIZONTAL_ALIGNMENT_LEFT, -1, int(px * 0.7), UIStyle.LIME if th.up else UIStyle.VIOLET)
 			DungeonMap.SWITCH:
 				draw_rect(r.grow(-px * 0.3), UIStyle.VIOLET)

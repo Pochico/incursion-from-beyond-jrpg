@@ -60,22 +60,22 @@ func _draw() -> void:
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(20, 16, 12, 40), 6), color)
 	var name_text := CharacterDB.display_name(character_id)
 	# Nombre, etiqueta y nivel tienen que caber: si no, el nombre se encoge.
-	var tag_w := UIStyle.FONT_MEDIUM.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + tag.length() * 3.0
+	var tag_w := UIStyle.FONT_MEDIUM.get_string_size(Idioma.t(tag), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + tag.length() * 3.0
 	var room := size.x - 46 - 16 - tag_w - 110
 	var fs := 36
-	while fs > 22 and UIStyle.FONT_BOLD_ITALIC.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+	while fs > 22 and UIStyle.FONT_BOLD_ITALIC.get_string_size(Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
-	draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(46, 50), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
-	var nw := UIStyle.FONT_BOLD_ITALIC.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(46, 50), Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
+	var nw := UIStyle.FONT_BOLD_ITALIC.get_string_size(Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	UIStyle.draw_spaced(self, UIStyle.FONT_MEDIUM, Vector2(46 + nw + 16, 48), tag, 14, 3.0, color)
-	draw_string(UIStyle.FONT_REGULAR, Vector2(0, 46), "Nivel %d" % level, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 36, 20, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_REGULAR, Vector2(0, 46), Idioma.f("Nivel %d", level), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 36, 20, UIStyle.WHITE)
 
 	# Fila 2: PV (los números solo tras analizar).
 	var bx := 46.0
 	var bw := size.x - bx - 36
 	var pv_txt := ("%d / %d" % [roundi(pv), pv_max]) if analyzed else "??? / ???"
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(bx, 80), "PV", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(bx, 80), pv_txt, HORIZONTAL_ALIGNMENT_RIGHT, bw, 18, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(bx, 80), Idioma.t("PV"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(bx, 80), Idioma.t(pv_txt), HORIZONTAL_ALIGNMENT_RIGHT, bw, 18, UIStyle.WHITE)
 	var bar := Rect2(Vector2(bx, 88), Vector2(bw, 7))
 	draw_rect(bar, Color(UIStyle.WHITE, 0.15))
 	draw_rect(Rect2(bar.position, Vector2(bw * clampf(pv / pv_max, 0.0, 1.0), 7)), color)
@@ -94,4 +94,4 @@ func _draw() -> void:
 
 	# Fila 3: ataque (tras analizar).
 	if analyzed:
-		draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(bx, 113), attack_text, HORIZONTAL_ALIGNMENT_LEFT, bw, 17, Color(UIStyle.WHITE, 0.75))
+		draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(bx, 113), Idioma.t(attack_text), HORIZONTAL_ALIGNMENT_LEFT, bw, 17, Color(UIStyle.WHITE, 0.75))

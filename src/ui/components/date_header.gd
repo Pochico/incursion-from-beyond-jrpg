@@ -85,14 +85,14 @@ func _draw_scenario() -> void:
 	# Fila 1: «MAR | ¥ 12,460»
 	var f := UIStyle.FONT_MEDIUM
 	var money_text := "¥ " + UIStyle.format_money(money)
-	var money_w := f.get_string_size(money_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-	var wd_w := f.get_string_size(weekday, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var money_w := f.get_string_size(Idioma.t(money_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+	var wd_w := f.get_string_size(Idioma.t(weekday), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	var money_x := text_r - money_w
-	draw_string(f, Vector2(money_x, 44), money_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.WHITE)
+	draw_string(f, Vector2(money_x, 44), Idioma.t(money_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.WHITE)
 	var sep_x := money_x - 16.0
 	draw_line(Vector2(sep_x, 20), Vector2(sep_x, 46), UIStyle.LIME, 2.0)
 	var wd_x := sep_x - 16.0 - wd_w
-	draw_string(f, Vector2(wd_x, 44), weekday, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.WHITE)
+	draw_string(f, Vector2(wd_x, 44), Idioma.t(weekday), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UIStyle.WHITE)
 	# Fila 2: «17 NOV 2026» espaciado.
 	var row2 := "%d %s %d" % [day, month, year]
 	if slot != "":
@@ -112,26 +112,26 @@ func _draw_map() -> void:
 	# Bloque mes / año (a la derecha del todo).
 	var month_w := UIStyle.spaced_width(f_small, month, 24, 3.0)
 	var year_text := str(year)
-	var year_w := f_small.get_string_size(year_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	var year_w := f_small.get_string_size(Idioma.t(year_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	var block_w := maxf(month_w, year_w)
 	var block_x := right - block_w
 	UIStyle.draw_spaced(self, f_small, Vector2(block_x, 42), month, 24, 3.0, UIStyle.WHITE)
-	draw_string(f_small, Vector2(block_x, y_base), year_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
+	draw_string(f_small, Vector2(block_x, y_base), Idioma.t(year_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UIStyle.WHITE)
 
 	# Día grande.
 	var day_text := str(day)
-	var day_w := f_day.get_string_size(day_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
+	var day_w := f_day.get_string_size(Idioma.t(day_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
 	var day_x := block_x - 26.0 - day_w
-	draw_string(f_day, Vector2(day_x, y_base + 6), day_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 72, UIStyle.WHITE)
+	draw_string(f_day, Vector2(day_x, y_base + 6), Idioma.t(day_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 72, UIStyle.WHITE)
 
 	# Separador lima.
 	var sep_x := day_x - 30.0
 	draw_line(Vector2(sep_x, 18), Vector2(sep_x, 84), UIStyle.LIME, 3.0)
 
 	# Día de la semana.
-	var wd_w := f_small.get_string_size(weekday, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+	var wd_w := f_small.get_string_size(Idioma.t(weekday), HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
 	var wd_x := sep_x - 32.0 - wd_w
-	draw_string(f_small, Vector2(wd_x, y_base), weekday, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
+	draw_string(f_small, Vector2(wd_x, y_base), Idioma.t(weekday), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
 
 	# Línea inferior con diagonal de entrada y «///» final (blanco + lima).
 	var y := 100.0

@@ -73,12 +73,11 @@ func run_incursion(npc_id: String, action: String) -> void:
 	var won := await run_combat(enemy_id, npc_id, {"basic_only": true})
 	if won:
 		# Suben un nivel (si la EXP del combate no les ha subido ya).
-		var up: Array[String] = []
+		var ups: Array = []
 		for i in pair.size():
 			if GameState.level_of(pair[i]) == before[i]:
-				GameState.level_up(pair[i])
-			up.append(CharacterDB.display_name(pair[i]))
-		Toast.show_in(world, "%s suben al nivel %d" % [" y ".join(up), GameState.level_of(npc_id)], UIStyle.LIME, 4.0, 170.0)
+				ups.append(GameState.level_up(pair[i]))
+		await LevelUpPanel.show_in(world, ups)
 	GameState.incursion_done = true
 	GameState.set_flag("con_incursion_1", npc_id)
 	# Todos los presentes lo han visto: a partir de aquí saben que existen las criaturas.

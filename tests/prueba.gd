@@ -35,7 +35,7 @@ func arbol() -> SceneTree:
 
 ## Carga una partida guardada (JSON) como si la hubiera guardado el jugador.
 func cargar_partida(ruta: String) -> void:
-	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(GameState.save_path(), FileAccess.WRITE)
 	f.store_string(FileAccess.get_file_as_string(ruta))
 	f.close()
 	GameState.load_game()

@@ -12,56 +12,79 @@
 # cuando: hablar, una vez, fase = rutina
 Rika: ¡Anda, Ren! ¿Qué haces tú por aquí?
 - Buscar a alguien que me invite a algo. [#bromista, #desenfadado]
-	Rika: ¡Jajaja! Qué morro tienes. Me caes bien, ¿eh?
+	Rika: ¡Jajaja! Qué morro tienes.
 - Iba a casa. [#reservado]
-	Rika: Vale, vale, no te entretengo... Bueno, sí. Un poquito.
+	Rika: Vale, vale. Pues te acompaño un poco, que voy hacia allí.
 - ¿Y tú qué haces aquí sola? [#curioso, #protector]
-	Rika: ¿Sola? Cielo, yo nunca estoy sola. Estoy esperando, que es distinto.
-Rika: Mi amiga llega tardísimo, como siempre. Así que me haces compañía un ratito.
+	Rika: Estoy esperando a una amiga.
+Rika: Llega tardísimo, como siempre. Así que me haces compañía un ratito.
 Rika: Por cierto, ¿has hecho lo de Historia para mañana? Tengo una teoría: si no lo hace nadie, el profe no puede suspendernos a todos.
 - Yo ya lo tengo. Te lo paso si quieres. [#cariñoso, #complaciente]
-	Rika: ¿En serio? Ay, eres un sol... Aunque así no aprendo nada, ¿eh? Bueno, ya lo pensaré mañana.
+	Rika: ¿En serio? Ay, eres un sol. Gracias.
 	$> Story.set_flag("rika_deberes_pasados")
 - Hazlo tú, que no es para tanto. [#franco, #independiente]
-	Rika: Uf, qué directo. ...Vale, tienes razón. Pero si suspendo, la culpa es tuya.
+	Rika: Uf, qué directo. Vale, tienes razón. Esta noche me pongo.
 - Tu teoría tiene un fallo: Shiori. [#bromista]
-	Rika: Ugh. Shiori. Esa lo tiene hecho desde el viernes, seguro. Y subrayado en tres colores.
-Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, por ejemplo. Soy una chica sencilla.
+	Rika: Ugh. Shiori. Esa lo tiene hecho desde el viernes, seguro.
+Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, por ejemplo.
 => END
 
 ~ rika_hablar_rutina
 # cuando: hablar, fase = rutina
 %
-	Rika: ¡Ren! ¿Otra vez por aquí? Al final voy a pensar que vienes a verme.
+	Rika: ¡Ren! ¿Otra vez por aquí?
 	- Puede. [#coqueto, #atrevido]
-		Rika: Uy, «puede». Me gusta ese «puede». Apúntatelo.
+		Rika: ¿Puede? Vaya. (Se ríe.)
 	- Paso por aquí para ir a casa. [#franco]
-		Rika: Ya, ya. Todos pasáis por aquí para ir a casa.
+		Rika: Ah, vale. Pues te acompaño un poco.
 	- Vengo por la Pochicola que me debes. [#bromista, #provocador]
-		Rika: ¡¿Que yo te debo?! Al revés, listo. Pero me ha hecho gracia el intento.
+		Rika: ¿Que yo te debo? Al revés, listo.
 %
 	Rika: Mira, mira. Uñas nuevas. Estrellitas. Las he hecho yo. ¿A que son monísimas?
 	- Son una pasada. [#cariñoso]
-		Rika: ¿Verdad? Algún día pongo un salón y te hago precio de amigo.
+		Rika: ¿Verdad? Me gustaría poner un salón algún día.
 	- No entiendo de uñas, pero te quedan bien. [#franco, #tímido]
-		Rika: Con eso me vale, cielo. La sinceridad también cuenta.
+		Rika: Con eso me vale, cielo.
 	- ¿Y no te molestan para escribir? [#curioso, #pragmático]
-		Rika: Uf, muchísimo. Por eso escribo poco. Es una decisión de estilo de vida.
+		Rika: Uf, un poco. Pero me acostumbro.
 %
 	Rika: ¿Sabes qué? El sábado hay una fiesta en casa de una de mi grupo. Si vienes, te presento a gente maja.
 	- Igual me paso. [#dubitativo]
-		Rika: «Igual» no es una respuesta. Te lo vuelvo a preguntar el viernes.
+		Rika: Vale. Te lo vuelvo a preguntar el viernes.
 	- No me van mucho las fiestas. [#reservado, #franco]
-		Rika: Porque no has ido a una mía. Las mías son otra cosa.
+		Rika: Bueno, si te animas, me dices.
 	- Solo si vienes tú conmigo. [#coqueto, #atrevido]
-		Rika: ...Vaya, vaya. Pues claro que voy, es la fiesta de mi amiga. Pero me lo apunto.
+		Rika: Pues claro que voy, es la fiesta de mi amiga. Vente.
+% Rika: Hoy he venido sin desayunar y estoy de un humor... No me hables de mates.
+%
+	Rika: Ren, dime la verdad. ¿Este top es demasiado?
+	- Te queda genial. [#cariñoso, #coqueto]
+		Rika: Ay, gracias, cielo.
+		$> Story.change("rika", "afecto", 1)
+	- Depende de para qué. [#bromista]
+		Rika: Para ir a clase, Ren.
+	- No entiendo de eso. [#franco]
+		Rika: Vale. Ya le pregunto a otra.
+% Rika: He visto un vídeo de un gato que toca el piano y llevo toda la mañana riéndome sola.
+%
+	Rika: ¿Tú en qué piensas cuando no estás pensando en nada?
+	- En comida. [#franco, #bromista]
+		Rika: ¿Ves? Por eso me caes bien.
+	- En nada, de verdad. [#reservado]
+		Rika: Yo no puedo. Siempre estoy pensando en algo.
+% Rika: Mi madre dice que si suspendo una más me quita el móvil. Así que hoy me toca estudiar.
+% Rika: ¿Has visto a Shiori? Le he hecho una trenza y no se ha dado cuenta. Lleva así desde el recreo.
 => END
 
 ~ rika_hablar_otra_vez_hoy
 # cuando: hablar, hoy >= 2
-% Rika: ¿Otra vez tú? Me vas a gastar.
-% Rika: Dos veces en un día, Ren. La gente va a empezar a hablar.
-% Rika: Si vuelves es que me echabas de menos. No lo niegues.
+% Rika: ¿Otra vez tú? ¿Qué pasa?
+% Rika: Dos veces en un día, Ren. ¿Qué tal?
+% Rika: ¡Hola otra vez!
+% Rika: ¡Otra vez tú! ¿Qué pasa, cielo?
+% Rika: Ren, cielo, que nos acabamos de ver. ¿Te has dejado algo?
+% Rika: ¿Vienes a contarme un cotilleo? Dime que sí.
+% Rika: Hola de nuevo. Me estaba aburriendo un poco.
 => END
 
 ~ rika_hablar_con_kenji
@@ -69,14 +92,14 @@ Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, 
 Rika: Oye, Ren, ¿el de las rastas es tu amigo? Lleva media hora mirando a la nada con los cascos puestos.
 Kenji: Te estoy oyendo, ¿eh? Estoy trabajando. Busco samples.
 Rika: ¿Y qué es un sample?
-Kenji: Un trozo de algo. Hoy, la máquina del café.
-Rika: ...Vale, tu amigo es muy mono, pero da un poco de miedo.
+Kenji: Un trozo de sonido. Hoy, la máquina del café.
+Rika: ...Vale. Tu amigo es un poco raro, ¿no?
 - Es el mejor tío que conozco. [#protector, #franco]
-	Rika: Oooh, qué bonito. Defiendes a tus amigos. Eso suma puntos, ¿sabes?
+	Rika: Oooh, qué bonito. Perdona, Kenji.
 	$> Story.change("kenji", "afecto", 2)
 - Siempre ha sido así de raro. [#bromista]
-	Kenji: Raro no. Artista. Es distinto.
-	Rika: Vale, vale. Sois tal para cual.
+	Kenji: No soy raro. Me gusta la música.
+	Rika: Vale, vale. Perdona.
 => END
 
 # --- Ánimo y relación ----------------------------------------------------------------
@@ -92,16 +115,16 @@ Rika: No me mires así, que estoy bien. Es solo... un día de esos.
 	Rika: ...Vale. Eso sí. Con mucho hielo.
 	$> Story.set_mood("rika", "tranquilo", 40)
 - Pues anímate, mujer. [#desenfadado]
-	Rika: Ya. Claro. Como si fuera un botón.
+	Rika: Ya. Ojalá fuera tan fácil.
 => END
 
 ~ rika_hablar_irritada
 # cuando: hablar, ánimo = irritado, no hoy >= 2
 Rika: Hoy no tengo el cuerpo para tonterías, te aviso.
 - Vale. Solo venía a saludar. [#conciliador, #prudente]
-	Rika: ...Hola. Ya está. Saludada.
+	Rika: ...Hola.
 - ¿Qué te pasa? [#franco, #curioso]
-	Rika: Que hay gente que no sabe respetar el espacio de los demás. No lo digo por ti. Hoy.
+	Rika: Que hay gente que no sabe respetar el espacio de los demás. No lo digo por ti.
 - Uy, qué humor. [#provocador]
 	Rika: ¿Perdona? Ren, de verdad, hoy no.
 => END
@@ -112,18 +135,18 @@ Rika: Ah. Eres tú.
 Rika: ¿Querías algo? Porque estoy esperando a alguien.
 - Nada. Ya me voy. [#reservado]
 - Quería hablar de lo de la otra vez. [#conciliador, #franco]
-	Rika: Pues habla. Te escucho. Pero no prometo nada.
+	Rika: Pues habla. Te escucho.
 	$> Story.change("rika", "resentimiento", -3)
 => END
 
 ~ rika_hablar_cercana
 # cuando: hablar, tramo >= cercana, no hoy >= 2, fase = rutina
-Rika: ¡Mi persona favorita de la última fila! Ven, siéntate, que te cuento el drama del día.
+Rika: ¡Ren! Ven, siéntate, que te cuento una cosa.
 Rika: Resulta que la del grupo ha dejado al novio por un mensaje. ¡Por un mensaje, Ren! Con un emoji de pulgar.
 - Eso es de ser muy fría. [#franco]
-	Rika: ¿Verdad? Yo lo dejaría con un audio de cinco minutos, por lo menos. Con música de fondo.
+	Rika: ¿Verdad? Por lo menos díselo en persona.
 - Igual se lo merecía. [#provocador]
-	Rika: ...Bueno. Un poco sí. Pero el pulgar, Ren. El pulgar.
+	Rika: Puede. Pero con un pulgar, Ren...
 => END
 
 # =====================================================================================
@@ -135,17 +158,17 @@ Rika: Resulta que la del grupo ha dejado al novio por un mensaje. ¡Por un mensa
 Rika: Ren. No he dormido nada. Cada vez que cierro los ojos veo a esa cosa.
 Rika: Y a ti delante de ella. Como si supieras lo que hacías.
 - No tenía ni idea de lo que hacía. [#franco]
-	Rika: Pues lo disimulas genial. Casi me lo creo.
+	Rika: Pues no se te notaba.
 - Alguien tenía que hacerlo. [#decidido, #proteger_a_otros=si]
 	Rika: Ya... Pero no tenías por qué ser tú. Me asusté, ¿sabes? Por ti.
 	$> Story.change("rika", "afecto", 2)
 - Estaba tan asustado como tú. [#empático, #tímido]
 	Rika: ¿Sí? Menos mal. Pensaba que era la única que temblaba.
-Rika: ¿Y si vuelven? ¿Qué hacemos? Porque yo no tengo ningún bolso para eso.
+Rika: ¿Y si vuelven? ¿Qué hacemos?
 - Hay que entender qué son antes de nada. [#curioso, #criaturas=acoger]
 	Rika: ¿Entenderlas? Ren, esa cosa quería comernos. Yo no quiero entenderla, quiero que se vaya.
 - Si vuelven, las echaremos. [#decidido, #criaturas=rechazar]
-	Rika: «Las echaremos». Me gusta cómo suena eso. Aunque no sé muy bien quién es el «nosotros».
+	Rika: ¿Las echaremos? ¿Quiénes?
 - No lo sé. [#dubitativo]
 	Rika: Ya... yo tampoco.
 Rika: Prométeme una cosa. Si vuelve a pasar, no te hagas el héroe tú solo.
@@ -158,16 +181,20 @@ Rika: Mi grupo dice que era una peli. Una de esas campañas con proyecciones. Pe
 - Yo estaba allí. Era real. [#franco, #criaturas=rechazar]
 	$> Story.tell("rika", "incursion_1")
 	Rika: ...¿Qué? Ren, no me vaciles. ¿Real real?
-	Rika: Vale. Vale. Esta noche duermo con la luz encendida. Y tú me vas a contar todo.
+	Rika: Vale. Vale. Me lo vas a contar todo.
 - Será una campaña de marketing. [#evasivo]
-	Rika: Eso. Seguro. Marketing. ...Me quedo más tranquila si lo dices tú.
+	Rika: Eso. Seguro. Me quedo más tranquila si lo dices tú.
 => END
 
 ~ rika_hablar_post
 # cuando: hablar, fase >= incursion_1
-% Rika: Ahora miro dos veces antes de cruzar la plaza. Antes solo miraba si había alguien guapo.
+% Rika: Ahora miro dos veces antes de cruzar la plaza.
 % Rika: He metido en el bolso un espray de pimienta. No sé si sirve contra un monstruo, pero me da seguridad.
 % Rika: Mi madre dice que vuelva antes de que anochezca. Por primera vez en mi vida, le hago caso.
+% Rika: Ahora miro debajo de los coches antes de cruzar.
+% Rika: Le he dicho a mi madre que estoy rara por los exámenes. Se lo ha creído.
+% Rika: Hoy no quiero hablar de bichos, ¿vale?
+% Rika: Por la noche me pongo una serie de fondo. Para no estar en silencio, ya sabes.
 => END
 
 # =====================================================================================
@@ -178,40 +205,39 @@ Rika: Mi grupo dice que era una peli. Una de esas campañas con proyecciones. Pe
 # cuando: ligar
 %
 	Ren: Hoy estás deslumbrante.
-	Rika: Ya lo sé, cielo. Pero me encanta que me lo digan, así que repítelo cuando quieras.
-	Rika: ...Oye, que no ha estado mal, ¿eh? Un poco tímido, pero no ha estado mal.
+	Rika: Ay, gracias, cielo.
 %
 	Ren: Ese color de pelo te queda genial.
-	Rika: ¿Te has fijado? Nadie se fija. Me lo retoqué ayer.
-	Rika: Puntos para Ren. Muchos puntos.
+	Rika: ¿Te has fijado? Me lo retoqué ayer.
+	Rika: Gracias, Ren.
 %
 	Ren: Si sonríes así, voy a llegar tarde a casa.
-	Rika: ¡Ay! Ese ha sido bueno. Bueno de verdad. ¿De dónde lo has sacado?
+	Rika: (Se ríe.) Anda ya, Ren.
 => END
 
 ~ rika_ligar_cercana
 # cuando: ligar, tramo >= cercana
 Ren: ¿Sabes que eres lo mejor de las clases de Historia?
-Rika: Ren... Que te pones tierno y luego no sé qué hacer con las manos.
-Rika: ...Tú también eres lo mejor de las clases de Historia. Pero no se lo digas a nadie, que tengo una reputación.
+Rika: Ren... qué cosas dices.
+Rika: Tú también, ¿eh? Sin ti me aburriría mucho.
 => END
 
 ~ rika_ligar_otra_vez
 # cuando: ligar, veces >= 2
 Ren: ¿Te he dicho ya que hoy estás guapísima?
-Rika: Sí, cielo. Hace un rato. Sigue gustándome, pero no te vengas arriba.
+Rika: Sí, cielo. Hace un rato. Gracias.
 => END
 
 ~ rika_ligar_triste
 # cuando: ligar, ánimo = triste
 Ren: Hoy estás muy guapa.
-Rika: ...Gracias. Hoy no estoy para esto, pero gracias.
+Rika: ...Gracias.
 => END
 
 ~ rika_ligar_irritada
 # cuando: ligar, ánimo = irritado
 Ren: Oye, qué guapa estás cuando te enfadas.
-Rika: ¿En serio? ¿Ahora? Ren, lee un poco el ambiente, por favor.
+Rika: ¿En serio? ¿Ahora? No tiene gracia, Ren.
 => END
 
 # =====================================================================================
@@ -221,29 +247,29 @@ Rika: ¿En serio? ¿Ahora? Ren, lee un poco el ambiente, por favor.
 ~ rika_luchar
 # cuando: luchar
 Ren: ¿Un combate?
-Rika: ¿Contra mí? ¿En serio? Ay, qué mono.
-Rika: Vale, pero si me rompes una uña te la pago yo... no, espera. Me la pagas tú.
+Rika: ¿Contra mí? ¿En serio?
+Rika: Vale. Pero con cuidado, que me acabo de hacer las uñas.
 => END
 
 ~ rika_luchar_tras_incursion
 # cuando: luchar, fase >= incursion_1
 Ren: ¿Entrenamos un poco?
 Rika: ...Vale. Si esas cosas vuelven, no quiero quedarme quieta mirando.
-Rika: Pero sin pasarte, ¿eh? Que te conozco.
+Rika: Pero sin pasarte, ¿eh?
 => END
 
 ~ rika_luchar_gana
 # cuando: luchar_fin, resultado = gana
-Rika: ¡Eh, eh, vale! Tiempo muerto. Me has despeinado y eso no se hace.
+Rika: ¡Eh, eh, vale! Tiempo muerto. Me has despeinado.
 Ren: Has empezado tú con el bolso.
-Rika: El bolso es legítima defensa. Bueno... has ganado. Pero yo sigo yendo mejor vestida.
+Rika: Vale, vale. Has ganado.
 => END
 
 ~ rika_luchar_pierde
 # cuando: luchar_fin, resultado = pierde
-Rika: ¡Bolsazo de la victoria! Nunca subestimes a una chica con un bolso lleno de cosas.
+Rika: ¡Toma! Con el bolso no contabas, ¿eh?
 Ren: ¿Qué llevas ahí dentro? ¿Ladrillos?
-Rika: Maquillaje, cargador, tres pintalabios y un peluche. Lo justo para sobrevivir. Anda, levanta, campeón.
+Rika: Maquillaje, el cargador y tres pintalabios. Anda, levanta.
 => END
 
 # =====================================================================================
@@ -252,28 +278,31 @@ Rika: Maquillaje, cargador, tres pintalabios y un peluche. Lo justo para sobrevi
 
 ~ rika_harto_hablar
 # cuando: harto_hablar
-Rika: Ren, me encanta charlar contigo, pero hoy ya me has gastado la batería social. Mañana más, ¿vale?
+% Rika: Ren, hoy ya estoy cansada de hablar. Mañana más, ¿vale?
+% Rika: Cielo, hoy ya no me quedan ganas de hablar.
+% Rika: Ren, mañana seguimos, ¿vale? Que hoy estoy frita.
 => END
 
 ~ rika_harto_ligar
 # cuando: harto_ligar
 Rika: Bueno, ya, ¿no? Una cosa es que me lo digas y otra que me lo digas cada cinco minutos.
-Rika: Cielo, se te está gastando el encanto. Dale un descanso.
 => END
 
 ~ rika_harto_luchar
 # cuando: harto_luchar
-Rika: ¿Otra vez? No, gracias. Ya me he despeinado bastante por hoy.
+Rika: ¿Otra vez? No, gracias. Por hoy ya está.
 => END
 
 ~ rika_no_quiere
 # cuando: no_quiere
-Rika: Hoy no, Ren. En serio. No estoy para nadie.
+% Rika: Hoy no, Ren. En serio. No estoy para nadie.
+% Rika: Ahora no, Ren. No estoy de humor.
+% Rika: Déjame un ratito. No es contigo, te lo prometo.
 => END
 
 ~ rika_no_quiere_irritada
 # cuando: no_quiere, ánimo = irritado
-Rika: Si vienes a insistir, date la vuelta. Hoy muerdo.
+Rika: Si vienes a insistir, déjalo. Hoy no.
 => END
 
 # =====================================================================================
@@ -311,21 +340,48 @@ $> Story.set_mood("rika", "ansioso", 65)
 	Rika: ¡Ren! ¿Qué pasa, cielo?
 %
 	Ren: ¿Qué tal?
-	Rika: Bien, probándome tres outfits para no ir a ningún sitio. Lo normal.
-	Rika: ¿Y tú? No me digas que «bien» a secas, que te conozco.
+	Rika: Bien, probándome ropa. ¿Y tú?
+	Rika: Y no me digas solo «bien», ¿eh?
 %
 	Ren: Ey.
-	Rika: Eyyy. ¿Me escribes para copiar los apuntes de mates? Porque te cobro en bubble tea.
+	Rika: Eyyy. ¿Qué pasa?
+%
+	Ren: Ey.
+	Rika: ¡Ren! ¿Qué tal?
+%
+	Ren: ¿Qué haces?
+	Rika: Probándome ropa. Me aburro.
+%
+	Ren: Buenas.
+	Rika: Buenaaas, cielo. ¿Qué tal tu día? Cuéntamelo todo.
+%
+	Ren: ¿Cómo vas?
+	Rika: Fatal. Me he comido un yogur caducado y me duele la tripa.
+%
+	Ren: Hola.
+	Rika: Holi. Estoy de compras con una amiga.
+%
+	Ren: ¿Estás?
+	Rika: Estoy. Dime.
 => END
 
 ~ rika_movil_otra_vez
 # cuando: movil, veces >= 2
 %
 	Ren: Ey, otra vez yo.
-	Rika: Jajaja, ¿hoy estás hablador o qué? Me gusta.
+	Rika: Jajaja, ¿hoy estás hablador o qué?
 %
 	Ren: ¿Sigues por ahí?
-	Rika: Te he leído, eh. No me hagas spam, que me lo creo.
+	Rika: Te he leído, ¿eh? Dime.
+%
+	Ren: Otra cosa.
+	Rika: Dime.
+%
+	Ren: Ey.
+	Rika: Jajaja, ¿tú no tenías nada que hacer?
+%
+	Ren: ¿Sigues ahí?
+	Rika: Aquí sigo, cielo. Con la mascarilla puesta.
 => END
 
 ~ rika_movil_bajon
@@ -356,109 +412,112 @@ Rika: Escríbeme más a menudo, ¿vale? Me ayuda.
 ~ rika_hablar_charla
 # cuando: hablar, fase = rutina
 %
-	Rika: ¿Te gusta mi uña nueva? Es una fresa. En una uña. Me ha costado veinte minutos y un poco de dignidad.
+	Rika: ¿Te gusta mi uña nueva? Es una fresa. En una uña. Me ha costado veinte minutos.
 	- Está muy bien hecha. [#cariñoso]
-		Rika: ¡Gracias! Eres el primer chico que se fija en las uñas. Bueno, el segundo. El primero era mi primo, y estaba aburrido.
+		Rika: ¡Gracias! Casi nadie se fija.
 	- ¿Por qué una fresa? [#curioso]
-		Rika: Porque las fresas son felices. Mírala. Es imposible estar triste con una fresa en la uña.
+		Rika: Porque me gustan las fresas. Y me alegra verla.
 %
-	Rika: Tengo un dilema existencial. ¿Me corto flequillo o no?
+	Rika: No sé si cortarme flequillo. ¿Tú qué dices?
 	- Sí. Cambio radical. [#atrevido]
-		Rika: ¡Eso pienso yo! Si sale mal, la culpa es tuya, ¿eh? Lo dejo por escrito.
+		Rika: ¡Eso pienso yo! Vale. Me lo corto.
 	- No toques nada, estás bien así. [#coqueto]
-		Rika: Uy. Uy, uy. Eso ha sonado a cumplido. Lo apunto en mi diario.
+		Rika: ¿Sí? Gracias, Ren.
 		$> Story.change("rika", "atraccion", 1)
 	- Pregúntale a Shiori. [#bromista, #alude=shiori]
-		Rika: Ya lo hice. Me dijo «el pelo crece». Que no es un sí ni un no. Es una amenaza.
+		Rika: Ya lo hice. Me dijo que el pelo crece. No me ayudó mucho.
 %
 	Rika: ¿Sabes lo que más me gusta de Leganés? Que siempre hay alguien conocido en cualquier esquina.
-	Rika: ¿Sabes lo que menos? Exactamente lo mismo.
+	Rika: Aunque a veces me gustaría que no me conociera nadie.
 => END
 
-~ rika_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
-Rika: Ren, me duelen partes del cuerpo que no sabía que tenía. Las camas elásticas son un deporte de riesgo.
+~ rika_hablar_dia9
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
+Rika: Ren, me duelen partes del cuerpo que no sabía que tenía.
 - Fue divertido, ¿no? [#desenfadado]
-	Rika: Divertidísimo. Lo repetiría mañana. Pero hoy no me pidas que suba escaleras.
+	Rika: Divertidísimo. Lo repetiría.
 - Yo estoy perfectamente. [#provocador]
-	Rika: Mentira. Te he visto bajar del autobús. Has bajado como mi abuelo.
-Rika: Por cierto, Kenji dice que el que más alto saltó fue él. Mentira. Fuiste tú. Lo tengo grabado.
+	Rika: Mentira. Te he visto bajar del autobús y cojeabas.
+Rika: Por cierto, Kenji dice que el que más alto saltó fue él. Fuiste tú. Lo tengo grabado.
 => END
 
-~ rika_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
-Rika: Miércoles. Mitad de la semana. Desde aquí ya se ve el viernes si entrecierras los ojos.
+~ rika_hablar_dia10
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
+Rika: Miércoles. Ya queda menos para el finde.
 Rika: Oye, una cosa. ¿Tú duermes bien? Porque yo llevo dos noches sin pegar ojo. Mi vecino ha empezado a tocar la batería.
 - Yo también duermo fatal. [#franco]
-	Rika: ¿Sí? Vale. Mal de muchos, consuelo de tontos. Pero consuelo.
+	Rika: ¿Sí? Pues no soy la única.
 	$> Story.change("rika", "confianza", 2)
 - Será del estrés. [#pragmático]
-	Rika: Eso dice mi madre. Y me ha dado una tila. La tila no funciona, para que lo sepas.
+	Rika: Eso dice mi madre. Y me ha dado una tila.
 - ¿Y qué toca? [#curioso]
-	Rika: Siempre la misma canción. Y mal. Ya me la sé de memoria.
+	Rika: Siempre la misma canción. Ya me la sé de memoria.
 => END
 
-~ rika_hablar_plantado_voley
-# cuando: hablar, flag reproche:voley_colinas, flag plan_plantado:voley_colinas, no flag plan_hecho:voley_colinas, una vez
-$> Story.set_flag("reproche:voley_colinas", false)
-Rika: El miércoles jugamos dos contra dos. Yuna arbitró. Kenji ganó. ¿Sabes lo que es perder contra Kenji, Ren? ¿Lo sabes?
+~ rika_hablar_plantado_dia10_voley
+# cuando: hablar, flag reproche:dia10_voley, flag plan_plantado:dia10_voley, no flag plan_hecho:dia10_voley, una vez
+$> Story.set_flag("reproche:dia10_voley", false)
+Rika: El miércoles jugamos dos contra dos. Yuna arbitró. Kenji ganó. Te eché de menos en mi equipo.
 - Lo siento, de verdad. [#conciliador]
-	Rika: Vale, te perdono. Pero el próximo miércoles eres mío. Bueno, de mi equipo. Ya me entiendes.
+	Rika: Vale, te perdono. El próximo miércoles juegas conmigo.
 - Kenji siempre gana. [#bromista, #alude=kenji]
-	Rika: Kenji NUNCA gana. Por eso duele.
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_3, #evasivo]
+	Rika: Pues esta vez ha ganado.
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_10, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
 		% {{Story.lie_witness()}}: Perdona, Ren, pero no. Ese día estuviste conmigo. No voy a mentir por ti.
-		Rika: ¿Perdona? ¿Me estás mintiendo, cielo? A mí, que odio las mentiras más que perder contra Kenji.
-		Rika: Apuntado. En rojo. Subrayado.
+		Rika: ¿Perdona? ¿Me estás mintiendo, cielo? Odio que me mientan.
+		Rika: Esto no me ha gustado nada, Ren.
 	elif Story.lie_result() == "cubierto"
 		% {{Story.lie_witness()}}: Es verdad, estaba fatal. Le vi yo. Daba pena.
 		% {{Story.lie_witness()}}: (Te mira un segundo de más.) Sí, sí. Hecho polvo estaba. Pobrecito.
-		% {{Story.lie_witness()}}: Doy fe. Parecía un zombi. Un zombi con fiebre.
-		Rika: Ay, pobre. Vale, retiro todo lo que he dicho. Menos lo de Kenji.
+		% {{Story.lie_witness()}}: Doy fe. Estaba fatal.
+		Rika: Ay, pobre. Vale, perdona.
 	else
-		Rika: ¿Malo? Ay, pobrecito. Haberme escrito, que te mando audios de ánimo. Largos.
+		Rika: ¿Malo? Ay, pobrecito. Haberme escrito.
 => END
 
-~ rika_hablar_tras_voley
-# cuando: hablar, flag plan_hecho:voley_colinas, una vez, no hoy >= 2
-Rika: El perro de Colinas me sigue en Instagram. Bueno, no. Pero le he hecho una cuenta. Tiene más seguidores que yo.
+~ rika_hablar_tras_dia10_voley
+# cuando: hablar, flag plan_hecho:dia10_voley, una vez, no hoy >= 2
+Rika: Le he hecho una cuenta de Instagram al perro de Colinas. Tiene más seguidores que yo.
 Rika: Lo pasé muy bien el otro día. Lo digo en serio. Gracias por venir.
 => END
 
 ~ rika_hablar_reunion
 # cuando: hablar, fase >= reunion, una vez
-Rika: Oye. Lo de las Cloacas. Cuando levanté la mano para volver a la vida normal... no lo decía de verdad. Bueno, un poco.
+Rika: Oye. Lo de las Cloacas. Cuando levanté la mano para volver a la vida normal... no lo decía del todo en serio.
 Rika: Tenía miedo de que me dejarais fuera por ser la que no sabe hacer nada.
 - Tú sabes hacer muchas cosas. [#cariñoso]
 	Rika: ¿Cómo qué?
 	Ren: Hacer que la gente se ría cuando no puede.
-	Rika: ...Vale. Eso no me lo esperaba. Gracias.
+	Rika: ...Gracias, Ren.
 	$> Story.change("rika", "afecto", 3)
 - Nadie te va a dejar fuera. [#protector]
-	Rika: Más os vale. Que yo sé dónde vivís todos.
+	Rika: Gracias. Lo necesitaba oír.
 	$> Story.change("rika", "confianza", 2)
 - Yo tampoco sé lo que hago. [#franco]
-	Rika: Bueno, pues ya somos dos inútiles. Juntos sumamos uno útil, más o menos.
+	Rika: ¿No? Pues ya somos dos.
 => END
 
 ~ rika_hablar_tras_reunion
 # cuando: hablar, fase >= reunion, no hoy >= 2
 %
-	Rika: He fijado el grupo de las Cloacas arriba del todo. Con brillitos.
+	Rika: He fijado el grupo de las Cloacas arriba del todo.
 %
-	Rika: Me he apuntado a defensa personal. Primera clase el jueves. Si un monstruo me ataca, le haré una llave. Supongo.
+	Rika: Me he apuntado a defensa personal. Primera clase el jueves.
 %
-	Rika: El viernes hay pizza en las Cloacas. Ya he encargado una sin piña para Kenji y otra con piña para molestarle.
+	Rika: El viernes hay pizza en las Cloacas. Ya he encargado las pizzas.
+% Rika: Lo de las Cloacas está bien, pero hace mucho calor ahí abajo.
+% Rika: He puesto en el grupo un sticker de un gato asustado.
+% Rika: Shiori me ha mandado un audio de seis minutos. Lo he puesto a doble velocidad.
 => END
 
 ~ rika_movil_reunion
 # cuando: movil, fase >= reunion, sabe incursion_1
 Ren: ¿Estás bien?
-Rika: Sí. Con la luz encendida, pero sí.
-Rika: Oye, gracias por escribir. Me gusta que seas tú el que pregunta ahora.
+Rika: Sí. Un poco nerviosa todavía.
+Rika: Oye, gracias por escribir.
 => END
 
 # --- Citas y parejas (Romance) ----------------------------------------------------
@@ -466,105 +525,132 @@ Rika: Oye, gracias por escribir. Me gusta que seas tú el que pregunta ahora.
 ~ rika_cita_acepta
 # cuando: cita_pide, resultado = acepta
 if Story.partner("rika") == "ren"
-	Rika: ¿Una cita con tu novia? Cielo, eso no se pregunta, se reserva.
-	Rika: {{Story.date_place()}}. Ponte algo que no sea esa sudadera.
+	Rika: ¿Una cita? Claro, cielo.
+	Rika: {{Story.date_place()}}.
 else
-	Rika: ¿Me estás pidiendo una cita? ¿Tú? ¿A mí? ¿Ahora?
-	Rika: (Sonríe con todos los dientes.) Sí. Obvio que sí. {{Story.date_place()}}. No llegues tarde, que me pongo de mal humor y estoy menos mona.
+	Rika: ¿Me estás pidiendo una cita?
+	Rika: (Sonríe.) Sí. Claro que sí. {{Story.date_place()}}. No llegues tarde.
 => END
 
 ~ rika_cita_animo
 # cuando: cita_pide, resultado = animo
-Rika: Hoy no, cielo. Hoy soy una nube negra con pestañas.
-Rika: Pídemelo otro día y verás qué cara pongo.
+Rika: Hoy no, cielo. No estoy bien.
+Rika: Pídemelo otro día, ¿vale?
 => END
 
 ~ rika_cita_gustos
 # cuando: cita_pide, resultado = gustos
-Rika: ¿{{Story.date_place()}}? Ren, por favor. ¿Me ves a mí ahí? Con estos zapatos.
-Rika: {{Story.favourite_place("rika")}}. Ahí sí. Piénsalo y vuelve a preguntar.
+Rika: ¿{{Story.date_place()}}? No me apetece mucho, Ren.
+Rika: {{Story.favourite_place("rika")}}. Ahí sí. Eso sí me gustaría.
 => END
 
 ~ rika_cita_afecto
 # cuando: cita_pide, resultado = afecto
-Rika: Ay, qué mono. No.
-Rika: No te lo tomes mal, ¿eh? Es que todavía no te conozco lo suficiente para dejarte verme comer.
+Rika: Ay, Ren. Gracias, pero no.
+Rika: No te lo tomes mal, ¿eh? Es que todavía no te conozco tanto.
 => END
 
 ~ rika_cita
 # cuando: cita
 if Story.partner("rika") == "ren"
-	Rika te ve de lejos y levanta los brazos como si hubieras marcado un gol.
-	Rika: ¡Mi novio! Mirad todos, es mi novio. Bueno, nadie mira. Da igual.
+	Rika te ve de lejos y levanta los brazos y te saluda.
+	Rika: ¡Cielo! Qué bien que has venido.
 else
 	Rika llega con tres bolsas de tiendas y ninguna explicación.
-	Rika: Llegaba pronto y me aburría. No preguntes. Toma, esto es para ti.
+	Rika: He llegado pronto y he ido de tiendas. Toma, esto es para ti.
 	Es una pulsera de abalorios. Pone «REN» con letras de colores.
 if Story.date_taste("rika") > 0
-	Rika: Buen sitio. Sabes escuchar, ¿eh? Eso no lo tiene todo el mundo.
+	Rika: Buen sitio. Te acordabas de que me gusta, ¿eh?
 elif Story.date_taste("rika") < 0
-	Rika: El sitio es horrible, pero tú me compensas. Más o menos. Un sesenta por ciento.
+	Rika: El sitio no me encanta, pero bueno. Estamos juntos.
 - Qué bonita la pulsera. No me la pienso quitar. [#cariñoso]
-	Rika: ¿Ves? Detalles. Eso es lo que hay que hacer, cielo. Detalles.
+	Rika: ¿De verdad? Me hace mucha ilusión.
 	$> Story.change("rika", "afecto", 3)
 - Vámonos a bailar. Ahora. [#impulsivo, #atrevido]
 	Rika: ¿Aquí? ¿Sin música?
-	Rika: ...Me encanta. Tararea algo. ¡Más alto!
+	Rika: ...Vale. Tararea algo.
 	$> Story.change("rika", "atraccion", 3)
 - Cuéntame algo de ti que no sepa nadie. [#curioso]
 	Rika: (Se lo piensa mucho.) Me dan miedo las tormentas. Mucho. Me escondo en el armario.
-	Rika: Si se lo cuentas a alguien, te mato. Con cariño.
+	Rika: No se lo cuentes a nadie, ¿vale?
 	$> Story.change("rika", "confianza", 3)
 if Story.partner("rika") != "ren" and Story.can_be_partner("rika")
-	Rika: Oye, Ren. ¿Esto qué es? Porque yo no hago pulseras para cualquiera.
+	Rika: Oye, Ren. ¿Esto qué es?
 	- ¿Quieres ser mi novia? [#franco, #decidido]
-		Rika: (Grita. Fuerte. La gente se gira.) ¡SÍ! Perdón. Sí. Sí, sí.
+		Rika: (Grita. La gente se gira.) ¡Sí! Perdón. Sí.
 		$> Story.become_partner("rika")
 	- Vamos poco a poco. [#prudente]
-		Rika: Poco a poco, vale. Pero no te duermas, que hay cola.
+		Rika: Poco a poco, vale.
 	- Somos amigos, ¿no? [#evasivo]
-		Rika: Claro. Amigos. Amigos con pulsera.
+		Rika: Claro. Amigos.
 		$> Story.change("rika", "afecto", -2)
-Rika: La próxima eliges peor sitio y te dejo de hablar. Es broma. O no.
+Rika: Me lo he pasado muy bien, Ren.
 => END
 
 ~ rika_deja_a_ren
 # cuando: deja_a_ren
 Rika te manda un audio. Seis minutos. Lo escuchas entero.
 if Story.dump_reason() == "infiel"
-	Rika: ¿Sabes lo que más me duele? Que me he enterado por una amiga de una amiga. Ni siquiera tuviste el valor de mentirme a la cara.
+	Rika: ¿Sabes lo que más me duele? Que me he enterado por una amiga de una amiga. Ni siquiera me lo dijiste tú.
 	Rika: Odio las mentiras descaradas, Ren. Te lo dije el primer día.
 	Rika: Hemos terminado. Quédate la pulsera, a mí ya no me sirve.
 elif Story.dump_reason() == "descuido"
 	Rika: Te he escrito. Te he propuesto planes. Te he esperado. Y tú, nada.
-	Rika: No soy un mueble, cielo. No me dejo en una esquina hasta que te acuerdes.
-	Rika: Lo dejamos. Y esta vez no es broma.
+	Rika: No puedo estar siempre esperando a que te acuerdes de mí.
+	Rika: Lo dejamos.
 else
 	Rika: Creo que tú y yo queremos cosas distintas. Y yo no sé fingir.
-	Rika: Lo dejamos. Te sigo queriendo un poco. Se me pasará.
+	Rika: Lo dejamos. Lo siento, Ren.
 => END
 
 ~ rika_hablar_pareja
 # cuando: hablar, flag pareja_rika, no hoy >= 2
-% Rika: ¡Cielo! ¿Me has echado de menos? Di que sí aunque sea mentira. No, mentira no, que odio las mentiras.
-% Rika: Les he contado a todas que salimos. A todas. Hasta a la de la frutería.
-% Rika: Hoy te veo guapo. Es la pulsera. Es todo la pulsera.
+% Rika: ¡Cielo! ¿Me has echado de menos?
+% Rika: Les he contado a todas que salimos.
+% Rika: Hoy te veo guapo. Te queda bien la pulsera.
 - Estás preciosa. [#coqueto]
-	Rika: Lo sé. Pero me encanta que lo sepas tú.
+	Rika: Ay, gracias, cielo.
 	$> Story.change("rika", "afecto", 2)
 - Rika, tenemos que hablar. Creo que deberíamos dejarlo. [#franco]
-	Rika: (Se le borra la sonrisa de golpe.) Vale. Gracias por decírmelo a la cara, al menos.
-	Rika: Vete, cielo. Vete ya, que no quiero que me veas llorar.
-	$> Story.break_up_with("rika")
+	if Story.heartbreak("rika") == "dependiente"
+		Rika: (Se le borra la sonrisa.) No. No, no, no. Espera.
+		Rika: ¿Es por algo que he dicho? Si hablo mucho, hablo menos. Si es por las fotos, las borro.
+		Rika: No me hagas esto, cielo. Hoy no. Hoy ya estaba mal.
+		- Vale. No lo dejamos. Ven aquí. [#cariñoso, #protector]
+			Rika se te abraza.
+			Rika: Perdona. Me había asustado.
+			$> Story.change("rika", "confianza", -3)
+		- No es por nada de eso. Lo siento. [#franco, #decidido]
+			Rika: Vete, cielo. Vete ya, que no quiero que me veas llorar.
+			$> Story.break_up_with("rika")
+	elif Story.heartbreak("rika") == "agresivo"
+		Rika: ¿Perdona? ¿Que me dejas tú a mí?
+		Rika se quita la pulsera de «REN» y te la tira. Te da en el pecho.
+		Rika: ¡Toda la clase sabe que salimos! ¡Toda! ¿Y ahora qué les digo?
+		- Rika, baja la voz. [#prudente]
+			Rika: ¡No me da la gana!
+		- Diles lo que quieras. [#cortante]
+			Rika: Eso pienso hacer. Prepárate.
+			$> Story.change("rika", "resentimiento", 5)
+		$> Story.break_up_with("rika")
+	else
+		Rika: (Se le borra la sonrisa.) Vale. Vale, cielo. Ningún problema.
+		Rika: Yo también lo estaba pensando, que lo sepas.
+		- Rika, no hace falta que hagas esto. [#empático]
+			Rika: No estoy haciendo nada. Estoy perfectamente. Mírame. (Se coloca el pelo. Le tiemblan las manos.)
+		- Pues ya está. [#franco]
+			Rika: Pues ya está. Chao, cielo.
+			Se va taconeando. No se gira ni una vez.
+		$> Story.break_up_with("rika")
 - Hoy tengo prisa. [#evasivo]
-	Rika: Tú siempre tienes prisa cuando se trata de mí. Apuntado.
+	Rika: Tú siempre tienes prisa cuando se trata de mí.
 	$> Story.change("rika", "afecto", -1)
 => END
 
 ~ rika_hablar_ex
-# cuando: hablar, flag ex_rika, una vez
-Rika: Hola, Ren. ¿Ves? Puedo hablarte normal. Soy muy madura.
-Rika: (Se cruza de brazos.) Tardaré un poco en volver a llamarte «cielo». Pero lo haré. Creo.
+# cuando: hablar, flag ex_rika, no flag despecho_rika, una vez
+Rika: Hola, Ren. Bueno. Aquí estamos.
+Rika: (Se cruza de brazos.) Tardaré un poco en volver a llamarte «cielo».
 => END
 
 
@@ -573,15 +659,15 @@ Rika: (Se cruza de brazos.) Tardaré un poco en volver a llamarte «cielo». Per
 ~ rika_hablar_sospecha
 # cuando: hablar, flag pareja_rika, flag sospecha_rika
 $> Story.set_flag("sospecha_rika", false)
-Rika: Cielo, una cosita. Ayer. ¿Dónde estabas? Pregunto por preguntar. Sonriendo. Mira cómo sonrío.
+Rika: Cielo, una cosita. Ayer. ¿Dónde estabas?
 - Quedé con alguien. Una cita. Lo siento. [#franco]
 	$> Story.confess("rika")
-	Rika: ...Vale. Gracias por no mentirme. Te odio un poquito. Pero gracias.
+	Rika: ...Vale. Gracias por no mentirme. Me duele igual.
 - En casa. Toda la tarde. Estaba reventado. [#miente=cita, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿En casa? Ren... te vi quedar. Lo siento, pero no.
 		% {{Story.lie_witness()}}: No me miréis así. Yo le vi salir con alguien. No pienso callarme.
-		Rika: ¿En casa? (A {{Story.lie_witness()}}.) Gracias, guapa. O guapo. Gracias. (A ti.) Y tú, ni me hables.
+		Rika: ¿En casa? (A {{Story.lie_witness()}}.) Gracias. (A ti.) Y tú, ni me hables.
 	elif Story.lie_result() == "cubierto"
 		% {{Story.lie_witness()}}: Es verdad. Le escribí y me dijo que estaba muerto en el sofá.
 		% {{Story.lie_witness()}}: Sí, sí, estaba en casa. Le vi el estado del móvil. «Desconectado».
@@ -589,7 +675,7 @@ Rika: Cielo, una cosita. Ayer. ¿Dónde estabas? Pregunto por preguntar. Sonrien
 	else
 		Rika: Vale. Te creo. Porque tú no me mentirías. ¿Verdad que no?
 - Por ahí. ¿Qué más da? [#evasivo, #reservado]
-	Rika: «Por ahí» no es un sitio, cielo.
+	Rika: ¿Por ahí? ¿Dónde, cielo?
 	$> Story.change("rika", "confianza", -2)
 => END
 
@@ -597,14 +683,20 @@ Rika: Cielo, una cosita. Ayer. ¿Dónde estabas? Pregunto por preguntar. Sonrien
 # cuando: hablar, flag pillado_rika
 $> Story.set_flag("pillado_rika", false)
 if Story.lied_to("rika")
-	Rika: Me lo ha contado {{Story.snitch("rika")}}. Y me mentiste. A la cara. Con esa cara.
+	Rika: Me lo ha contado {{Story.snitch("rika")}}. Y me mentiste. A la cara.
 	Rika: Odio las mentiras descaradas, Ren. Te lo dije el primer día.
 else
-	Rika: Me lo ha contado {{Story.snitch("rika")}}. Que me entere por otra es lo peor, cielo. Lo peor.
+	Rika: Me lo ha contado {{Story.snitch("rika")}}. Enterarme así es lo peor, cielo.
 - Tienes razón. Lo siento. [#franco, #conciliador]
 	$> Story.change("rika", "resentimiento", -3)
 - ¿Y {{Story.snitch("rika")}} qué sabrá? [#provocador]
 	$> Story.change("rika", "confianza", -3)
+if Story.heartbreak("rika") == "dependiente"
+	Rika: Te perdono. No sé por qué, pero te perdono. No me lo vuelvas a hacer, cielo.
+elif Story.heartbreak("rika") == "agresivo"
+	Rika: Una más y se acabó.
+else
+	Rika: Mañana hablamos.
 => END
 
 # --- Planes: respuestas por el móvil y plantones (Invites) --------------------------
@@ -612,23 +704,23 @@ else
 ~ rika_movil_plan
 if Story.plan_reply() == "si"
 	Ren: Cuenta conmigo.
-	% Rika: ¡Sí! Eres un sol. Te quiero. Bueno, ya sabes cómo te quiero.
+	% Rika: ¡Sí! Eres un sol.
 	% Rika: ¡Aaah! ¡Qué bien! Ya estoy pensando qué me pongo.
-	% Rika: ¡Ese es mi chico! Bueno, mi amigo. Ya me entiendes, cielo.
-	% Rika: Sabía que dirías que sí. Tengo un sexto sentido para esto.
-	% Rika: ¡Bieeen! Te lo vas a pasar genial, palabrita.
+	% Rika: ¡Genial, cielo!
+	% Rika: Sabía que dirías que sí.
+	% Rika: ¡Bieeen! Te lo vas a pasar genial,
 elif Story.plan_reply() == "otro"
 	Ren: Ya he quedado para {{Story.other_plan_title()}}, Rika. Lo siento.
-	% Rika: Jo. Vale. Pero que conste que me lo apunto. Con boli rojo.
-	% Rika: ¿Y me lo dices así, sin anestesia? Vale, vale. Te perdono. Casi.
-	% Rika: Ugh, qué popular eres. Me pongo celosa y todo.
-	% Rika: Vale, cielo. Pero me debes un café. Grande.
+	% Rika: Jo. Vale. Otro día.
+	% Rika: Ay, qué pena. Vale, vale.
+	% Rika: Ugh, qué solicitado. Vale.
+	% Rika: Vale, cielo. Otro día.
 else
 	Ren: Hoy no puedo, Rika.
 	% Rika: Ugh. Vale. Pero la próxima no te escapas, cielo.
-	% Rika: ¿Nooo? Jo. Bueno. Me enfado un poquito y se me pasa.
-	% Rika: Vale. Te lo perdono porque eres tú.
-	% Rika: Pues tú te lo pierdes. Y yo también, un poco.
+	% Rika: ¿Nooo? Jo. Bueno.
+	% Rika: Vale, cielo.
+	% Rika: Pues qué pena.
 	% Rika: Vale... Pero me mandas una foto de lo que estés haciendo.
 => END
 
@@ -636,67 +728,66 @@ else
 if Story.plan_reply() == "perdon"
 	Ren: Lo siento muchísimo, Rika. De verdad.
 	Rika: Vale. Me alegro de que me lo digas tú y no me pongas excusas raras.
-	Rika: Pero me debes una. Una gorda.
+	Rika: Pero me debes una.
 elif Story.plan_reply() == "otro"
 	Ren: Estaba en {{Story.other_plan_title()}}. Tenía que haberte avisado.
-	Rika: Pues sí, cielo. Un mensaje. Un emoji, aunque sea. Hasta el pulgar ese que odio.
+	Rika: Pues sí, cielo. Un mensaje. Aunque sea un emoji.
 else
 	Ren: Se me olvidó, perdona.
-	Rika: ¿Que se te olvidó? Ren. Yo no me olvido de la gente. Que lo sepas.
+	Rika: ¿Que se te olvidó? Ren.
 => END
 
-~ rika_hablar_plantado_clase_martes
-# cuando: hablar, flag reproche:clase_martes, flag plan_plantado:clase_martes, no flag plan_hecho:clase_martes, una vez
-$> Story.set_flag("reproche:clase_martes", false)
+~ rika_hablar_plantado_dia9_clase
+# cuando: hablar, flag reproche:dia9_clase, flag plan_plantado:dia9_clase, no flag plan_hecho:dia9_clase, una vez
+$> Story.set_flag("reproche:dia9_clase", false)
 Rika: Me sacó a la pizarra. A mí. Por tu culpa.
-Rika: Me quedé ahí plantada con la tiza diez minutos. Shiori me soplaba con la mirada. Con la MIRADA, Ren.
-- Lo siento. Te debo unos deberes. [#conciliador, #bromista]
-	Rika: Me debes todos los deberes de aquí a junio. Pero vale.
+Rika: Me quedé ahí plantada con la tiza diez minutos.
+- Lo siento, de verdad. [#conciliador]
+	Rika: Vale. Pero la próxima avisa.
 	$> Story.change("rika", "resentimiento", -2)
 - Pues seguro que lo hiciste genial. [#cariñoso]
-	Rika: Lo hice fatal. Pero gracias por decirlo. Sigo enfadada, ¿eh?
+	Rika: Lo hice fatal. Gracias por decirlo.
 => END
 
-~ rika_hablar_plantado_clase_jueves
-# cuando: hablar, flag reproche:clase_jueves, flag plan_plantado:clase_jueves, no flag plan_hecho:clase_jueves, una vez
-$> Story.set_flag("reproche:clase_jueves", false)
-Rika: Me senté con Shiori. Por tu culpa. Me corrigió cómo cojo el boli, cómo subrayo y cómo respiro.
-Rika: ¿Tú sabes que se respira mal? Yo no lo sabía. Ahora lo sé. Gracias.
+~ rika_hablar_plantado_dia11_clase
+# cuando: hablar, flag reproche:dia11_clase, flag plan_plantado:dia11_clase, no flag plan_hecho:dia11_clase, una vez
+$> Story.set_flag("reproche:dia11_clase", false)
+Rika: Me senté con Shiori. Por tu culpa. Me estuvo corrigiendo toda la clase.
 - Lo siento, de verdad. [#franco, #conciliador]
-	Rika: Vale. Te perdono. Porque eres tú. Y porque Shiori me ha dicho que respiro mejor que tú.
+	Rika: Vale. Te perdono.
 	$> Story.change("rika", "resentimiento", -2)
-- Igual te viene bien respirar mejor. [#bromista, #provocador]
+- Igual te viene bien que te corrija. [#bromista, #provocador]
 	Rika: ¡Ren!
 	$> Story.change("rika", "afecto", -1)
 => END
 
-~ rika_hablar_plantado_tiendas
-# cuando: hablar, flag reproche:tiendas_rika, flag plan_plantado:tiendas_rika, no flag plan_hecho:tiendas_rika, una vez
-$> Story.set_flag("reproche:tiendas_rika", false)
-Rika: Hola. Llevo el vestido. El que me compré sola. Sin opinión sincera.
+~ rika_hablar_plantado_dia11_tiendas
+# cuando: hablar, flag reproche:dia11_tiendas, flag plan_plantado:dia11_tiendas, no flag plan_hecho:dia11_tiendas, una vez
+$> Story.set_flag("reproche:dia11_tiendas", false)
+Rika: Hola. Llevo el vestido. Me lo compré sola.
 Rika: Te esperé en la puerta veinte minutos. Me miraba el de seguridad.
-if Story.went_instead("tiendas_rika") != ""
-	Rika: Y luego me entero de que estabas en {{Story.went_instead("tiendas_rika")}}. Podías habérmelo dicho, cielo. Lo habría entendido.
+if Story.went_instead("dia11_tiendas") != ""
+	Rika: Y luego me entero de que estabas en {{Story.went_instead("dia11_tiendas")}}. Podías habérmelo dicho, cielo. Lo habría entendido.
 - Lo siento. Y te queda muy bien. [#franco, #cariñoso]
 	Rika: ...¿De verdad? ¿Sincero?
 	Ren: Sincero.
-	Rika: Vale. Medio perdonado.
+	Rika: Vale. Gracias.
 	$> Story.change("rika", "resentimiento", -2)
 - Se me complicó la tarde. [#evasivo]
-	Rika: Ya. A todos se nos complica la tarde. Algunos avisamos.
+	Rika: Ya. A todos se nos complica la tarde. Pero se avisa.
 	$> Story.change("rika", "confianza", -1)
 => END
 
 ~ rika_hablar_tras_bubbletea
-# cuando: hablar, flag plan_hecho:bubbletea_rika, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:rika_bubbletea, una vez, no hoy >= 2
 Rika: ¿Sabes qué? Le conté a mi madre lo del salón de uñas. Lo de verdad, no en broma.
 Rika: No dijo nada durante un rato. Y luego me preguntó cuánto cuesta un local.
-Rika: No es un sí. Pero no es un «Rika, no digas tonterías». Es nuevo.
+Rika: No es un sí. Pero tampoco me ha dicho que no.
 - Eso es un sí disfrazado. [#idealista, #cariñoso]
-	Rika: ¿Tú crees? ...Ay. Vale. Me voy a ilusionar. Si sale mal, la culpa es tuya.
+	Rika: ¿Tú crees? Ay. Me voy a ilusionar.
 	$> Story.change("rika", "afecto", 2)
-- Te haré de cliente. Uñas de dinosaurio. [#bromista]
-	Rika: Hecho. Serás mi primer cliente. Y el más raro.
+- Yo seré tu primer cliente. [#bromista]
+	Rika: Hecho. Te hago precio.
 => END
 
 # --- Planes que propone Ren (Invites.ren_invite) -----------------------------------
@@ -704,34 +795,36 @@ Rika: No es un sí. Pero no es un «Rika, no digas tonterías». Es nuevo.
 ~ rika_quedar
 Ren: Rika, ¿te apetece {{Story.plan_title()}} {{Story.plan_when()}}?
 if Story.plan_reply() == "si"
-	Rika: ¿Me estás proponiendo un plan TÚ? Ay. Sí. Obvio que sí.
+	Rika: ¿Un plan? Ay, sí. Claro que sí.
 	if Story.other_guests("rika") != ""
-		Rika: ¿Viene {{Story.other_guests("rika")}}? Pues me arreglo un poco menos. O más. Ya veré.
+		Rika: ¿Viene {{Story.other_guests("rika")}}? Genial.
 elif Story.plan_reply() == "ocupado"
 	Rika: Jo, no puedo, cielo. Ya he quedado para {{Story.other_plan_title()}}. Pero me lo vuelves a pedir, ¿eh?
+elif Story.plan_reply() == "pelea"
+	Rika: ¿Con {{Story.feud_name()}}? Ni de coña, cielo. Otro día.
 elif Story.plan_reply() == "ya"
-	Rika: Que sí, que ya me lo dijiste. Me lo he apuntado en la mano. Con boli.
+	Rika: Que sí, que ya me lo dijiste. Lo tengo apuntado.
 else
-	Rika: Uf, hoy no, cielo. No me apetece nada. No es por ti. Bueno, un poco por el plan.
+	Rika: Uf, hoy no, cielo. No me apetece nada. No es por ti.
 => END
 
 ~ rika_quedada
 if Story.activity() == "cine"
-	Rika: He traído chuches de casa. Las del cine valen un riñón. Y el otro riñón lo quiero para unas botas.
-	En la parte de miedo, Rika te aprieta el brazo tan fuerte que te deja marca.
+	Rika: He traído chuches de casa. Las del cine son carísimas.
+	En la parte de miedo, Rika te aprieta el brazo
 elif Story.activity() == "voley"
-	Rika: ¡Revancha! Esta vez gano yo. El perro está de mi parte, lo sé.
-	El perro se lleva la pelota a los dos minutos. Rika lo considera una victoria.
+	Rika: ¡Revancha! Esta vez gano yo.
+	El perro se lleva la pelota a los dos minutos.
 elif Story.activity() == "biblioteca"
-	Rika: Vale, estudio. Pero si me duermo, me despiertas con cariño. Nada de tirarme el estuche.
+	Rika: Vale, estudio. Pero si me duermo, me despiertas.
 	A los veinte minutos te está enseñando vídeos de uñas por debajo de la mesa.
 else
-	Rika: ¿Sabes qué me gusta de quedar contigo? Que no tengo que estar hablando todo el rato. Bueno, hablo igual. Pero podría no hacerlo.
+	Rika: ¿Sabes qué me gusta de quedar contigo? Que no tengo que estar hablando todo el rato.
 - Me lo he pasado genial. [#cariñoso]
-	Rika: ¿Verdad? Yo también. Apúntatelo, que luego se te olvida.
+	Rika: ¿Verdad? Yo también.
 	$> Story.change("rika", "afecto", 2)
 - Eres la que más habla del mundo. [#bromista, #provocador]
-	Rika: ¡Y la que mejor! No me cambies el tema.
+	Rika: ¡Oye! (Se ríe.) Bueno, un poco sí.
 	$> Story.change("rika", "confianza", 1)
 => END
 
@@ -750,18 +843,18 @@ if Story.other_plan_title() != ""
 	$> Story.change("rika", "afecto", -2)
 => END
 
-~ rika_hablar_invita_fiesta
-# cuando: hablar, flag por_proponer:fiesta_rika, flag dia_6, una vez
+~ rika_hablar_invita_dia13_fiesta
+# cuando: hablar, flag por_proponer:dia13_fiesta, flag dia_13, una vez
 Rika: ¡Ren! Esta noche, fiesta en la terraza de Westlake. Una de mi grupo. Vienes.
 - Vale, voy. [#desenfadado]
-	$> Story.plan_answer("fiesta_rika", "si")
-	Rika: ¡Bien! Ponte la sudadera limpia, por lo menos.
-- Ya he quedado para {{Story.conflict_title("fiesta_rika")}}. [#franco] [if Story.has_conflict("fiesta_rika") /]
-	$> Story.plan_answer("fiesta_rika", "otro")
+	$> Story.plan_answer("dia13_fiesta", "si")
+	Rika: ¡Bien! A las diez, ¿vale?
+- Ya he quedado para {{Story.conflict_title("dia13_fiesta")}}. [#franco] [if Story.has_conflict("dia13_fiesta") /]
+	$> Story.plan_answer("dia13_fiesta", "otro")
 	Rika: Jo. Pues pásate después, que acaban tardísimo.
 - Las fiestas no me van. [#reservado]
-	$> Story.plan_answer("fiesta_rika", "no")
-	Rika: Vale. Pero que sepas que te lo pierdes.
+	$> Story.plan_answer("dia13_fiesta", "no")
+	Rika: Vale. Otra vez será.
 => END
 
 # --- La grieta: presión (fase 5) ------------------------------------------------------
@@ -772,7 +865,7 @@ Rika: ¡Ren! Esta noche, fiesta en la terraza de Westlake. Una de mi grupo. Vien
 Rika: ¿Tú has dormido? Yo no.
 Rika: Cada vez que cierro los ojos veo esos ojos rojos.
 - Yo tampoco duermo bien. [#franco, #empático]
-	Rika: ¿Sí? Vale. Me alivia un poco. Qué mal suena eso.
+	Rika: ¿Sí? Pues no soy la única.
 	$> Story.change("rika", "afecto", 2)
 - Aquí no te va a pasar nada. [#protector]
 	Rika: Eso no lo sabes.
@@ -788,7 +881,7 @@ Rika: ¿Y si no salimos? ¿Lo habéis pensado?
 - Sí. Lo he pensado. [#franco]
 	Rika: ¿Y?
 	Ren: Y no lo sé.
-	Rika: Pues por lo menos eres sincero.
+	Rika: Ya. Yo tampoco.
 => END
 
 ~ rika_hablar_grieta_3
@@ -808,14 +901,14 @@ Rika: No porque quiera. Porque no os voy a dejar solos.
 Rika: Mira. Mira. ¿Ves algo diferente?
 Lleva las uñas pintadas de lima. Cada una con un dibujito distinto.
 - ¿Eso es un dinosaurio? [#curioso]
-	Rika: ¡Es un gato! ...Vale, es un gato muy raro. Ya lo sé.
+	Rika: ¡Es un gato! Bueno, me ha salido un poco raro.
 	$> Story.change("rika", "afecto", 1)
 - Te quedan genial. ¿Te las haces tú? [#cariñoso]
 	Rika: ¡Sí! Dos horas. Con la mano mala y todo.
-	Rika: Eres el primero que se da cuenta, ¿eh? Apúntatelo.
+	Rika: Eres el primero que se da cuenta, ¿eh?
 	$> Story.change("rika", "afecto", 3)
 	$> Story.change("rika", "confianza", 1)
-Rika: Algún día monto un sitio de uñas. Con música buena. Y sin clientas pesadas.
+Rika: Algún día monto un sitio de uñas. Con música buena.
 => END
 
 ~ rika_confianza_2
@@ -825,15 +918,15 @@ Rika: Oye. ¿Tú crees que soy superficial?
 Rika: No me pongas esa cara. Es que me lo dijeron el otro día. Una de la otra clase. Que solo pienso en la ropa.
 - Para nada. Te fijas en todo. En todo el mundo. [#franco, #empático]
 	Rika: ...¿Sí?
-	Rika: Vale. Me lo quedo. Y si te pregunta alguien, dilo así, tal cual.
+	Rika: Vale. Gracias, Ren.
 	$> Story.change("rika", "confianza", 3)
 	$> Story.change("rika", "afecto", 2)
 - ¿Quién fue? Dame un nombre. [#protector]
-	Rika: ¡Ja! No, no, quieto. Que te veo.
-	Rika: Pero me gusta que te pongas así. Un poquito.
+	Rika: ¡Ja! No, no, tranquilo.
+	Rika: Gracias por ponerte de mi lado.
 	$> Story.change("rika", "afecto", 3)
 - ¿Y a ti qué más te da lo que piense esa? [#pragmático]
-	Rika: Me da. Un poco. Pero menos ahora que te lo he contado.
+	Rika: Me da un poco. Pero ya me siento mejor.
 	$> Story.change("rika", "confianza", 2)
 => END
 
@@ -843,15 +936,15 @@ Rika: No me pongas esa cara. Es que me lo dijeron el otro día. Una de la otra c
 Rika viene sin maquillar. Con sudadera grande y moño mal hecho. Al verte, se tapa la cara.
 Rika: ¡No mires! Esta es la Rika de casa. No se enseña.
 - Pues a mí la Rika de casa me gusta. [#cariñoso, #coqueto]
-	Rika: (Entre los dedos.) ...Calla.
-	Rika: Bueno. No calles. Pero no lo digas tan alto.
+	Rika: (Entre los dedos.) ...¿De verdad?
+	Rika: Vale. Gracias.
 	$> Story.change("rika", "afecto", 3)
 	$> Story.change("rika", "atraccion", 3)
 - Si quieres hago como que no te he visto. [#diplomático]
-	Rika: No. Quédate. Total, ya me has visto.
+	Rika: No. Quédate.
 	$> Story.change("rika", "confianza", 3)
 Rika: Mis padres trabajan hasta tarde. Mucho. Me he criado sola, en plan. Por eso me arreglo tanto. Para que se note que alguien se ha esforzado por mí, aunque sea yo.
-Rika: Ya está. Ya lo sabes. No se lo cuentes a nadie, que me destrozas la imagen.
+Rika: Ya está. Ya lo sabes. No se lo cuentes a nadie, ¿vale?
 $> Story.change("rika", "confianza", 2)
 $> Story.set_flag("rika_de_casa")
 => END
@@ -866,10 +959,10 @@ $> Story.set_flag("rika_de_casa")
 Rika: Cielo. Pregunta seria. Sin bromas.
 Rika: {{Story.flag_name("celoso_rika")}} está muy rara conmigo. Y muy simpática contigo. ¿Me lo explicas?
 - No hay nada que explicar, Rika. [#conciliador]
-	Rika: Ya. Eso dicen todos en las series antes del drama.
+	Rika: Ya. Vale.
 	$> Story.change("rika", "confianza", -1)
 - Pregúntale a ella. Yo no voy a hablar por nadie. [#franco]
-	Rika: Uf. Odio cuando tienes razón.
+	Rika: Ya. Tienes razón.
 	$> Story.change("rika", "respeto", 2)
 => END
 
@@ -877,12 +970,12 @@ Rika: {{Story.flag_name("celoso_rika")}} está muy rara conmigo. Y muy simpátic
 # titulo: Rika · pareja nueva
 # cuando: hablar, flag pareja_nueva:rika, una vez, fase >= rutina, no hoy >= 3
 Rika: ¡Ren! ¡Ren, Ren, Ren! ¡Tengo novedades!
-Rika: Estoy con {{Story.flag_name("pareja_nueva:rika")}}. ¿A que no te lo esperabas? Ni yo, cielo. Ni yo.
+Rika: Estoy con {{Story.flag_name("pareja_nueva:rika")}}. ¿A que no te lo esperabas?
 - ¡Qué fuerte! Me alegro un montón. [#cariñoso]
 	Rika: ¡Ya ves! Estoy que floto.
 	$> Story.change("rika", "afecto", 2)
 - Pues que te trate bien, o se las ve conmigo. [#protector]
-	Rika: Aww. Mi guardaespaldas. Ya se lo digo yo.
+	Rika: Aww. Gracias, cielo.
 	$> Story.change("rika", "afecto", 3)
 $> Story.clear_flag("pareja_nueva:rika")
 => END
@@ -890,14 +983,461 @@ $> Story.clear_flag("pareja_nueva:rika")
 ~ rika_hablar_ruptura_nueva
 # titulo: Rika · ruptura
 # cuando: hablar, flag ruptura_nueva:rika, una vez, fase >= rutina, no hoy >= 3
-Rika lleva gafas de sol. Dentro. Nublado.
-Rika: No preguntes por las gafas. Bueno, pregunta. Lo he dejado con {{Story.flag_name("ruptura_nueva:rika")}}.
-Rika: Estoy bien. Estoy fenomenal. Me voy a comprar unos pendientes enormes y se me pasa.
-- ¿Te acompaño a por los pendientes? [#cariñoso, #bromista]
-	Rika: (Se quita las gafas.) ...Vale. Sí. Te dejo elegir uno.
+Rika lleva gafas de sol, aunque está nublado.
+Rika: Lo he dejado con {{Story.flag_name("ruptura_nueva:rika")}}.
+Rika: Estoy bien. Me voy a ir de compras y se me pasa.
+- ¿Te acompaño? [#cariñoso]
+	Rika: (Se quita las gafas.) ...Vale. Sí.
 	$> Story.change("rika", "afecto", 3)
 - No hace falta que estés fenomenal, Rika. [#empático]
 	Rika: ...Ya. Gracias. Igual luego te llamo y lloro un poco.
 	$> Story.change("rika", "confianza", 3)
 $> Story.clear_flag("ruptura_nueva:rika")
+=> END
+
+# --- Fidelidad (Fidelity): Rika puede liarse a espaldas de su pareja --------------
+
+~ rika_cita_lio
+# cuando: cita_pide, resultado = lio
+Rika: (Baja la voz.) ¿Una cita? Cielo, que estoy con alguien.
+Rika: ...Vale. {{Story.date_place()}}. Pero esto no lo sabe nadie, ¿eh?
+=> END
+
+~ rika_hablar_cuernos
+# cuando: hablar, flag cuernos_rika
+Ren: Me han contado lo tuyo con {{Story.flag_name("cuernos_rika")}}.
+$> Story.set_flag("cuernos_rika", false)
+Rika: (Se le borra la sonrisa.) ¿Quién te lo ha dicho?
+Rika: Da igual. Sí. Pasó.
+- Lo dejamos, Rika. [#cortante]
+	if Story.heartbreak("rika") == "dependiente"
+		Rika: No. Espera. Fue una tontería, cielo. Una. Te lo juro.
+		Rika: Pégame la bronca, grítame, lo que quieras. Pero no me dejes.
+		- Vale. Pero es la última vez. [#franco, #decidido]
+			Rika: La última. Te lo juro. (Te coge las dos manos y no te las suelta.)
+			$> Story.change("rika", "afecto", 3)
+		- No, Rika. Se acabó. [#cortante]
+			Rika se sienta en el bordillo. No dice nada más.
+			$> Story.break_up_with("rika")
+	elif Story.heartbreak("rika") == "agresivo"
+		Rika: ¿Ah, sí? ¿Y tú qué, cielo? ¿Te crees que no veo cómo miras a la gente?
+		Rika: ¡Pues vale! Pero no me dejas tú. Te dejo yo. Se acabó.
+		$> Story.break_up_with("rika")
+	else
+		Rika: Vale. (Se sube las gafas de sol a la cabeza.) Tampoco iba a durar mucho más.
+		Rika: No me mires así. Lo has decidido tú.
+		$> Story.break_up_with("rika")
+- ¿Y ahora qué? [#franco]
+	Rika: Ahora nada. Si quieres seguir, sigo. Y si no, lo entiendo.
+	$> Story.change("rika", "confianza", 3)
+=> END
+
+~ rika_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_rika
+Rika: Lo tuyo con {{Story.flag_name("pillado_lio_rika")}}. Me lo han contado.
+$> Story.set_flag("pillado_lio_rika", false)
+if Story.partner("rika") != ""
+	Rika: Y no, no lo he dejado.
+if Story.heartbreak("rika") == "agresivo"
+	Rika: Si te vuelvo a ver cerca, te monto un pollo delante de todo el mundo.
+elif Story.heartbreak("rika") == "dependiente"
+	Rika: ¿Por qué, Ren? Tú eras mi amigo. ¿Por qué a mí?
+else
+	Rika: Ni me mires, Ren. En serio.
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren la ha dejado. Hace como que le da igual y se
+# lía con otra persona (orgullosa); triste, suplica (dependiente); enfadada, estalla.
+# =====================================================================================
+
+~ rika_hablar_despecho
+# cuando: hablar, flag despecho_rika, no flag despecho_visto_rika
+$> Story.set_flag("despecho_visto_rika")
+$> Story.mark_seen("rika_hablar_ex")
+if Story.heartbreak("rika") == "dependiente"
+	Rika: Hola, cielo. Perdón. Ren. Se me escapa.
+	Rika: Te he mandado unos audios. No los escuches, que lloro en todos.
+	- Los he escuchado. Lo siento, Rika. [#empático]
+		Rika: ¿Todos? Ay, qué vergüenza.
+		$> Story.change("rika", "confianza", 2)
+	- Rika, tenemos que pasar página los dos. [#franco, #prudente]
+		Rika: Ya. Pásala tú. Yo todavía no puedo.
+elif Story.heartbreak("rika") == "agresivo"
+	Rika: No. No te acerques, que no estoy de humor.
+	Rika: Le he contado a todas lo que me hiciste.
+	- ¿Qué les has contado? [#curioso, #franco]
+		Rika: La verdad.
+		$> Story.change("rika", "resentimiento", 2)
+	- Haz lo que quieras, Rika. [#reservado]
+		Rika: ¡Pues eso hago!
+		Se va.
+elif Story.rebound_name("rika") != ""
+	Rika pasa por delante de ti de la mano de {{Story.rebound_name("rika")}}. Se ríe muy alto.
+	Rika: ¡Ay, Ren! No te había visto. Estoy con {{Story.rebound_name("rika")}}.
+	- Me alegro por ti, Rika. [#franco]
+		Rika: (La sonrisa se le queda quieta un momento.) Ya. Gracias, cielo.
+	- ¿Esto es para darme celos? [#provocador]
+		Rika: No todo gira a tu alrededor, Ren.
+		Le aprieta la mano a {{Story.rebound_name("rika")}} un poco más fuerte.
+		$> Story.change("rika", "resentimiento", 3)
+else
+	Rika lleva unos pendientes enormes nuevos.
+	Rika: Hola, Ren. ¿Qué tal? Yo genial. Me he hecho las uñas, me he comprado esto y he salido todas las tardes.
+	- Te quedan bien los pendientes. [#cariñoso]
+		Rika: Gracias. (Se le va un poco la voz.)
+	- No hace falta que me lo demuestres. [#empático]
+		Rika: No te estoy demostrando nada, Ren.
+		Tiene los ojos rojos.
+=> END
+
+~ rika_hablar_volver
+# cuando: hablar, flag vuelve_rika, flag despecho_rika, flag despecho_visto_rika
+$> Story.set_flag("vuelve_rika", false)
+Rika: Vale. Te lo digo a la cara, que odio los rodeos.
+Rika: Te echo de menos. Mucho.
+Rika: ¿Lo intentamos otra vez? Sin pulsera, si quieres. De cero.
+- Vale. Lo intentamos. [#cariñoso] [if Story.can_get_back("rika") /]
+	Rika grita. Se tapa la boca.
+	Rika: ¡Perdón! Vale. Vale, cielo.
+	$> Story.get_back("rika")
+- No, Rika. Lo siento. [#franco, #decidido]
+	Rika: Vale. (Asiente muchas veces.) Vale. Ya está.
+	Rika: No me vuelvas a ver así, ¿eh? Es la última vez.
+	$> Story.set_mood("rika", "triste", 70)
+=> END
+
+~ rika_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Rika: ¿Ya estás con {{Story.partner_name("ren")}}? Vale. Qué rápido.
+	% Rika: Os he visto. A ti y a {{Story.partner_name("ren")}}.
+elif Story.heartbreak("rika") == "agresivo"
+	% Rika: Que sepas que me he enterado de cosas tuyas. De muchas.
+	% Rika: No me escribas, que no te voy a contestar. Y en clase no me mires.
+else
+	% Rika: Cielo, bórrame el audio de anoche. No lo escuches. Bórralo.
+	% Rika: He visto una peli de las que te gustaban.
+	% Rika: ¿Comes bien? Seguro que no comes bien.
+	% Rika: Vale, ya paro de escribirte.
+=> END
+
+~ rika_movil_ex
+# cuando: movil, flag despecho_rika
+if Story.heartbreak("rika") == "dependiente"
+	Ren: ¿Qué tal estás?
+	Rika: ¿Me escribes tú? Mal, la verdad.
+elif Story.heartbreak("rika") == "agresivo"
+	Ren: Ey.
+	Rika: Ahora no, Ren.
+else
+	Ren: Ey, Rika.
+	Rika: Ey. Estoy ocupadísima, cielo. Luego.
+=> END
+
+~ rika_no_quiere_ex
+# cuando: no_quiere, flag despecho_rika
+if Story.heartbreak("rika") == "agresivo"
+	Rika: Ni se te ocurra.
+else
+	Rika te mira de arriba abajo y sigue hablando con otra persona.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Competitiva: se mete en medio y se luce. Triste, insegura; enfadada, territorial.
+# `rika_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `rika_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `rika_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ rika_ligar_delante
+if Story.goes_along("rika")
+	Rika: Ay, cielo, que me sacas los colores delante de {{Story.partner_name("rika")}}.
+	Rika: (Se abanica con la mano.) Qué calor hace aquí, ¿no?
+else
+	Rika: Cielo, que tengo pareja. Y está mirando. Ahí. Justo ahí.
+=> END
+
+~ rika_ve_ligar
+if Story.jealousy_kind("rika") == "inseguro"
+	Rika: (Se ríe muy alto.) ¡Ay, qué graciosos! Seguid, seguid.
+	Rika se queda un poco apartada, mirando el móvil.
+	if Story.jealousy_level("rika") == "descarado"
+		Rika: Vale. Ya está. Me voy a casa, que me duele la cabeza.
+elif Story.jealousy_kind("rika") == "territorial"
+	Rika se te planta delante con los brazos cruzados.
+	if Story.jealousy_level("rika") == "aviso"
+		Rika: Hola, cielo. ¿De qué habláis? Que yo también quiero reírme.
+	else
+		Rika: Ren. Vete a la mierda.
+		if Story.flirt_follows("rika")
+			Rika: Y tú, {{Story.flirt_target_name("rika")}}, también.
+elif Story.jealousy_level("rika") == "aviso"
+	Rika: ¡Cielo! Ay, perdón, ¿interrumpo?
+	if Story.partner("rika") == "ren"
+		Rika se mete entre {{Story.flirt_target_name("rika")}} y tú. Te coloca bien el cuello de la sudadera.
+		Rika: Es que lo tiene siempre mal.
+	else
+		Rika se cuelga del cuello de {{Story.flirt_target_name("rika")}} y le da un beso enorme. Mirándote.
+		Rika: Ya está. Seguid.
+else
+	if Story.partner("rika") == "ren"
+		Rika: Vale. Si tú ligas, yo también. (Se gira hacia el primero que pasa.) ¡Hola! ¿Qué tal? Me encanta tu chaqueta.
+		Rika: (A {{Story.flirt_target_name("rika")}}, sin mirarle.) Y tú búscate a otro, cielo, que este está cogido.
+	else
+		Rika: Ren, cielo, búscate a otra persona, que esta está cogida.
+		if Story.flirt_follows("rika")
+			Rika: Y tú, {{Story.flirt_target_name("rika")}}, hoy ni me mires.
+			if Story.flirt_broke_up("rika")
+				Rika: Bueno, ni hoy ni nunca. Lo dejamos.
+	- Perdona, Rika. Me he pasado. [#franco, #conciliador]
+		Rika: Te has pasado mucho, Ren.
+		$> Story.change("rika", "resentimiento", -2)
+	- ¿Celosa? [#provocador, #bromista]
+		Rika: Pues sí, Ren. ¿Qué esperabas?
+		$> Story.change("rika", "resentimiento", 4)
+=> END
+
+~ rika_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_rika, flag le_contaron_quien_rika
+$> Story.set_flag("le_contaron_ligar_rika", false)
+Rika: Cielo. Una cosita. Me ha dicho {{Story.flag_name("le_contaron_quien_rika")}} que ayer estabas muy cariñoso con {{Story.flag_name("le_contaron_ligar_rika")}}.
+Rika: ¿Es verdad?
+- Es verdad. Lo siento, Rika. [#franco, #conciliador]
+	Rika: Vale. Gracias por no mentirme.
+	$> Story.change("rika", "confianza", 2)
+- Eso es mentira. [#evasivo]
+	Rika: ¿Seguro? Porque {{Story.flag_name("le_contaron_quien_rika")}} no tiene por qué mentirme.
+	$> Story.change("rika", "confianza", -3)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting), con la voz de Rika.
+# `rika_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `rika_tejos`: a otra persona. `rika_tejos_responde`: cuando se los tiran a Rika.
+# `rika_comenta_tejos` / `rika_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
+# =====================================================================================
+
+~ rika_tejos_ren
+if Story.tejos_tone() == "pareja"
+	% Rika: Cielo, ven aquí. Que no me has dado un beso en todo el día.
+	% Rika te da un beso en la mejilla y se queda pegada a ti.
+	% Rika: Hoy estás guapísimo, cielo.
+	% Rika: Te he echado de menos.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Rika: Así me gusta, cielo.
+		% Rika: (Te da otro beso.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ay, qué vergonzoso.
+		% Rika: Vale, luego.
+elif Story.tejos_ren_partner_here()
+	% Rika: (Mirando a {{Story.partner_name("ren")}}.) Qué guapo vienes hoy, cielo.
+	% Rika te coloca bien el cuello de la sudadera.
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, Ren.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Vale.
+		% Rika: Vale, perdona.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ya.
+		% Rika: (Se ríe un poco, incómoda.)
+elif Story.heartbreak("rika") != ""
+	% Rika: No me mires tanto, que me acuerdo de cosas.
+	% Rika: Estás muy guapo hoy.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, Ren.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Rika: Ya lo sé, cielo. No hace falta que me lo digas.
+		% Rika: (Se coloca el pelo.) Vale.
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Rika: Ya lo sé, cielo. No hace falta que me lo digas.
+		% Rika: (Se coloca el pelo.) Vale.
+elif Story.tejos_tone() == "descarado"
+	%
+		Rika se te sienta al lado, pegadísima. Te pone la mano en la rodilla.
+		Rika: Se está bien así.
+	% Rika: Me gusta estar contigo, cielo.
+	% Rika: Me gustas, cielo. Ya está.
+	% Rika: Esta noche te escribo. Y no es para pedirte los apuntes.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, Ren.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Vale.
+		% Rika: Vale, perdona.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Rika: Ya.
+		% Rika: (Se ríe un poco, incómoda.)
+else
+	% Rika: Ay, Ren, qué bien hueles hoy. ¿Qué te has echado?
+	% Rika: Hazte una foto conmigo, cielo. Para mí.
+	% Rika: ¿Me acompañas luego a casa? Que se hace de noche y me da cosa.
+	%
+		Rika te da un toque en la nariz.
+		Rika: (Se ríe.)
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Rika: (Se pone colorada.) Ay, Ren.
+		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Vale.
+		% Rika: Vale, perdona.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Rika: Ya.
+		% Rika: (Se ríe un poco, incómoda.)
+=> END
+
+~ rika_tejos
+if Story.tejos_tone() == "pareja"
+	% Rika: Cielo, ven aquí. Que no me has dado un beso en todo el día.
+	% Rika le da un beso en la mejilla a {{Story.tejos_to_name()}} y se queda pegada.
+	% Rika: Hoy estás {{Story.g(Story.tejos_to(), "guapísima", "guapísimo")}}, {{Story.tejos_to_name()}}.
+	% Rika: {{Story.tejos_to_name()}}, cielo, te he echado de menos.
+elif Story.tejos_tone() == "descarado"
+	%
+		Rika se sienta pegadísima a {{Story.tejos_to_name()}} y le pone la mano en la rodilla.
+		Rika: Se está bien así.
+	% Rika: Me gusta estar contigo, {{Story.tejos_to_name()}}.
+	% Rika: {{Story.tejos_to_name()}}, me gustas. Ya está.
+	% Rika: {{Story.tejos_to_name()}}, esta noche te escribo. Y no es para los apuntes.
+else
+	% Rika: Ay, {{Story.tejos_to_name()}}, qué bien hueles. ¿Qué te has echado?
+	% Rika: Cielo, hazte una foto conmigo. Para mí.
+	%
+		Rika le da un toque en la nariz a {{Story.tejos_to_name()}}.
+		Rika: (Se ríe.)
+	% Rika: {{Story.tejos_to_name()}}, ¿me acompañas luego a casa? Que me da cosa ir sola.
+=> END
+
+~ rika_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Rika: Ay, cielo, qué cosas.
+	% Rika le devuelve el beso y se le cuelga del cuello.
+	% Rika: Y yo a ti, cielo.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Rika: (Mira a {{Story.tejos_to_partner_name()}} y se ríe.) Ay, cielo, qué cosas dices.
+	% Rika: (Se abanica con la mano.) Qué calor hace aquí, ¿no?
+elif Story.tejos_follows()
+	% Rika: Ay, {{Story.tejos_from_name()}}. Sigue, sigue.
+	% Rika: (Se pone colorada.) Gracias.
+	% Rika: Ay, cielo. Me alegra oírlo.
+elif Story.tejos_to_partner_here()
+	% Rika: Cielo, que tengo pareja.
+	% Rika: {{Story.tejos_from_name()}}, que está {{Story.tejos_to_partner_name()}} delante. Corta.
+else
+	% Rika: Ay, {{Story.tejos_from_name()}}, qué mono. Pero no.
+	% Rika: Cielo, no. Lo siento.
+	% Rika: (Se ríe y cambia de tema.) Bueno, ¿y el finde qué?
+=> END
+
+~ rika_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Rika: Cielo, lo de {{Story.tejos_from_name()}} contigo me lo tienes que contar.
+	% Rika: (Bajito.) Ren. {{Story.tejos_from_name()}}. ¿En serio? Qué callado lo tenías.
+elif Story.tejos_about_ren()
+	% Rika: Cielo, {{Story.tejos_from_name()}} te estaba tirando los tejos. ¿Tú no lo has visto?
+	% Rika: Uy, qué cara se le ha quedado a {{Story.tejos_from_name()}}.
+elif Story.tejos_follows()
+	% Rika: (Bajito.) Cielo, ¿has visto? {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Qué monos.
+	% Rika: {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. Ya me lo parecía.
+else
+	% Rika: Uy. {{Story.tejos_to_name()}} le ha cortado a {{Story.tejos_from_name()}}. Qué cara.
+	% Rika: Pobre {{Story.tejos_from_name()}}. Cielo, eso ha dolido.
+=> END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Rika ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ rika_ve_tejos
+if Story.jealousy_kind("rika") == "inseguro"
+	if Story.jealousy_level("rika") == "aviso"
+		%
+			Rika: (Se ríe muy alto.) ¡Ay, qué graciosos! Seguid, seguid.
+			Rika se queda un poco apartada, mirando el móvil.
+	else
+		%
+			Rika: Vale. Ya está. Me voy a casa, que me duele la cabeza.
+elif Story.jealousy_kind("rika") == "territorial"
+	if Story.jealousy_level("rika") == "aviso"
+		%
+			Rika se planta delante con los brazos cruzados.
+			Rika: Hola, cielo. ¿De qué habláis? Que yo también quiero reírme.
+	else
+		%
+			Rika: {{Story.flirt_from_name("rika")}}, vete a la mierda.
+elif Story.jealousy_level("rika") == "aviso"
+	if Story.flirt_by_partner("rika")
+		%
+			Rika se mete entre {{Story.flirt_from_name("rika")}} y {{Story.flirt_target_name("rika")}}. Le coloca bien la ropa a {{Story.flirt_from_name("rika")}}.
+			Rika: Es que lo lleva siempre mal. Yo se lo arreglo. Porque es {{Story.g(Story.flirt_from("rika"), "mía", "mío")}}.
+	else
+		%
+			Rika se cuelga del cuello de {{Story.flirt_target_name("rika")}} y le da un beso enorme. Mirando a {{Story.flirt_from_name("rika")}}.
+			Rika: Ya está. Seguid, cielo.
+else
+	if Story.flirt_by_partner("rika")
+		%
+			Rika: Vale. Si tú ligas, yo también.
+			Rika: (Al primero que pasa.) ¡Hola! Me encanta tu chaqueta.
+	else
+		%
+			Rika: {{Story.flirt_from_name("rika")}}, cielo, búscate a otra persona, que esta está cogida.
+		if Story.flirt_follows("rika")
+			% Rika: Y tú, {{Story.flirt_target_name("rika")}}, hoy ni me mires.
+if Story.flirt_broke_up("rika")
+	% Rika: Bueno, ni hoy ni nunca. Lo dejamos, cielo.
+=> END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Rika.
+# `rika_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `rika_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ rika_anecdota_entrada
+%
+	Rika: Cielo. Siéntate.
+	Rika: Lo de ayer es muy fuerte.
+% Rika: Ay, Ren. No sabes.
+% Rika: Te lo tengo que contar
+% Rika: Cielo, ¿estás? Necesito contarte una cosa YA.
+% Rika: Bueno, bueno, bueno. Lo de ayer.
+% Rika: No sé ni por dónde empezar, cielo.
+=> END
+
+~ rika_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Rika: ¿Ves? Gracias, cielo.
+	% Rika: Ay, gracias. Necesitaba oírlo.
+	% Rika: Eso pienso yo.
+	% Rika: Eres un sol, cielo.
+elif Story.anec_verdict() == "en_contra"
+	% Rika: ¿En serio, cielo?
+	% Rika: Vaya. No me lo esperaba de ti.
+	% Rika: Vale. Me ha sentado un poco mal.
+	% Rika: Ay, Ren. Pensaba que me darías la razón.
+else
+	% Rika: Ya. No te quieres meter.
+	% Rika: Ya. Vale.
+	% Rika: Vale, vale. No te pido más.
+	% Rika: Ay. Bueno. Ya me lo dirás en persona.
 => END

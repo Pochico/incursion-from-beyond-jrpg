@@ -37,9 +37,9 @@ func _draw() -> void:
 
 	# «INCURSION» con sombra violeta.
 	var top_pos := Vector2(36, 176)
-	draw_string(f_big, top_pos + Vector2(8, 8), line_top, HORIZONTAL_ALIGNMENT_LEFT, -1, 150, Color(UIStyle.VIOLET, 0.9))
-	draw_string(f_big, top_pos, line_top, HORIZONTAL_ALIGNMENT_LEFT, -1, 150, UIStyle.WHITE)
-	var top_w := f_big.get_string_size(line_top, HORIZONTAL_ALIGNMENT_LEFT, -1, 150).x
+	draw_string(f_big, top_pos + Vector2(8, 8), Idioma.t(line_top), HORIZONTAL_ALIGNMENT_LEFT, -1, 150, Color(UIStyle.VIOLET, 0.9))
+	draw_string(f_big, top_pos, Idioma.t(line_top), HORIZONTAL_ALIGNMENT_LEFT, -1, 150, UIStyle.WHITE)
+	var top_w := f_big.get_string_size(Idioma.t(line_top), HORIZONTAL_ALIGNMENT_LEFT, -1, 150).x
 
 	# «FROM BEYOND» en lima, espaciado.
 	var bottom_w := UIStyle.draw_spaced(self, f_big, Vector2(44, 256), line_bottom, 62, 10.0, UIStyle.LIME)

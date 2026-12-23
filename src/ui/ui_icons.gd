@@ -12,6 +12,14 @@ static func chevrons(ci: CanvasItem, c: Vector2, s: float, color: Color, width :
 		ci.draw_polyline(PackedVector2Array([Vector2(x, c.y - h), Vector2(x + h, c.y), Vector2(x, c.y + h)]), color, width, true)
 
 
+## ‹‹ Dos chevrones hacia la izquierda (Atrás).
+static func back(ci: CanvasItem, c: Vector2, s: float, color: Color, width := 3.0) -> void:
+	var h := s * 0.32
+	for i in 2:
+		var x := c.x + s * 0.22 - i * s * 0.3
+		ci.draw_polyline(PackedVector2Array([Vector2(x, c.y - h), Vector2(x - h, c.y), Vector2(x, c.y + h)]), color, width, true)
+
+
 ## ▶ Triángulo (Auto / reproducir).
 static func play(ci: CanvasItem, c: Vector2, s: float, color: Color) -> void:
 	var h := s * 0.38
@@ -210,6 +218,7 @@ static func clock(ci: CanvasItem, c: Vector2, s: float, color: Color) -> void:
 static func draw_named(ci: CanvasItem, icon: String, c: Vector2, s: float, color: Color) -> void:
 	match icon:
 		"chevrons": chevrons(ci, c, s, color)
+		"back": back(ci, c, s, color)
 		"moon": moon(ci, c, s, color)
 		"clock": clock(ci, c, s, color)
 		"play": play(ci, c, s, color)

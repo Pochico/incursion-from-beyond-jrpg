@@ -12,13 +12,18 @@ func _init(screen: DungeonScreen) -> void:
 
 ## EXP por explorar para el grupo (y la parte del resto de compañeros).
 func explore_xp(amount: int, what: String) -> void:
-	var results := GameState.grant_xp([CharacterDB.PROTAGONIST] + world._party, amount)
+	var results := GameState.grant_xp([CharacterDB.PROTAGONIST] + world._people(), amount)
 	var ups := GameState.level_up_text(results)
 	world._refresh_party()
 	await world.get_tree().create_timer(2.6).timeout
 	if not world.is_inside_tree():
 		return
-	world._log("%s: + %d EXP.%s" % [what, amount, ("  " + ups) if ups != "" else ""])
+	world._log(Idioma.f("%s: + %d EXP.%s", [what, amount, ("  " + ups) if ups != "" else ""]))
+	if ups != "":
+		var was_busy: bool = world._busy
+		world._busy = true
+		await LevelUpPanel.show_in(world, results)
+		world._busy = was_busy
 
 
 ## Primera vez en una planta (en esta partida): EXP por explorar.
@@ -34,7 +39,7 @@ func first_visit_xp() -> void:
 ## Fuera de una zona de extracción: aviso antes de salir.
 func ask_exit() -> void:
 	world._busy = true
-	var ok := await ConfirmPopup.ask(world, "¿Salir de %s?" % world._place_name(),
+	var ok := await ConfirmPopup.ask(world, Idioma.f("¿Salir de %s?", world._place_name()),
 			world.EXIT_WARNING, "Salir", "Continuar explorando")
 	world._busy = false
 	if ok:
@@ -61,6 +66,12 @@ func exit(extracted: bool) -> void:
 		if Capture.has_device() and GameState.phase_at_least("escaner") and not GameState.phase_at_least("captura"):
 			GameState.set_phase("captura")   # sale de la grieta con el capturador
 		GameState.expedition = []
+	GameState.expedition_creatures = []
+	if GameState.dungeon_test != "":   # mapa de prueba del móvil: sin pasar la franja
+		GameState.dungeon_test = ""
+		GameState.save_game()
+		SceneRouter.go_to(world.WORLD_SCREEN)
+		return
 	# Sale una franja más tarde (los mensajes de esa franja los anuncia el mundo al volver).
 	if GameState.slot_id() != "noche":
 		GameState.advance_slot()

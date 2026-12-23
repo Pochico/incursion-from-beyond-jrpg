@@ -230,7 +230,7 @@ func _button(text: String, font_size: int) -> Button:
 func _refresh() -> void:
 	_syncing = true
 	_title.text = CharacterDB.display_name(_who)
-	_target_button.text = "Hacia: %s  ›" % CharacterDB.display_name(_target)
+	_target_button.text = Idioma.f("Hacia: %s  ›", CharacterDB.display_name(_target))
 	var rel := Social.relation(_who, _target)
 	for dim: String in _sliders:
 		(_sliders[dim] as HSlider).value = rel[dim]

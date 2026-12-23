@@ -152,7 +152,8 @@ static func begin_interaction(target: String, action: String, force: bool = fals
 			"target": target, "date": GameState.date})
 	var result := OK
 	if not force and not p.is_empty():
-		if action in REFUSABLE and m.id in NEGATIVE_MOODS and m.intensity >= REFUSE_INTENSITY:
+		if action in REFUSABLE and ((m.id in NEGATIVE_MOODS and m.intensity >= REFUSE_INTENSITY) \
+				or Heartbreak.silent(target)):   # o Ren le acaba de dejar y no le habla
 			result = REFUSED
 		elif same_today >= tolerance(target, action):
 			result = TIRED
@@ -172,7 +173,7 @@ static func begin_interaction(target: String, action: String, force: bool = fals
 			for ev in GameState.events.find({"kind": action, "target": target, "date": GameState.date}):
 				if ev.data.get("result", OK) == TIRED:
 					excess += 1
-			_apply(target, fed_up.get(action, {}), float(excess), "harto de " + action)
+			_apply(target, fed_up.get(action, {}), float(excess), Idioma.t("harto de ") + action)
 			set_mood(target, fed_up.get("mood", "irritado"), maxf(m.intensity, 40.0) + 15.0 * excess)
 		REFUSED:
 			# Insistir en un mal día lo empeora.
@@ -209,7 +210,32 @@ static func on_choice(target: String, choice: Dictionary) -> Dictionary:
 		for topic: String in stance:
 			_add(deltas, _for_mood(reactions.get("stances", {}).get(topic, {}).get(stance[topic], {}), mood_id))
 		var weight := factor if who == target else (1.0 if who in mentions else OBSERVER_WEIGHT)
-		var final := _apply(who, deltas, weight, "opción «%s»" % choice.get("text", ""))
+		var final := _apply(who, deltas, weight, Idioma.f("opción «%s»", choice.get("text", "")))
+		if not final.is_empty():
+			out[who] = final
+	return out
+
+
+## Lo que dice otro personaje también cuenta: `speaker` dice algo con estos estilos
+## (las etiquetas de su línea: `Kenji: Pues vale. [#cortante]`) y cada uno de
+## `listeners` reacciona según su ficha (`reactions.styles`, como con Ren), pero
+## hacia `speaker`. Los de `mentions` (`#alude=rika`) se dan por aludidos y pesan
+## del todo; el resto, a medias. Devuelve {oyente: cambios}.
+static func on_line(speaker: String, styles: Array, listeners: Array, mentions: Array = [],
+		weight: float = 1.0, reason: String = "línea") -> Dictionary:
+	var out := {}
+	if styles.is_empty():
+		return out
+	for who: String in listeners:
+		var p := CharacterDB.profile(who)
+		if who == speaker or who == CharacterDB.PROTAGONIST or p.is_empty():
+			continue
+		var reactions: Dictionary = p.get("reactions", {}).get("styles", {})
+		var deltas := {}
+		for style: String in styles:
+			_add(deltas, _for_mood(reactions.get(style, {}), mood(who).id))
+		var w := weight if (mentions.is_empty() or who in mentions) else weight * OBSERVER_WEIGHT
+		var final := _apply(who, deltas, w, reason, speaker)
 		if not final.is_empty():
 			out[who] = final
 	return out
@@ -243,7 +269,8 @@ static func is_person_filter(tag: String) -> bool:
 static func person_candidates(filters: Array, exclude: Array = []) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in CharacterDB.with_profile():
-		if id == CharacterDB.PROTAGONIST or id in exclude or Acquaintance.is_stranger(id):
+		if id == CharacterDB.PROTAGONIST or id in exclude or Acquaintance.is_stranger(id) \
+				or CharacterDB.is_extra(id):
 			continue   # a quien no conoce, Ren no lo nombra
 		var ok := true
 		for f: String in filters:
@@ -324,10 +351,11 @@ static func change(from: String, to: String, deltas: Dictionary, weight: float =
 
 # --- Internos ----------------------------------------------------------------------
 
-## Lo que siente `who` por Ren cambia según `deltas`, modulado por su ánimo:
-## con un ánimo negativo lo malo pesa más (según su sensibilidad) y lo bueno menos.
-## Devuelve los cambios aplicados (ya multiplicados por `weight`).
-static func _apply(who: String, deltas: Dictionary, weight: float, reason: String) -> Dictionary:
+## Lo que siente `who` por `to` (Ren si no se dice) cambia según `deltas`, modulado
+## por su ánimo: con un ánimo negativo lo malo pesa más (según su sensibilidad) y lo
+## bueno menos. Devuelve los cambios aplicados (ya multiplicados por `weight`).
+static func _apply(who: String, deltas: Dictionary, weight: float, reason: String,
+		to: String = CharacterDB.PROTAGONIST) -> Dictionary:
 	if deltas.is_empty() or weight == 0.0:
 		return {}
 	var m := mood(who)
@@ -341,9 +369,10 @@ static func _apply(who: String, deltas: Dictionary, weight: float, reason: Strin
 		if negative:
 			d *= (1.0 + sensitivity / 100.0 * k) if bad else (1.0 - 0.5 * k)
 		final[dim] = d
-	change(who, CharacterDB.PROTAGONIST, final, weight, reason)
-	if OS.is_debug_build():
-		print("[Social] %s → ren (%s, %s %d, ×%.2f): %s" % [who, reason, m.id, m.intensity, weight, final])
+	change(who, to, final, weight, reason)
+	if to == CharacterDB.PROTAGONIST:
+		Bitacora.nota("Relación", "%s → Ren: %s (%s; de humor %s)." % [Bitacora.who(who), Bitacora.dims(_scaled(final, weight)),
+				reason, m.id])
 	var applied := {}
 	for dim: String in final:
 		applied[dim] = final[dim] * weight
@@ -355,6 +384,13 @@ static func _for_mood(entry: Dictionary, mood_id: String) -> Dictionary:
 	if entry.has("default") or MOODS.any(func(mo: String) -> bool: return entry.has(mo)):
 		return entry.get(mood_id, entry.get("default", {}))
 	return entry
+
+
+static func _scaled(d: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for dim: String in d:
+		out[dim] = float(d[dim]) * k
+	return out
 
 
 static func _repeat_factor(previous: int) -> float:

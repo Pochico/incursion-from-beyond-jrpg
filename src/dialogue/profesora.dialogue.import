@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dn0bx8m8cfjpg"
+path="res://.godot/imported/profesora.dialogue-27f5ab006cd641764efd4bdcfbe1ea1f.tres"
+
+[deps]
+
+source_file="res://src/dialogue/profesora.dialogue"
+dest_files=["res://.godot/imported/profesora.dialogue-27f5ab006cd641764efd4bdcfbe1ea1f.tres"]
+
+[params]
+
+defaults=true

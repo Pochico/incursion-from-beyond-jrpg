@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://ceh0h3wjyv3eb"
+path="res://.godot/imported/takumi.dialogue-f54420e095e884645b62a7c327924a0e.tres"
+
+[deps]
+
+source_file="res://src/dialogue/takumi.dialogue"
+dest_files=["res://.godot/imported/takumi.dialogue-f54420e095e884645b62a7c327924a0e.tres"]
+
+[params]
+
+defaults=true

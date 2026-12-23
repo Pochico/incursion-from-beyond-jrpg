@@ -84,7 +84,7 @@ func set_flag(id: String, value: Variant = true) -> void:
 
 
 ## Contador guardado como indicador (p. ej. cuánto lo ha pasado bien alguien en una escena):
-## $> Story.add("hugo_disfrute", 2) y luego if Story.count("hugo_disfrute") >= 4.
+## $> Story.add("haruto_disfrute", 2) y luego if Story.count("haruto_disfrute") >= 4.
 func add(id: String, amount: int = 1) -> void:
 	GameState.set_flag(id, count(id) + amount)
 
@@ -103,6 +103,24 @@ func clear_flag(id: String) -> void:
 ## {{Story.flag_name("ruptura_nueva:rika")}}
 func flag_name(id: String) -> String:
 	return CharacterDB.display_name(str(GameState.get_flag(id, "")))
+
+
+## Al traer a alguien a un plan (Tagalong): a quién, quién se opone ("" si nadie)
+## y cuántas veces seguidas ha venido ya.
+func tagalong_name() -> String:
+	return CharacterDB.display_name(Tagalong.current)
+
+
+func tagalong_objector() -> String:
+	return Tagalong.objector
+
+
+func tagalong_objector_name() -> String:
+	return CharacterDB.display_name(Tagalong.objector)
+
+
+func tagalong_times() -> int:
+	return int(GameState.get_flag(Tagalong.COUNT_FLAG + Tagalong.current, 0))
 
 
 func present(who: String) -> bool:
@@ -234,6 +252,258 @@ func break_up_with(who: String) -> void:
 
 
 
+## ¿Pueden volver Ren y su ex? (los dos sin pareja)
+func can_get_back(who: String) -> bool:
+	return Romance.can_get_back(who)
+
+
+## Vuelven: $> Story.get_back("emi")
+func get_back(who: String) -> void:
+	Romance.get_back(who)
+
+
+# --- Desamor y despecho (Heartbreak) ---
+# En las reglas: `flag despecho_<id>` (Ren le dejó hace poco; vale su carácter),
+# `flag despecho_visto_<id>`, `flag vuelve_<id>` (pide volver), `flag rebote_<id>`.
+
+## Cómo se lo toma `who`: dependiente, toxico, agresivo, frio u orgulloso. Si está
+## en despecho, el de cuando le dejaron; si no, el de su ánimo de ahora.
+func heartbreak(who: String) -> String:
+	return Heartbreak.current(who)
+
+
+## Días desde que Ren le dejó.
+func ex_days(who: String) -> int:
+	return Heartbreak.days_since(who)
+
+
+## Con quién se ha liado por despecho ("" si con nadie o ya no siguen).
+func rebound_name(who: String) -> String:
+	var other := String(GameState.get_flag(Heartbreak.REBOUND_FLAG + who, ""))
+	return CharacterDB.display_name(other) if other != "" and Romance.partner_of(who) == other else ""
+
+
+# --- Celos al ver ligar (Jealousy) ---
+# En las reglas: `flag le_contaron_ligar_<id>` (= con quién ligó Ren; quién se lo
+# contó, en `le_contaron_quien_<id>`).
+
+## Cómo lleva los celos `who`: territorial, yandere, inseguro, competitivo, frio,
+## controlador o expone.
+func jealousy_kind(who: String = "") -> String:
+	var r: Dictionary = Jealousy.reaction(who)
+	return String(r.kind) if not r.is_empty() else Jealousy.kind(who if who != "" else Jealousy.current)
+
+
+## Lo que acaba de ver `who`: "aviso" (primera vez hoy) o "descarado".
+func jealousy_level(who: String = "") -> String:
+	return String(Jealousy.reaction(who).get("level", "aviso"))
+
+
+## En `<id>_ve_ligar`: ¿la persona con la que ligaba Ren le seguía el rollo?
+func flirt_follows(who: String = "") -> bool:
+	return bool(Jealousy.reaction(who).get("follows", false))
+
+
+## En `<id>_ligar_delante`: ¿`who` le sigue el rollo a Ren aunque esté su pareja?
+func goes_along(who: String = "") -> bool:
+	return Jealousy.follows(who if who != "" else Jealousy.current)
+
+
+## Con quién ha ligado Ren delante de `who`.
+func flirt_target_name(who: String = "") -> String:
+	return CharacterDB.display_name(String(Jealousy.reaction(who).get("target", "")))
+
+
+## ¿`who` acaba de dejar a su pareja por lo que ha visto?
+func flirt_broke_up(who: String = "") -> bool:
+	return bool(Jealousy.reaction(who).get("broke_up", false))
+
+
+## Quién ligaba delante de `who` (Ren o, con Flirting, cualquiera).
+func flirt_from_name(who: String = "") -> String:
+	return CharacterDB.display_name(String(Jealousy.reaction(who).get("from", "ren")))
+
+
+## ¿Quien ligaba delante de `who` era su propia pareja?
+func flirt_by_partner(who: String = "") -> bool:
+	return bool(Jealousy.reaction(who).get("partner_is_flirter", false))
+
+
+# --- Tirarse los tejos por su cuenta (Flirting) ---
+# Escenas: `<id>_tejos_ren` (a Ren; Ren contesta con `Story.flirt_back`), `<id>_tejos`
+# o `generico_tejos` (a otra persona), `generico_tejos_responde`, `generico_ve_tejos`
+# (la pareja que lo ve) y `ren_ve_tejos` (Ren, si va con su pareja).
+
+## Palabra según el género de `who` (ficha `identity.gender`): `g(id, "roja", "rojo")`.
+func g(who: String, fem: String, masc: String) -> String:
+	return fem if CharacterDB.profile(who).get("identity", {}).get("gender", "") == "mujer" else masc
+
+
+## Lo mismo para quien habla en las frases genéricas (`{{Story.speaker}}`).
+func speaker_g(fem: String, masc: String) -> String:
+	return g(CharacterDB.id_from_name(speaker), fem, masc)
+
+
+## Id de quien ligaba delante de `who` (en `generico_ve_tejos`).
+func flirt_from(who: String = "") -> String:
+	return String(Jealousy.reaction(who).get("from", "ren"))
+
+
+## «pareja» (a su pareja), «descarado» o «sutil».
+func tejos_tone() -> String:
+	return String(Flirting.last.get("tone", "sutil"))
+
+
+## Ids de quien se lanza y de quien lo recibe (para `Story.change(Story.tejos_from(), ...)`).
+func tejos_from() -> String:
+	return String(Flirting.last.get("from", ""))
+
+
+func tejos_to() -> String:
+	return String(Flirting.last.get("to", ""))
+
+
+## ¿Los tejos iban para Ren?
+func tejos_about_ren() -> bool:
+	return Flirting.last.get("to", "") == "ren"
+
+
+# --- Anécdotas de las quedadas sin Ren (Anecdotes, anecdotas.dialogue) ---------------
+## Papeles: "a" (quien la lía, liga, se aburre…), "b" (a quien se la lía), "c" (la
+## pareja que lo ve, en celos y ruptura), "teller" (quien lo cuenta), "second" (quien
+## lo contó primero, en la otra versión), "insult" (a quien le suelta algo).
+
+func anec(k: String) -> String:
+	return CharacterDB.display_name(Anecdotes.id_of(k))
+
+
+func anec_id(k: String) -> String:
+	return Anecdotes.id_of(k)
+
+
+## Concordancia con el papel `k`: `{{Story.anec_g("a", "pesada", "pesado")}}`.
+func anec_g(k: String, fem: String, masc: String) -> String:
+	return g(Anecdotes.id_of(k), fem, masc)
+
+
+## Papel de quien lo cuenta: "a", "b", "c" o "testigo".
+func anec_role() -> String:
+	return String(Anecdotes.current.get("role", "testigo"))
+
+
+func anec_type() -> String:
+	return String(Anecdotes.current.get("type", ""))
+
+
+## Estilo de la frase que sentó mal (roce, discusión, pelea): cortante, sarcástico…
+func anec_style() -> String:
+	return String(Anecdotes.current.get("style", "cortante"))
+
+
+## Conocer: si le cayó bien.
+func anec_good() -> bool:
+	return bool(Anecdotes.current.get("good", true))
+
+
+## Celos y ruptura: si a quien tiraban los tejos le siguió el rollo.
+func anec_follows() -> bool:
+	return bool(Anecdotes.current.get("follows", false))
+
+
+## Celos y ruptura: la pareja que lo vio («c») es la de quien ligaba («a»).
+func anec_by_partner() -> bool:
+	return bool(Anecdotes.current.get("by_partner", false))
+
+
+## El otro de los dos (a o b) visto desde quien lo cuenta.
+func anec_other() -> String:
+	var t := Anecdotes.id_of("teller")
+	return CharacterDB.display_name(Anecdotes.id_of("a") if t == Anecdotes.id_of("b") else Anecdotes.id_of("b"))
+
+
+## Dónde: «en las recreativas», «de tiendas»… ("" si no fue en un plan).
+func anec_place() -> String:
+	return String(AnecdoteDB.ACTIVITY_PHRASE.get(String(Anecdotes.current.get("activity", "")), ""))
+
+
+func anec_activity() -> String:
+	return String(Anecdotes.current.get("activity", ""))
+
+
+## Los demás que estaban («Kenji, Rika y Hana»).
+func anec_others() -> String:
+	return Anecdotes.others_names()
+
+
+## ¿Es algo gordo? (gravedad 2 o más)
+func anec_big() -> bool:
+	return int(Anecdotes.current.get("sev", 0)) >= 2
+
+
+## Lo cuenta de oídas (no estaba).
+func anec_heard() -> bool:
+	return bool(Anecdotes.current.get("heard", false))
+
+
+## Qué pregunta: "bando", "pareja", "invita" o "".
+func anec_ask() -> String:
+	return String(Anecdotes.current.get("ask", ""))
+
+
+## Lo que ha contestado Ren: "a_favor", "en_contra" o "neutral" (respecto a quien
+## lo cuenta); y la opción: "bando", "pareja_si", "pareja_no", "invita_si", "neutral".
+func anec_verdict() -> String:
+	return String(Anecdotes.current.get("verdict", "neutral"))
+
+
+func anec_answer() -> String:
+	return String(Anecdotes.current.get("answer", "neutral"))
+
+
+## A quién le ha dado la razón Ren (nombre).
+func anec_side() -> String:
+	return CharacterDB.display_name(String(Anecdotes.current.get("side", "")))
+
+
+func tejos_from_name() -> String:
+	return CharacterDB.display_name(String(Flirting.last.get("from", "")))
+
+
+func tejos_to_name() -> String:
+	return CharacterDB.display_name(String(Flirting.last.get("to", "")))
+
+
+## ¿Quien recibe los tejos le sigue el rollo?
+func tejos_follows() -> bool:
+	return bool(Flirting.last.get("follows", false))
+
+
+## ¿Está delante la pareja de quien recibe los tejos? (y no es quien se lanza)
+func tejos_to_partner_here() -> bool:
+	var p := Romance.partner_of(String(Flirting.last.get("to", "")))
+	return p != "" and p != Flirting.last.get("from", "") and p in Social.present()
+
+
+func tejos_to_partner_name() -> String:
+	return CharacterDB.display_name(Romance.partner_of(String(Flirting.last.get("to", ""))))
+
+
+## ¿Está delante la pareja de Ren? (cuando le tiran los tejos a Ren)
+func tejos_ren_partner_here() -> bool:
+	var p := Romance.ren_partner()
+	return p != "" and p != Flirting.last.get("from", "") and p in Social.present()
+
+
+## Ren contesta a los tejos: le sigue el rollo o no.
+func flirt_back(follows: bool) -> void:
+	Flirting.answer(follows)
+
+
+## En `ren_ve_tejos`: "a_tu_pareja" (se los tiran a tu pareja) o "tu_pareja" (tu pareja a otra persona).
+func tejos_ren_sees() -> String:
+	return Flirting.ren_sees()
+
+
 # --- Sucesos de relación (RelationEvents) ---
 # En las reglas: `sabe ruptura_kenji_yuna`, `sabe pareja_ren_yuna`, `sabe enfado_yuna_ren`,
 # `flag enfadado_yuna` (enfado grave con Ren que sigue en pie).
@@ -286,6 +556,28 @@ func incursion_with(n: int = 1) -> String:
 ## Su nombre, para los diálogos: «{{Story.incursion_with_name()}}: Yo lo vi».
 func incursion_with_name(n: int = 1) -> String:
 	return CharacterDB.display_name(incursion_with(n))
+
+
+## Encuentro con un plan de los demás (WorldOutings.meet_outing): qué hacían
+## (id de LifeDB.ACTIVITIES) y quién le presenta a Ren a cada extra.
+var outing := ""
+var introducer := ""
+
+
+## Nombre de quien presenta, para los diálogos: «{{Story.introducer_name()}}: Ren, este es Daichi.»
+func introducer_name() -> String:
+	return CharacterDB.display_name(introducer)
+
+
+## Lo que hacían, para los diálogos: «las recreativas», «patinar en Bowls»…
+func outing_name() -> String:
+	return LifeDB.ACTIVITIES.get(outing, {}).get("name", "")
+
+
+## Por qué no puede venir a la grieta el último avisado (Schedule: "plan", "salida",
+## "clase"; "" si viene).
+func rift_busy() -> String:
+	return RiftCall.busy_reason
 
 
 ## ¿Ha avisado Ren por el móvil a alguien para entrar en la grieta? (RiftCall)
@@ -360,9 +652,9 @@ func seen(cue: String) -> bool:
 # --- Planes e invitaciones (Invites) ------------------------------------------------------
 # En una invitación en persona:
 #   - Me apunto. [#cariñoso]
-#   	$> Story.plan_answer("lago_yuna", "si")
-#   - Ya he quedado para {{Story.conflict_title("lago_yuna")}}. [if Story.has_conflict("lago_yuna") /]
-#   	$> Story.plan_answer("lago_yuna", "otro")
+#   	$> Story.plan_answer("dia11_lago", "si")
+#   - Ya he quedado para {{Story.conflict_title("dia11_lago")}}. [if Story.has_conflict("dia11_lago") /]
+#   	$> Story.plan_answer("dia11_lago", "otro")
 # En las respuestas del móvil (`<id>_movil_plan`, `_movil_plantado`):
 #   if Story.plan_reply() == "si"   /   {{Story.plan_title()}}   /   {{Story.other_plan_title()}}
 
@@ -402,6 +694,22 @@ func plan_title(plan_id: String = "") -> String:
 	return lower_first(ChapterDB.plan(id).get("title", ""))
 
 
+## Con quién está peleado quien ha dicho «pelea» a un plan de Ren (su nombre).
+func feud_name() -> String:
+	return CharacterDB.display_name(Invites.feud_with)
+
+
+## Con quién está peleado `who` ahora ("" si con nadie; el último si son varios).
+func feud_of(who: String) -> String:
+	var list := NpcLife.feuds_of(who)
+	return CharacterDB.display_name(list.back()) if not list.is_empty() else ""
+
+
+## ¿Se conocen `a` y `b`? (los demás también conocen a gente sin Ren, NpcLife)
+func know_each_other(a: String, b: String) -> bool:
+	return NpcLife.knows(a, b)
+
+
 func other_plan_title() -> String:
 	return lower_first(ChapterDB.plan(Invites.other_plan).get("title", ""))
 
@@ -418,7 +726,8 @@ func lower_first(text: String) -> String:
 
 
 ## Planes que propone Ren (Invites.ren_invite), en `<id>_quedar` y `<id>_quedada`:
-##   if Story.plan_reply() == "si"  ("si" | "no" | "ocupado" | "ya")
+##   if Story.plan_reply() == "si"  ("si" | "no" | "ocupado" | "ya" | "pelea": va alguien
+##   con quien está peleado, Story.feud_name())
 ##   ¿Te vienes a {{Story.plan_title()}} {{Story.plan_when()}}?
 func plan_when() -> String:
 	var p := ChapterDB.plan(Invites.current_plan)
@@ -498,6 +807,11 @@ func cue(cue_name: String) -> Dictionary:
 
 func mark_seen(cue_name: String) -> void:
 	GameState.set_flag(SEEN_PREFIX + cue_name)
+
+
+## Cambia el recurso de un archivo por uno recompilado (DialogueEdit).
+func replace_resource(file: String, res: DialogueResource) -> void:
+	_resources[file] = res
 
 
 func resource(file: String) -> DialogueResource:

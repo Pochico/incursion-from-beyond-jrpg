@@ -62,6 +62,8 @@ const SLOT_PHRASES := {"manana": "por la mañana", "dia": "a mediodía", "tarde"
 static var current_plan := ""
 static var current_reply := ""
 static var other_plan := ""
+## Con quién está peleado el invitado que dice «pelea» (NpcLife), para el diálogo.
+static var feud_with := ""
 ## Plan propuesto al que nadie ha dicho que sí (no se guarda; solo para el diálogo).
 static var _draft_plan := {}
 const DRAFT := "ren:borrador"
@@ -242,19 +244,19 @@ static func proposal_slots(activity: String) -> Array[Dictionary]:
 	for i in range(GameState.time_slot + 1, GameState.TIME_SLOTS.size()):
 		var s: String = GameState.TIME_SLOTS[i].id
 		if s in allowed:
-			out.append({"day": today, "slot": s, "label": "Hoy " + SLOT_PHRASES[s]})
+			out.append({"day": today, "slot": s, "label": Idioma.t("Hoy ") + SLOT_PHRASES[s]})
 	if out.size() < 2:
 		for s: String in allowed:
 			if out.size() >= 3:
 				break
-			out.append({"day": today + 1, "slot": s, "label": "Mañana " + SLOT_PHRASES[s]})
+			out.append({"day": today + 1, "slot": s, "label": Idioma.t("Mañana ") + SLOT_PHRASES[s]})
 	return out
 
 
 ## «hoy por la tarde», «mañana a mediodía», «el sábado por la noche».
 static func when_phrase(day: int, slot: String) -> String:
 	var today := GameState.day_number()
-	var d := "hoy" if day == today else ("mañana" if day == today + 1 else "el día %d" % day)
+	var d := "hoy" if day == today else ("mañana" if day == today + 1 else Idioma.f("el día %d", day))
 	if slot == "manana" and day == today + 1:
 		return "mañana por la mañana"
 	return "%s %s" % [d, SLOT_PHRASES.get(slot, slot)]
@@ -286,15 +288,22 @@ static func ren_invite(who: String, activity: String, day: int, slot: String) ->
 			id = pid
 	var guests: Dictionary = GameState.ren_plans[id].guests if id != "" else {}
 	other_plan = ""
+	feud_with = ""
+	for g: String in guests:
+		if guests[g] == "si" and NpcLife.feuding(who, g):
+			feud_with = g
 	if guests.get(who, "") == "si":
 		current_reply = "ya"
 	else:
 		other_plan = busy_with(who, day, slot, id)
 		if other_plan != "":
 			current_reply = "ocupado"
+		elif feud_with != "":
+			current_reply = "pelea"   # va alguien con quien está peleado
 		elif _accepts(who, ChapterDB.REN_ACTIVITIES[activity].target):
 			current_reply = "si"
 			Social.change(who, CharacterDB.PROTAGONIST, ACCEPT_GAIN, 1.0, "plan_aceptado")
+			NpcLife.leave(who, day, slot)   # si había quedado con otros a esa hora, va con Ren
 		else:
 			current_reply = "no"
 		# El plan solo se crea cuando alguien dice que sí.
@@ -448,13 +457,13 @@ static func replies(contact: String) -> Array[Dictionary]:
 	if q.kind == "invite":
 		out.append({"label": "Me apunto", "reply": "si", "other": ""})
 		for other in conflicts(q.plan):
-			out.append({"label": "Ya he quedado: %s" % ChapterDB.plan(other).title, "reply": "otro", "other": other})
+			out.append({"label": Idioma.f("Ya he quedado: %s", ChapterDB.plan(other).title), "reply": "otro", "other": other})
 		out.append({"label": "Esta vez paso", "reply": "no", "other": ""})
 	else:
 		out.append({"label": "Perdona, lo siento", "reply": "perdon", "other": ""})
 		var instead := done_instead(q.plan)
 		if instead != "":
-			out.append({"label": "Estaba en: %s" % ChapterDB.plan(instead).title, "reply": "otro", "other": instead})
+			out.append({"label": Idioma.f("Estaba en: %s", ChapterDB.plan(instead).title), "reply": "otro", "other": instead})
 		out.append({"label": "Se me olvidó", "reply": "olvido", "other": ""})
 	return out
 
@@ -481,6 +490,14 @@ static func choose_reply(contact: String, option: Dictionary) -> Dictionary:
 ## Avisos de los planes de hoy para el toast: los propuestos que siguen en pie.
 static func agenda() -> Array[String]:
 	var out: Array[String] = []
+	for e: Dictionary in agenda_entries():
+		out.append(e.label)
+	return out
+
+
+## Lo mismo por partes, para la app Misiones: {id, label, title, detail}.
+static func agenda_entries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for id in ChapterDB.plans_today():
 		var p := ChapterDB.plan(id)
 		if p.has("invite") and not invited(id):
@@ -488,11 +505,17 @@ static func agenda() -> Array[String]:
 		if GameState.get_flag(SAID_NO + id) or GameState.get_flag(SAID_OTHER + id):
 			continue
 		var label := ChapterDB.plan_label(id)
+		var status := ""
 		if is_ren(id):
-			label = "Tu plan con %s · %s" % [guest_names(id), label]
+			label = Idioma.f("Tu plan con %s · %s", [guest_names(id), label])
+			status = Idioma.f("Tu plan con %s", guest_names(id))
 		elif said_yes(id):
-			label = "Has quedado · " + label
+			label = Idioma.t("Has quedado · ") + label
+			status = "Has quedado"
 		elif p.has("invite"):
-			label = "Sin contestar · " + label
-		out.append(label)
+			label = Idioma.t("Sin contestar · ") + label
+			status = "Sin contestar"
+		var where := ChapterDB.plan_label(id).trim_prefix(String(p.title) + " · ")
+		out.append({"id": id, "label": label, "title": p.title,
+			"detail": (status + " · " if status != "" else "") + where})
 	return out

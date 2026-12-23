@@ -684,15 +684,15 @@ func _set_capacity(n: int) -> void:
 func _refresh_cast_label() -> void:
 	if _selected == "":
 		return
-	var all: Array = LocationDB.get_location(_selected).get("cast", [])
+	var all: Array = LocationDB.regulars(_selected)
 	var n := LocationDB.capacity(_selected)
 	if all.is_empty():
-		_cast_label.text = "Aquí no hay nadie asignado (LocationDB `cast`)."
+		_cast_label.text = "Aquí no suele haber nadie (LocationDB `cast` y rutinas de ScheduleDB)."
 	else:
 		var names := ", ".join(all.map(CharacterDB.display_name))
 		var rule := "Caben todos."
 		if all.size() > n:
-			rule = "Cada franja del día se elige 1." if n == 1 else "Cada franja del día se eligen %d." % n
+			rule = "Si coinciden más, se ve 1." if n == 1 else "Si coinciden más, se ven %d." % n
 		_cast_label.text = "Pueden estar: %s. %s" % [names, rule]
 
 

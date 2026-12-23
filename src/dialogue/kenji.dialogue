@@ -7,22 +7,22 @@
 
 ~ kenji_hablar_primera
 # cuando: hablar, una vez, fase = rutina
-Kenji: ¡Ren! ¿Qué tal las piernas después de las camas elásticas? Yo no siento los gemelos. ¿Sigues vivo o eres un holograma con muy buena resolución?
+Kenji: ¡Ren! ¿Qué tal las piernas después de las camas elásticas? Yo no siento los gemelos. ¿Sigues vivo?
 - Más o menos vivo. [#franco]
-	Kenji: «Más o menos». Me vale. Es más de lo que dice la mitad del barrio un martes.
-- Holograma. Bájame el brillo, que deslumbro. [#bromista, #desenfadado]
+	Kenji: Pues como yo. Me duele hasta sentarme.
+- Vivo de milagro. [#bromista, #desenfadado]
 	Kenji: ¡Ja! Ese es mi Ren. Así me gusta, loco.
 - (Encogerte de hombros.) [#reservado]
-	Kenji: Vale, vale. Modo ahorro de energía. Lo respeto.
+	Kenji: Vale, vale. Ya veo que hoy no estás muy hablador.
 Kenji: Oye, ya que estás aquí. El sábado saqué una base nueva. La mejor que he hecho, loco.
 - ¿Otra vez grabando hasta las tantas? [#pragmático]
 	Kenji: Hasta las cuatro. Pero ha merecido la pena.
 - ¿Cómo suena? [#curioso]
 	Kenji: Como si los Beastie Boys fueran de Zarza. Esta noche te la mando.
 - Duerme más, Kenji. [#sarcástico]
-	Kenji: Ya, ya... Dormir es para los que no tienen talento.
+	Kenji: Ya, ya... Esta noche me acuesto pronto. O lo intento.
 Kenji: En fin. Pásate un día por el estudio y lo escuchas tú mismo.
-Kenji: Y tráete algo de comer. El genio creativo no se alimenta del aire.
+Kenji: Y tráete algo de comer, que en mi casa no hay nada.
 => END
 
 ~ kenji_hablar_rutina
@@ -30,45 +30,72 @@ Kenji: Y tráete algo de comer. El genio creativo no se alimenta del aire.
 %
 	Kenji: Tío, he encontrado un vinilo de funk japonés de los setenta en un contenedor. Un contenedor, Ren. La gente no sabe lo que tira.
 	- ¿Suena bien? [#curioso]
-		Kenji: Cruje como una tostada. Es perfecto. Te lo pongo un día y lloras.
+		Kenji: Cruje un poco, pero suena muy bien. Te lo pongo un día.
 	- ¿Y lo has lavado? [#pragmático, #bromista]
-		Kenji: ...Lo he soplado. Con cariño. Cuenta.
+		Kenji: Lo he soplado. Algo es algo.
 %
-	Kenji: ¿Tekken esta noche? Te dejo elegir personaje. Vas a perder igual, pero te dejo elegir.
+	Kenji: ¿Tekken esta noche? Te dejo elegir personaje.
 	- Esta vez te gano. [#decidido, #provocador]
-		Kenji: Eso dijiste en 2019. Y en 2021. Y la semana pasada. Te quiero, tío, pero no.
+		Kenji: Eso dijiste la semana pasada, tío. Ya veremos.
 	- Hoy no me apetece. [#reservado]
-		Kenji: Vale... Pero si cambias de idea, mi sofá sigue teniendo tu forma.
+		Kenji: Vale. Si cambias de idea, me escribes.
 	- Solo si invitas a pizza. [#desenfadado]
-		Kenji: Hecho. Mitad barbacoa, mitad lo que tú quieras que no sea piña. Tengo principios.
+		Kenji: Hecho. Mitad barbacoa y mitad lo que tú quieras.
 %
 	Kenji: ¿Sabes qué echo de menos? Cuando éramos críos y bajábamos al parque sin mirar el móvil. Ahora todo el mundo va con la cabeza metida en una pantalla.
-	Kenji: Incluido yo, vale. No me mires así.
+	Kenji: Yo el primero, eh.
 	- Podríamos volver a hacerlo. [#idealista, #cariñoso]
 		Kenji: ¿Bajar al parque sin móvil? Me da un poco de miedo, pero me apunto. El sábado.
 	- Eras igual de pesado entonces. [#bromista]
-		Kenji: Más. Era más pesado. He madurado mucho, gracias.
+		Kenji: Ya, bueno. Tú tampoco te quedabas corto.
+% Kenji: Loco, ayer me quedé dormido con los cascos puestos. Me he despertado con la oreja dolorida.
+% Kenji: Mi madre ha hecho croquetas para un regimiento. Pásate luego, que si no me las como yo y luego me arrepiento.
+% Kenji: He cambiado el nombre de la banda otra vez. Ahora es «Los Pepinos». Por el Lega. Obvio.
+%
+	Kenji: Socio, ¿a ti te parece normal que el autobús pase cuando le da la gana?
+	- Ni de broma. [#franco]
+		Kenji: Gracias. Es que no hay manera.
+	- Pues sal antes de casa, loco. [#bromista, #provocador]
+		Kenji: Si ya salgo con diez minutos, tío.
+%
+	Kenji: Oye, una cosa en serio. ¿Tú crees que Yuna se aburre conmigo?
+	- Qué va. Se le nota que está a gusto. [#cariñoso]
+		Kenji: ¿Sí? Vale. Vale. Ya respiro.
+		$> Story.change("kenji", "confianza", 1)
+	- Pregúntaselo a ella, my brodel. [#franco]
+		Kenji: Ya... Me da cosa. Pero tienes razón.
+% Kenji: ¿Me escuchas una base? Es cortita.
+%
+	Kenji: Tío, ¿tú te acuerdas de cuando nos colamos en la piscina municipal?
+	- Y nos pilló el socorrista. [#bromista]
+		Kenji: ¡Y le dijiste que éramos del equipo de waterpolo! Con siete años.
+	- No me acuerdo de nada. [#evasivo]
+		Kenji: Venga ya. Te pusiste rojo como un tomate.
 => END
 
 ~ kenji_hablar_otra_vez_hoy
 # cuando: hablar, hoy >= 2
-% Kenji: ¿Otra vez? Si me echas tanto de menos, vente a vivir conmigo y ya está.
-% Kenji: Tío, que nos hemos visto hace nada. ¿Te has olvidado algo o es que me quieres?
-% Kenji: Lo que sea que vengas a contarme, que sea bueno. Me estás cortando la inspiración.
+% Kenji: ¿Otra vez por aquí? ¿Qué pasa?
+% Kenji: Tío, que nos hemos visto hace nada. ¿Te has dejado algo?
+% Kenji: Dime, dime. Estaba con una base, pero dime.
+% Kenji: ¡Ey! Tú otra vez. ¿Qué pasa?
+% Kenji: Si vienes a por croquetas, se han acabado. Lo siento.
+% Kenji: Dos veces en un día, socio. ¿Todo bien?
+% Kenji: ¿Qué pasa, loco? ¿Se te ha olvidado decirme algo?
 => END
 
 ~ kenji_hablar_con_rika
 # cuando: hablar, presente rika, una vez, visto kenji_hablar_primera, fase = rutina
 Kenji: Psst. Ren. ¿Esa es Rika? ¿La de tu clase? Lleva un rato mirándome raro.
-Rika: Te estoy oyendo, ¿eh? Y no te miro raro. Te miro con curiosidad científica.
-Kenji: ¿Científica?
-Rika: ¿Esas rastas son de verdad o es un gorro?
+Rika: Te estoy oyendo, ¿eh? Y no te miro raro. Es que me llaman la atención tus rastas.
+Kenji: ¿Mis rastas?
+Rika: ¿Son de verdad o es un gorro?
 Kenji: ...Ren, dile algo.
 - Son de verdad. Las lava una vez al mes. [#bromista, #provocador]
 	Kenji: ¡Una vez a la semana! ¡Tío!
 	Rika: Jajaja, me caéis bien los dos.
 - Déjale en paz, que es buena gente. [#protector]
-	Rika: Uy, qué protector. Vale, vale. Buena gente con rastas. Anotado.
+	Rika: Vale, vale. Si tú lo dices.
 	$> Story.change("kenji", "confianza", 2)
 => END
 
@@ -82,7 +109,7 @@ Kenji: No es nada. Una canción que no me sale. Llevo tres días con ella y suen
 	Kenji: Eso lo dices porque eres mi amigo. ...Pero gracias. Lo necesitaba.
 	$> Story.set_mood("kenji", "tranquilo", 40)
 - Déjala reposar unos días. [#pragmático, #prudente]
-	Kenji: Ya... Puede que tengas razón. A veces las canciones son como el pan. Hay que dejarlas.
+	Kenji: Ya... Puede que tengas razón. Igual mañana la oigo de otra manera.
 - Ponmela. [#curioso, #empático]
 	Kenji: ¿Ahora? ...Vale. Pero no te rías.
 	Kenji: ...
@@ -128,12 +155,12 @@ Kenji: ¿Y si sale otro? ¿Y si sale en mi casa?
 - Tenemos que averiguar qué son. [#curioso, #criaturas=acoger]
 	Kenji: Sí... Eso. Si sabemos qué quieren, igual dejan de dar tanto miedo.
 - Si vuelven, nos las cargamos. [#decidido, #criaturas=rechazar]
-	Kenji: Lo dices como si fuera un jefe de Tekken. ...Pero vale. Me alegra que alguien tenga las cosas claras.
+	Kenji: Ojalá fuera tan fácil. Pero vale. Me alegra que alguien lo tenga claro.
 - Igual te estás montando una película. [#sarcástico]
 	Kenji: ¿Una película? Ren, había un monstruo en la plaza.
 Kenji: Esta noche no quiero estar solo. ¿Te vienes a mi casa a echar un Tekken?
 - Allí estaré. [#decidido, #cariñoso]
-	Kenji: Eres el mejor. Te debo una pizza. Entera.
+	Kenji: Gracias, tío. Pido unas pizzas.
 - Mejor cada uno en su casa. [#prudente]
 	Kenji: Ya... Puede. Pero no me apetece nada estar solo.
 => END
@@ -156,6 +183,10 @@ Kenji: La gente dice que es un montaje. Yo no lo sé, tío. Se ve demasiado real
 % Kenji: He visto los vídeos de la plaza cincuenta veces. Sigo sin creérmelo.
 % Kenji: Mi madre ha puesto una estampita en la puerta. Dice que por si acaso. Yo ya no me río.
 % Kenji: Ya no voy solo a ningún lado. Ni a por pan. Yuna dice que exagero. Yo digo que no.
+% Kenji: Cada vez que suena un golpe fuerte miro para todos lados. Y luego me hago el loco.
+% Kenji: He intentado hacer una base con lo del otro día. No me sale nada.
+% Kenji: Socio, si vuelve a salir algo, tú y yo juntos. Como siempre.
+% Kenji: Mi madre ya no me deja volver tarde. Y eso que no le he contado nada.
 => END
 
 # =====================================================================================
@@ -166,17 +197,17 @@ Kenji: La gente dice que es un montaje. Yo no lo sé, tío. Se ve demasiado real
 # cuando: ligar
 %
 	Ren: Hoy estás especialmente guapo, Kenji.
-	Kenji: Tío, me halagas. De verdad. Pero mi corazón pertenece a Yuna. Y un poquito a mis vinilos.
-	Kenji: ...Aunque gracias. Necesitaba oírlo. Las rastas no se mantienen solas.
+	Kenji: Tío, gracias. Pero ya sabes que estoy con Yuna.
+	Kenji: Aunque se agradece, ¿eh?
 %
 	Ren: ¿Te han dicho alguna vez que tienes unos ojos preciosos?
-	Kenji: Mi abuela. Cada domingo. Te ha quedado un pelín menos convincente que a ella, pero se agradece.
+	Kenji: Mi abuela, cada domingo. Gracias, tío, pero ¿a qué viene eso?
 => END
 
 ~ kenji_ligar_otra_vez
 # cuando: ligar, veces >= 2
 Ren: Kenji, de verdad, hoy estás guapísimo.
-Kenji: Dos veces en un día. ¿Me vas a pedir dinero? Porque no tengo.
+Kenji: Dos veces en un día, Ren. ¿Qué te pasa hoy?
 => END
 
 ~ kenji_ligar_triste
@@ -192,8 +223,8 @@ Kenji: ...Ja. Gracias, tío. Hoy me hacía falta una tontería así.
 ~ kenji_luchar
 # cuando: luchar
 Ren: ¿Echamos un combate?
-Kenji: ¿Tú y yo? ¿Aquí? Venga, hombre... Normalmente te reto al Tekken y pierdes. Como siempre.
-Kenji: ...Pero vale. Un duelo amistoso, en la vida real. Sin trampas y sin llorar luego.
+Kenji: ¿Tú y yo? ¿Aquí? Venga, va.
+Kenji: Pero sin hacernos daño, ¿eh?
 => END
 
 ~ kenji_luchar_tras_incursion
@@ -206,14 +237,14 @@ Kenji: ¿Para la próxima vez que salga un bicho de una grieta? ...Vale. Pero si
 # cuando: luchar_fin, resultado = gana
 Kenji: Vale, vale, me rindo. ¿Desde cuándo sabes moverte así, loco?
 Ren: Desde hoy, parece.
-Kenji: Pues que no se entere nadie del barrio. Tengo una reputación de tipo duro que mantener. ...Bueno, no la tengo. Pero podría.
+Kenji: Me has dejado hecho polvo. Otro día me tomo la revancha.
 => END
 
 ~ kenji_luchar_pierde
 # cuando: luchar_fin, resultado = pierde
-Kenji: ¡Y ese es el combo final! Te lo dije: no se puede ganar al rey del ritmo.
-Ren: Me has dado con el bajo. Literalmente.
-Kenji: Detalles técnicos. Anda, levanta. Te invito a una Pochicola, que me siento un poco culpable.
+Kenji: ¡Toma! Te he ganado, loco.
+Ren: Vale, vale. Me rindo.
+Kenji: Anda, levanta. Te invito a una Pochicola.
 => END
 
 # =====================================================================================
@@ -222,7 +253,10 @@ Kenji: Detalles técnicos. Anda, levanta. Te invito a una Pochicola, que me sien
 
 ~ kenji_harto_hablar
 # cuando: harto_hablar
-Kenji: Tío, te quiero, pero hoy necesito un rato para mí. Mañana te escribo, ¿vale? Y esta vez contestas.
+% Kenji: Tío, hoy necesito un rato para mí. Mañana te escribo, ¿vale?
+% Kenji: Socio, hoy ya no doy más. Mañana me cuentas lo que sea, ¿vale?
+% Kenji: Tío, tengo la cabeza como un bombo. Luego hablamos.
+% Kenji: Ren, te quiero mucho, pero necesito estar un rato a mi bola.
 => END
 
 ~ kenji_harto_ligar
@@ -232,12 +266,14 @@ Kenji: Vale, Ren, la broma ya ha durado bastante. Empieza a ser raro.
 
 ~ kenji_harto_luchar
 # cuando: harto_luchar
-Kenji: Otra vez no. Me duelen hasta las rastas.
+Kenji: Otra vez no. Estoy reventado.
 => END
 
 ~ kenji_no_quiere
 # cuando: no_quiere
-Kenji: Hoy no, tío. De verdad. Mañana te cuento.
+% Kenji: Hoy no, tío. De verdad. Mañana te cuento.
+% Kenji: Ahora no, loco. No es por ti. Es que hoy estoy rayado.
+% Kenji: Déjame un rato, ¿vale? Luego te escribo.
 => END
 
 # =====================================================================================
@@ -259,7 +295,7 @@ $> Story.set_mood("kenji", "ansioso", 60)
 
 ~ kenji_tras_incursion_pierde
 # cuando: tras_incursion, resultado = pierde
-Kenji: ¡Ren! ¿Estás bien? Se ha ido sin más, como si alguien le hubiera dado a «cerrar sesión». [#cara=sorpresa]
+Kenji: ¡Ren! ¿Estás bien? Se ha ido sin más. [#cara=sorpresa]
 Ren: Va a volver. Lo sé.
 $> Story.set_mood("kenji", "ansioso", 60)
 => END
@@ -275,10 +311,28 @@ $> Story.set_mood("kenji", "ansioso", 60)
 	Kenji: ¡Socio! ¿Qué pasa?
 %
 	Ren: ¿Qué haces?
-	Kenji: Aquí, cortando un sample de una puerta que chirría. Suena a gato triste. Me encanta.
+	Kenji: Aquí, cortando un sample de una puerta que chirría. Suena a gato triste.
 %
 	Ren: Hola.
 	Kenji: Holaaa. ¿Has cenado? Dime que has cenado algo que no sea de bolsa.
+%
+	Ren: ¿Qué pasa, socio?
+	Kenji: Nada, aquí con el bajo. Me duelen los dedos pero lo estoy petando.
+%
+	Ren: Ey, ¿estás?
+	Kenji: Aquí estoy. ¿Qué pasa?
+%
+	Ren: Buenas.
+	Kenji: Buenaaas. ¿Qué tal?
+%
+	Ren: ¿Cómo va?
+	Kenji: Pues mira, bien. Yuna me ha hecho un táper. Soy un hombre afortunado.
+%
+	Ren: Loco.
+	Kenji: Loco. ¿Qué pasa? ¿Planazo o drama?
+%
+	Ren: ¿Qué haces?
+	Kenji: Viendo vídeos de gente que arregla bajos viejos. Es mi ASMR.
 => END
 
 ~ kenji_movil_otra_vez
@@ -289,6 +343,15 @@ $> Story.set_mood("kenji", "ansioso", 60)
 %
 	Ren: ¿Sigues por ahí?
 	Kenji: Jajaja vale, vale, ya te he leído. Sigo aquí.
+%
+	Ren: Una cosa más.
+	Kenji: Dime, dime.
+%
+	Ren: Ey.
+	Kenji: Tío, me tienes contento hoy. Tres mensajes. Récord.
+%
+	Ren: ¿Sigues?
+	Kenji: Aquí sigo, socio. No me he movido del sofá.
 => END
 
 ~ kenji_movil_bajon
@@ -322,34 +385,33 @@ Kenji: Cada vez que cierro los ojos veo a esa cosa. Si te pasa a ti también, d�
 	- ¿Y cuántos hay? [#curioso]
 		Kenji: No lo sabía nadie. Así que ha hecho ciento veinte. Pásate, que me ahogo.
 	- Guárdame diez. [#desenfadado]
-		Kenji: Diez es mucho. Te guardo ocho y te digo que eran diez. Así funciona la amistad.
+		Kenji: Vale. Te las guardo.
 %
 	Kenji: Estoy componiendo una canción para Yuna. Se llama «Media napolitana». No te rías.
 	- Es un título precioso. [#cariñoso]
-		Kenji: ¿Verdad? Es sobre que alguien te guarde la mitad de su desayuno. Eso es amor, Ren. Lo demás son películas.
+		Kenji: ¿Verdad? Es sobre que alguien te guarde la mitad de su desayuno. Me pareció bonito.
 	- (Reírte.) [#bromista]
-		Kenji: Te he dicho que no te rías. Ya verás cuando sea número uno en Spotify. En Leganés. Un martes.
+		Kenji: Te he dicho que no te rías, tío.
 %
 	Kenji: ¿Te acuerdas de cuando nos colamos en la piscina municipal en agosto? Estaba vacía. Sin agua. Y nos tiramos igual.
 	Kenji: Mi codo todavía se acuerda.
 	- Fue idea tuya. [#franco, #bromista]
-		Kenji: Mentira. Fue idea tuya y yo la mejoré. Que es peor, lo reconozco.
+		Kenji: Bueno, sí. Pero tú no dijiste que no.
 	- Fue el mejor verano. [#cariñoso, #idealista]
-		Kenji: ...Sí. Lo fue. Tenemos que tener otro así. Con agua esta vez, a ser posible.
+		Kenji: ...Sí. Lo fue. Tenemos que repetirlo.
 => END
 
-~ kenji_hablar_martes
-# cuando: hablar, flag dia_2, no hoy >= 2, fase = rutina
+~ kenji_hablar_dia9
+# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
 Kenji: Martes, tío. El día más inútil de la semana. No es lunes, que por lo menos tiene drama. No es viernes. Es... martes.
 - A mí los martes me gustan. [#provocador]
-	Kenji: Eso es porque eres un raro. Te quiero igual, pero eres un raro.
+	Kenji: ¿En serio? Pues eres el único.
 - Esta tarde hay Bowls, ¿no? [#curioso]
-	Kenji: ¡Exacto! Ves, el martes se salva por la tarde. Trae ganas. Y si puedes, un bocadillo. El mío siempre se lo come Yuna.
-	Kenji: Mentira. Me lo como yo y luego digo que ha sido ella.
+	Kenji: ¡Exacto! Ves, el martes se salva por la tarde. Trae ganas. Y si puedes, un bocadillo.
 => END
 
-~ kenji_hablar_miercoles
-# cuando: hablar, flag dia_3, no hoy >= 2, fase = rutina
+~ kenji_hablar_dia10
+# cuando: hablar, flag dia_10, no hoy >= 2, fase = rutina
 Kenji: ¿Sabes qué me ha dicho Yuna esta mañana? Que nota que estoy nervioso. Que muevo la pierna.
 Kenji: Y es verdad. Llevo tres días con la pierna así.
 - Será el examen de mates. [#pragmático]
@@ -359,19 +421,19 @@ Kenji: Y es verdad. Llevo tres días con la pierna así.
 	Kenji: Gracias por preguntar, tío. En serio.
 	$> Story.change("kenji", "confianza", 2)
 - Bebe menos café. [#bromista]
-	Kenji: Eso es como decirle a un pez que nade menos. Imposible y cruel.
+	Kenji: Ya, ya. Lo intento.
 => END
 
-~ kenji_hablar_plantado_bowls
-# cuando: hablar, flag reproche:bowls, flag plan_plantado:bowls, no flag plan_hecho:bowls, una vez
-$> Story.set_flag("reproche:bowls", false)
-Kenji: Ayer en Bowls te guardamos un bocadillo. Se lo comió un perro. Bueno, Yuna. Bueno, yo.
+~ kenji_hablar_plantado_dia9_bowls
+# cuando: hablar, flag reproche:dia9_bowls, flag plan_plantado:dia9_bowls, no flag plan_hecho:dia9_bowls, una vez
+$> Story.set_flag("reproche:dia9_bowls", false)
+Kenji: Ayer en Bowls te guardamos un bocadillo. Al final me lo comí yo.
 - Lo siento, no pude ir. [#franco, #conciliador]
 	Kenji: Tranqui. Ya irás. El hormigón no se va a ningún lado.
 - Se me pasó. [#desenfadado]
-	Kenji: «Se me pasó». Vale. Pero la próxima te paso a buscar a casa. Con el altavoz. A todo volumen.
+	Kenji: Vale. Pero la próxima te paso a buscar a casa.
 	$> Story.change("kenji", "afecto", -1)
-- Me puse malo. Me quedé en casa todo el día. [#miente=dia_2, #evasivo]
+- Me puse malo. Me quedé en casa todo el día. [#miente=dia_9, #evasivo]
 	if Story.lie_result() == "delatado"
 		% {{Story.lie_witness()}}: ¿Malo? Pero si te vi por ahí ese día, Ren. Tan pancho.
 		% {{Story.lie_witness()}}: Uf. No me metáis en esto... Vale, sí: le vi en la calle. No estaba en casa.
@@ -381,16 +443,16 @@ Kenji: Ayer en Bowls te guardamos un bocadillo. Se lo comió un perro. Bueno, Yu
 	elif Story.lie_result() == "cubierto"
 		% {{Story.lie_witness()}}: Es verdad, estaba fatal. Le vi yo. Daba pena.
 		% {{Story.lie_witness()}}: (Te mira un segundo de más.) Sí, sí. Hecho polvo estaba. Pobrecito.
-		% {{Story.lie_witness()}}: Doy fe. Parecía un zombi. Un zombi con fiebre.
-		Kenji: Hostia, tío, ¿y no me dijiste nada? Te habría llevado sopa. Sopa de sobre, pero sopa.
+		% {{Story.lie_witness()}}: Doy fe. Estaba fatal.
+		Kenji: Hostia, tío, ¿y no me dijiste nada? Te habría llevado sopa.
 	else
-		Kenji: ¿Malo? Haberlo dicho, hombre. Te habría llevado sopa. Sopa de sobre, pero sopa.
+		Kenji: ¿Malo? Haberlo dicho, hombre. Te habría llevado sopa.
 => END
 
-~ kenji_hablar_tras_bowls
-# cuando: hablar, flag plan_hecho:bowls, una vez, no hoy >= 2
+~ kenji_hablar_tras_dia9_bowls
+# cuando: hablar, flag plan_hecho:dia9_bowls, una vez, no hoy >= 2
 Kenji: Lo de ayer en Bowls fue top. Akane dice que patinas como una jirafa recién nacida, pero con actitud.
-Kenji: Viniendo de ella es casi una declaración de amor. No se lo digas, que me mata.
+Kenji: Viniendo de ella, eso es un piropo.
 => END
 
 ~ kenji_hablar_reunion
@@ -398,10 +460,10 @@ Kenji: Viniendo de ella es casi una declaración de amor. No se lo digas, que me
 Kenji: Ey. Cloacas FC. Suena bien, ¿eh? Shiori dice que es un nombre «infantil y antihigiénico». Pero lo ha dejado puesto.
 Kenji: Oye, Ren. Lo que dijiste allí abajo... Gracias. Me sentía solo con lo del monstruo. Ahora no.
 - Nunca has estado solo. [#cariñoso, #protector]
-	Kenji: ...Para, tío. Que tengo la lágrima fácil desde que tengo novia.
+	Kenji: ...Para, tío. Que me emociono.
 	$> Story.change("kenji", "afecto", 3)
 - Ahora somos un grupo. Raro, pero un grupo. [#bromista, #idealista]
-	Kenji: Raro es nuestro segundo nombre. Bueno, el tercero. El segundo es Cloacas.
+	Kenji: Raro, sí. Pero me gusta.
 - Y si sale otro, le damos entre todos. [#decidido]
 	Kenji: Eso. Y que se entere.
 	$> Story.change("kenji", "confianza", 2)
@@ -410,17 +472,20 @@ Kenji: Oye, Ren. Lo que dijiste allí abajo... Gracias. Me sentía solo con lo d
 ~ kenji_hablar_tras_reunion
 # cuando: hablar, fase >= reunion, no hoy >= 2
 %
-	Kenji: He hecho una lista de sitios donde no hay que ir solo. Me ha salido todo Leganés.
+	Kenji: He hecho una lista de sitios donde no hay que ir solo. Me ha salido bastante larga.
 %
 	Kenji: Yuna me ha hecho un botiquín. Tiene tiritas de dinosaurios. Dice que son para la moral.
 %
 	Kenji: Ahora llevo el bajo a todas partes. Si sale otro bicho, por lo menos tengo con qué darle.
+% Kenji: He mirado el grupo cuarenta veces hoy. Nadie ha escrito nada raro. Mejor.
+% Kenji: Lo de las Cloacas me gusta. Tener un sitio nuestro, digo. Aunque huela a rayos.
+% Kenji: Shiori ha puesto normas en el grupo. Normas, Ren. Con números.
 => END
 
 ~ kenji_movil_reunion
 # cuando: movil, fase >= reunion, sabe incursion_1
 Ren: ¿Todo bien?
-Kenji: Todo bien, socio. He puesto la foto de la cascada de fondo del grupo. Shiori dice que da hongos solo con verla.
+Kenji: Todo bien, socio. He puesto la foto de la cascada de fondo del grupo. A Shiori no le gusta nada.
 Kenji: Mañana nos vemos. Y nada de volver solo de noche, ¿eh?
 => END
 
@@ -431,8 +496,8 @@ Kenji: Mañana nos vemos. Y nada de volver solo de noche, ¿eh?
 ~ kenji_cita_acepta
 # cuando: cita_pide, resultado = acepta
 if Story.partner("kenji") == "ren"
-	Kenji: ¿Una cita? ¿Conmigo? ¿Con tu novio? Hombre, ya era hora de que me lo pidieras como Dios manda.
-	Kenji: {{Story.date_place()}}. Me pongo la chaqueta buena. La que no tiene mostaza.
+	Kenji: ¿Una cita? ¿Conmigo? ¿Con tu novio? Vale. Me hace ilusión.
+	Kenji: {{Story.date_place()}}. Me pongo la chaqueta buena.
 else
 	Kenji: ¿Una cita? ¿En plan... cita?
 	Kenji: (Se rasca la nuca.) Vale. No sé qué es esto, pero vale. {{Story.date_place()}}. Invitas tú.
@@ -448,13 +513,13 @@ Kenji: Voy a hablar con ella. Hoy. Ahora. Y luego vamos a {{Story.date_place()}}
 
 ~ kenji_cita_pareja
 # cuando: cita_pide, resultado = pareja
-Kenji: Jajaja. Tío. Que tengo novia. Que es Yuna. Que la conoces.
-Kenji: Como colegas, a {{Story.date_place()}} cuando quieras. Pero llámalo «quedar», que si Yuna lee «cita» en mi móvil me entierra en el parque.
+Kenji: Tío, que tengo novia. Que estoy con Yuna.
+Kenji: Como colegas, a {{Story.date_place()}} cuando quieras. Pero llámalo quedar, ¿eh?
 => END
 
 ~ kenji_cita_animo
 # cuando: cita_pide, resultado = animo
-Kenji: Hoy no, tío. No estoy para nadie. Ni para mí.
+Kenji: Hoy no, tío. No estoy para nadie.
 Kenji: Pregúntamelo otro día, ¿vale? Otro día te digo que sí.
 => END
 
@@ -474,10 +539,10 @@ Kenji: No te rayes, ¿eh? Esto no cambia nada. Mañana te paso a buscar igual.
 # cuando: cita
 if Story.partner("kenji") == "ren"
 	Kenji llega diez minutos tarde, con dos cafés de máquina y cara de haber corrido.
-	Kenji: Uno es tuyo. El otro también, si quieres. Yo ya me he tomado tres.
+	Kenji: Uno es para ti. Perdona, que se me ha escapado el autobús.
 else
 	Kenji está esperando con los cascos al cuello. Al verte se los quita del todo, como si fuera importante.
-	Kenji: Vale. Esto es raro. Bueno. Raro bien.
+	Kenji: Me hace ilusión, ¿eh? Que lo sepas.
 if Story.date_taste("kenji") > 0
 	Kenji: Me encanta este sitio. Aquí la ciudad suena bien. Escucha.
 	Te quedas callado. Tiene razón\: debajo del ruido hay algo parecido a una canción.
@@ -491,8 +556,8 @@ elif Story.date_taste("kenji") < 0
 	Kenji: Era de mi padre. No se lo pongo a nadie.
 	$> Story.change("kenji", "afecto", 3)
 - Estás guapo hoy. Para variar. [#coqueto, #bromista]
-	Kenji: ¿«Para variar»? Retira lo de «para variar».
-	Kenji: ...No, espera. Lo de «guapo» déjalo.
+	Kenji: ¿Cómo que para variar?
+	Kenji: Bueno. Gracias.
 	$> Story.change("kenji", "atraccion", 3)
 if Story.partner("kenji") != "ren" and Story.can_be_partner("kenji")
 	Kenji: Oye, Ren. ¿Esto qué es? Porque yo ya no sé qué es.
@@ -519,7 +584,7 @@ if Story.dump_reason() == "infiel"
 elif Story.dump_reason() == "descuido"
 	Kenji: Llevo días escribiéndote y me contestas con pegatinas. Cuando me contestas.
 	Kenji: No quiero ser el novio pesado. Prefiero volver a ser tu amigo. Ahí al menos sé dónde estoy.
-	Kenji: Lo dejamos, Ren. Sin dramas. Bueno, con un poco de drama. Déjame un día.
+	Kenji: Lo dejamos, Ren. Déjame unos días.
 else
 	Kenji: He estado pensando. Esto no funciona. Tú lo sabes, yo lo sé.
 	Kenji: Lo dejamos. Y no me pidas que te lo explique, que no me sale.
@@ -529,22 +594,39 @@ Cuelga antes de que puedas decir nada.
 ~ kenji_hablar_pareja
 # cuando: hablar, flag pareja_kenji, no hoy >= 2
 % Kenji: Mi novio. Mi novio, Ren. Todavía me suena rarísimo. Me encanta.
-% Kenji: He hecho una lista de canciones para ti. Tiene tres horas. Tienes deberes.
-% Kenji: Yuna me ha mirado raro hoy. Pero bueno, Yuna mira raro a todo el mundo.
+% Kenji: He hecho una lista de canciones para ti. Escúchala cuando puedas.
+% Kenji: Yuna me ha mirado raro hoy. No sé qué le pasa.
 - Te he echado de menos. [#cariñoso]
-	Kenji: ¿Desde esta mañana? Qué intenso. Sigue.
+	Kenji: ¿Desde esta mañana? Yo también, tío.
 	$> Story.change("kenji", "afecto", 2)
 - Kenji, tenemos que hablar. Creo que deberíamos dejarlo. [#franco]
 	Kenji: ...
-	Kenji: Ah. Vale. Ya. Vale.
-	Kenji: No, no pasa nada. Lo entiendo. Dame... dame un rato, ¿vale?
-	$> Story.break_up_with("kenji")
+	if Story.heartbreak("kenji") == "toxico"
+		Kenji: (Se ríe, pero no le hace gracia.) Claro. Hoy. Con el día que llevo.
+		Kenji: Diez años aguantándote, tío. ¿Y me lo sueltas así, entre clase y clase?
+		- Tienes razón. Hoy no. Lo hablamos otro día. [#conciliador, #prudente]
+			Kenji: Otro día. Ya. Y mientras tanto yo como un gilipollas dándole vueltas.
+			$> Story.change("kenji", "resentimiento", 3)
+		- No me eches la culpa de todo. Lo dejamos. [#franco, #decidido]
+			Kenji: Yo no echo culpas. Solo me acuerdo de las cosas. De todas.
+			Kenji: Ya te acordarás tú también.
+			$> Story.break_up_with("kenji")
+	else
+		Kenji: Espera, espera. ¿Así? ¿Aquí en medio?
+		Kenji: Tío, dime qué he hecho. Lo arreglo. Si es por los audios a las tantas, dejo de mandártelos. Te lo juro.
+		- Vale. Vamos a darle otra vuelta. [#cariñoso, #conciliador]
+			Kenji: (Suelta todo el aire de golpe.) Joder, Ren. Casi me da algo.
+			$> Story.change("kenji", "confianza", -3)
+		- No has hecho nada. Pero se acabó. [#franco, #decidido]
+			Kenji: Pues entonces no lo entiendo. No lo entiendo, tío.
+			Kenji: Vale. Vale. Pero no me dejes de hablar, ¿eh? Eso no. Eso no lo aguanto.
+			$> Story.break_up_with("kenji")
 - Hoy no estoy muy hablador. [#reservado]
-	Kenji: Normal. Te estás guardando para mí. Lo entiendo.
+	Kenji: Vale. ¿Estás bien?
 => END
 
 ~ kenji_hablar_ex
-# cuando: hablar, flag ex_kenji, una vez
+# cuando: hablar, flag ex_kenji, no flag despecho_kenji, una vez
 Kenji: Hola. Eh... hola.
 Kenji: Esto es lo raro, ¿no? Lo de después. Nadie te dice cómo se hace.
 - ¿Seguimos siendo amigos? [#conciliador]
@@ -578,7 +660,7 @@ Kenji: No me arrepiento. Pero me duele igual. No sabía que se podían las dos c
 # cuando: hablar, flag kenji_yuna_rotos, no hoy >= 2
 % Kenji: Yuna ha borrado todas nuestras fotos. Las del parque también. Esas me gustaban.
 % Kenji: Estoy bien. Te lo digo antes de que preguntes. Estoy bien. Más o menos.
-% Kenji: He puesto la misma canción cuarenta veces. Es terapia. No me juzgues.
+% Kenji: He puesto la misma canción cuarenta veces.
 => END
 
 
@@ -588,7 +670,7 @@ Kenji: No me arrepiento. Pero me duele igual. No sabía que se podían las dos c
 # cuando: hablar, flag pareja_kenji, flag sospecha_kenji
 $> Story.set_flag("sospecha_kenji", false)
 Kenji: Oye, Ren. Ayer te escribí tres veces y no contestaste. ¿Dónde estabas?
-Kenji: No es un interrogatorio. Bueno, un poco sí.
+Kenji: No es por nada. Es que me preocupé.
 - Quedé con alguien. Una cita. Lo siento. [#franco]
 	$> Story.confess("kenji")
 	Kenji: ...Vale. Gracias por decírmelo tú. Duele igual, pero gracias.
@@ -620,24 +702,28 @@ else
 	$> Story.change("kenji", "resentimiento", -3)
 - ¿Y {{Story.snitch("kenji")}} qué sabrá? [#provocador]
 	$> Story.change("kenji", "confianza", -3)
+if Story.heartbreak("kenji") == "toxico"
+	Kenji: Y a partir de ahora, cada vez que tardes en contestar, voy a pensar lo que voy a pensar. Que lo sepas.
+else
+	Kenji: No me lo hagas otra vez, tío. Por favor. Que no sé si lo aguanto.
 => END
 
 # --- Planes: invitaciones, respuestas por el móvil y plantones (Invites) -----------
 # <id>_movil_plan y <id>_movil_plantado no tienen regla: las elige Invites al
 # contestar desde el móvil (Story.plan_reply(), Story.plan_title()...).
 
-~ kenji_hablar_invita_parque
-# cuando: hablar, flag por_proponer:parque_kenji, flag dia_4, una vez
+~ kenji_hablar_invita_dia11_parque
+# cuando: hablar, flag por_proponer:dia11_parque, flag dia_11, una vez
 Kenji: ¡Socio! Justo te iba a buscar. Esta tarde, parque de la Ribera. Sin móviles. Como cuando éramos críos.
 - Me apunto. [#decidido]
-	$> Story.plan_answer("parque_kenji", "si")
-	Kenji: ¡Eso! A las cinco. Y no traigas el móvil, que te lo meto en una bolsa de pan.
-- Ya he quedado para {{Story.conflict_title("parque_kenji")}}. [#franco] [if Story.has_conflict("parque_kenji") /]
-	$> Story.plan_answer("parque_kenji", "otro")
+	$> Story.plan_answer("dia11_parque", "si")
+	Kenji: ¡Eso! A las cinco. Y no traigas el móvil, ¿eh?
+- Ya he quedado para {{Story.conflict_title("dia11_parque")}}. [#franco] [if Story.has_conflict("dia11_parque") /]
+	$> Story.plan_answer("dia11_parque", "otro")
 	Kenji: Uy, el señor tiene agenda. Vale. Otro día.
 - Hoy paso, tío. [#reservado]
-	$> Story.plan_answer("parque_kenji", "no")
-	Kenji: Vale... Pues me columpio yo solo. Como un loco.
+	$> Story.plan_answer("dia11_parque", "no")
+	Kenji: Vale... Otro día, entonces.
 => END
 
 ~ kenji_movil_plan
@@ -651,12 +737,12 @@ if Story.plan_reply() == "si"
 elif Story.plan_reply() == "otro"
 	Ren: No puedo, ya he quedado para {{Story.other_plan_title()}}.
 	% Kenji: Uy, qué solicitado. Vale, vale. Pero me debes una.
-	% Kenji: ¿Me cambias por eso? Vale. Me lo apunto en la libreta de traiciones.
+	% Kenji: ¿Me cambias por eso? Vale. Otro día, ¿eh?
 	% Kenji: Bueno, bueno. Míster agenda llena. Otro día, socio.
 	% Kenji: No me jodas... Vale. Pero la próxima la eliges tú y pagas tú.
 else
 	Ren: Esta vez paso, tío.
-	% Kenji: Vale... Tú te lo pierdes. Literalmente.
+	% Kenji: Vale... Tú te lo pierdes.
 	% Kenji: ¿En serio? Bueno. Luego no llores cuando te lo cuente.
 	% Kenji: Echa el freno magdaleno, ¿cómo que pasas? Vale. Vale.
 	% Kenji: Pues nada. Más para mí.
@@ -677,15 +763,15 @@ else
 	Kenji: Vale. Apuntado.
 => END
 
-~ kenji_hablar_plantado_parque
-# cuando: hablar, flag reproche:parque_kenji, flag plan_plantado:parque_kenji, no flag plan_hecho:parque_kenji, una vez
-$> Story.set_flag("reproche:parque_kenji", false)
+~ kenji_hablar_plantado_dia11_parque
+# cuando: hablar, flag reproche:dia11_parque, flag plan_plantado:dia11_parque, no flag plan_hecho:dia11_parque, una vez
+$> Story.set_flag("reproche:dia11_parque", false)
 Kenji: Ah. Ren. Que existes.
 Kenji: Ayer estuve hora y media en el parque. Sin móvil. Como dijimos. Así que ni pude escribirte para preguntarte dónde coño estabas.
-if Story.went_instead("parque_kenji") != ""
-	Kenji: Y luego me entero de que estabas en {{Story.went_instead("parque_kenji")}}. Genial.
+if Story.went_instead("dia11_parque") != ""
+	Kenji: Y luego me entero de que estabas en {{Story.went_instead("dia11_parque")}}. Genial.
 - Tienes razón. Lo siento. [#franco, #conciliador]
-	Kenji: ...Vale. Ya está. Pero la próxima me avisas, aunque sea con señales de humo.
+	Kenji: ...Vale. Ya está. Pero la próxima me avisas.
 	$> Story.change("kenji", "resentimiento", -2)
 - Se me cruzó otra cosa. [#evasivo]
 	Kenji: Ya. Siempre se te cruza algo. Antes no eras así.
@@ -693,14 +779,14 @@ if Story.went_instead("parque_kenji") != ""
 => END
 
 ~ kenji_hablar_tras_pipas
-# cuando: hablar, flag plan_hecho:pipas_kenji, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:kenji_pipas, una vez, no hoy >= 2
 Kenji: Oye. Lo de las pipas. Lo de mi padre.
 Kenji: Anoche subí tres canciones. Le mandé el enlace. Me ha contestado con un pulgar. Un pulgar, Ren.
 Kenji: ...Pero las ha escuchado. Pone «visto».
 - Eso es un principio. [#idealista]
-	Kenji: Eso pienso yo. Un pulgar hoy, un «hostia, mi hijo» dentro de diez años.
+	Kenji: Eso pienso yo. Por algo se empieza.
 - Un pulgar es más de lo que dice Akane. [#bromista]
-	Kenji: Jajaja. Verdad. Viniendo de Akane, un pulgar es una boda.
+	Kenji: Jajaja. Eso es verdad.
 => END
 
 # --- Planes que propone Ren (Invites.ren_invite) -----------------------------------
@@ -713,8 +799,10 @@ if Story.plan_reply() == "si"
 		Kenji: ¿Viene {{Story.other_guests("kenji")}}? Mejor todavía. Llevo el altavoz.
 elif Story.plan_reply() == "ocupado"
 	Kenji: Uf, no puedo. Ya he quedado para {{Story.other_plan_title()}}. Otra vez, ¿eh? No te me rajes.
+elif Story.plan_reply() == "pelea"
+	Kenji: ¿Va {{Story.feud_name()}}? Paso, loco. No quiero mal rollo.
 elif Story.plan_reply() == "ya"
-	Kenji: Que sí, pesado, que ya me lo dijiste. Lo tengo apuntado en el corazón.
+	Kenji: Que sí, que ya me lo dijiste. Lo tengo apuntado.
 else
 	Kenji: Buah, paso, tío. Hoy no tengo cuerpo.
 => END
@@ -722,24 +810,24 @@ else
 ~ kenji_quedada
 if Story.activity() == "cine"
 	Kenji: Si la de miedo da miedo de verdad, te cojo de la mano. Te aviso ya.
-	Kenji se pasa la película entera comentando la banda sonora. Bajito. Más o menos.
+	Kenji se pasa la película entera comentando la banda sonora. Bajito.
 elif Story.activity() == "recreativas"
 	Kenji: Tekken. Tú y yo. Ahora. Como en los viejos tiempos.
-	Te gana dos de tres. La tercera se la dejas ganar tú. O eso dices.
+	Te gana dos de tres.
 elif Story.activity() == "bowls"
 	Kenji intenta un truco nuevo. No le sale. Lo intenta otra vez. Tampoco.
-	Kenji: El fracaso es parte del proceso artístico, Ren.
+	Kenji: Bueno. La próxima me sale.
 elif Story.activity() == "biblioteca"
-	Kenji: ¿Estudiar? ¿Un sábado? Bueno, vale. Yo traigo los cascos por si el silencio me ataca.
+	Kenji: ¿Estudiar? ¿Un sábado? Bueno, vale. Yo traigo los cascos.
 else
-	Kenji: Esto teníamos que hacerlo más, socio. Sin excusas. Sin móviles. Bueno, con móviles. Pero menos.
+	Kenji: Esto teníamos que hacerlo más, socio.
 if Story.present("yuna")
 	Yuna: (A ti, bajito.) Gracias por llamarle. Estaba deseando que alguien le sacara de su cuarto de grabar.
 - Esto lo repetimos. [#cariñoso, #decidido]
 	Kenji: Eso. Que no se diga.
 	$> Story.change("kenji", "afecto", 2)
 - La próxima eliges tú. [#franco]
-	Kenji: ¿Yo? Peligro. Acabamos en un concierto de jazz en un sótano.
+	Kenji: Vale. Ya pensaré algo.
 	$> Story.change("kenji", "confianza", 1)
 => END
 
@@ -769,7 +857,7 @@ Kenji: Pero no de miedo, ¿eh? Es que quiero saber qué hay al fondo.
 	Kenji: Lo sabía. Tú y yo, socio.
 	$> Story.change("kenji", "afecto", 2)
 - Echa el freno, magdaleno. [#prudente, #bromista]
-	Kenji: Ya, ya. Shiori me ha dicho lo mismo. Con menos gracia.
+	Kenji: Ya, ya. Shiori me ha dicho lo mismo.
 => END
 
 ~ kenji_hablar_grieta_2
@@ -828,7 +916,7 @@ Kenji se sienta a tu lado y tarda en hablar. Raro en él.
 Kenji: ¿Sabes qué me da miedo, loco? No lo de los bichos. Bueno, eso también.
 Kenji: Que un día crezcamos y cada uno tire por su lado. Y que nos veamos en Navidad y ya está.
 - Eso no va a pasar. Ni de coña. [#cariñoso, #protector]
-	Kenji: ¿Me lo prometes? Que te lo voy a recordar cuando tengas cuarenta años y bigote.
+	Kenji: ¿Me lo prometes?
 	$> Story.change("kenji", "afecto", 3)
 	$> Story.change("kenji", "confianza", 2)
 - A veces pasa. Pero no por eso hay que dejar de intentarlo. [#franco, #pragmático]
@@ -836,9 +924,8 @@ Kenji: Que un día crezcamos y cada uno tire por su lado. Y que nos veamos en Na
 	$> Story.change("kenji", "respeto", 2)
 	$> Story.change("kenji", "confianza", 2)
 - Tú estás muy profundo hoy. ¿Qué has cenado? [#bromista]
-	Kenji: Lentejas. Muy filosóficas.
-	Kenji: ...Ya está, ya se me ha pasado. Pero que conste que lo he dicho.
-Kenji: Venga. Ya. Que como siga así me pongo a llorar y tengo una reputación.
+	Kenji: Lentejas. Ya, ya, me he puesto profundo.
+	Kenji: Pero lo digo en serio, ¿eh?
 => END
 
 ~ kenji_confianza_3
@@ -849,7 +936,7 @@ Kenji: Cuando lo de tu padre... yo no sabía qué decirte. Y no te dije nada. Me
 Kenji: Y siempre he pensado que tendría que haberte dicho algo.
 - Me dijiste lo que necesitaba. Estabas ahí. [#cariñoso, #empático]
 	Kenji se queda callado. Luego te da un puñetazo flojo en el hombro.
-	Kenji: Eres idiota. Te quiero, idiota.
+	Kenji: Gracias, tío. De verdad.
 	$> Story.change("kenji", "afecto", 4)
 	$> Story.change("kenji", "confianza", 3)
 - Me ganaste a todos los juegos. Eso no te lo perdono. [#bromista]
@@ -873,7 +960,7 @@ Kenji: Oye. Pregunta tonta. ¿Tú has notado rara a {{Story.flag_name("celoso_ke
 Kenji: Es que está... no sé. Como en otro sitio. Le hablo y me contesta con monosílabos. Y a ti te habla un montón.
 - Son cosas tuyas, loco. [#conciliador, #evasivo]
 	Kenji: Ya. Seguro. Seguro que son cosas mías.
-	Kenji no se lo cree del todo. Ni tú tampoco.
+	Kenji no se lo cree del todo.
 	$> Story.change("kenji", "confianza", -2)
 - Habla con ella. De verdad. No conmigo, con ella. [#franco, #empático]
 	Kenji: Ya. Tienes razón. Es que me da miedo lo que me diga.
@@ -894,7 +981,7 @@ Kenji: Ya sé, ya sé. Yo tampoco me lo esperaba. Pero aquí estamos.
 	Kenji: ¿A que sí? Estoy que no me lo creo.
 	$> Story.change("kenji", "afecto", 2)
 - ¿Y eso cómo ha pasado? [#curioso]
-	Kenji: Pues hablando. Mucho. Y un día, pum. Como en las películas, pero en Leganés.
+	Kenji: Pues hablando. Mucho. Y un día pasó.
 $> Story.clear_flag("pareja_nueva:kenji")
 => END
 
@@ -918,12 +1005,437 @@ $> Story.clear_flag("ruptura_nueva:kenji")
 # titulo: Kenji · Yuna está celosa
 # cuando: hablar, flag celoso_yuna, una vez, fase >= rutina, no hoy >= 3, no flag kenji_yuna_rotos
 Kenji: Yuna me ha preguntado que por qué paso tanto tiempo contigo. Que si hay algo.
-Kenji: ¡Contigo! ¿Te lo puedes creer? ...Ja. Ja.
-Kenji: Ja.
+Kenji: ¡Contigo! ¿Te lo puedes creer?
 - Tío, somos hermanos. Díselo. [#franco, #cariñoso]
-	Kenji: Ya. Eso le dije. Más o menos. Con más tartamudeo.
+	Kenji: Ya. Eso le dije.
 - ¿Y hay algo? [#atrevido, #bromista]
 	Kenji: ¡Ren! No me hagas esto, que estoy muy sensible.
 	Kenji: ...Déjalo. Ya hablaremos.
 	$> Story.change("kenji", "atraccion", 1)
+=> END
+
+# --- Se entera de un lío de Ren con su pareja (Fidelity) ----------------------------
+
+~ kenji_hablar_pillado_lio
+# cuando: hablar, flag pillado_lio_kenji
+Kenji: Lo sé, Ren. Lo tuyo con {{Story.flag_name("pillado_lio_kenji")}}.
+$> Story.set_flag("pillado_lio_kenji", false)
+Kenji: Eres mi mejor amigo, loco. Mi mejor amigo.
+if Story.partner("kenji") != ""
+	Kenji: Y sigo con ella. Le he perdonado. No quiero perder a nadie más, ¿vale? Así de patético soy.
+if Story.heartbreak("kenji") == "toxico"
+	Kenji: Ya lo sabe todo el grupo. Que sepan con quién se juntan.
+	$> Story.change("kenji", "resentimiento", 5)
+- Lo siento, Kenji. No tengo excusa. [#franco]
+	Kenji: No. No la tienes.
+- Fue cosa de los dos. No solo mía. [#evasivo]
+	Kenji: ¿Y eso me lo tiene que hacer sentir mejor?
+	$> Story.change("kenji", "resentimiento", 5)
+Kenji: Ahora no puedo hablar contigo.
+=> END
+
+# --- Trae a Yuna a los planes hasta que es del grupo (Tagalong) --------------------
+# Lo lanza el plan antes de empezar. Si alguien (o Ren) dice que no, «traer_no»:
+# Yuna no viene y sus líneas del plan no se dicen. Tras tres veces sin pegas, es del grupo.
+
+~ kenji_trae_yuna
+if Story.tagalong_times() == 0
+	Kenji: Oye, ¿os importa si se viene Yuna? Está aquí al lado.
+else
+	% Kenji: ¿Se viene Yuna? Que está por aquí.
+	% Kenji: Yuna pregunta si puede venir. ¿Le digo que sí?
+if Story.tagalong_objector() != ""
+	{{Story.tagalong_objector_name()}}: Prefiero que no, la verdad.
+	Kenji: ...Vale. Otro día.
+	$> Story.set_flag("traer_no", true)
+else
+	- Claro, que venga. [#cariñoso, #alude=yuna]
+		Kenji: Guay. Ahora viene.
+	- Hoy mejor no, ¿no? [#franco]
+		Kenji: Vale... Como queráis.
+		$> Story.change("kenji", "afecto", -1)
+		$> Story.set_flag("traer_no", true)
+=> END
+
+# =====================================================================================
+# DESAMOR Y DESPECHO (Heartbreak): Ren le ha dejado. No sabe estar sin él
+# (dependiente); enfadado, se lo cobra con culpa y se lo cuenta a todos (tóxico).
+# =====================================================================================
+
+~ kenji_hablar_despecho
+# cuando: hablar, flag despecho_kenji, no flag despecho_visto_kenji
+$> Story.set_flag("despecho_visto_kenji")
+$> Story.mark_seen("kenji_hablar_ex")
+if Story.heartbreak("kenji") == "toxico"
+	Kenji: Mira, el que deja a la gente en mitad del pasillo.
+	Kenji: Tranquilo, que no muerdo. Le he contado a medio grupo lo que pasó. Mi versión, que es la única que tengo.
+	- ¿Por qué vas contando nuestras cosas? [#franco, #cortante]
+		Kenji: Porque alguien me tenía que escuchar. Tú ya no.
+		$> Story.change("kenji", "resentimiento", 3)
+	- Vale, Kenji. Desahógate. [#empático]
+		Kenji: No me hables como si fuera un crío.
+		Kenji: ...Perdona. No sé ni lo que digo.
+		$> Story.change("kenji", "confianza", 1)
+else
+	Kenji te estaba esperando. Lo sabes porque hace como que no.
+	Kenji: Ey. Te he mandado una base. ¿La has oído?
+	Kenji: Es que no sé estar sin hablar contigo, tío. Desde que éramos críos. No sé hacerlo.
+	- Seguimos siendo amigos, Kenji. Eso no cambia. [#cariñoso, #conciliador]
+		Kenji: Ya. Amigos. (Asiente mucho. Demasiado.) Vale. Me vale. Por ahora.
+		$> Story.change("kenji", "resentimiento", -3)
+	- Necesito unos días sin hablar de esto. [#franco, #prudente]
+		Kenji: Vale. Unos días. ¿Cuántos? Es para saberlo.
+		$> Story.change("kenji", "afecto", -2)
+=> END
+
+~ kenji_hablar_volver
+# cuando: hablar, flag vuelve_kenji, flag despecho_kenji, flag despecho_visto_kenji
+$> Story.set_flag("vuelve_kenji", false)
+Kenji: Tío. Te lo digo y ya. Sin canción ni nada.
+Kenji: Quiero que volvamos. He estado fatal y tú también, que se te nota.
+if Story.heartbreak("kenji") == "toxico"
+	Kenji: Y después de todo lo que he hecho por ti, creo que me lo debes.
+- Vale. Vamos a probar otra vez. [#cariñoso] [if Story.can_get_back("kenji") /]
+	Kenji te abraza tan fuerte que te cruje la espalda.
+	Kenji: Vale. Vale. No te vas a arrepentir, ¿eh? Te lo prometo.
+	$> Story.get_back("kenji")
+- No, Kenji. No vamos a volver. [#franco, #decidido]
+	if Story.heartbreak("kenji") == "toxico"
+		Kenji: Muy bien. Tú sabrás. Luego no me vengas con que somos como hermanos.
+		$> Story.change("kenji", "resentimiento", 8)
+	else
+		Kenji: Vale. (Se ríe solo, flojito.) Vale. Lo tenía que intentar.
+		Kenji: Pero no te vayas, ¿eh? Como amigo. Eso no.
+		$> Story.set_mood("kenji", "triste", 70)
+=> END
+
+~ kenji_despecho_movil
+# cuando: despecho_movil
+if Story.partner("ren") != ""
+	% Kenji: Ya te he visto con {{Story.partner_name("ren")}}. Qué rápido, tío. Qué rápido.
+	% Kenji: ¿{{Story.partner_name("ren")}}? Vale. Nada. Que os vaya bonito.
+elif Story.heartbreak("kenji") == "toxico"
+	% Kenji: Me he encontrado tu sudadera en mi casa. Ya te la daré.
+	% Kenji: No contestes, eh. Ya me he acostumbrado.
+	% Kenji: Yuna me ha preguntado qué ha pasado. Se lo he contado todo. Todo.
+else
+	% Kenji: Te he mandado una base que hice anoche. Es un poco triste.
+	% Kenji: He visto un vinilo que te molaría en el mercadillo. Te lo he comprado.
+	% Kenji: Perdona por escribirte tanto. Ya paro.
+	% Kenji: ¿Desayunamos un día? Como antes. Como amigos.
+=> END
+
+~ kenji_movil_ex
+# cuando: movil, flag despecho_kenji
+if Story.heartbreak("kenji") == "toxico"
+	Ren: Ey, Kenji.
+	Kenji: Ahora sí escribes. Qué bien.
+else
+	Ren: Ey, Kenji.
+	Kenji: ¡Ey! Hola. Hola. Estaba con el móvil en la mano. Casualidad.
+=> END
+
+~ kenji_no_quiere_ex
+# cuando: no_quiere, flag despecho_kenji
+% Kenji: Ahora no, tío. Si te hablo ahora, lloro. Y aquí no.
+% Kenji se pone los cascos y sube el volumen. Lo oyes desde aquí.
+=> END
+
+# =====================================================================================
+# LIGAR DELANTE DE SU PAREJA (Jealousy). Inseguro: bromas que duelen y se viene abajo. Enfadado, competitivo.
+# `kenji_ligar_delante`: Ren le tira la caña con su pareja delante.
+# `kenji_ve_ligar`: ve a Ren ligar con su pareja (o, si sale con Ren, a Ren con otra persona).
+# `kenji_hablar_le_contaron`: no estaba, pero se lo han contado.
+# =====================================================================================
+
+~ kenji_ligar_delante
+if Story.goes_along("kenji")
+	Kenji: (Se ríe, nervioso.) Tío, que está {{Story.partner_name("kenji")}} delante...
+	Kenji: Bueno. (Se rasca la nuca.) Bueno, nada.
+else
+	Kenji: Ren, para, que está {{Story.partner_name("kenji")}} aquí. Que me la lías.
+=> END
+
+~ kenji_ve_ligar
+if Story.jealousy_kind("kenji") == "competitivo"
+	Kenji se mete en medio y se pone a contar un chiste malo a voces. No deja hablar a nadie.
+	if Story.jealousy_level("kenji") == "aviso"
+		Kenji: ¿Qué pasa? ¿No os ríe? Antes bien que os reíais.
+	else
+		Kenji: Mira, Ren, si quieres competir, compite. Pero conmigo. No con {{Story.flirt_target_name("kenji")}}.
+		if Story.flirt_follows("kenji")
+			Kenji: Y tú, {{Story.flirt_target_name("kenji")}}, ya hablaremos.
+			if Story.flirt_broke_up("kenji")
+				Kenji: O no. Mejor no hablamos. Se acabó.
+elif Story.jealousy_level("kenji") == "aviso"
+	if Story.partner("kenji") == "ren"
+		Kenji: Tío, que estoy aquí. (Se ríe. Le sale raro.) Bueno, nada, seguid, que yo miro.
+	else
+		Kenji: Eh, eh, que estoy aquí, ¿eh? Soy el novio. Por si no se nota.
+		Kenji se ríe. Solo él.
+	if Story.flirt_follows("kenji")
+		Kenji: (Bajito.) ¿Te estás riendo, {{Story.flirt_target_name("kenji")}}? Vale. Vale, nada.
+else
+	Kenji deja de reírse de golpe.
+	if Story.partner("kenji") == "ren"
+		Kenji: Otra vez, tío. Delante de mí. ¿Tan poco te importo?
+	else
+		Kenji: Vale. Me voy, que aquí sobro.
+		if Story.flirt_follows("kenji")
+			Kenji: Y tú no me sigas, {{Story.flirt_target_name("kenji")}}. Ahora no.
+			if Story.flirt_broke_up("kenji")
+				Kenji: Lo dejamos. No puedo con esto. No puedo.
+	- Kenji, espera. Lo siento. [#franco, #conciliador]
+		Kenji: Ya. Todos lo sentís mucho.
+		$> Story.change("kenji", "resentimiento", -2)
+	- Era broma, tío. No te rayes. [#bromista, #evasivo]
+		Kenji: Pues no me ha hecho gracia.
+		$> Story.change("kenji", "afecto", -3)
+=> END
+
+~ kenji_hablar_le_contaron
+# cuando: hablar, flag le_contaron_ligar_kenji, flag le_contaron_quien_kenji
+$> Story.set_flag("le_contaron_ligar_kenji", false)
+Kenji: Oye, tío. Una cosa. Me ha dicho {{Story.flag_name("le_contaron_quien_kenji")}} que ayer...
+Kenji: Lo de {{Story.flag_name("le_contaron_ligar_kenji")}}. Dime que es una movida suya y ya está. Dímelo.
+- Es verdad. Me pasé. Lo siento. [#franco]
+	Kenji: (Asiente mucho rato.) Vale. Gracias por no mentirme. Me jode igual.
+	$> Story.change("kenji", "confianza", 2)
+- Se lo ha inventado. [#evasivo]
+	Kenji: Vale. (Se le nota que quiere creerte.) Vale, te creo.
+	$> Story.change("kenji", "confianza", -2)
+=> END
+
+# =====================================================================================
+# TIRARSE LOS TEJOS (Flirting), con la voz de Kenji.
+# `kenji_tejos_ren`: a Ren (cariñitos si sale con él, con la pareja de Ren delante, en
+#   despecho, descarado o sutil); Ren contesta con acciones que encajan con cualquier frase.
+# `kenji_tejos`: a otra persona. `kenji_tejos_responde`: cuando se los tiran a Kenji.
+# `kenji_comenta_tejos` / `kenji_movil_tejos`: lo ha visto y lo comenta ahora o lo pregunta
+#   después por el móvil (según lo cortado que sea).
+# =====================================================================================
+
+~ kenji_tejos_ren
+if Story.tejos_tone() == "pareja"
+	% Kenji: Ven aquí, loco. Abrazo de oso. No hay escapatoria.
+	% Kenji te da un beso rápido y se pone rojo como un tomate.
+	% Kenji: Oye. Que te quiero. Ya está. Sigo con lo mío.
+	% Kenji: Te he hecho una base. Se llama como tú. No te rías.
+	- (Devolverle el cariño.) [#cariñoso]
+		$> Story.flirt_back(true)
+		% Kenji: Esto. Esto es lo que necesitaba, loco.
+		% Kenji: (Sonríe como un tonto.)
+	- (Ahora no, que hay gente.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: Vale, vale. Luego te pillo.
+		% Kenji: Tienes razón. Luego.
+elif Story.tejos_ren_partner_here()
+	% Kenji: (Bajito, mirando a {{Story.partner_name("ren")}}.) Loco, hoy estás... nada, nada. Cosas mías.
+	% Kenji: Estás muy bien hoy, socio. Lo digo como colega. Como colega, ¿eh? (Se pone rojo.)
+	- (Seguirle el rollo aunque esté tu pareja.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle: tu pareja está delante.) [#franco]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Perdona.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Mirar a tu pareja y no decir nada.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
+elif Story.heartbreak("kenji") != ""
+	% Kenji: Oye, loco... te echo de menos. Ya está, lo he dicho.
+	% Kenji: Estás igual que siempre. Qué rabia, tío.
+	%
+		Kenji: Tío, ¿podemos hablar algún día? Tú y yo.
+		Kenji: Sin prisa. Pero quiero.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Recordarle que ya no estáis juntos.) [#franco]
+		$> Story.flirt_back(false)
+		% Kenji: Ya. Ya lo sé, tío.
+		% Kenji: (Asiente. Se le nota que le ha dolido.)
+	- (No contestar.) [#reservado]
+		$> Story.flirt_back(false)
+		% Kenji: Ya. Ya lo sé, tío.
+		% Kenji: (Asiente. Se le nota que le ha dolido.)
+elif Story.tejos_tone() == "descarado"
+	%
+		Kenji: Loco, me gustas.
+		Kenji: Y no en plan colega. Ya está, ya lo sabes.
+	% Kenji se te pega en el banco. Mucho. Te mira de reojo y sonríe.
+	% Kenji: Si un día quieres quedar tú y yo solos, yo me apunto. A lo que sea.
+	% Kenji: No sé qué me pasa contigo, tío. Pero me pasa.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Perdona.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
+else
+	% Kenji: Tío, esa sudadera te queda que te cagas.
+	% Kenji: Si quieres el finde vamos a los Bowls. Tú y yo. Si no te rayas.
+	%
+		Kenji se ríe de lo que dices. Demasiado.
+		Kenji: (Carraspea.) Bueno. Tenía gracia.
+	% Kenji: Contigo estoy a gusto, loco. Más que con nadie.
+	% Kenji: Te he guardado la última patata. A ti. A nadie más.
+	- (Seguirle el rollo.) [#coqueto]
+		$> Story.flirt_back(true)
+		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
+		% Kenji: Loco, no me hagas esto que me da algo.
+	- (Cortarle.) [#cortante]
+		$> Story.flirt_back(false)
+		% Kenji: Ya, ya. Perdona.
+		% Kenji: Vale. Hago como que no he dicho nada.
+	- (Reírte y cambiar de tema.) [#bromista]
+		$> Story.flirt_back(false)
+		% Kenji: (Se rasca la nuca.) Ya.
+		% Kenji: Vale, vale. (Se ríe, pero se le nota.)
+=> END
+
+~ kenji_tejos
+if Story.tejos_tone() == "pareja"
+	% Kenji: Ven aquí, {{Story.tejos_to_name()}}. Abrazo de oso. No hay escapatoria.
+	% Kenji le da un beso a {{Story.tejos_to_name()}} en la frente sin venir a cuento.
+	% Kenji: Te quiero, {{Story.tejos_to_name()}}. Ya está. Sigo con lo mío.
+	% Kenji: {{Story.tejos_to_name()}}, te he hecho una base. Se llama como tú. No te rías.
+elif Story.tejos_tone() == "descarado"
+	% Kenji: {{Story.tejos_to_name()}}, me gustas. Ya está, ya lo he soltado.
+	% Kenji: {{Story.tejos_to_name()}}, esta noche te enseño la base nueva. En mi casa. Tú y yo.
+	% Kenji se sienta pegadísimo a {{Story.tejos_to_name()}} y no para de mirarle.
+	% Kenji: Hoy estás que lo petas, {{Story.tejos_to_name()}}. En serio. Que lo petas.
+else
+	% Kenji: {{Story.tejos_to_name()}}, esa chaqueta te queda que te cagas.
+	% Kenji: Te he guardado la última patata, {{Story.tejos_to_name()}}. A nadie más se la guardo.
+	% Kenji se ríe de todo lo que dice {{Story.tejos_to_name()}}. Demasiado.
+	% Kenji: {{Story.tejos_to_name()}}, ¿me escuchas una base luego? Tú tienes buen oído.
+	% Kenji: Contigo se está a gusto, {{Story.tejos_to_name()}}. No sé. Se está bien.
+=> END
+
+~ kenji_tejos_responde
+if Story.tejos_tone() == "pareja"
+	% Kenji: Para, que me pongo rojo.
+	% Kenji: Yo más. Fijo que yo más.
+	% Kenji se ríe y le devuelve el beso.
+elif Story.tejos_follows() and Story.tejos_to_partner_here()
+	% Kenji: (Mira de reojo a {{Story.tejos_to_partner_name()}}.) Para, que está aquí... (No se aparta.)
+	% Kenji: (Se ríe, nervioso. Mira a todos lados.)
+elif Story.tejos_follows()
+	% Kenji: ¿En serio? Vale. Vale, vale.
+	% Kenji: (Se queda en blanco y luego sonríe.) Me has dejado sin palabras.
+	% Kenji: Pues a mí también me molas, {{Story.tejos_from_name()}}.
+elif Story.tejos_to_partner_here()
+	% Kenji: {{Story.tejos_from_name()}}, que estoy con {{Story.tejos_to_partner_name()}}. Que está aquí.
+	% Kenji: Eh, eh. Frena, {{Story.g(Story.tejos_from(), "tía", "tío")}}. Que tengo pareja.
+else
+	% Kenji: (Se ríe incómodo.) {{Story.g(Story.tejos_from(), "Tía", "Tío")}}... no. No va por ahí.
+	% Kenji: Me caes de lujo, {{Story.tejos_from_name()}}. Pero no.
+	% Kenji: Ya, ya. (Cambia de tema rápido.) ¿Alguien quiere patatas?
+=> END
+
+~ kenji_comenta_tejos
+if Story.tejos_about_ren() and Story.tejos_follows()
+	% Kenji: (Bajito.) Loco. ¿Lo de {{Story.tejos_from_name()}} contigo qué es? Que me entere yo.
+	% Kenji: Tío, {{Story.tejos_from_name()}} va a saco contigo, ¿eh? Y tú encantado.
+elif Story.tejos_about_ren()
+	% Kenji: (Te da un codazo.) Loco, {{Story.tejos_from_name()}} te estaba tirando la caña. ¿No lo has visto?
+	% Kenji: Tío, pobre {{Story.tejos_from_name()}}. Le has dejado {{Story.g(Story.tejos_from(), "tirada", "tirado")}}.
+elif Story.tejos_follows()
+	% Kenji: (Bajito.) Loco, ¿has visto a {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}? Esto huele a pareja.
+	% Kenji: Tío. {{Story.tejos_from_name()}} y {{Story.tejos_to_name()}}. ¿Desde cuándo?
+else
+	% Kenji: (Bajito.) {{Story.tejos_from_name()}} le ha tirado la caña a {{Story.tejos_to_name()}} y ni caso. Qué dolor, loco.
+	% Kenji: Uf. Lo de {{Story.tejos_from_name()}} con {{Story.tejos_to_name()}}. Me ha dado vergüenza a mí.
+=> END
+
+# =====================================================================================
+# CELOS (Jealousy) cuando quien liga no es Ren: Kenji ve a otra persona ligar con su
+# pareja, o a su pareja ligar con otra persona. Con su carácter de celos y su ánimo.
+# =====================================================================================
+
+~ kenji_ve_tejos
+if Story.jealousy_kind("kenji") == "competitivo"
+	if Story.jealousy_level("kenji") == "aviso"
+		%
+			Kenji se mete en medio y se pone a contar un chiste malo a voces.
+			Kenji: ¿Qué pasa? ¿No os ríe? Antes bien que os reíais.
+	else
+		%
+			Kenji: Mira, {{Story.flirt_from_name("kenji")}}, si quieres competir, compite conmigo, loco. A lo que quieras.
+		%
+			Kenji: Muy bien. Pues yo también ligo. (Al primero que pasa.) ¡Ey! ¿Qué tal? Bonitas zapas.
+elif Story.jealousy_level("kenji") == "aviso"
+	if Story.flirt_by_partner("kenji")
+		%
+			Kenji: (Se ríe raro.) Bueno, nada, seguid, que yo miro.
+			Kenji se pone a mirar el móvil. No lo está mirando.
+		%
+			Kenji: {{Story.flirt_from_name("kenji")}}... ¿nos vamos? Cuando quieras.
+	else
+		%
+			Kenji: Eh, loco, que estoy aquí, ¿eh? Por si no se me ve.
+			Kenji se ríe. Solo él.
+		%
+			Kenji: (A {{Story.flirt_from_name("kenji")}}, con una sonrisa rara.) ¿Os cuento un chiste? ¿No? Vale.
+else
+	if Story.flirt_by_partner("kenji")
+		%
+			Kenji: Otra vez, {{Story.flirt_from_name("kenji")}}. Delante de mí. ¿Tan poco te importo?
+			Kenji se queda mirando el suelo.
+	else
+		%
+			Kenji deja de reírse de golpe.
+			Kenji: Vale. Me voy, que aquí sobro.
+		if Story.flirt_follows("kenji")
+			% Kenji: Y tú no me sigas, {{Story.flirt_target_name("kenji")}}. Ahora no.
+if Story.flirt_broke_up("kenji")
+	% Kenji: Lo dejamos. No puedo con esto, loco. No puedo.
+=> END
+
+# =====================================================================================
+# ANÉCDOTAS (Anecdotes): lo que pasó en una quedada sin Ren, con la voz de Kenji.
+# `kenji_anecdota_entrada`: cómo empieza a contar algo gordo (el resto, en anecdotas.dialogue).
+# `kenji_anecdota_respuesta`: cómo le sienta lo que le contesta Ren (Story.anec_verdict()).
+# =====================================================================================
+
+~ kenji_anecdota_entrada
+%
+	Kenji: Loco. LOCO.
+	Kenji: Tengo que contarte lo de ayer.
+% Kenji: Tío, ¿estás? Que lo de ayer no te lo vas a creer.
+% Kenji: Socio, ¿tienes un momento?
+% Kenji: Loco, drama. Drama del bueno.
+%
+	Kenji: Tío, tío, tío.
+	Kenji: Vale. Te cuento.
+% Kenji: Ren, esto es de las bases, ¿eh? Que no salga de aquí.
+% Kenji: Buah, loco. Lo de ayer.
+=> END
+
+~ kenji_anecdota_respuesta
+if Story.anec_verdict() == "a_favor"
+	% Kenji: ¡Eso es, loco! Lo sabía.
+	% Kenji: Tío, por eso eres mi socio.
+	% Kenji: Ves, lo que yo decía. Gracias, loco.
+	% Kenji: Eso, eso. Me quedo más tranquilo.
+elif Story.anec_verdict() == "en_contra"
+	% Kenji: Buah, loco. ¿De qué lado estás?
+	% Kenji: Tío... vale. Igual tienes razón.
+	% Kenji: No me jodas, Ren. ¿En serio?
+	% Kenji: Ya. Bueno. Me lo pienso, loco.
+else
+	% Kenji: Vale, loco. No te quieres meter.
+	% Kenji: Vale, vale. No te mojas. Normal.
+	% Kenji: Jajaja. Sabio, tío. Muy sabio.
+	% Kenji: Ya. Yo tampoco me metería, la verdad.
 => END

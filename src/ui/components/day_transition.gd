@@ -58,10 +58,10 @@ func _draw() -> void:
 	# Pie: «Martes 17 · Mañana».
 	var a := smoothstep(0.82, 1.0, _t)
 	if a > 0.0:
-		var caption := "%s %d  ·  Mañana" % [_to.weekday, _to.day]
+		var caption := Idioma.f("%s %d  ·  Mañana", [_to.weekday, _to.day])
 		var f := UIStyle.FONT_BOLD_ITALIC
-		var w := f.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-		draw_string(f, Vector2((size.x - w) * 0.5, 800 + (1.0 - a) * 16.0), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 40,
+		var w := f.get_string_size(Idioma.t(caption), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		draw_string(f, Vector2((size.x - w) * 0.5, 800 + (1.0 - a) * 16.0), Idioma.t(caption), HORIZONTAL_ALIGNMENT_LEFT, -1, 40,
 				Color(UIStyle.WHITE, a))
 
 
@@ -87,8 +87,8 @@ func _draw_clock() -> void:
 	var mm := int(fmod(h, 1.0) * 60.0)
 	var text := "%02d:%02d" % [hh, mm]
 	var f := UIStyle.FONT_SEMIBOLD
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
-	draw_string(f, Vector2(c.x - w * 0.5, c.y + CLOCK_R + 70), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, UIStyle.WHITE)
+	var w := f.get_string_size(Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	draw_string(f, Vector2(c.x - w * 0.5, c.y + CLOCK_R + 70), Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, 44, UIStyle.WHITE)
 
 
 func _draw_card() -> void:
@@ -115,8 +115,8 @@ func _card_face(d: Dictionary, dy: float, alpha: float) -> void:
 	var r := CARD
 	var num := str(d.day)
 	var f := UIStyle.FONT_HEAVY_ITALIC
-	var w := f.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 170).x
-	draw_string(f, Vector2(r.get_center().x - w * 0.5, r.position.y + 270 + dy), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 170,
+	var w := f.get_string_size(Idioma.t(num), HORIZONTAL_ALIGNMENT_LEFT, -1, 170).x
+	draw_string(f, Vector2(r.get_center().x - w * 0.5, r.position.y + 270 + dy), Idioma.t(num), HORIZONTAL_ALIGNMENT_LEFT, -1, 170,
 			Color(UIStyle.INK, alpha))
 	var wd: String = d.weekday.to_upper()
 	var ww := UIStyle.spaced_width(UIStyle.FONT_BOLD, wd, 30, 4.0)

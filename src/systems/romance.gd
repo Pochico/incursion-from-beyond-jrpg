@@ -6,8 +6,10 @@ extends RefCounted
 ##
 ## - Pedir una cita (acción «date» del menú): el personaje acepta o no según lo que
 ##   siente por Ren, su ánimo, si el sitio le gusta (`citas.lugares` de su ficha) y
-##   si tiene pareja. Resultado → moment «cita_responde» con resultado =
-##   acepta | rompe | pareja | animo | gustos | afecto | no.
+##   si tiene pareja (y de lo fiel que es: Fidelity). Lo que pide sube con lo poco
+##   accesible que es (`Acquaintance.gate(id, "pareja")`). Resultado → moment
+##   «cita_pide» con resultado = acepta | rompe | lio | pareja | animo | gustos |
+##   afecto | no («lio» = acepta a espaldas de su pareja: solo los infieles).
 ## - Parejas: GameState.partners (id -> id, en los dos sentidos). Kenji y Yuna
 ##   empiezan juntos. Si uno de los dos siente por Ren bastante más que por su
 ##   pareja, acepta la cita y la deja («rompe»).
@@ -16,8 +18,9 @@ extends RefCounted
 ##   escribirse, plantarle un plan o salir con otra persona baja lo que siente; si
 ##   cae demasiado, deja a Ren. Mientras dure, propone una cita cada mañana
 ##   (indicador «cita_propuesta:N»): si ese día Ren no queda con ella, cuenta.
-## - Ligar con otra persona delante de la pareja, o quedar con otra, son cuernos
-##   (lo segundo, cuando se entera: ver Lies).
+## - Ligar con otra persona delante de la pareja (Jealousy), o quedar con otra, son cuernos
+##   (lo segundo, cuando se entera: ver Lies). Cuántos aguanta antes de dejarle y
+##   qué hace si Ren le deja depende de su carácter (Heartbreak).
 
 const PROTAGONIST := "ren"
 ## Quién empieza saliendo con quién.
@@ -43,7 +46,8 @@ const MISSED_DATE_COST := {"afecto": -6.0, "resentimiento": 5.0}
 const MISSED_PLAN_COST := {"afecto": -2.0}
 const CHEAT_COST := {"afecto": -10.0, "confianza": -15.0, "resentimiento": 15.0}
 const DATE_GAIN := {"afecto": 5.0, "confianza": 3.0, "atraccion": 3.0}
-## Deja a Ren si: afecto < DUMP_AFFECTION, confianza < 0 o resentimiento ≥ DUMP_RESENTMENT.
+## Deja a Ren si: afecto < DUMP_AFFECTION, resentimiento ≥ DUMP_RESENTMENT, o por
+## cuernos y confianza, lo que diga su carácter (Heartbreak.cheats_to_dump / trust_floor).
 const DUMP_AFFECTION := 25.0
 const DUMP_RESENTMENT := 40.0
 const NEGLECT_FLAG := "pareja_descuido"
@@ -55,7 +59,6 @@ const PROPOSALS: Array[String] = [
 	"Tengo ganas de verte. Pídeme una cita como dios manda, anda.",
 	"Hoy me debes una cita. No es una pregunta.",
 ]
-const FLIRT_TEXT := "Muy bonito lo de antes con %s. Delante de mí, Ren."
 const LEFT_TEXT := "No me escribas. En serio. Ahora no."
 const INTERACTION_KINDS: Array[String] = ["talk", "flirt", "fight", "date", "message", "plan"]
 
@@ -95,21 +98,28 @@ static func would_leave_partner(who: String) -> bool:
 
 
 ## Respuesta a una cita en `place`: "acepta", "rompe" (acepta y deja a su pareja),
-## o el motivo del no: "no" (adultos), "pareja", "animo", "gustos", "afecto".
+## "lio" (acepta sin dejarla: infiel), o el motivo del no: "no" (adultos),
+## "pareja", "animo", "gustos", "afecto".
+## Con pareja: el fiel dice que no siempre (tiene que romper antes, ver Bonds); el
+## normal, si no la va a dejar; el infiel, si le apetece, a escondidas.
 static func answer(who: String, place: String) -> String:
 	if CharacterDB.profile(who).get("identity", {}).get("generation", "joven") != "joven":
 		return "no"
 	var p := partner_of(who)
-	if p != "" and p != PROTAGONIST and not would_leave_partner(who):
+	var taken := p != "" and p != PROTAGONIST
+	if taken and (Fidelity.is_faithful(who) or (not Fidelity.is_unfaithful(who) and not would_leave_partner(who))):
 		return "pareja"
 	var s := _score(who, place)
-	if s >= ACCEPT_SCORE:
-		return "rompe" if p != "" and p != PROTAGONIST else "acepta"
+	var need := ACCEPT_SCORE + Acquaintance.gate(who, "pareja")
+	if s >= need:
+		if not taken:
+			return "acepta"
+		return "rompe" if would_leave_partner(who) else "lio"
 	var m := Social.mood(who)
 	var mood_part: float = MOOD_BONUS.get(m.id, 0.0) * m.intensity / 50.0
-	if mood_part < 0.0 and s - mood_part >= ACCEPT_SCORE:
+	if mood_part < 0.0 and s - mood_part >= need:
 		return "animo"
-	if place_taste(who, place) < 0.0 and s - place_taste(who, place) >= ACCEPT_SCORE:
+	if place_taste(who, place) < 0.0 and s - place_taste(who, place) >= need:
 		return "gustos"
 	return "afecto"
 
@@ -121,9 +131,12 @@ static func answer(who: String, place: String) -> String:
 static func start_date(who: String, place: String, result: String) -> void:
 	if result == "rompe":
 		break_up(who, partner_of(who), "por_ren", Social.present())
+	elif result == "lio":
+		Fidelity.start(who, PROTAGONIST)   # a espaldas de su pareja
 	var mine := ren_partner()
 	GameState.set_flag(PLACE_FLAG, place)
 	var id := GameState.record("date", PROTAGONIST, who, {"place": place, "result": "ok"}, Social.present())
+	Bitacora.nota("Cita", "%s acepta quedar con Ren en %s (%s)." % [Bitacora.who(who), place, result])
 	if mine != "" and mine != who:
 		if mine in Social.present():
 			cheat_discovered(mine, who)
@@ -136,6 +149,8 @@ static func start_date(who: String, place: String, result: String) -> void:
 static func cheat_discovered(mine: String, who: String) -> void:
 	Social.change(mine, PROTAGONIST, CHEAT_COST, 1.0, "infiel")
 	GameState.set_flag("infiel_" + mine, int(GameState.get_flag("infiel_" + mine, 0)) + 1)
+	Bitacora.nota("Cuernos", "%s se entera de la cita de Ren con %s (van %d; aguanta %d)." % [Bitacora.who(mine),
+			Bitacora.who(who), int(GameState.get_flag("infiel_" + mine, 0)), Heartbreak.cheats_to_dump(mine)])
 	GameState.set_flag("sospecha_" + mine, false)
 	Social.set_mood(mine, "triste", 70.0)
 
@@ -144,6 +159,7 @@ static func cheat_discovered(mine: String, who: String) -> void:
 static func refused(who: String, place: String, result: String) -> void:
 	GameState.set_flag(PLACE_FLAG, place)
 	GameState.record("date", PROTAGONIST, who, {"place": place, "result": result}, Social.present())
+	Bitacora.nota("Cita", "%s no quiere quedar con Ren en %s (motivo: %s)." % [Bitacora.who(who), place, result])
 
 
 ## ¿Ya ha habido cita hoy (con quien sea)?
@@ -152,16 +168,6 @@ static func dated_today() -> bool:
 		if ev.data.get("result", "") == "ok":
 			return true
 	return false
-
-
-## Ren liga con `target`: si su pareja está delante (y no es `target`), le sienta fatal.
-static func on_flirt(target: String) -> void:
-	var mine := ren_partner()
-	if mine == "" or mine == target or not mine in Social.present():
-		return
-	Social.change(mine, PROTAGONIST, CHEAT_COST, 0.5, "liga_delante")
-	Social.set_mood(mine, "irritado", 70.0)
-	GameState.add_message(mine, mine, FLIRT_TEXT % CharacterDB.display_name(target))
 
 
 ## Fin de una cita (escena jugada): sube lo que siente.
@@ -181,7 +187,7 @@ static func can_be_partner(who: String) -> bool:
 	if (p != "" and p != PROTAGONIST) or dates_with(who) < 1:
 		return false
 	for dim: String in PARTNER_MIN:
-		if Social.value(who, PROTAGONIST, dim) < PARTNER_MIN[dim]:
+		if Social.value(who, PROTAGONIST, dim) < PARTNER_MIN[dim] + Acquaintance.gate(who, "pareja"):
 			return false
 	return true
 
@@ -195,21 +201,41 @@ static func become_partner(who: String) -> void:
 	GameState.set_flag("pareja_" + who)
 	GameState.set_flag(NEGLECT_FLAG, 0)
 	GameState.flags.erase("ex_" + who)
+	Heartbreak.end(who)
 	RelationEvents.record_couple(PROTAGONIST, who, Social.present())
+	Bitacora.nota("Pareja", "Ren sale con %s." % Bitacora.who(who))
+
+
+## ¿Pueden volver Ren y su ex `who` (los dos sin pareja)?
+static func can_get_back(who: String) -> bool:
+	return ren_partner() == "" and partner_of(who) == "" and GameState.get_flag("ex_" + who)
+
+
+## Vuelven (le da otra oportunidad o se la pide): sin pedir lo de una pareja nueva.
+static func get_back(who: String) -> void:
+	if can_get_back(who):
+		become_partner(who)
 
 
 ## Rompen `a` y `b` (`a` deja a `b`). `why`: por_ren (uno deja al otro por Ren),
-## descuido, infiel, frio (dejan a Ren) o ren_deja. `witnesses`: además de ellos.
+## descuido, infiel, frio (dejan a Ren), ren_deja, o entre otros celos, desgaste,
+## por_otra, cuernos (Fidelity). `witnesses`: además de ellos.
 static func break_up(a: String, b: String, why: String, witnesses: Array = []) -> void:
 	GameState.partners.erase(a)
 	GameState.partners.erase(b)
 	RelationEvents.record_breakup(a, b, why, witnesses)
+	Bitacora.nota("Pareja", "%s deja a %s (%s)." % [Bitacora.who(a), Bitacora.who(b), Bitacora.why(why)])
 	if PROTAGONIST in [a, b]:
 		var other := b if a == PROTAGONIST else a
+		var kind := Heartbreak.style(other)   # cómo se lo toma, con el ánimo de antes
 		GameState.flags.erase("pareja_" + other)
 		GameState.set_flag("ex_" + other)
 		Social.change(other, PROTAGONIST, {"afecto": -15.0, "resentimiento": 15.0}, 1.0, "ruptura")
 		Social.set_mood(other, "triste", 75.0)
+		if a == PROTAGONIST:
+			Heartbreak.dumped(other, kind)   # Ren le deja: despecho (Heartbreak)
+		else:
+			Heartbreak.end(other)
 		return
 	var left := b
 	var pair := [a, b]
@@ -262,8 +288,10 @@ static func morning() -> String:
 		if not dated:
 			Social.change(p, PROTAGONIST, MISSED_DATE_COST, 1.0, "cita_plantada")
 	GameState.set_flag(NEGLECT_FLAG, neglect)
+	# Cuántos cuernos aguanta y hasta dónde se fía: según su carácter (Heartbreak).
 	var why := ""
-	if int(GameState.get_flag("infiel_" + p, 0)) >= 2 or Social.value(p, PROTAGONIST, "confianza") < 0.0:
+	if int(GameState.get_flag("infiel_" + p, 0)) >= Heartbreak.cheats_to_dump(p) \
+			or Social.value(p, PROTAGONIST, "confianza") < Heartbreak.trust_floor(p):
 		why = "infiel" if int(GameState.get_flag("infiel_" + p, 0)) > 0 else "frio"
 	elif neglect >= NEGLECT_DUMP:
 		why = "descuido"

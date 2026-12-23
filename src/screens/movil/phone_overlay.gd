@@ -1,8 +1,12 @@
 class_name PhoneOverlay
 extends Control
-## Móvil de Ren («Terminal»), superpuesto al escenario (ver docs/ui/referencias/06_movil*.webp).
+## Móvil de Ren, superpuesto al escenario (ver docs/ui/referencias/06_movil*.webp).
+## (Las «terminales» son otra cosa: los ordenadores de las mazmorras.)
 ##
 ## Oscurece lo que haya detrás, como la pantalla de estado. Solo se abre fuera de combate.
+## Se dibuja sobre BODY (468×900) y se escala para ocupar casi todo el alto
+## (`_k`, hasta MAX_SCALE): en el móvil se lee mejor. Las coordenadas de los
+## dibujos y las zonas son siempre las de BODY; la entrada se pasa a ellas.
 ## Pantallas:
 ##  - Inicio: rejilla de apps sobre el fondo de pantalla.
 ##  - Contactos: la agenda (CharacterDB.CONTACTS); al elegir uno se abre el chat.
@@ -12,7 +16,8 @@ extends Control
 ##  - Chat: burbujas de la conversación y botón «Saludar». La respuesta sale del
 ##    selector de Story (momento «movil» en el .dialogue de cada personaje).
 ##    Si el contacto espera respuesta (una invitación o un reproche por un plantón,
-##    ver Invites), en vez de «Saludar» salen las respuestas posibles. Si no,
+##    ver Invites, o le ha contado algo y pregunta, ver Anecdotes), en vez de
+##    «Saludar» salen las respuestas posibles. Si no,
 ##    «Saludar» y «Proponer plan» (actividad y cuándo; ver Invites.ren_invite).
 ##    En la grieta, también «Avisar: vente a la grieta» (RiftCall).
 ##  - Inventario: objetos de GameState.inventory. Tocar una caja la abre (`notice`
@@ -20,8 +25,17 @@ extends Control
 ##  - Equipo: arma, accesorio y módulo de Ren y sus compañeros.
 ## En versiones de depuración, tocar a alguien en Relaciones abre `DebugRelations`
 ## (barras para editar en directo sus relaciones y su ánimo).
-##  - Ajustes: «Salir al menú principal» (`quit_requested`; WorldScreen pregunta y guarda).
-## Misiones y Criaturas aún no tienen contenido (`app_unavailable`).
+##  - Ajustes: las opciones de Ajustes (las mismas que Opciones del menú de inicio:
+##    volumen, visualización, velocidad del texto...; izquierda/derecha o «‹ ›»
+##    las cambian), «Guardar partida» y «Salir al menú principal» (`quit_requested`;
+##    WorldScreen pregunta y guarda).
+##  - Agenda: los próximos 7 días (Quests.agenda): clases y planes.
+##  - Mapa: abre el mapa de la ciudad (`map_requested`).
+##  - Música: elegir una canción (Music.pin) o dejar la de cada momento.
+##  - Criaturas: las derrotadas o capturadas (Bestiary); al elegir una se abre su
+##    ficha (StatusPanel.open_card) con lo que se sabe de ella.
+##  - Misiones: dos apartados, «Misiones» (lo que hay que hacer: el objetivo del
+##    guion, ir a clase, la grieta) y «Planes» (los de hoy), de Quests.
 ##
 ## Ratón: clic en apps, filas, «<» y botones; rueda para desplazar; clic fuera cierra.
 ## Teclado: flechas, Enter; Esc vuelve atrás (o cierra en el inicio); T cierra.
@@ -32,25 +46,41 @@ signal app_unavailable(id: String)
 signal notice(text: String)
 ## Ajustes → «Salir al menú principal».
 signal quit_requested
+## App Mapa: WorldScreen cierra el móvil y abre el mapa.
+signal map_requested
+## App «Mapa nuevo» (de prueba): entrar en la mazmorra al aire libre.
+signal test_dungeon_requested
 
-const BODY := Rect2(726, 40, 468, 1000)
+const BODY := Rect2(726, 90, 468, 900)
+## Escala máxima del móvil (cabe a lo alto con un margen de MARGIN).
+const MAX_SCALE := 1.2
+const MARGIN := 14.0
 const SCREEN_INSET := 12.0
 const APPS := [
 	{"id": "messages", "label": "Mensajes", "icon": "speech"},
 	{"id": "contacts", "label": "Contactos", "icon": "people"},
 	{"id": "relations", "label": "Relaciones", "icon": "heart"},
 	{"id": "quests", "label": "Misiones", "icon": "bookmark"},
+	{"id": "agenda", "label": "Agenda", "icon": "calendar"},
+	{"id": "map", "label": "Mapa", "icon": "map"},
 	{"id": "gear", "label": "Equipo", "icon": "bag"},
 	{"id": "inventory", "label": "Inventario", "icon": "boxes"},
-	{"id": "settings", "label": "Ajustes", "icon": "gear"},
 	{"id": "creatures", "label": "Criaturas", "icon": "orbit"},
+	{"id": "music", "label": "Música", "icon": "music"},
+	{"id": "settings", "label": "Ajustes", "icon": "gear"},
+	{"id": "guide", "label": "Guía", "icon": "guide"},
+	# De prueba (solo en pruebas, App.pruebas()): la mazmorra al aire libre (DungeonMap «grieta_exterior»).
+	{"id": "test_dungeon", "label": "Mapa nuevo", "icon": "sky", "pruebas": true},
 ]
-const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones",
-	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes"}
+const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
+	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas",
+	"agenda": "Agenda", "music": "Música", "guide": "Guía"}
 ## Apps con contenido; el resto avisa de que aún no están disponibles.
-const READY_APPS := ["messages", "contacts", "relations", "inventory", "gear", "settings"]
-## Opciones de Ajustes: id → texto y explicación.
+const READY_APPS := ["messages", "contacts", "relations", "quests", "inventory", "gear", "settings", "creatures",
+	"agenda", "map", "music", "guide"]
+## Acciones de Ajustes (después de las opciones de Ajustes): id → texto y explicación.
 const SETTINGS := {
+	"guardar": {"label": "Guardar partida", "desc": "Guarda ahora. También se guarda sola."},
 	"salir": {"label": "Salir al menú principal", "desc": "Se guarda la partida antes de salir."},
 }
 const TIER_NAMES := {"hostil": "Hostil", "fria": "Fría", "neutral": "Neutral", "cercana": "Cercana", "intima": "Íntima"}
@@ -61,16 +91,20 @@ const MOOD_NAMES := {"alegre": "Alegre", "tranquilo": "Tranquilo", "curioso": "C
 ## Dimensiones que solo se muestran si destacan (de 0 a 100).
 const EXTRA_DIMS := {"atraccion": "Atracción", "miedo": "Miedo", "asco": "Asco", "resentimiento": "Resentimiento"}
 const GRID_X := 22.0       ## relativo al cuerpo del móvil
-const GRID_Y := 272.0
-const CELL := Vector2(206, 76)
-const GAP := Vector2(16, 26)
+const GRID_Y := 256.0
+const CELL := Vector2(206, 68)
+const GAP := Vector2(16, 14)
 const LIST_X := 22.0
 const LIST_Y := 250.0
 const LIST_W := 424.0
-const LIST_BOTTOM := 950.0
+const LIST_BOTTOM := 840.0
+const LIST_CLIP_TOP := 6.0   ## margen sobre la primera fila (el marco del seleccionado)
+## Lo que avanza una muesca de la rueda (en filas) y lo rápido que se llega (más = antes).
+const WHEEL_ROWS := 0.6
+const SCROLL_EASE := 14.0
 const BACK := Rect2(30, 118, 54, 44)
-const CHAT_AREA := Rect2(SCREEN_INSET + 6, 240, 468 - SCREEN_INSET * 2 - 12, 620)
-const SEND := Rect2(34, 890, 400, 58)
+const CHAT_AREA := Rect2(SCREEN_INSET + 6, 240, 468 - SCREEN_INSET * 2 - 12, 520)
+const SEND := Rect2(34, 784, 400, 58)
 const REPLY_STEP := 64.0   ## alto de cada botón de respuesta más la separación
 const BUBBLE_W := 290.0
 const BUBBLE_FONT := 19
@@ -83,18 +117,41 @@ var weather := "despejado"
 
 var _screen := "home"
 var _selected := 0
-var _scroll := 0             ## primera fila visible de la lista
+## Desplazamiento suave de las listas y del chat: `_*_to` es adonde va (rueda,
+## trackpad con dos dedos, teclado) y el actual lo sigue en `_process`. Con el dedo
+## o arrastrando con el ratón, va pegado.
+var _list_px := 0.0          ## px desplazados de la lista
+var _list_to := 0.0
 var _hover := ""             ## zona bajo el ratón ("app3", "row1", "back", "send")
 var _chat_with := ""
 var _chat_back := "contacts" ## pantalla a la que vuelve el chat
 var _chat_scroll := 0.0      ## px desplazados hacia arriba desde el final del chat
+var _chat_to := 0.0
 var _busy := false           ## el contacto está respondiendo
+## Edición sobre la marcha (solo en pruebas): líneas de .dialogue de cada chat
+## en esta sesión (contacto → [{res, id}]) y el botón «Editar».
+var _chat_lines := {}
+var _edit_button: PillButton
+var _busy_guide := false     ## hay una ficha de la Guía abierta encima
 var _typing := false
 var _reply_sel := 0          ## respuesta seleccionada con el teclado
+## Arrastre con el dedo (o el ratón): desplaza la lista o el chat en vez de
+## elegir. Si no se ha movido más de DRAG_SLOP al soltar, cuenta como toque.
+const DRAG_SLOP := 14.0
+const PAN_PX := 24.0         ## px por unidad del gesto de dos dedos
+var _press := false          ## botón/dedo pulsado sobre el móvil
+var _press_pos := Vector2.ZERO
+var _dragging := false
 var _propose := ""           ## «Proponer plan»: "" | "actividad" | id de la actividad elegida
 var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
+var _list: Control           ## área recortada de las filas de las listas
 var _debug: DebugRelations
+## Apps de la pantalla de inicio: APPS sin las de pruebas fuera de las versiones de pruebas.
+var _apps: Array = APPS.filter(func(a: Dictionary) -> bool: return App.pruebas() or not a.get("pruebas", false))
+var _card: StatusPanel        ## ficha de una criatura (app Criaturas)
+var _k := 1.0                 ## escala del móvil (ver MAX_SCALE)
+var _origin := BODY.position  ## dónde queda el móvil en pantalla
 
 
 func _ready() -> void:
@@ -107,6 +164,11 @@ func _ready() -> void:
 	_phone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phone.draw.connect(_draw_phone)
 	add_child(_phone)
+	_edit_button = TextEditPopup.edit_button(_on_edit)
+	if _edit_button:
+		add_child(_edit_button)
+		_edit_button.position = Vector2(BODY.end.x + 24, BODY.position.y + 20)
+		_edit_button.visible = false
 	_chat = Control.new()
 	_chat.position = CHAT_AREA.position
 	_chat.size = CHAT_AREA.size
@@ -114,12 +176,24 @@ func _ready() -> void:
 	_chat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chat.draw.connect(_draw_chat)
 	_phone.add_child(_chat)
+	_list = Control.new()
+	_list.position = Vector2(0, LIST_Y - LIST_CLIP_TOP)
+	_list.size = Vector2(BODY.size.x, LIST_BOTTOM - LIST_Y + LIST_CLIP_TOP)
+	_list.clip_contents = true
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.draw.connect(func() -> void:
+		_list.draw_set_transform(-_list.position)
+		_draw_list(_list))
+	_phone.add_child(_list)
 	# El reloj se refresca cada pocos segundos mientras está abierto.
 	var timer := Timer.new()
 	timer.wait_time = 5.0
 	timer.autostart = true
 	timer.timeout.connect(_redraw)
 	add_child(timer)
+	_card = StatusPanel.new()
+	_card.closed.connect(_redraw)
+	add_child(_card)
 	_debug = DebugRelations.new()
 	_debug.closed.connect(_redraw)
 	add_child(_debug)
@@ -129,18 +203,25 @@ func open() -> void:
 	_go("home")
 	_hover = ""
 	size = get_parent_area_size()
+	# Lo más grande que quepa a lo alto (centrado).
+	_k = clampf((size.y - MARGIN * 2) / BODY.size.y, 0.6, MAX_SCALE)
+	_phone.scale = Vector2(_k, _k)
+	_origin = ((size - BODY.size * _k) * 0.5).round()
 	queue_redraw()
 	visible = true
 	modulate.a = 0.0
-	_phone.position = BODY.position + Vector2(0, 60)
+	_phone.position = _origin + Vector2(0, 60)
+	Sfx.play("movil_abrir", 0.0)
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "modulate:a", 1.0, 0.2)
-	t.tween_property(_phone, "position", BODY.position, 0.28)
+	t.tween_property(_phone, "position", _origin, 0.28)
 
 
 func close() -> void:
 	if not visible:
 		return
+	if _screen == "chat":
+		GameState.mark_read(_chat_with)
 	visible = false
 	closed.emit()
 
@@ -150,29 +231,41 @@ func close() -> void:
 func _go(screen: String, selected := 0) -> void:
 	_screen = screen
 	_selected = selected
-	_scroll = 0
+	if screen == "quests" or screen == "agenda":
+		_selected = _next_selectable(-1, 1)
+	_list_px = 0.0
+	_list_to = 0.0
 	_chat_scroll = 0.0
+	_chat_to = 0.0
 	_chat.visible = screen == "chat"
+	_list.visible = screen != "chat" and screen != "home"
 	_redraw()
 
 
 func _back() -> void:
+	Sfx.play("movil_atras")
 	match _screen:
 		"home":
 			close()
 		"chat":
+			GameState.mark_read(_chat_with)
 			_go(_chat_back)
 			_selected = maxi(_rows().find(_chat_with), 0)
 			_keep_visible()
 			_redraw()
 		_:
-			_go("home", APPS.map(func(a: Dictionary) -> String: return a.id).find(_screen))
+			_go("home", _apps.map(func(a: Dictionary) -> String: return a.id).find(_screen))
 
 
 func _open_app(i: int) -> void:
+	Sfx.play("movil_aceptar")
 	_selected = i
-	var id: String = APPS[i].id
-	if id in READY_APPS:
+	var id: String = _apps[i].id
+	if id == "map":
+		map_requested.emit()
+	elif id == "test_dungeon":
+		test_dungeon_requested.emit()
+	elif id in READY_APPS:
 		_go(id)
 	else:
 		_redraw()
@@ -184,6 +277,7 @@ func _open_chat(who: String, from_screen: String) -> void:
 	_reply_sel = 0
 	_chat_with = who
 	_chat_back = from_screen
+	GameState.mark_read(who)
 	_go("chat")
 
 
@@ -193,7 +287,7 @@ func _rows() -> Array:
 		"contacts":
 			return Acquaintance.friends(CharacterDB.CONTACTS)
 		"relations":
-			return Acquaintance.friends(CharacterDB.RELATIONS)
+			return Acquaintance.known(CharacterDB.RELATIONS)   # conocidos, tengan o no su número
 		"messages":
 			return Acquaintance.friends(GameState.conversations())
 		"inventory":
@@ -201,15 +295,77 @@ func _rows() -> Array:
 		"gear":
 			return [CharacterDB.PROTAGONIST] + Acquaintance.friends(CharacterDB.COMPANIONS)
 		"settings":
-			return SETTINGS.keys()
+			return Ajustes.visibles().map(func(o: Dictionary) -> String: return o.id) + SETTINGS.keys()
+		"agenda":
+			return _agenda_rows()
+		"music":
+			return [""] + Music.songs().map(func(s: Dictionary) -> String: return s.path)
+		"creatures":
+			return Bestiary.all().filter(Bestiary.is_listed)
+		"quests":
+			return _quest_rows()
+		"guide":
+			return Tutorial.seen_list()
 	return []
 
 
+## Filas de Misiones: «h|título» (apartado), «m|i» / «p|i» (misión o plan i) y
+## «e|texto» (apartado vacío). Solo las misiones y los planes se pueden elegir.
+func _quest_rows() -> Array:
+	var out: Array = ["h|Misiones"]
+	var missions := Quests.missions()
+	for i in missions.size():
+		out.append("m|%d" % i)
+	if missions.is_empty():
+		out.append("e|Nada pendiente.")
+	out.append("h|Planes de hoy")
+	var plans := Quests.plans()
+	for i in plans.size():
+		out.append("p|%d" % i)
+	if plans.is_empty():
+		out.append("e|Ningún plan. Proponle uno a alguien desde Contactos.")
+	return out
+
+
+## Filas de Agenda: «h|cabecera» por día y «a|título|detalle» por cosa que hay.
+func _agenda_rows() -> Array:
+	var out: Array = []
+	for day: Dictionary in Quests.agenda():
+		out.append("h|" + String(day.header))
+		for e: Dictionary in day.entries:
+			out.append("a|%s|%s" % [Idioma.t(e.title), Idioma.t(e.detail)])
+		if day.entries.is_empty():
+			out.append("e|Libre.")
+	return out
+
+
+func _is_selectable(i: int) -> bool:
+	if _screen != "quests" and _screen != "agenda":
+		return true
+	var rows := _rows()
+	return i >= 0 and i < rows.size() and (String(rows[i]).begins_with("m|") or String(rows[i]).begins_with("p|") \
+			or String(rows[i]).begins_with("a|"))
+
+
+## La siguiente fila que se puede elegir desde `from` en la dirección `dir` (o la
+## misma si no hay ninguna).
+func _next_selectable(from: int, dir: int) -> int:
+	var n := _rows().size()
+	for k in range(1, n + 1):
+		var i := posmod(from + dir * k, n)
+		if _is_selectable(i):
+			return i
+	return maxi(from, 0)
+
+
 func _activate_row(i: int) -> void:
+	if not _is_selectable(i):
+		return
 	_selected = i
 	var rows := _rows()
 	if i >= rows.size():
 		return
+	Sfx.play("movil_aceptar")
 	if _screen == "contacts" or _screen == "messages":
 		_open_chat(rows[i], _screen)
 	elif _screen == "inventory" and ItemDB.is_box(rows[i]):
@@ -220,10 +376,27 @@ func _activate_row(i: int) -> void:
 			_selected = mini(i, _rows().size() - 1)
 			_keep_visible()
 			_redraw()
+	elif _screen == "inventory" and rows[i] == ItemDB.SCANNER:
+		notice.emit("El escáner se usa en las mazmorras (pulso, [F]) y en combate (Analizar).")
+	elif _screen == "creatures":
+		_card.open_card(Battle.new(CharacterDB.PROTAGONIST, rows[i]), Battle.ENEMY)
 	elif _screen == "settings" and rows[i] == "salir":
 		quit_requested.emit()
+	elif _screen == "settings" and rows[i] == "guardar":
+		GameState.save_game()
+		notice.emit("Partida guardada.")
+	elif _screen == "settings":
+		Ajustes.cambiar(rows[i], 1)
+		_redraw()
+	elif _screen == "music":
+		Music.pin(rows[i])
+		_redraw()
+	elif _screen == "guide":
+		_busy_guide = true
+		await TutorialCard.open(self, rows[i], true)
+		_busy_guide = false
 	elif _screen == "relations" and DebugRelations.enabled():
-		_debug.open(rows[i], BODY.position + Vector2(18, 50))
+		_debug.open(rows[i], _origin + Vector2(18, 50))
 	else:
 		_redraw()
 
@@ -233,6 +406,34 @@ func _redraw() -> void:
 	_chat.size.y = CHAT_AREA.size.y - maxi(_replies().size() - 1, 0) * REPLY_STEP
 	_phone.queue_redraw()
 	_chat.queue_redraw()
+	_list.queue_redraw()
+	if _edit_button:
+		_edit_button.visible = _screen == "chat" and not _busy and not (_chat_lines.get(_chat_with, []) as Array).is_empty()
+
+
+## «Editar» (solo en pruebas): uno de los mensajes de este chat que vienen de un .dialogue.
+func _on_edit() -> void:
+	var items := []
+	for l: Dictionary in _chat_lines.get(_chat_with, []):
+		var it := DialogueEdit.locate(l.res, l.id)
+		if not it.is_empty():
+			it.shown = l.text
+			items.append(it)
+	items.reverse()   # lo último, arriba
+	var done: Dictionary = await TextEditPopup.open(self, items)
+	if done.is_empty() or "{{" in done.text:
+		return
+	# El mensaje ya enviado también cambia en el historial.
+	var msgs: Array = GameState.messages.get(_chat_with, [])
+	for i in range(msgs.size() - 1, -1, -1):
+		if msgs[i].text == done.shown:
+			msgs[i].text = done.text
+			break
+	for l: Dictionary in _chat_lines.get(_chat_with, []):
+		if l.text == done.shown:
+			l.text = done.text
+	done.shown = done.text
+	_redraw()
 
 
 # --- Chat -------------------------------------------------------------------------------
@@ -256,6 +457,12 @@ func _replies() -> Array[Dictionary]:
 	out = Invites.replies(_chat_with)
 	if not out.is_empty():
 		return out
+	# Le ha contado algo y le pregunta (Anecdotes): con quién va, si los ve juntos…
+	if _propose == "":
+		out = Anecdotes.replies(_chat_with)
+		if not out.is_empty():
+			out.append({"label": "Saludar", "reply": "saludar"})
+			return out
 	match _propose:
 		"":
 			out.append({"label": "Saludar", "reply": "saludar"})
@@ -308,6 +515,13 @@ func _reply(i: int) -> void:
 			Story.speaker = CharacterDB.display_name(who)
 			await _play_chat(who, RiftCall.call_member(who))
 			return
+		"anecdota":
+			GameState.record("message", CharacterDB.PROTAGONIST, who)
+			var answer_entry := Anecdotes.answer(who, option)
+			await _play_chat(who, Story.cue("anecdota_ren"))   # lo que dice Ren
+			await _play_chat(who, answer_entry)
+			Anecdotes.current = {}
+			return
 		"cuando":
 			var activity := _propose
 			_propose = ""
@@ -339,11 +553,19 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 			# «Escribiendo...» un rato proporcional a lo largo del mensaje.
 			_typing = true
 			_chat_scroll = 0.0
+			_chat_to = 0.0
 			_redraw()
 			await get_tree().create_timer(clampf(0.5 + line.text.length() * 0.02, 0.7, 1.8)).timeout
 			_typing = false
 		GameState.add_message(who, from, line.text)
+		if _edit_button:
+			if not _chat_lines.has(who):
+				_chat_lines[who] = []
+			_chat_lines[who].append({"res": entry.resource, "id": line.id, "text": line.text})
+		if from == CharacterDB.PROTAGONIST:
+			Sfx.play("movil_enviar", 0.02)   # los que llegan suenan en GameState.add_message
 		_chat_scroll = 0.0
+		_chat_to = 0.0
 		_redraw()
 		first = false
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
@@ -355,10 +577,11 @@ func _play_chat(who: String, entry: Dictionary) -> void:
 # --- Entrada ----------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	if not visible or _debug.visible:
+	if not visible or _debug.visible or _card.visible or _busy_guide:
 		return
 	if not (event is InputEventKey or event is InputEventJoypadButton):
 		return
+	var before := [_selected, _reply_sel]
 	if event.is_action_pressed("open_phone"):
 		close()
 	elif event.is_action_pressed("ui_cancel"):
@@ -382,14 +605,20 @@ func _input(event: InputEvent) -> void:
 			_scroll_chat(-60)
 	else:
 		var n := _rows().size()
-		if event.is_action_pressed("ui_accept"):
+		var setting := _screen == "settings" and _selected < n and not SETTINGS.has(_rows()[_selected])
+		if setting and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+			Ajustes.cambiar(_rows()[_selected], -1 if event.is_action_pressed("ui_left") else 1)
+			Sfx.play("movil_mover")
+		elif event.is_action_pressed("ui_accept"):
 			_activate_row(_selected)
 		elif event.is_action_pressed("ui_up") and n > 0:
-			_selected = posmod(_selected - 1, n)
+			_selected = _next_selectable(_selected, -1)
 			_keep_visible()
 		elif event.is_action_pressed("ui_down") and n > 0:
-			_selected = posmod(_selected + 1, n)
+			_selected = _next_selectable(_selected, 1)
 			_keep_visible()
+	if visible and before != [_selected, _reply_sel]:
+		Sfx.play("movil_mover")
 	_redraw()
 	get_viewport().set_input_as_handled()
 
@@ -399,24 +628,31 @@ func _input_home(event: InputEvent) -> void:
 		_open_app(_selected)
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		# La última app ocupa toda la fila.
-		if _selected < APPS.size() - 1:
+		if _selected < _apps.size() - 1:
 			_selected = _selected ^ 1
 	elif event.is_action_pressed("ui_up"):
 		if _selected >= 2:
 			_selected -= 2
 	elif event.is_action_pressed("ui_down"):
-		_selected = mini(_selected + 2, APPS.size() - 1)
+		_selected = mini(_selected + 2, _apps.size() - 1)
 
 
 func _gui_input(event: InputEvent) -> void:
+	# Trackpad con dos dedos (macOS lo manda como gesto de desplazamiento).
+	if event is InputEventPanGesture:
+		_scroll_by(event.delta.y * PAN_PX)
+		accept_event()
+		return
 	if not event is InputEventMouse:
 		return
-	var p: Vector2 = event.position - _phone.position
-	if event is InputEventMouseMotion:
+	var p: Vector2 = (event.position - _phone.position) / _k   # a coordenadas de BODY
+	if event is InputEventMouseMotion and _press:
+		_drag(p, event.relative.y / _k)
+	elif event is InputEventMouseMotion:
 		var zone := _zone_at(p)
 		if zone != _hover:
 			_hover = zone
-			if zone.begins_with("app") or zone.begins_with("row"):
+			if zone.begins_with("app") or (zone.begins_with("row") and _is_selectable(int(zone.substr(3)))):
 				_selected = int(zone.substr(3))
 			elif zone.begins_with("reply"):
 				_reply_sel = int(zone.substr(5))
@@ -424,38 +660,106 @@ func _gui_input(event: InputEvent) -> void:
 			_redraw()
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
+			# La rueda o el trackpad (que da `factor` según lo rápido que se mueven los dedos).
 			MOUSE_BUTTON_WHEEL_UP:
-				_wheel(-1)
+				_wheel(-1, event.factor if event.factor > 0.0 else 1.0)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				_wheel(1)
+				_wheel(1, event.factor if event.factor > 0.0 else 1.0)
 			MOUSE_BUTTON_LEFT:
-				var zone := _zone_at(p)
-				if zone == "back":
-					_back()
-				elif zone == "send":
-					_greet()
-				elif zone.begins_with("reply"):
-					_reply(int(zone.substr(5)))
-				elif zone.begins_with("app"):
-					_open_app(int(zone.substr(3)))
-				elif zone.begins_with("row"):
-					_activate_row(int(zone.substr(3)))
-				elif not Rect2(Vector2.ZERO, BODY.size).has_point(p):
-					close()   # Clic fuera del móvil.
+				# Se decide al soltar: si se arrastra, es desplazar y no elegir.
+				_press = true
+				_press_pos = p
+				_dragging = false
+		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and _press:
+		_press = false
+		if not _dragging:
+			_tap(_press_pos)
+		_dragging = false
 		accept_event()
 
 
-func _wheel(dir: int) -> void:
+## Desplazar con el dedo (o arrastrando): va pegado, píxel a píxel.
+func _drag(p: Vector2, dy: float) -> void:
+	if not _dragging:
+		if p.distance_to(_press_pos) < DRAG_SLOP:
+			return
+		_dragging = true
+		dy = p.y - _press_pos.y
 	if _screen == "chat":
-		_scroll_chat(-48.0 * dir)
+		_scroll_chat(dy, true)
 	elif _screen != "home":
-		_scroll = clampi(_scroll + dir, 0, maxi(_rows().size() - _visible_rows(), 0))
+		_list_px = clampf(_list_px - dy, 0.0, _max_list())
+		_list_to = _list_px
 		_redraw()
 
 
-func _scroll_chat(amount: float) -> void:
-	_chat_scroll = clampf(_chat_scroll + amount, 0.0, maxf(_chat_height() - _chat.size.y, 0.0))
+## Toque o clic (sin arrastre) en `p`.
+func _tap(p: Vector2) -> void:
+	var zone := _zone_at(p)
+	if zone == "back":
+		_back()
+	elif zone == "send":
+		_greet()
+	elif zone.begins_with("reply"):
+		_reply(int(zone.substr(5)))
+	elif zone.begins_with("app"):
+		_open_app(int(zone.substr(3)))
+	elif zone.begins_with("row") and _is_selectable(int(zone.substr(3))):
+		_selected = int(zone.substr(3))
+		var row: Variant = _rows()[_selected]
+		# Ajustes: «‹ ›» y la barra del volumen cambian el valor; el resto, el siguiente.
+		if not (_screen == "settings" and not SETTINGS.has(row) \
+				and OptionsPanel.tap_value(_setting_value_rect(_row_rect(_selected)), row, p)):
+			_activate_row(_selected)
+	elif not Rect2(Vector2.ZERO, BODY.size).has_point(p):
+		close()   # Clic fuera del móvil.
 	_redraw()
+
+
+func _wheel(dir: int, amount := 1.0) -> void:
+	_scroll_by(dir * amount * (_row_height() + 12.0) * WHEEL_ROWS)
+
+
+## Desplaza hacia abajo (`dy` > 0) o hacia arriba, con suavidad.
+func _scroll_by(dy: float) -> void:
+	if _screen == "chat":
+		_scroll_chat(-dy)
+	elif _screen != "home":
+		_list_to = clampf(_list_to + dy, 0.0, _max_list())
+
+
+## Sube (`amount` > 0) o baja el chat; `now` = sin suavizar (con el dedo).
+func _scroll_chat(amount: float, now := false) -> void:
+	_chat_to = clampf(_chat_to + amount, 0.0, maxf(_chat_height() - _chat.size.y, 0.0))
+	if now:
+		_chat_scroll = _chat_to
+		_redraw()
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	var k := 1.0 - exp(-SCROLL_EASE * delta)
+	var moved := false
+	if absf(_list_to - _list_px) > 0.25:
+		_list_px = lerpf(_list_px, _list_to, k)
+		moved = true
+	elif _list_px != _list_to:
+		_list_px = _list_to
+		moved = true
+	if absf(_chat_to - _chat_scroll) > 0.25:
+		_chat_scroll = lerpf(_chat_scroll, _chat_to, k)
+		moved = true
+	elif _chat_scroll != _chat_to:
+		_chat_scroll = _chat_to
+		moved = true
+	if moved:
+		_redraw()
+
+
+func _max_list() -> float:
+	return maxf(_rows().size() * (_row_height() + 12.0) - 12.0 - (LIST_BOTTOM - LIST_Y), 0.0)
 
 
 func _zone_at(p: Vector2) -> String:
@@ -463,7 +767,7 @@ func _zone_at(p: Vector2) -> String:
 		return "back"
 	match _screen:
 		"home":
-			for i in APPS.size():
+			for i in _apps.size():
 				if _app_rect(i).has_point(p):
 					return "app%d" % i
 		"chat":
@@ -474,6 +778,8 @@ func _zone_at(p: Vector2) -> String:
 			if replies.is_empty() and SEND.has_point(p) and not _busy:
 				return "send"
 		_:
+			if p.y < LIST_Y - LIST_CLIP_TOP or p.y > LIST_BOTTOM:
+				return ""   # filas cortadas por arriba o por abajo: solo cuenta la parte visible
 			for i in _rows().size():
 				var r := _row_rect(i)
 				if r.size.y > 0 and r.has_point(p):
@@ -482,7 +788,7 @@ func _zone_at(p: Vector2) -> String:
 
 
 func _app_rect(i: int) -> Rect2:
-	if i == APPS.size() - 1 and APPS.size() % 2 == 1:
+	if i == _apps.size() - 1 and _apps.size() % 2 == 1:
 		# Última app impar: fila completa.
 		var row := i / 2
 		return Rect2(Vector2(GRID_X, GRID_Y + row * (CELL.y + GAP.y)), Vector2(CELL.x * 2 + GAP.x, CELL.y))
@@ -490,27 +796,33 @@ func _app_rect(i: int) -> Rect2:
 
 
 func _row_height() -> float:
-	return 124.0 if _screen == "gear" or _screen == "relations" else 96.0
+	match _screen:
+		"gear", "relations":
+			return 124.0
+		"settings":
+			return 92.0
+		"music", "agenda":
+			return 78.0
+	return 96.0
 
 
-func _visible_rows() -> int:
-	return int((LIST_BOTTOM - LIST_Y) / (_row_height() + 12.0))
-
-
-## Rectángulo de la fila `i` (tamaño cero si queda fuera por el desplazamiento).
+## Rectángulo de la fila `i` con el desplazamiento (tamaño cero si no se ve nada de ella).
 func _row_rect(i: int) -> Rect2:
-	var k := i - _scroll
-	if k < 0 or k >= _visible_rows():
+	var y := LIST_Y + i * (_row_height() + 12.0) - _list_px
+	if y + _row_height() <= LIST_Y - LIST_CLIP_TOP or y >= LIST_BOTTOM:
 		return Rect2()
-	return Rect2(LIST_X, LIST_Y + k * (_row_height() + 12.0), LIST_W, _row_height())
+	return Rect2(LIST_X, y, LIST_W, _row_height())
 
 
+## Con el teclado: lleva la lista hasta que se vea entera la fila elegida.
 func _keep_visible() -> void:
-	var n := _visible_rows()
-	if _selected < _scroll:
-		_scroll = _selected
-	elif _selected >= _scroll + n:
-		_scroll = _selected - n + 1
+	var top := _selected * (_row_height() + 12.0)
+	var view := LIST_BOTTOM - LIST_Y
+	if top < _list_to:
+		_list_to = top
+	elif top + _row_height() > _list_to + view:
+		_list_to = top + _row_height() - view
+	_list_to = clampf(_list_to, 0.0, _max_list())
 
 
 # --- Dibujo: marco ----------------------------------------------------------------------
@@ -536,7 +848,7 @@ func _draw_phone() -> void:
 	if _screen == "home":
 		_draw_wallpaper(c, screen)
 	elif _screen != "chat":
-		_draw_city(c, Rect2(SCREEN_INSET + 2, 700, w - SCREEN_INSET * 2 - 4, h - 700 - SCREEN_INSET - 30))
+		_draw_city(c, Rect2(SCREEN_INSET + 2, 620, w - SCREEN_INSET * 2 - 4, h - 620 - SCREEN_INSET - 30))
 	UIStyle.draw_outline(c, screen, Color(UIStyle.WHITE, 0.35), 1.5)
 	# Acento violeta en la esquina superior izquierda.
 	c.draw_line(Vector2(8, 46), Vector2(46, 8), UIStyle.VIOLET, 5.0)
@@ -546,8 +858,8 @@ func _draw_phone() -> void:
 	_draw_status_bar(c, w)
 	match _screen:
 		"home":
-			_draw_header(c, w, "Terminal", false)
-			for i in APPS.size():
+			_draw_header(c, w, "Móvil", false)
+			for i in _apps.size():
 				_draw_app(c, i)
 		"chat":
 			_draw_header(c, w, CharacterDB.display_name(_chat_with), true)
@@ -557,9 +869,9 @@ func _draw_phone() -> void:
 				_draw_replies(c)
 		_:
 			_draw_header(c, w, TITLES[_screen], true)
-			_draw_list(c)
+			_draw_more_arrows(c)   # las filas se dibujan en `_list`, recortadas
 			if _screen == "relations" and DebugRelations.enabled():
-				c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(LIST_X, LIST_Y - 12), "Depuración: toca a alguien para editarlo",
+				c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(LIST_X, LIST_Y - 12), Idioma.t("Depuración: toca a alguien para editarlo"),
 						HORIZONTAL_ALIGNMENT_LEFT, LIST_W, 14, Color(UIStyle.LIME, 0.75))
 	# Indicador de inicio.
 	c.draw_line(Vector2(w * 0.5 - 26, h - 34), Vector2(w * 0.5 + 26, h - 34), UIStyle.LIME, 5.0)
@@ -586,7 +898,7 @@ func _draw_wallpaper(c: Control, screen: PackedVector2Array) -> void:
 
 func _draw_status_bar(c: Control, w: float) -> void:
 	var t := Time.get_time_dict_from_system()
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(44, 78), "%02d:%02d" % [t.hour, t.minute], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(44, 78), Idioma.t("%02d:%02d" % [t.hour, t.minute]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UIStyle.WHITE)
 	# Cobertura.
 	for i in 4:
 		var bh := 6.0 + i * 4.0
@@ -616,17 +928,17 @@ func _draw_header(c: Control, w: float, title: String, back: bool) -> void:
 		x = BACK.end.x + 18
 	# Título (se encoge si no cabe).
 	var font_size := 44
-	while font_size > 26 and UIStyle.FONT_HEAVY_ITALIC.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w - x - 150:
+	while font_size > 26 and UIStyle.FONT_HEAVY_ITALIC.get_string_size(Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > w - x - 150:
 		font_size -= 2
 	c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(x, 122, 12, 38), 7), UIStyle.LIME)
-	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(x + 24, 156), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(x + 24, 156), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UIStyle.WHITE)
 	# Píldora del clima.
 	var pill := Rect2(x, 174, 208, 36)
 	var shape := UIStyle.chamfer_rect(pill, [10.0, 10.0, 10.0, 10.0])
 	c.draw_colored_polygon(shape, Color(UIStyle.INK, 0.9))
 	UIStyle.draw_outline(c, shape, Color(UIStyle.WHITE, 0.8), 1.5)
 	_sun(c, pill.position + Vector2(24, 18), UIStyle.WHITE)
-	c.draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(46, 25), "Clima: %s" % weather, HORIZONTAL_ALIGNMENT_LEFT, 156, 17, UIStyle.WHITE)
+	c.draw_string(UIStyle.FONT_MEDIUM, pill.position + Vector2(46, 25), Idioma.f("Clima: %s", weather), HORIZONTAL_ALIGNMENT_LEFT, 156, 17, UIStyle.WHITE)
 	# Línea de separación con escalón.
 	c.draw_polyline(PackedVector2Array([Vector2(SCREEN_INSET, 228), Vector2(x + 202, 228),
 			Vector2(x + 216, 214), Vector2(w - SCREEN_INSET, 214)]), Color(UIStyle.WHITE, 0.3), 1.5)
@@ -639,13 +951,30 @@ func _draw_app(c: Control, i: int) -> void:
 	c.draw_colored_polygon(shape, UIStyle.LIME if selected else ROW_FILL)
 	UIStyle.draw_outline(c, shape, UIStyle.LIME if selected else Color(UIStyle.WHITE, 0.85), 1.5)
 	var col := UIStyle.INK if selected else UIStyle.WHITE
-	var label: String = APPS[i].label
-	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	var label: String = _apps[i].label
+	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	# Icono + texto centrados en la caja.
 	var total := 44.0 + 16.0 + tw
 	var x0 := r.position.x + (r.size.x - total) * 0.5
-	_app_icon(c, APPS[i].icon, Vector2(x0 + 22, r.get_center().y), col)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	_app_icon(c, _apps[i].icon, Vector2(x0 + 22, r.get_center().y), col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	if _apps[i].id == "messages":
+		_unread_badge(c, Vector2(r.end.x - 14, r.position.y + 14), GameState.unread_contacts())
+
+
+## Círculo violeta con cuántos mensajes (o personas) hay sin leer; nada si es 0.
+func _unread_badge(c: Control, center: Vector2, n: int) -> void:
+	if n <= 0:
+		return
+	var text := str(n) if n < 10 else "9+"
+	var tw := UIStyle.FONT_BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var r := 15.0
+	var w := maxf(0.0, tw + 12.0 - r * 2.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = UIStyle.VIOLET
+	sb.set_corner_radius_all(int(r))
+	c.draw_style_box(sb, Rect2(center - Vector2(r + w * 0.5, r), Vector2(r * 2.0 + w, r * 2.0)))
+	c.draw_string(UIStyle.FONT_BOLD, Vector2(center.x - tw * 0.5, center.y + 6.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIStyle.WHITE)
 
 
 # --- Dibujo: listas -----------------------------------------------------------------------
@@ -653,8 +982,10 @@ func _draw_app(c: Control, i: int) -> void:
 func _draw_list(c: Control) -> void:
 	var rows := _rows()
 	if rows.is_empty():
-		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" else "No hay nada."
-		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), msg,
+		var msg := "Aún no hay conversaciones.\nEscribe a alguien desde Contactos." if _screen == "messages" \
+				else "Aún no has derrotado a ninguna criatura." if _screen == "creatures" \
+				else "Aquí se guardan las fichas de ayuda que vayan saliendo." if _screen == "guide" else "No hay nada."
+		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(LIST_X, LIST_Y + 80), Idioma.t(msg),
 				HORIZONTAL_ALIGNMENT_CENTER, LIST_W, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
 	for i in rows.size():
@@ -662,6 +993,9 @@ func _draw_list(c: Control) -> void:
 		if r.size.y == 0:
 			continue
 		var selected := i == _selected
+		if (_screen == "quests" or _screen == "agenda") and not _is_selectable(i):
+			_draw_quest_label(c, r, rows[i])
+			continue
 		_draw_row_frame(c, r, selected)
 		match _screen:
 			"contacts":
@@ -676,10 +1010,26 @@ func _draw_list(c: Control) -> void:
 				_draw_relation_row(c, r, rows[i], selected)
 			"settings":
 				_draw_setting_row(c, r, rows[i], selected)
-	# Indicadores de que hay más filas.
-	if _scroll > 0:
+			"creatures":
+				_draw_creature_row(c, r, rows[i], selected)
+			"quests":
+				_draw_quest_row(c, r, rows[i], selected)
+			"agenda":
+				_draw_agenda_row(c, r, rows[i], selected)
+			"music":
+				_draw_music_row(c, r, rows[i], selected)
+			"guide":
+				_draw_guide_row(c, r, rows[i], selected)
+
+
+
+## Indicadores de que hay más filas por arriba o por abajo.
+func _draw_more_arrows(c: Control) -> void:
+	if _rows().is_empty():
+		return
+	if _list_px > 1.0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_Y - 8), true)
-	if _scroll + _visible_rows() < rows.size():
+	if _list_px < _max_list() - 1.0:
 		_chevron(c, Vector2(BODY.size.x * 0.5, LIST_BOTTOM + 4), false)
 
 
@@ -711,7 +1061,7 @@ func _row_title(c: Control, pos: Vector2, text: String, selected: bool, max_w: f
 	if selected:
 		c.draw_circle(Vector2(x + 7, pos.y - 9), 6, UIStyle.LIME)
 		x += 22
-	c.draw_string(UIStyle.FONT_ITALIC, Vector2(x, pos.y), _fit(text, UIStyle.FONT_ITALIC, 26, max_w - (x - pos.x)),
+	c.draw_string(UIStyle.FONT_ITALIC, Vector2(x, pos.y), Idioma.t(_fit(text, UIStyle.FONT_ITALIC, 26, max_w - (x - pos.x))),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 
 
@@ -720,7 +1070,7 @@ func _draw_contact_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 240)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(CharacterDB.tagline(id), UIStyle.FONT_REGULAR_ITALIC, 18, 240), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(CharacterDB.tagline(id), UIStyle.FONT_REGULAR_ITALIC, 18, 240)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
 	# Burbuja de «escribir» a la derecha.
 	var col := UIStyle.LIME if selected else UIStyle.WHITE
 	UIIcons.speech(c, Vector2(r.end.x - 40, r.get_center().y), 34, Color(0, 0, 0, 0), col, col)
@@ -731,11 +1081,12 @@ func _draw_message_row(c: Control, r: Rect2, id: String, selected: bool) -> void
 	var x := r.position.x + 112
 	var last: Dictionary = GameState.messages[id].back()
 	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 200)
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 38), last.time,
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 38), Idioma.t(last.time),
 			HORIZONTAL_ALIGNMENT_RIGHT, 72, 17, Color(UIStyle.WHITE, 0.7))
+	_unread_badge(c, Vector2(r.end.x - 34, r.position.y + 68), GameState.unread(id))
 	var preview: String = ("Tú: " if last.from == CharacterDB.PROTAGONIST else "") + last.text
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(preview, UIStyle.FONT_REGULAR_ITALIC, 18, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(preview, UIStyle.FONT_REGULAR_ITALIC, 18, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
 
 
 func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
@@ -744,19 +1095,121 @@ func _draw_item_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 	UIIcons.draw_named(c, item.get("icon", "can"), box.get_center(), 40, UIStyle.WHITE)
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), item.get("name", id), selected, 230)
-	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 40), "x%d" % GameState.item_count(id),
+	c.draw_string(UIStyle.FONT_MEDIUM, Vector2(r.end.x - 90, r.position.y + 40), Idioma.t("x%d" % GameState.item_count(id)),
 			HORIZONTAL_ALIGNMENT_RIGHT, 70, 24, UIStyle.WHITE)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(ItemDB.description(id), UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
 
 
-func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+## Ficha de ayuda vista (Tutorial): su zona y su título.
+func _draw_guide_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	var card := TutorialDB.card(id)
 	var box := _icon_box(c, r)
-	_app_icon(c, "gear", box.get_center(), UIStyle.WHITE)
+	_app_icon(c, "guide", box.get_center(), UIStyle.LIME if selected else UIStyle.WHITE)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), card.get("title", id), selected, 280)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			Idioma.t(String(TutorialDB.AREAS.get(card.get("area", ""), ""))), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(UIStyle.WHITE, 0.8))
+
+
+## Criatura: cara, nombre y si está capturada (en dorado) o cuánto se sabe.
+func _draw_creature_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	var box := _icon_box(c, r)
+	_draw_face(c, box, id)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), CharacterDB.display_name(id), selected, 240)
+	var all := Bestiary.pieces(id).size()
+	var known := all - Bestiary.unknown(id).size()
+	if Bestiary.is_captured(id):
+		UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [12.0, 12.0, 12.0, 12.0]), StatusPanel.GOLD, 3.0)
+		_star(c, Vector2(r.end.x - 40, r.get_center().y), 16, StatusPanel.GOLD)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			Idioma.t("Capturada" if Bestiary.is_captured(id) else Idioma.f("Derrotada · %d/%d descubierto", [known, all])),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, StatusPanel.GOLD if Bestiary.is_captured(id) else Color(UIStyle.WHITE, 0.8))
+
+
+## Misión o plan: icono, título y detalle (dónde, cuándo y cómo está).
+func _draw_quest_row(c: Control, r: Rect2, key: String, selected: bool) -> void:
+	var is_mission := key.begins_with("m|")
+	var list := Quests.missions() if is_mission else Quests.plans()
+	var i := int(key.substr(2))
+	if i >= list.size():
+		return
+	var box := _icon_box(c, r)
+	_app_icon(c, "bookmark" if is_mission else "people", box.get_center(), UIStyle.LIME if is_mission else UIStyle.WHITE)
+	var x := r.position.x + 112
+	_row_title(c, Vector2(x, r.position.y + 40), list[i].title, selected, r.end.x - x - 20)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
+			Idioma.t(_fit(list[i].detail, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Título de un apartado de Misiones (o el aviso de que está vacío).
+func _draw_quest_label(c: Control, r: Rect2, key: String) -> void:
+	var text := key.substr(2)
+	if key.begins_with("h|"):
+		var y := r.position.y + r.size.y - 24
+		c.draw_colored_polygon(UIStyle.slanted_rect(Rect2(r.position.x + 4, y - 26, 10, 32), 6), UIStyle.VIOLET)
+		c.draw_string(UIStyle.FONT_HEAVY_ITALIC, Vector2(r.position.x + 26, y), Idioma.t(text.to_upper()),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
+		c.draw_line(Vector2(r.position.x + 4, y + 12), Vector2(r.end.x, y + 12), Color(UIStyle.WHITE, 0.3), 1.5)
+	else:
+		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(r.position.x + 14, r.position.y + 40), Idioma.t(text),
+				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28, 18, -1, Color(UIStyle.WHITE, 0.7))
+
+
+## Una opción de Ajustes: nombre arriba y «‹ valor ›» debajo; las acciones
+## (guardar, salir), con icono y explicación.
+func _draw_setting_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
+	if not SETTINGS.has(id):
+		_row_title(c, Vector2(r.position.x + 20, r.position.y + 34), Ajustes.opcion(id).label, selected, r.size.x - 40)
+		OptionsPanel.draw_value(c, _setting_value_rect(r), id, selected, 20)
+		return
+	var box := _icon_box(c, r)
+	_app_icon(c, "save" if id == "guardar" else "exit", box.get_center(), UIStyle.WHITE)
 	var x := r.position.x + 112
 	_row_title(c, Vector2(x, r.position.y + 40), SETTINGS[id].label, selected, r.end.x - x - 20)
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 72),
-			_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+			Idioma.t(_fit(SETTINGS[id].desc, UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 20)), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+func _setting_value_rect(r: Rect2) -> Rect2:
+	return Rect2(r.position.x + 16, r.position.y + 46, r.size.x - 32, 38)
+
+
+## Agenda: una cosa del día («a|título|detalle»).
+func _draw_agenda_row(c: Control, r: Rect2, key: String, selected: bool) -> void:
+	var parts := key.split("|")
+	var school := parts[1] == Idioma.t("Clase")
+	var box := Rect2(r.position + Vector2(12, 12), Vector2(r.size.y - 24, r.size.y - 24))
+	UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [10.0, 10.0, 10.0, 10.0]), Color(UIStyle.WHITE, 0.6), 1.5)
+	_app_icon(c, "bookmark" if school else "people", box.get_center() + Vector2(0, 2), UIStyle.LIME if school else UIStyle.WHITE)
+	var x := box.end.x + 16
+	_row_title(c, Vector2(x, r.position.y + 32), parts[1], selected, r.end.x - x - 14)
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 60),
+			_fit(parts[2] if parts.size() > 2 else "", UIStyle.FONT_REGULAR_ITALIC, 17, r.end.x - x - 14), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(UIStyle.WHITE, 0.8))
+
+
+## Música: «La de cada momento» o una canción, con la elegida y la que suena marcadas.
+func _draw_music_row(c: Control, r: Rect2, path: String, selected: bool) -> void:
+	var box := Rect2(r.position + Vector2(12, 12), Vector2(r.size.y - 24, r.size.y - 24))
+	var chosen := Music.pinned == path
+	UIStyle.draw_outline(c, UIStyle.chamfer_rect(box, [10.0, 10.0, 10.0, 10.0]), UIStyle.LIME if chosen else Color(UIStyle.WHITE, 0.6), 1.5)
+	_app_icon(c, "music" if path != "" else "orbit", box.get_center(), UIStyle.LIME if chosen else UIStyle.WHITE)
+	var x := box.end.x + 16
+	var title := Music.title_of(path) if path != "" else Idioma.t("La de cada momento")
+	_row_title(c, Vector2(x, r.position.y + 32), title, selected, r.end.x - x - 50)
+	var detail := ""
+	if path == "":
+		detail = Idioma.t("Según la hora y si hay combate.")
+	else:
+		for s: Dictionary in Music.songs():
+			if s.path == path:
+				detail = Idioma.t({"world": "De día", "night": "De noche", "combat": "Combate"}.get(s.list, ""))
+	if Music.current_track() == path and path != "":
+		detail += Idioma.t(" · sonando")
+	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(x, r.position.y + 60), detail, HORIZONTAL_ALIGNMENT_LEFT, r.end.x - x - 14, 17, Color(UIStyle.WHITE, 0.8))
+	if chosen:
+		c.draw_circle(Vector2(r.end.x - 26, r.get_center().y), 7, UIStyle.LIME)
 
 
 func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
@@ -767,7 +1220,8 @@ func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 	# La caja es más alta que ancha: se recorta la cara a esa proporción.
 	var face := CharacterDB.face_region(id)
 	var src := Rect2(face.position + Vector2(face.size.x * 0.0833, 0), Vector2(face.size.x * 0.8333, face.size.y))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
 	var x := r.position.x + 104
 	_row_title(c, Vector2(x, r.position.y + 36), CharacterDB.display_name(id), selected, 300)
 	var gear := CharacterDB.gear(id)
@@ -779,11 +1233,11 @@ func _draw_gear_row(c: Control, r: Rect2, id: String, selected: bool) -> void:
 		c.draw_colored_polygon(cs, Color(UIStyle.INK, 0.85))
 		UIStyle.draw_outline(c, cs, Color(UIStyle.WHITE, 0.6), 1.2)
 		_slot_icon(c, slots[k][0], chip.position + Vector2(14, 16), Color(UIStyle.WHITE, 0.85))
-		c.draw_string(UIStyle.FONT_MEDIUM, chip.position + Vector2(26, 21), slots[k][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(UIStyle.WHITE, 0.6))
+		c.draw_string(UIStyle.FONT_MEDIUM, chip.position + Vector2(26, 21), Idioma.t(slots[k][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(UIStyle.WHITE, 0.6))
 		var value: String = gear[slots[k][0]]
 		var empty := value == ""
 		c.draw_multiline_string(UIStyle.FONT_MEDIUM_ITALIC if empty else UIStyle.FONT_MEDIUM, chip.position + Vector2(8, 40),
-				"Vacío" if empty else value, HORIZONTAL_ALIGNMENT_LEFT, cw - 14, 14, 2,
+				Idioma.t("Vacío" if empty else value), HORIZONTAL_ALIGNMENT_LEFT, cw - 14, 14, 2,
 				Color(UIStyle.WHITE, 0.45) if empty else UIStyle.WHITE)
 
 
@@ -795,23 +1249,24 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	UIStyle.draw_outline(c, shape, Color(UIStyle.WHITE, 0.7), 1.5)
 	var face := CharacterDB.face_region(id)
 	var src := Rect2(face.position + Vector2(face.size.x * 0.0833, 0), Vector2(face.size.x * 0.8333, face.size.y))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box.grow(-4), src)
 	var x := r.position.x + 104
 	# Tramo de la relación (píldora de su color) y ánimo de hoy.
 	var tier := Social.tier(id, CharacterDB.PROTAGONIST)
 	var tier_col: Color = TIER_COLORS[tier]
 	var label: String = TIER_NAMES[tier]
-	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22
+	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22
 	var pill := Rect2(r.end.x - tw - 14, r.position.y + 14, tw, 26)
 	var ps := UIStyle.chamfer_rect(pill, [7.0, 7.0, 7.0, 7.0])
 	c.draw_colored_polygon(ps, Color(tier_col, 0.18))
 	UIStyle.draw_outline(c, ps, tier_col, 1.5)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, pill.position + Vector2(11, 19), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tier_col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, pill.position + Vector2(11, 19), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, tier_col)
 	var mood: Dictionary = Social.mood(id)
 	var mood_text: String = MOOD_NAMES.get(mood.id, mood.id)
-	var mw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(mood_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var mw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(Idioma.t(mood_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	c.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(pill.position.x - 10 - mw, r.position.y + 33),
-			mood_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(UIStyle.WHITE, 0.6))
+			Idioma.t(mood_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(UIStyle.WHITE, 0.6))
 	_row_title(c, Vector2(x, r.position.y + 34), CharacterDB.display_name(id), selected, pill.position.x - mw - x - 24)
 	# Afecto, confianza y respeto.
 	var rel := Social.relation(id, CharacterDB.PROTAGONIST)
@@ -821,7 +1276,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 	for k in 3:
 		var y := r.position.y + 58 + k * 20
 		var v: float = rel.get(dims[k][0], 0.0)
-		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x, y + 5), dims[k][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UIStyle.WHITE, 0.7))
+		c.draw_string(UIStyle.FONT_MEDIUM, Vector2(x, y + 5), Idioma.t(dims[k][1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(UIStyle.WHITE, 0.7))
 		var track := Rect2(bar_x, y - 3, bar_w, 6)
 		c.draw_rect(track, Color(UIStyle.WHITE, 0.12))
 		var mid := track.position.x + track.size.x * 0.5
@@ -835,7 +1290,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 		if rel.get(dim, 0.0) >= 15.0:
 			extras.append(EXTRA_DIMS[dim])
 	if not extras.is_empty():
-		c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(x, r.end.y - 4), _fit(" · ".join(extras), UIStyle.FONT_MEDIUM_ITALIC, 13, r.end.x - x - 16),
+		c.draw_string(UIStyle.FONT_MEDIUM_ITALIC, Vector2(x, r.end.y - 4), Idioma.t(_fit(" · ".join(extras), UIStyle.FONT_MEDIUM_ITALIC, 13, r.end.x - x - 16)),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 13, UIStyle.MAGENTA)
 
 
@@ -843,7 +1298,7 @@ func _draw_relation_row(c: Control, r: Rect2, id: String, selected: bool) -> voi
 
 ## Tamaño de una burbuja con su texto.
 func _bubble_size(text: String) -> Vector2:
-	var s := UIStyle.FONT_REGULAR.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, BUBBLE_W - 28, BUBBLE_FONT)
+	var s := UIStyle.FONT_REGULAR.get_multiline_string_size(Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, BUBBLE_W - 28, BUBBLE_FONT)
 	return Vector2(minf(s.x + 28, BUBBLE_W), s.y + 22)
 
 
@@ -862,7 +1317,7 @@ func _draw_chat() -> void:
 	var list: Array = GameState.messages.get(_chat_with, [])
 	if list.is_empty() and not _typing:
 		c.draw_multiline_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(0, 80),
-				"Todavía no habéis hablado por aquí.", HORIZONTAL_ALIGNMENT_CENTER, CHAT_AREA.size.x, 20, -1, Color(UIStyle.WHITE, 0.7))
+				Idioma.t("Todavía no habéis hablado por aquí."), HORIZONTAL_ALIGNMENT_CENTER, CHAT_AREA.size.x, 20, -1, Color(UIStyle.WHITE, 0.7))
 		return
 	var y := c.size.y - 10 + _chat_scroll
 	if _typing:
@@ -881,9 +1336,9 @@ func _draw_chat() -> void:
 		var shape := UIStyle.chamfer_rect(r, [0.0, 10.0, 0.0, 10.0] if mine else [10.0, 0.0, 10.0, 0.0])
 		c.draw_colored_polygon(shape, Color("232a0c", 0.97) if mine else Color(ROW_FILL, 0.97))
 		UIStyle.draw_outline(c, shape, UIStyle.LIME if mine else Color(UIStyle.WHITE, 0.75), 1.5)
-		c.draw_multiline_string(UIStyle.FONT_REGULAR, r.position + Vector2(14, 28), m.text, HORIZONTAL_ALIGNMENT_LEFT,
+		c.draw_multiline_string(UIStyle.FONT_REGULAR, r.position + Vector2(14, 28), Idioma.t(m.text), HORIZONTAL_ALIGNMENT_LEFT,
 				BUBBLE_W - 28, BUBBLE_FONT, -1, UIStyle.WHITE)
-		c.draw_string(UIStyle.FONT_REGULAR, Vector2(r.end.x - 60 if mine else r.position.x, r.end.y + 18), m.time,
+		c.draw_string(UIStyle.FONT_REGULAR, Vector2(r.end.x - 60 if mine else r.position.x, r.end.y + 18), Idioma.t(m.time),
 				HORIZONTAL_ALIGNMENT_RIGHT if mine else HORIZONTAL_ALIGNMENT_LEFT, 60, 14, Color(UIStyle.WHITE, 0.5))
 		if not mine:
 			_mini_face(c, Vector2(4, r.end.y - 36), m.from)
@@ -891,7 +1346,8 @@ func _draw_chat() -> void:
 
 func _mini_face(c: Control, pos: Vector2, id: String) -> void:
 	var box := Rect2(pos, Vector2(36, 36))
-	c.draw_texture_rect_region(CharacterDB.portrait(id), box, CharacterDB.face_region(id))
+	if CharacterDB.portrait(id):
+		c.draw_texture_rect_region(CharacterDB.portrait(id), box, CharacterDB.face_region(id))
 	c.draw_rect(box, Color(UIStyle.WHITE, 0.6), false, 1.0)
 
 
@@ -923,8 +1379,8 @@ func _draw_replies(c: Control) -> void:
 		UIStyle.draw_outline(c, shape, UIStyle.LIME if on else Color(UIStyle.WHITE, 0.5), 1.5)
 		var col := UIStyle.INK if on else UIStyle.WHITE
 		# Si no cabe, primero letra algo más pequeña y, solo si aún no cabe, «…».
-		var fs := 20 if UIStyle.FONT_SEMIBOLD.get_string_size(replies[i].label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= r.size.x - 44 else 16
-		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(22, 34), _fit(replies[i].label, UIStyle.FONT_SEMIBOLD, fs, r.size.x - 44),
+		var fs := 20 if UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(replies[i].label), HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= r.size.x - 44 else 16
+		c.draw_string(UIStyle.FONT_SEMIBOLD, r.position + Vector2(22, 34), Idioma.t(_fit(replies[i].label, UIStyle.FONT_SEMIBOLD, fs, r.size.x - 44)),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -938,11 +1394,11 @@ func _draw_send(c: Control) -> void:
 	var col := UIStyle.INK if on else Color(UIStyle.WHITE, 0.6)
 	var label := "Saludar"
 	if not on:
-		label = "%s está escribiendo..." % CharacterDB.display_name(_chat_with) if _typing else "Enviando..."
+		label = Idioma.f("%s está escribiendo...", CharacterDB.display_name(_chat_with)) if _typing else "Enviando..."
 	UIIcons.speech(c, SEND.position + Vector2(40, SEND.size.y * 0.5), 30, Color(0, 0, 0, 0), col, col)
-	c.draw_string(UIStyle.FONT_SEMIBOLD, SEND.position + Vector2(72, 37), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
+	c.draw_string(UIStyle.FONT_SEMIBOLD, SEND.position + Vector2(72, 37), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 	if on:
-		c.draw_string(UIStyle.FONT_MEDIUM, SEND.position + Vector2(SEND.size.x - 92, 36), "Enter", HORIZONTAL_ALIGNMENT_RIGHT, 72, 16, Color(UIStyle.INK, 0.6))
+		c.draw_string(UIStyle.FONT_MEDIUM, SEND.position + Vector2(SEND.size.x - 92, 36), Idioma.t("Enter"), HORIZONTAL_ALIGNMENT_RIGHT, 72, 16, Color(UIStyle.INK, 0.6))
 
 
 # --- Dibujo: decoración ---------------------------------------------------------------------
@@ -999,12 +1455,7 @@ func _draw_city(c: Control, r: Rect2) -> void:
 
 ## Recorta `text` con «…» para que quepa en `width`.
 static func _fit(text: String, font: Font, font_size: int, width: float) -> String:
-	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
-		return text
-	var s := text
-	while s.length() > 1 and font.get_string_size(s + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
-		s = s.substr(0, s.length() - 1)
-	return s.strip_edges() + "…"
+	return UIStyle.fit_text(Idioma.t(text), font, font_size, width)
 
 
 func _chevron(c: Control, center: Vector2, up: bool) -> void:
@@ -1070,6 +1521,40 @@ func _app_icon(c: Control, icon: String, p: Vector2, col: Color) -> void:
 				c.draw_rect(b, col, false, 2.0)
 				c.draw_line(b.position, b.end, col, 1.5)
 				c.draw_line(Vector2(b.end.x, b.position.y), Vector2(b.position.x, b.end.y), col, 1.5)
+		"calendar":
+			UIIcons.calendar(c, p, 34, col)
+		"map":
+			var pts := PackedVector2Array([p + Vector2(-18, -12), p + Vector2(-6, -17), p + Vector2(6, -12),
+					p + Vector2(18, -17), p + Vector2(18, 13), p + Vector2(6, 18), p + Vector2(-6, 13), p + Vector2(-18, 18)])
+			UIStyle.draw_outline(c, pts, col, 2.5)
+			c.draw_line(p + Vector2(-6, -17), p + Vector2(-6, 13), col, 2.0)
+			c.draw_line(p + Vector2(6, -12), p + Vector2(6, 18), col, 2.0)
+		"music":
+			c.draw_circle(p + Vector2(-9, 12), 6, col)
+			c.draw_circle(p + Vector2(11, 8), 6, col)
+			c.draw_line(p + Vector2(-4, 12), p + Vector2(-4, -14), col, 3.0)
+			c.draw_line(p + Vector2(16, 8), p + Vector2(16, -18), col, 3.0)
+			c.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, -14), p + Vector2(17, -19), p + Vector2(17, -12), p + Vector2(-5, -7)]), col)
+		"save":
+			var b := Rect2(p - Vector2(15, 15), Vector2(30, 30))
+			UIStyle.draw_outline(c, UIStyle.chamfer_rect(b, [0.0, 7.0, 0.0, 0.0]), col, 2.5)
+			c.draw_rect(Rect2(p + Vector2(-8, -15), Vector2(14, 9)), col, false, 2.0)
+			c.draw_rect(Rect2(p + Vector2(-9, 3), Vector2(18, 12)), col)
+		"exit":
+			c.draw_polyline(PackedVector2Array([p + Vector2(2, -16), p + Vector2(-14, -16), p + Vector2(-14, 16), p + Vector2(2, 16)]), col, 2.5)
+			c.draw_line(p + Vector2(-4, 0), p + Vector2(16, 0), col, 2.5)
+			c.draw_polyline(PackedVector2Array([p + Vector2(9, -7), p + Vector2(16, 0), p + Vector2(9, 7)]), col, 2.5)
+		"sky":   # luna sobre edificios
+			c.draw_arc(p + Vector2(6, -9), 9, 0, TAU, 20, col, 2.5, true)
+			c.draw_rect(Rect2(p + Vector2(-18, 2), Vector2(10, 16)), col)
+			c.draw_rect(Rect2(p + Vector2(-6, -4), Vector2(8, 22)), col)
+			c.draw_rect(Rect2(p + Vector2(4, 6), Vector2(14, 12)), col)
+		"guide":
+			var ring := PackedVector2Array()
+			for k in 33:
+				ring.append(p + Vector2.from_angle(TAU * k / 32.0) * 19)
+			c.draw_polyline(ring, col, 2.5, true)
+			c.draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(-8, 10), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, col)
 		"orbit":
 			for k in 3:
 				var pts := PackedVector2Array()
@@ -1095,7 +1580,7 @@ func _sun(c: Control, p: Vector2, col: Color) -> void:
 		c.draw_line(p + d * 8, p + d * 11, col, 2.0)
 
 
-## Emblema de la terminal: tridente afilado dentro de un escudo.
+## Emblema del móvil: tridente afilado dentro de un escudo.
 func _emblem(c: Control, p: Vector2, col: Color) -> void:
 	c.draw_polyline(PackedVector2Array([p + Vector2(-26, -30), p + Vector2(-16, 8), p + Vector2(0, 30),
 			p + Vector2(16, 8), p + Vector2(26, -30)]), col, 2.5, true)

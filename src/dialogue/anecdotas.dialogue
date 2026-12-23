@@ -1,0 +1,1902 @@
+# Anécdotas de las quedadas sin Ren (Anecdotes, AnecdoteDB): lo que alguien le
+# cuenta por el móvil de lo que pasó ayer. Cada línea es un mensaje de quien lo
+# cuenta ({{Story.speaker}}). Una historia se arma con varias piezas (ver
+# Anecdotes.cues): `<id>_anecdota_entrada` (algo gordo, en la voz de cada uno) o
+# `anecdota_otra_version` / `anecdota_oido`, luego `anecdota_<tipo>`, a veces
+# `anecdota_insulto` y a veces `anecdota_pregunta`. Lo que contesta Ren:
+# `anecdota_ren` y luego `<id>_anecdota_respuesta` o `anecdota_respuesta`.
+# Papeles: Story.anec("a"|"b"|"c"|"insult"|"second"), Story.anec_role() de quien
+# lo cuenta ("a", "b", "c" o "testigo"), Story.anec_g("a", "fem", "masc").
+# Sin conversaciones con regla: no tienen `# cuando:`.
+
+~ anecdota_suceso
+# Algo tonto que pasó en el plan (Anecdotes, tipo suceso).
+if Story.anec_activity() == "recreativas"
+	if Story.anec_role() == "a"
+		%
+			{{Story.speaker}}: Ayer me dejé diez euros en la máquina de los peluches.
+			{{Story.speaker}}: No me digas nada.
+		% {{Story.speaker}}: Ayer batí el récord del Daytona. Te lo digo para que conste.
+		%
+			{{Story.speaker}}: Me picé con un crío al air hockey en las recreativas.
+			{{Story.speaker}}: Perdí. Era muy bueno el niño, eh.
+	else
+		%
+			{{Story.speaker}}: Ayer en las recreativas {{Story.anec("a")}} se dejó como diez euros en la máquina de los peluches.
+			{{Story.speaker}}: Y no sacó nada.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} batió el récord del Daytona ayer. Puso sus iniciales y todo.
+			{{Story.speaker}}: Y luego le dio a borrar sin querer.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se pegó media hora con el baile ese de las flechas.
+			{{Story.speaker}}: Había gente grabando. Yo también, no te voy a mentir.
+		%
+			{{Story.speaker}}: En las recreativas se tragó la máquina la tarjeta de {{Story.anec("a")}}.
+			{{Story.speaker}}: Vino el encargado y nos miró como si fuera culpa nuestra.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se picó con un crío de diez años al air hockey.
+			{{Story.speaker}}: Perdió.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} sacó un premio en las bolas esas.
+			{{Story.speaker}}: Un boli.
+elif Story.anec_activity() == "tiendas"
+	if Story.anec_role() == "a"
+		%
+			{{Story.speaker}}: Ayer me compré una chaqueta. Me han dicho que es fea.
+			{{Story.speaker}}: A mí me gusta.
+		%
+			{{Story.speaker}}: Me pitó la alarma al salir de una tienda. No había hecho nada, eh.
+			{{Story.speaker}}: Pero qué vergüenza.
+		% {{Story.speaker}}: Ayer fui de tiendas y no me compré nada. Estoy orgullos{{Story.speaker_g("a", "o")}} de mí.
+	else
+		%
+			{{Story.speaker}}: Ayer de tiendas {{Story.anec("a")}} se probó una chaqueta horrible y se la compró.
+			{{Story.speaker}}: No pudimos hacer nada.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se quedó encerrad{{Story.anec_g("a", "a", "o")}} en un probador. La puerta no abría.
+			{{Story.speaker}}: Casi llamamos a alguien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se pasó una hora decidiendo entre dos camisetas iguales.
+			{{Story.speaker}}: Iguales, Ren. Una era un poco más gris.
+		%
+			{{Story.speaker}}: A {{Story.anec("a")}} le pitó la alarma al salir de una tienda.
+			{{Story.speaker}}: No había robado nada, era la etiqueta. Pero qué momento.
+		%
+			{{Story.speaker}}: Fuimos de tiendas y {{Story.anec("a")}} no se compró nada.
+			{{Story.speaker}}: Cinco horas.
+elif Story.anec_activity() == "westlake"
+	if Story.anec_role() == "a"
+		%
+			{{Story.speaker}}: Ayer una gaviota me robó media hamburguesa en Westlake.
+			{{Story.speaker}}: Te lo juro.
+		% {{Story.speaker}}: Me pusieron el pedido de otro en Westlake. Me lo comí igual. Estaba bueno.
+	else
+		%
+			{{Story.speaker}}: Ayer en Westlake a {{Story.anec("a")}} le robó una gaviota media hamburguesa.
+			{{Story.speaker}}: De la mano. Sin miedo ninguno.
+		% {{Story.speaker}}: {{Story.anec("a")}} se manchó entero de ketchup en Westlake y se quedó así toda la tarde.
+		%
+			{{Story.speaker}}: Ayer pedimos en Westlake y a {{Story.anec("a")}} le pusieron el pedido de otra persona.
+			{{Story.speaker}}: Se lo comió igual.
+		%
+			{{Story.speaker}}: En Westlake {{Story.anec("a")}} se puso a dar de comer a los patos.
+			{{Story.speaker}}: Vinieron todos. Todos.
+elif Story.anec_activity() == "bowls"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: Ayer me di una hostia en Bowls. Estoy bien. Me duele todo, pero bien.
+		% {{Story.speaker}}: Ya casi sé hacer un ollie.
+	else
+		%
+			{{Story.speaker}}: Ayer en Bowls {{Story.anec("a")}} se dio una hostia con el skate que sonó en todo el parque.
+			{{Story.speaker}}: Está bien, eh. Le duele el orgullo.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} aprendió a hacer un ollie ayer. Por fin.
+			{{Story.speaker}}: Lo repitió cuarenta veces para que lo viéramos.
+		% {{Story.speaker}}: En Bowls un chaval le dejó la tabla a {{Story.anec("a")}} y casi la manda al estanque.
+		%
+			{{Story.speaker}}: Ayer patinando {{Story.anec("a")}} se rompió el pantalón por detrás.
+			{{Story.speaker}}: Se ató la sudadera a la cintura y como si nada.
+elif Story.anec_activity() == "voley"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: Ayer le di un balonazo a un señor sin querer. Le pedí perdón tres veces.
+		% {{Story.speaker}}: Hice un saque ayer que no lo devolvió nadie. Que lo sepas.
+	else
+		%
+			{{Story.speaker}}: Ayer jugando al vóley {{Story.anec("a")}} le dio un balonazo a un señor que pasaba.
+			{{Story.speaker}}: Se lo tomó bien. Más o menos.
+		% {{Story.speaker}}: {{Story.anec("a")}} se tiró a por una bola y acabó lleno de arena hasta las orejas.
+		%
+			{{Story.speaker}}: Ayer en Colinas {{Story.anec("a")}} hizo un saque que nadie pudo devolver. Ni uno.
+			{{Story.speaker}}: Se vino arriba muchísimo.
+		%
+			{{Story.speaker}}: Se nos fue el balón a la carretera y {{Story.anec("a")}} salió corriendo detrás.
+			{{Story.speaker}}: Casi me da algo.
+elif Story.anec_activity() == "biblioteca"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: Ayer me quedé dormid{{Story.speaker_g("a", "o")}} en la biblioteca. Hay foto. No la mires.
+		% {{Story.speaker}}: Me estudié un tema entero ayer. Estoy muy content{{Story.speaker_g("a", "o")}}.
+	else
+		%
+			{{Story.speaker}}: Ayer en Egaleo {{Story.anec("a")}} se quedó dormid{{Story.anec_g("a", "a", "o")}} encima de los apuntes.
+			{{Story.speaker}}: Con babas. Hay foto.
+		%
+			{{Story.speaker}}: A {{Story.anec("a")}} le sonó el móvil en la biblioteca con la música a tope.
+			{{Story.speaker}}: Nos miró toda la sala.
+		% {{Story.speaker}}: {{Story.anec("a")}} se estudió un tema entero ayer. Entero. Yo no me lo creo todavía.
+		% {{Story.speaker}}: Ayer en la biblioteca nos echaron la bronca porque {{Story.anec("a")}} no paraba de reírse.
+elif Story.anec_activity() == "musica"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: Ayer salí del pogo sin una zapatilla. Al final la encontré.
+		% {{Story.speaker}}: Me he quedado sin voz del concierto. Por eso escribo y no te llamo.
+	else
+		% {{Story.speaker}}: Ayer en el concierto {{Story.anec("a")}} se metió en el pogo y salió sin una zapatilla.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se subió a hombros de un desconocido en el concierto.
+			{{Story.speaker}}: No sé cómo, de verdad.
+		%
+			{{Story.speaker}}: En el concierto a {{Story.anec("a")}} le cayó una cerveza entera encima.
+			{{Story.speaker}}: No era suya.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se quedó sin voz de tanto gritar en el concierto.
+			{{Story.speaker}}: Hoy casi no puede hablar.
+else
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: Ayer se me rajó la pantalla del móvil. Sigue funcionando.
+		% {{Story.speaker}}: Me pilló la lluvia sin paraguas. Ya está, eso es todo.
+	else
+		%
+			{{Story.speaker}}: Ayer a {{Story.anec("a")}} se le cayó el móvil y se le rajó la pantalla.
+			{{Story.speaker}}: Sigue funcionando. Raro, pero funciona.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se pasó todo el rato hablando de un vídeo de gatos.
+			{{Story.speaker}}: Todo el rato.
+		%
+			{{Story.speaker}}: Nos pilló la lluvia ayer y {{Story.anec("a")}} era la única persona sin paraguas.
+			{{Story.speaker}}: Acabó empapad{{Story.anec_g("a", "a", "o")}}.
+		% {{Story.speaker}}: {{Story.anec("a")}} perdió las llaves ayer. Las tenía en el bolsillo.
+=> END
+
+~ anecdota_bien
+# Se lo pasaron bien (tipo bien).
+% {{Story.speaker}}: Ayer estuvimos {{Story.anec_place()}} {{Story.anec_others()}} y yo. Muy bien, la verdad.
+% {{Story.speaker}}: Ayer estuvimos {{Story.anec_place()}}. Me hacía falta, en serio.
+% {{Story.speaker}}: Ayer estuve {{Story.anec_place()}} con {{Story.anec_others()}}. Nos echamos unas risas.
+%
+	{{Story.speaker}}: Plan de ayer: estuvimos {{Story.anec_place()}} con {{Story.anec_others()}}.
+	{{Story.speaker}}: Me lo pasé muy bien.
+% {{Story.speaker}}: Ayer estuvimos {{Story.anec_place()}}. Qué buena tarde.
+%
+	{{Story.speaker}}: Ayer {{Story.anec_others()}} y yo estuvimos {{Story.anec_place()}}.
+	{{Story.speaker}}: Nada especial, pero bien.
+%
+	{{Story.speaker}}: Lo de ayer {{Story.anec_place()}} estuvo guay.
+	{{Story.speaker}}: Te echamos de menos.
+%
+	{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} con {{Story.anec_others()}}.
+	{{Story.speaker}}: Acabamos hablando de todo. De todo.
+% {{Story.speaker}}: Ayer {{Story.anec_place()}}. Se nos hizo de noche sin darnos cuenta.
+%
+	{{Story.speaker}}: Ayer quedamos {{Story.anec_others()}} y yo. Estuvimos {{Story.anec_place()}}.
+	{{Story.speaker}}: Muy a gusto.
+%
+	{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} con {{Story.anec_others()}}.
+	{{Story.speaker}}: Me he levantado de buen humor y todo.
+%
+	{{Story.speaker}}: Estuvimos {{Story.anec_place()}} ayer.
+	{{Story.speaker}}: {{Story.anec_others()}} estuvo graciosísim{{Story.speaker_g("a", "o")}}. Bueno, todos.
+=> END
+
+~ anecdota_risas
+# Alguien hizo reír a los demás (tipo risas).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Ayer hice reír tanto a {{Story.anec("b")}} que se atragantó.
+		{{Story.speaker}}: Está bien, eh. Pero qué risa.
+	%
+		{{Story.speaker}}: Ayer le hice a {{Story.anec("b")}} mi imitación de la profe.
+		{{Story.speaker}}: Casi se muere.
+	%
+		{{Story.speaker}}: Le conté a {{Story.anec("b")}} lo de mi primo y se puso a llorar de risa.
+		{{Story.speaker}}: Tenías que haberlo visto.
+elif Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} me hizo reír tanto que me dolía la cara.
+		{{Story.speaker}}: No sé ni de qué era ya.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} me hizo una broma ayer que casi me ahogo.
+		{{Story.speaker}}: Todavía me río.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo imitando a la profe.
+		{{Story.speaker}}: Me tuve que ir al baño de la risa.
+else
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} nos tuvo llorando de risa toda la tarde.
+		{{Story.speaker}}: Le hizo a {{Story.anec("b")}} una imitación que no te puedes ni imaginar.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} estuvo que se salía ayer.
+		{{Story.speaker}}: {{Story.anec("b")}} se reía tanto que se atragantó.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a contar lo de su primo y {{Story.anec("b")}} acabó en el suelo.
+		{{Story.speaker}}: Se tuvo que sentar en el suelo.
+	%
+		{{Story.speaker}}: Tendrías que haber visto a {{Story.anec("a")}} ayer.
+		{{Story.speaker}}: Le hizo una broma a {{Story.anec("b")}} que todavía me estoy riendo.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} y {{Story.anec("b")}} no pararon de picarse.
+		{{Story.speaker}}: Pero del buen rollo, eh. Nos dolía la tripa.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} ayer estaba inspirad{{Story.anec_g("a", "a", "o")}}.
+		{{Story.speaker}}: {{Story.anec("b")}} no podía ni respirar de la risa.
+=> END
+
+~ anecdota_aburrido
+# Alguien se aburrió en el plan (tipo aburrido).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} porque me arrastraron.
+		{{Story.speaker}}: Me aburrí muchísimo. No se lo digas.
+	%
+		{{Story.speaker}}: Lo de ayer {{Story.anec_place()}}... no es lo mío.
+		{{Story.speaker}}: Me pasé la tarde mirando el móvil.
+	%
+		{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} por no quedar mal.
+		{{Story.speaker}}: No vuelvo.
+	% {{Story.speaker}}: Ayer {{Story.anec_place()}}. Qué tarde más larga, de verdad.
+	%
+		{{Story.speaker}}: Ayer estuve {{Story.anec_place()}} con {{Story.anec_others()}}.
+		{{Story.speaker}}: Bien, ellos. Yo me aburrí.
+else
+	%
+		{{Story.speaker}}: Ayer estuvimos {{Story.anec_place()}} y {{Story.anec("a")}} se pasó la tarde con el móvil.
+		{{Story.speaker}}: Ni nos miraba.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} se aburrió ayer como una ostra.
+		{{Story.speaker}}: No lo dijo, pero se le notaba en la cara.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec_place()}}. {{Story.anec("a")}} no estaba nada a gusto.
+		{{Story.speaker}}: Igual no era su plan.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} bostezó como veinte veces.
+		{{Story.speaker}}: Nos estaba cortando el rollo un poco.
+	%
+		{{Story.speaker}}: Estuvimos {{Story.anec_place()}} y {{Story.anec("a")}} se fue antes.
+		{{Story.speaker}}: Dijo que tenía cosas.
+	% {{Story.speaker}}: {{Story.anec("a")}} estuvo toda la tarde diciendo que tenía frío y que cuándo nos íbamos.
+=> END
+
+~ anecdota_conocer
+# Alguien conoció a alguien nuevo en el plan (tipo conocer).
+if Story.anec_role() == "a" and Story.anec_good()
+	% {{Story.speaker}}: Ayer conocí a {{Story.anec("b")}}. Me cayó muy bien.
+	%
+		{{Story.speaker}}: Por cierto, ayer estuve con {{Story.anec("b")}}. Majísim{{Story.anec_g("b", "a", "o")}}.
+		{{Story.speaker}}: Te lo presento un día.
+	%
+		{{Story.speaker}}: Ayer conocí a {{Story.anec("b")}}.
+		{{Story.speaker}}: Tiene un humor rarísimo. Me encanta.
+	%
+		{{Story.speaker}}: Ayer se vino {{Story.anec("b")}} {{Story.anec_place()}}.
+		{{Story.speaker}}: Hablamos un montón. Buen rollo.
+elif Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Ayer conocí a {{Story.anec("b")}}.
+		{{Story.speaker}}: No sé. No me terminó de cuadrar.
+	%
+		{{Story.speaker}}: Ayer se vino {{Story.anec("b")}}.
+		{{Story.speaker}}: Un poco much{{Story.anec_g("b", "a", "o")}} para mí. Igual era el día.
+	% {{Story.speaker}}: Ayer estuve con {{Story.anec("b")}}. Se pasó la tarde hablando de sí mism{{Story.anec_g("b", "a", "o")}}.
+else
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} conoció a {{Story.anec("b")}}.
+		{{Story.speaker}}: Se pasaron la tarde hablando.
+	%
+		{{Story.speaker}}: Se vino {{Story.anec("b")}} ayer y {{Story.anec("a")}} y {{Story.anec("b")}} conectaron al momento.
+		{{Story.speaker}}: Ni nos hacían caso.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} y {{Story.anec("b")}} se conocieron.
+		{{Story.speaker}}: No sé si se cayeron bien. Raro todo.
+=> END
+
+~ anecdota_chispa
+# A alguien le empieza a gustar alguien (tipo chispa).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Oye. No sé. Ayer estuve con {{Story.anec("b")}}.
+		{{Story.speaker}}: Y nada. Que me cae muy bien. Muy bien.
+	%
+		{{Story.speaker}}: Te cuento una cosa pero no se lo digas a nadie.
+		{{Story.speaker}}: Creo que {{Story.anec("b")}} me gusta un poco.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("b")}} me hizo reír tanto...
+		{{Story.speaker}}: Nada, que no sé por qué te lo cuento.
+	%
+		{{Story.speaker}}: ¿Tú sabes si {{Story.anec("b")}} está con alguien?
+		{{Story.speaker}}: Por nada. Por saber.
+	%
+		{{Story.speaker}}: Ayer estuve toda la tarde al lado de {{Story.anec("b")}}.
+		{{Story.speaker}}: No sé qué me pasa, de verdad.
+elif Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Una pregunta rara. ¿A {{Story.anec("a")}} le pasa algo conmigo?
+		{{Story.speaker}}: Ayer no me quitaba el ojo de encima.
+	%
+		{{Story.speaker}}: Creo que le gusto a {{Story.anec("a")}}.
+		{{Story.speaker}}: O me lo estoy inventando. No sé.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} estaba superpendiente de mí.
+		{{Story.speaker}}: Me hace gracia. No sé si gracia buena.
+else
+	%
+		{{Story.speaker}}: Oye, una cosa. Creo que a {{Story.anec("a")}} le gusta {{Story.anec("b")}}.
+		{{Story.speaker}}: No me preguntes cómo lo sé. Lo sé.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} no le quitaba el ojo de encima a {{Story.anec("b")}}.
+		{{Story.speaker}}: En toda la tarde.
+	%
+		{{Story.speaker}}: Lo de {{Story.anec("a")}} con {{Story.anec("b")}} es muy fuerte.
+		{{Story.speaker}}: Se ríe de todo lo que dice {{Story.anec("b")}}. De TODO.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso rojísim{{Story.anec_g("a", "a", "o")}} cuando {{Story.anec("b")}} le habló.
+		{{Story.speaker}}: No digo nada. Lo dejo ahí.
+	%
+		{{Story.speaker}}: Hay salseo. {{Story.anec("a")}} y {{Story.anec("b")}}.
+		{{Story.speaker}}: Ayer se sentaron juntos y no se separaron en toda la tarde.
+	%
+		{{Story.speaker}}: No sé si te has dado cuenta, pero {{Story.anec("a")}} con {{Story.anec("b")}}...
+		{{Story.speaker}}: Ayer era muy evidente.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} me preguntó ayer si {{Story.anec("b")}} tiene pareja.
+		{{Story.speaker}}: Así, como quien no quiere la cosa.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} le guardó el sitio a {{Story.anec("b")}} todo el rato.
+		{{Story.speaker}}: Yo eso lo he visto antes.
+=> END
+
+~ anecdota_roce
+# Una frase que le sentó mal a alguien (tipo roce; Story.anec_style()).
+if Story.anec_role() == "a"
+	if Story.anec_style() == "cortante"
+		% {{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Igual me pasé un poco.
+		% {{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Igual me pasé un poco.
+	elif Story.anec_style() == "sarcástico"
+		% {{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Igual me pasé un poco.
+		% {{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Igual me pasé un poco.
+	elif Story.anec_style() == "provocador"
+		% {{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Igual me pasé un poco.
+		% {{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Igual me pasé un poco.
+	elif Story.anec_style() == "dominante"
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Igual me pasé un poco.
+		% {{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Igual me pasé un poco.
+	else
+		% {{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Igual me pasé un poco.
+		% {{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Tampoco fue para tanto.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Igual me pasé un poco.
+elif Story.anec_role() == "b"
+	if Story.anec_style() == "cortante"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+		% {{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+	elif Story.anec_style() == "sarcástico"
+		% {{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+	elif Story.anec_style() == "provocador"
+		% {{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+	elif Story.anec_style() == "dominante"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+		% {{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+	else
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+		% {{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: No me sentó nada bien.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Me lo callé, pero vamos.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Es que hay maneras de decir las cosas.
+else
+	if Story.anec_style() == "cortante"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+	elif Story.anec_style() == "sarcástico"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+	elif Story.anec_style() == "provocador"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+	elif Story.anec_style() == "dominante"
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+	else
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+		% {{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: {{Story.anec("b")}} se quedó un rato callad{{Story.anec_g("b", "a", "o")}}.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: No pasó nada más, pero se notó.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: Luego ya bien. Más o menos.
+=> END
+
+~ anecdota_discusion
+# Discutieron en el plan (tipo discusion; Story.anec_style()).
+if Story.anec_role() == "a"
+	if Story.anec_style() == "cortante"
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer le contesté mal a {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer corté a {{Story.anec("b")}} delante de todos. Estaba hart{{Story.speaker_g("a", "o")}} de oírle.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+	elif Story.anec_style() == "sarcástico"
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer le solté a {{Story.anec("b")}} un par de ironías. Se lo tomó fatal.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer vacilé un poco a {{Story.anec("b")}}. Se ve que no tiene sentido del humor.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+	elif Story.anec_style() == "provocador"
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer estuve picando a {{Story.anec("b")}}. Un poco nada más.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer chinché a {{Story.anec("b")}}. Y saltó. Pues ya está.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+	elif Story.anec_style() == "dominante"
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer organicé yo el plan porque {{Story.anec("b")}} no se decidía.
+			{{Story.speaker}}: Y se ve que le sentó mal.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Le dije a {{Story.anec("b")}} cómo hacer una cosa y se mosqueó.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+	else
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Ayer le dije a {{Story.anec("b")}} lo que pensaba. Sin rodeos.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Y se puso a la defensiva. Como siempre.
+			{{Story.speaker}}: Yo no creo que dijera nada malo.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Y se lio. Me gritó delante de todos.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Y acabamos discutiendo.
+			{{Story.speaker}}: Ya se le pasará.
+		%
+			{{Story.speaker}}: Le solté a {{Story.anec("b")}} una verdad ayer. Le escoció.
+			{{Story.speaker}}: Y nada, que ahora soy yo {{Story.speaker_g("la mala", "el malo")}}.
+			{{Story.speaker}}: Genial.
+elif Story.anec_role() == "b"
+	if Story.anec_style() == "cortante"
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me contestó fatal. Delante de todos.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me cortó ayer en seco. Estaba contando una cosa y me dijo que le daba igual.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+	elif Story.anec_style() == "sarcástico"
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se pasó ayer toda la tarde con ironías conmigo.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó un comentario con un retintín que no veas.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+	elif Story.anec_style() == "provocador"
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} estuvo picándome toda la tarde ayer.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} no paraba de chincharme. Una y otra vez.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+	elif Story.anec_style() == "dominante"
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} quería decidirlo todo. Ni me dejaba hablar.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me dijo ayer cómo tenía que hacer las cosas. Todas. Como si fuera tont{{Story.speaker_g("a", "o")}}.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+	else
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me dijo que estaba siendo pesad{{Story.speaker_g("a", "o")}}. Delante de todos.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Y cuando le contesté, encima se hizo {{Story.anec_g("a", "la víctima", "el víctima")}}.
+			{{Story.speaker}}: No puedo con eso.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Me levanté y me fui un rato. No podía más.
+			{{Story.speaker}}: Y nadie dijo nada. Nadie.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Acabamos discutiendo delante de todos.
+			{{Story.speaker}}: Qué vergüenza, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} me soltó ayer lo que pensaba de mí. Sin filtro ninguno.
+			{{Story.speaker}}: Y yo no me callé, claro.
+			{{Story.speaker}}: Se lio una buena.
+else
+	if Story.anec_style() == "cortante"
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le contestó fatal a {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le cortó a {{Story.anec("b")}} en seco, delante de todos.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un «pues vale» con una cara...
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("b")}} contó algo y {{Story.anec("a")}} le dijo que le daba igual. Así, tal cual.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+	elif Story.anec_style() == "sarcástico"
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso con sus ironías con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le estuvo vacilando a {{Story.anec("b")}} con una ironía detrás de otra.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} un comentario de esos con retintín.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+	elif Story.anec_style() == "provocador"
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} estuvo picando a {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso a provocar a {{Story.anec("b")}} a ver si saltaba.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} no paró de chinchar a {{Story.anec("b")}}. Una y otra vez.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+	elif Story.anec_style() == "dominante"
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} se puso en plan mand{{Story.anec_g("a", "ona", "ón")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} quería decidirlo todo y a {{Story.anec("b")}} no le dejaba ni hablar.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cómo tenía que hacer las cosas. Todas.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+	else
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le soltó a {{Story.anec("b")}} lo que pensaba de su ropa. Sin filtro.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} cuatro verdades. Sin anestesia.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: Y {{Story.anec("b")}} no se calló. Acabaron discutiendo a voces.
+			{{Story.speaker}}: Tuvimos que cambiar de tema a la fuerza.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: {{Story.anec("b")}} le contestó y ya se lio.
+			{{Story.speaker}}: Un mal rollo... Nadie sabía dónde mirar.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: {{Story.anec("b")}} se levantó y se fue un rato.
+			{{Story.speaker}}: Volvió, pero no se hablaron en toda la tarde.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: Y {{Story.anec("b")}} le dijo que se lo metiera por donde le cupiera.
+			{{Story.speaker}}: Tal cual te lo digo.
+		%
+			{{Story.speaker}}: Ayer hubo movida. {{Story.anec("a")}} le dijo a {{Story.anec("b")}} que estaba siendo much{{Story.anec_g("b", "a", "o")}} pesad{{Story.anec_g("b", "a", "o")}}. Así, directo.
+			{{Story.speaker}}: {{Story.anec("b")}} se puso a la defensiva y ya no hubo manera.
+			{{Story.speaker}}: Estuvieron discutiendo media hora.
+=> END
+
+~ anecdota_pelea
+# Se pelearon de verdad y no se hablan (tipo pelea; NpcLife.feuds).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Te lo digo antes de que te lo cuente nadie.
+		{{Story.speaker}}: Ayer me peleé con {{Story.anec("b")}}.
+		{{Story.speaker}}: No quiero verl{{Story.anec_g("b", "a", "o")}} en un tiempo.
+		{{Story.speaker}}: No me apetece mucho hablar de ello.
+	%
+		{{Story.speaker}}: Ayer exploté con {{Story.anec("b")}}.
+		{{Story.speaker}}: Llevaba toda la tarde aguantando.
+		{{Story.speaker}}: Sí, igual me pasé con lo que le dije.
+		{{Story.speaker}}: Pero es que ya no podía más.
+	%
+		{{Story.speaker}}: Ya no me hablo con {{Story.anec("b")}}.
+		{{Story.speaker}}: Ayer me dijo lo que no me tenía que decir.
+		{{Story.speaker}}: Y yo le contesté. Y ya está. Se acabó.
+elif Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Ren. Ayer {{Story.anec("a")}} me dijo cosas muy feas.
+		{{Story.speaker}}: Delante de todos.
+		{{Story.speaker}}: No pienso volver a dirigirle la palabra en un tiempo.
+		{{Story.speaker}}: En serio, no me lo esperaba.
+	%
+		{{Story.speaker}}: Me he peleado con {{Story.anec("a")}}.
+		{{Story.speaker}}: Todo empezó por una tontería y acabó a gritos.
+		{{Story.speaker}}: Me fui sin despedirme.
+		{{Story.speaker}}: Todavía estoy temblando un poco.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} se pasó tres pueblos conmigo.
+		{{Story.speaker}}: Le aguanté un rato. Luego ya no.
+		{{Story.speaker}}: No quiero verl{{Story.anec_g("a", "a", "o")}}. Ni en pintura.
+else
+	%
+		{{Story.speaker}}: Lo de ayer fue muy fuerte.
+		{{Story.speaker}}: {{Story.anec("a")}} y {{Story.anec("b")}} se han peleado. Pero peleado de verdad.
+		{{Story.speaker}}: Se gritaron delante de todo el mundo.
+		{{Story.speaker}}: Ahora no se hablan.
+	%
+		{{Story.speaker}}: Ren, {{Story.anec("a")}} y {{Story.anec("b")}} no se hablan.
+		{{Story.speaker}}: Ayer empezó con una tontería y acabó fatal.
+		{{Story.speaker}}: {{Story.anec("b")}} se fue sin despedirse.
+		{{Story.speaker}}: {{Story.anec("a")}} hizo como si nada, pero estaba que echaba humo.
+	%
+		{{Story.speaker}}: Ayer se lio una buena.
+		{{Story.speaker}}: {{Story.anec("a")}} le dijo a {{Story.anec("b")}} algo que no se dice.
+		{{Story.speaker}}: Y {{Story.anec("b")}} le contestó peor.
+		{{Story.speaker}}: No sé cómo vamos a hacer ahora para quedar todos.
+	%
+		{{Story.speaker}}: Te tengo que contar una cosa.
+		{{Story.speaker}}: {{Story.anec("a")}} y {{Story.anec("b")}} se han peleado.
+		{{Story.speaker}}: Llevaban toda la tarde con piques y al final explotó.
+		{{Story.speaker}}: No los juntes en un tiempo, en serio.
+	%
+		{{Story.speaker}}: Ayer fue horrible.
+		{{Story.speaker}}: {{Story.anec("a")}} y {{Story.anec("b")}} acabaron a gritos {{Story.anec_place()}}.
+		{{Story.speaker}}: La gente mirando.
+		{{Story.speaker}}: Yo quería que me tragara la tierra.
+=> END
+
+~ anecdota_paces
+# Dos que estaban peleados hacen las paces (tipo paces).
+if Story.anec_role() == "a" or Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Ya me hablo otra vez con {{Story.anec_other()}}.
+		{{Story.speaker}}: No era para tanto.
+	%
+		{{Story.speaker}}: He hecho las paces con {{Story.anec_other()}}.
+		{{Story.speaker}}: Nos hemos pedido perdón los dos.
+	%
+		{{Story.speaker}}: Lo de {{Story.anec_other()}} ya está. Hemos hablado.
+		{{Story.speaker}}: Me quito un peso de encima.
+else
+	% {{Story.speaker}}: Buenas noticias. {{Story.anec("a")}} y {{Story.anec("b")}} ya se hablan.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} y {{Story.anec("b")}} han hecho las paces. Por fin.
+		{{Story.speaker}}: Ya podremos quedar todos otra vez.
+	%
+		{{Story.speaker}}: Oye, que {{Story.anec("a")}} y {{Story.anec("b")}} vuelven a hablarse.
+		{{Story.speaker}}: No me preguntes cómo. Pero bien.
+	%
+		{{Story.speaker}}: Lo de {{Story.anec("a")}} y {{Story.anec("b")}} ya está arreglado.
+		{{Story.speaker}}: Hoy se han saludado y todo.
+=> END
+
+~ anecdota_tejos_corte
+# Uno tiró los tejos y el otro cortó (tipo tejos_corte).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Ayer le dije una cosa bonita a {{Story.anec("b")}}.
+		{{Story.speaker}}: Y me cortó. Pues vale.
+	%
+		{{Story.speaker}}: No sé si te lo han contado. Ayer me lancé con {{Story.anec("b")}}.
+		{{Story.speaker}}: No salió. Ya está.
+	%
+		{{Story.speaker}}: Me he hecho un poco el ridículo con {{Story.anec("b")}} ayer.
+		{{Story.speaker}}: No quiero hablar mucho del tema.
+	%
+		{{Story.speaker}}: Ayer intenté algo con {{Story.anec("b")}}.
+		{{Story.speaker}}: Ni caso. Me lo esperaba, pero escuece.
+elif Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} me tiró los tejos.
+		{{Story.speaker}}: Y no. Le tuve que cortar.
+	%
+		{{Story.speaker}}: Qué incómodo lo de ayer. {{Story.anec("a")}} se puso a ligar conmigo.
+		{{Story.speaker}}: Le dije que no. Espero que no se lo tome mal.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} estuvo toda la tarde intentándolo conmigo.
+		{{Story.speaker}}: No sé cómo decirle que no más claro.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} me soltó una cosa en plan ligar.
+		{{Story.speaker}}: Me quedé blanc{{Story.speaker_g("a", "o")}}. Le dije que no y ya.
+else
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} le tiró los tejos a {{Story.anec("b")}}.
+		{{Story.speaker}}: Y {{Story.anec("b")}} le cortó en seco. Qué momento.
+	%
+		{{Story.speaker}}: No te lo vas a creer. {{Story.anec("a")}} se lanzó con {{Story.anec("b")}} ayer.
+		{{Story.speaker}}: {{Story.anec("b")}} le dijo que no con una cara... Pobre.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} intentó ligar con {{Story.anec("b")}}.
+		{{Story.speaker}}: {{Story.anec("b")}} hizo como que no se enteraba. Fue peor.
+	%
+		{{Story.speaker}}: {{Story.anec("a")}} estuvo toda la tarde detrás de {{Story.anec("b")}}.
+		{{Story.speaker}}: Y {{Story.anec("b")}} pasando. Se notaba muchísimo.
+	%
+		{{Story.speaker}}: Ayer vimos a {{Story.anec("a")}} tirarle los tejos a {{Story.anec("b")}}.
+		{{Story.speaker}}: Corte. Corte de los de verdad.
+=> END
+
+~ anecdota_tejos_sigue
+# Uno tiró los tejos y el otro le siguió el rollo (tipo tejos_sigue).
+if Story.anec_role() == "a"
+	%
+		{{Story.speaker}}: Te tengo que contar una cosa.
+		{{Story.speaker}}: Ayer me lancé con {{Story.anec("b")}}.
+		{{Story.speaker}}: Y creo que bien. Creo que muy bien.
+	%
+		{{Story.speaker}}: Ayer estuve tonteando con {{Story.anec("b")}}.
+		{{Story.speaker}}: Y no me cortó. Al revés.
+		{{Story.speaker}}: Estoy un poco nervios{{Story.speaker_g("a", "o")}}, no te voy a mentir.
+	%
+		{{Story.speaker}}: Lo de ayer con {{Story.anec("b")}}...
+		{{Story.speaker}}: No sé qué es, pero me gusta.
+elif Story.anec_role() == "b"
+	%
+		{{Story.speaker}}: Oye. Ayer {{Story.anec("a")}} me tiró los tejos.
+		{{Story.speaker}}: Y yo le seguí el rollo. No sé por qué te lo cuento.
+		{{Story.speaker}}: Bueno, sí sé. Necesitaba contárselo a alguien.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo muy cariños{{Story.anec_g("a", "a", "o")}} conmigo.
+		{{Story.speaker}}: Y no me molestó nada. Nada de nada.
+	%
+		{{Story.speaker}}: Creo que {{Story.anec("a")}} va en serio conmigo.
+		{{Story.speaker}}: Ayer me lo dejó bastante claro.
+		{{Story.speaker}}: Y a mí no me disgusta.
+else
+	%
+		{{Story.speaker}}: Tengo salseo.
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} le tiró los tejos a {{Story.anec("b")}}.
+		{{Story.speaker}}: Y {{Story.anec("b")}} le siguió el rollo. Te lo juro.
+	%
+		{{Story.speaker}}: Ren. {{Story.anec("a")}} y {{Story.anec("b")}}.
+		{{Story.speaker}}: Ayer estuvieron toda la tarde tonteando.
+		{{Story.speaker}}: Se fueron juntos al final. No digo más.
+	%
+		{{Story.speaker}}: Lo de ayer fue muy fuerte.
+		{{Story.speaker}}: {{Story.anec("a")}} se lanzó con {{Story.anec("b")}} delante de todos.
+		{{Story.speaker}}: Y a {{Story.anec("b")}} le encantó. Se le notaba.
+	%
+		{{Story.speaker}}: Ayer {{Story.anec("a")}} y {{Story.anec("b")}} no se separaron en toda la tarde.
+		{{Story.speaker}}: Risitas, miraditas...
+		{{Story.speaker}}: Yo creo que ahí hay algo.
+	%
+		{{Story.speaker}}: Ayer pasó una cosa.
+		{{Story.speaker}}: {{Story.anec("a")}} le dijo a {{Story.anec("b")}} algo bonito.
+		{{Story.speaker}}: {{Story.anec("b")}} se puso rojísim{{Story.anec_g("b", "a", "o")}} y le contestó otra cosa bonita.
+		{{Story.speaker}}: Y así toda la tarde.
+=> END
+
+~ anecdota_celos
+# Alguien liga delante de una pareja que lo ve (tipo celos; c = la pareja que lo ve, de a si Story.anec_by_partner()).
+if Story.anec_role() == "c"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}}. Delante de mí.
+			{{Story.speaker}}: Mi pareja, Ren. Delante de mí.
+			{{Story.speaker}}: No sé ni qué decirte.
+		%
+			{{Story.speaker}}: ¿Sabes lo que es ver a tu pareja tonteando con otra persona en tu cara?
+			{{Story.speaker}}: Pues eso fue ayer. {{Story.anec("a")}} con {{Story.anec("b")}}.
+			{{Story.speaker}}: Todavía estoy que no me lo creo.
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} estuvo toda la tarde con {{Story.anec("b")}}.
+			{{Story.speaker}}: Risitas, bromitas, toquecitos.
+			{{Story.speaker}}: Y yo ahí. Como un mueble.
+	else
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le tiró los tejos a {{Story.anec("b")}}. Delante de mí.
+			{{Story.speaker}}: Sabiendo que {{Story.anec("b")}} está conmigo.
+			{{Story.speaker}}: No lo entiendo, de verdad.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}} ayer.
+			{{Story.speaker}}: Con mi pareja. En mi cara.
+			{{Story.speaker}}: No sé qué se ha creído.
+		%
+			{{Story.speaker}}: Lo de ayer me ha dejado fatal.
+			{{Story.speaker}}: {{Story.anec("a")}} tirándole los tejos a {{Story.anec("b")}}.
+			{{Story.speaker}}: Y yo mirando sin saber qué hacer.
+	if Story.anec_follows()
+		% {{Story.speaker}}: Y {{Story.anec("b")}} le siguió el rollo. Eso fue lo peor.
+		% {{Story.speaker}}: Y encima {{Story.anec("b")}} se reía. Le seguía el rollo.
+		% {{Story.speaker}}: Lo peor es que {{Story.anec("b")}} no le cortó. Al revés.
+	else
+		% {{Story.speaker}}: {{Story.anec("b")}} le cortó, eso sí.
+		% {{Story.speaker}}: Menos mal que {{Story.anec("b")}} no le siguió el rollo.
+		% {{Story.speaker}}: {{Story.anec("b")}} pasó de todo, al menos.
+elif Story.anec_role() == "a"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: Ayer estuve de broma con {{Story.anec("b")}} y {{Story.anec("c")}} se lo tomó fatal.
+			{{Story.speaker}}: No era nada. Una broma.
+			{{Story.speaker}}: Bueno. A lo mejor no era solo una broma.
+		%
+			{{Story.speaker}}: {{Story.anec("c")}} está muy enfadad{{Story.anec_g("c", "a", "o")}} conmigo.
+			{{Story.speaker}}: Ayer estuve tonteando un poco con {{Story.anec("b")}}. Un poco.
+			{{Story.speaker}}: No sé, igual me pasé.
+	else
+		%
+			{{Story.speaker}}: Ayer le tiré los tejos a {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("c")}} estaba ahí. Bueno, ya lo sabía.
+			{{Story.speaker}}: Ahora me mira como si quisiera matarme.
+		%
+			{{Story.speaker}}: Ayer me lancé con {{Story.anec("b")}} delante de {{Story.anec("c")}}.
+			{{Story.speaker}}: Sí. Ya sé. No hace falta que me lo digas.
+elif Story.anec_role() == "b"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a ligar conmigo delante de {{Story.anec("c")}}.
+			{{Story.speaker}}: ¿Qué hago yo? ¿Me levanto y me voy?
+			{{Story.speaker}}: {{Story.anec("c")}} me miraba como si fuera culpa mía.
+		%
+			{{Story.speaker}}: Qué incómodo lo de ayer.
+			{{Story.speaker}}: {{Story.anec("a")}} tonteando conmigo con {{Story.anec("c")}} al lado.
+			{{Story.speaker}}: No sabía dónde meterme.
+	else
+		%
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} me tiró los tejos delante de {{Story.anec("c")}}.
+			{{Story.speaker}}: {{Story.anec("c")}} se puso como se puso.
+			{{Story.speaker}}: Y ahora me toca a mí dar explicaciones. Genial.
+		%
+			{{Story.speaker}}: Lo de ayer fue un show.
+			{{Story.speaker}}: {{Story.anec("a")}} se puso a ligar conmigo y {{Story.anec("c")}} lo vio todo.
+			{{Story.speaker}}: Ya he hablado con {{Story.anec("c")}}.
+else
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: Ayer fue muy fuerte.
+			{{Story.speaker}}: {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}}.
+			{{Story.speaker}}: Delante de {{Story.anec("c")}}. Su pareja, Ren. Delante.
+			{{Story.speaker}}: La cara de {{Story.anec("c")}}... no se me olvida.
+		%
+			{{Story.speaker}}: Te cuento lo de ayer porque no me lo creo ni yo.
+			{{Story.speaker}}: {{Story.anec("a")}} tonteando con {{Story.anec("b")}} toda la tarde.
+			{{Story.speaker}}: Y {{Story.anec("c")}} ahí, mirándol{{Story.anec_g("a", "a", "o")}}.
+			{{Story.speaker}}: Se lio, claro.
+		%
+			{{Story.speaker}}: {{Story.anec("a")}} ayer se pasó.
+			{{Story.speaker}}: Ligando con {{Story.anec("b")}} con {{Story.anec("c")}} al lado.
+			{{Story.speaker}}: {{Story.anec("c")}} no dijo nada en un rato. Luego sí. Mucho.
+	else
+		%
+			{{Story.speaker}}: Ayer fue muy fuerte.
+			{{Story.speaker}}: {{Story.anec("a")}} le tiró los tejos a {{Story.anec("b")}}.
+			{{Story.speaker}}: Delante de {{Story.anec("c")}}, que es su pareja.
+			{{Story.speaker}}: Se cortaba el aire.
+		%
+			{{Story.speaker}}: Lo de ayer no tiene nombre.
+			{{Story.speaker}}: {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}} y {{Story.anec("c")}} estaba ahí.
+			{{Story.speaker}}: {{Story.anec("c")}} se puso de una manera...
+			{{Story.speaker}}: Yo me fui al baño un rato para no estar.
+		%
+			{{Story.speaker}}: Ren, ayer hubo drama.
+			{{Story.speaker}}: {{Story.anec("a")}} con {{Story.anec("b")}}, en plan ligar.
+			{{Story.speaker}}: Y {{Story.anec("c")}} viéndolo todo.
+			{{Story.speaker}}: No sé cómo acabó la cosa entre {{Story.anec("b")}} y {{Story.anec("c")}}. Mal, supongo.
+	if Story.anec_follows()
+		% {{Story.speaker}}: Y {{Story.anec("b")}} le siguió el rollo. Eso fue lo peor.
+		% {{Story.speaker}}: Y encima {{Story.anec("b")}} se reía. Le seguía el rollo.
+		% {{Story.speaker}}: Lo peor es que {{Story.anec("b")}} no le cortó. Al revés.
+	else
+		% {{Story.speaker}}: {{Story.anec("b")}} le cortó, eso sí.
+		% {{Story.speaker}}: Menos mal que {{Story.anec("b")}} no le siguió el rollo.
+		% {{Story.speaker}}: {{Story.anec("b")}} pasó de todo, al menos.
+=> END
+
+~ anecdota_ruptura
+# La pareja que lo vio («c») deja a su pareja por celos (tipo ruptura; de a si Story.anec_by_partner(), si no de b).
+if Story.anec_role() == "c"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: He dejado a {{Story.anec("a")}}.
+			{{Story.speaker}}: Ayer se puso a ligar con {{Story.anec("b")}} delante de mí.
+			{{Story.speaker}}: No pienso aguantar eso. Ni eso ni nada.
+		%
+			{{Story.speaker}}: Se acabó lo de {{Story.anec("a")}}.
+			{{Story.speaker}}: Lo de ayer con {{Story.anec("b")}} fue la gota que colmó el vaso.
+			{{Story.speaker}}: No me escribas para convencerme, que no.
+	else
+		%
+			{{Story.speaker}}: He dejado a {{Story.anec("b")}}.
+			{{Story.speaker}}: Ayer le siguió el rollo a {{Story.anec("a")}}. En mi cara.
+			{{Story.speaker}}: Ya está. No hay más que hablar.
+		%
+			{{Story.speaker}}: Lo mío con {{Story.anec("b")}} se acabó.
+			{{Story.speaker}}: {{Story.anec("a")}} le tiró los tejos y {{Story.anec("b")}} encantad{{Story.anec_g("b", "a", "o")}} de la vida.
+			{{Story.speaker}}: Pues que les vaya bonito.
+elif Story.anec_role() == "a"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: {{Story.anec("c")}} me ha dejado.
+			{{Story.speaker}}: Por una tontería con {{Story.anec("b")}}. Una tontería.
+			{{Story.speaker}}: No me lo puedo creer.
+		%
+			{{Story.speaker}}: Bueno, pues ya no estoy con {{Story.anec("c")}}.
+			{{Story.speaker}}: Ayer me pasé con {{Story.anec("b")}}, vale.
+			{{Story.speaker}}: Pero dejarme así, delante de todos...
+	else
+		%
+			{{Story.speaker}}: Por lo visto {{Story.anec("c")}} ha dejado a {{Story.anec("b")}}.
+			{{Story.speaker}}: Por mi culpa, dicen. Yo solo estaba de broma.
+			{{Story.speaker}}: Bueno. No solo de broma.
+		%
+			{{Story.speaker}}: {{Story.anec("c")}} y {{Story.anec("b")}} lo han dejado.
+			{{Story.speaker}}: Y todo el mundo me mira a mí.
+			{{Story.speaker}}: Vale, igual tienen razón.
+elif Story.anec_role() == "b"
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: {{Story.anec("c")}} ha dejado a {{Story.anec("a")}}.
+			{{Story.speaker}}: Y yo en medio, sin comerlo ni beberlo.
+			{{Story.speaker}}: Ahora {{Story.anec("c")}} no me habla.
+		%
+			{{Story.speaker}}: Lo de {{Story.anec("a")}} y {{Story.anec("c")}} se ha roto. Ayer.
+			{{Story.speaker}}: Por tontear conmigo.
+			{{Story.speaker}}: Yo no hice nada, Ren. Solo me reí.
+	else
+		%
+			{{Story.speaker}}: {{Story.anec("c")}} me ha dejado.
+			{{Story.speaker}}: Por seguirle el rollo a {{Story.anec("a")}}. Que no era nada.
+			{{Story.speaker}}: O sí era. No sé. Estoy hech{{Story.speaker_g("a", "o")}} un lío.
+		%
+			{{Story.speaker}}: Ya no estoy con {{Story.anec("c")}}.
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a ligar conmigo, le seguí un poco el rollo, y {{Story.anec("c")}} lo vio.
+			{{Story.speaker}}: Se acabó. Así de rápido.
+else
+	if Story.anec_by_partner()
+		%
+			{{Story.speaker}}: Ren. {{Story.anec("c")}} ha dejado a {{Story.anec("a")}}.
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}} delante.
+			{{Story.speaker}}: {{Story.anec("c")}} se levantó, dijo «se acabó» y se fue.
+			{{Story.speaker}}: Así. Sin más.
+		%
+			{{Story.speaker}}: Bomba. {{Story.anec("a")}} y {{Story.anec("c")}} lo han dejado.
+			{{Story.speaker}}: Bueno, {{Story.anec("c")}} ha dejado a {{Story.anec("a")}}.
+			{{Story.speaker}}: Por ligar con {{Story.anec("b")}} en su cara.
+			{{Story.speaker}}: No me extraña, la verdad.
+	else
+		%
+			{{Story.speaker}}: Ren. {{Story.anec("c")}} ha dejado a {{Story.anec("b")}}.
+			{{Story.speaker}}: Ayer {{Story.anec("a")}} le tiró los tejos a {{Story.anec("b")}}, y {{Story.anec("b")}} le siguió el rollo.
+			{{Story.speaker}}: Con {{Story.anec("c")}} delante.
+			{{Story.speaker}}: {{Story.anec("c")}} lo dejó ahí mismo.
+		%
+			{{Story.speaker}}: No te vas a creer lo de ayer.
+			{{Story.speaker}}: {{Story.anec("b")}} y {{Story.anec("c")}} lo han dejado.
+			{{Story.speaker}}: Todo porque {{Story.anec("a")}} se puso a ligar con {{Story.anec("b")}}.
+			{{Story.speaker}}: Y {{Story.anec("b")}} encantad{{Story.anec_g("b", "a", "o")}}, claro.
+=> END
+
+~ anecdota_otra_version
+# Abre la historia la otra parte (Story.anec("second") ya se lo contó a Ren).
+%
+	{{Story.speaker}}: Te habrá contado {{Story.anec("second")}} lo de ayer.
+	{{Story.speaker}}: Pues te cuento yo cómo fue de verdad.
+%
+	{{Story.speaker}}: Ya sé que {{Story.anec("second")}} te ha escrito.
+	{{Story.speaker}}: No te creas todo lo que te dice.
+%
+	{{Story.speaker}}: Seguro que {{Story.anec("second")}} ya te lo ha contado a su manera.
+	{{Story.speaker}}: Ahora te lo cuento yo.
+%
+	{{Story.speaker}}: {{Story.anec("second")}} te ha contado lo de ayer, ¿no?
+	{{Story.speaker}}: Vale. Mi versión.
+% {{Story.speaker}}: Antes de nada: lo que te haya dicho {{Story.anec("second")}} no es así.
+=> END
+
+~ anecdota_oido
+# Lo cuenta alguien que no estaba (de oídas).
+% {{Story.speaker}}: No estaba, pero me lo han contado.
+% {{Story.speaker}}: Yo no fui, pero me ha llegado.
+% {{Story.speaker}}: Me lo han contado esta mañana. Flipo.
+% {{Story.speaker}}: No estuve, pero vamos, ya lo sabe medio instituto.
+% {{Story.speaker}}: Esto me lo han contado, eh. Yo no estaba.
+=> END
+
+~ anecdota_insulto
+# Quien lo cuenta le suelta algo a quien la ha liado (Story.anec("insult")).
+% {{Story.speaker}}: Es que {{Story.anec("insult")}} es {{Story.anec_g("insult", "una gilipollas", "un gilipollas")}}.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "una imbécil", "un imbécil")}}. Lo digo y me quedo tan a gusto.
+% {{Story.speaker}}: Qué {{Story.anec_g("insult", "pesada", "pesado")}} es {{Story.anec("insult")}}, de verdad.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "una borde", "un borde")}}. Siempre lo ha sido.
+% {{Story.speaker}}: Menud{{Story.anec_g("insult", "a", "o")}} {{Story.anec_g("insult", "idiota", "idiota")}} {{Story.anec("insult")}}.
+% {{Story.speaker}}: {{Story.anec("insult")}} se cree que es {{Story.anec_g("insult", "la reina", "el rey")}} del mundo.
+% {{Story.speaker}}: Que le den a {{Story.anec("insult")}}.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "una creída", "un creído")}}. Punto.
+% {{Story.speaker}}: Qué {{Story.anec_g("insult", "flipada", "flipado")}} {{Story.anec("insult")}}, en serio.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "tontísima", "tontísimo")}}. No hay otra palabra.
+% {{Story.speaker}}: Mira, {{Story.anec("insult")}} es {{Story.anec_g("insult", "una payasa", "un payaso")}}. Y no de los graciosos.
+% {{Story.speaker}}: Vaya {{Story.anec_g("insult", "capulla", "capullo")}} {{Story.anec("insult")}}.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "una falsa", "un falso")}}. Por delante una cosa, por detrás otra.
+% {{Story.speaker}}: Es que {{Story.anec("insult")}} es {{Story.anec_g("insult", "una egoísta", "un egoísta")}}. Siempre lo suyo primero.
+% {{Story.speaker}}: No soporto a {{Story.anec("insult")}}. No l{{Story.anec_g("insult", "a", "o")}} soporto.
+% {{Story.speaker}}: {{Story.anec("insult")}} tiene una cara... Que se la lave.
+% {{Story.speaker}}: Es {{Story.anec_g("insult", "tontísima", "tontísimo")}}, de verdad. {{Story.anec("insult")}}, digo.
+% {{Story.speaker}}: {{Story.anec("insult")}} es {{Story.anec_g("insult", "una listilla", "un listillo")}}. Siempre tiene que tener razón.
+% {{Story.speaker}}: {{Story.anec("insult")}} va de {{Story.anec_g("insult", "buena", "bueno")}}, pero de {{Story.anec_g("insult", "buena", "bueno")}} no tiene nada.
+=> END
+
+~ anecdota_pregunta
+# Lo que le pregunta a Ren al final (Story.anec_ask(); las respuestas, en el móvil).
+if Story.anec_ask() == "bando"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: ¿Me pasé? Dime la verdad.
+		% {{Story.speaker}}: ¿Tú crees que me pasé?
+		% {{Story.speaker}}: ¿Tengo razón o no? Sé sincero.
+		% {{Story.speaker}}: Dime algo. ¿Me pasé o no?
+	elif Story.anec_role() == "b" or Story.anec_role() == "c"
+		% {{Story.speaker}}: ¿Tú qué opinas? ¿Tengo razón o no?
+		% {{Story.speaker}}: Dime que tengo razón.
+		% {{Story.speaker}}: ¿A que tengo razón?
+		% {{Story.speaker}}: ¿Tú qué harías?
+		% {{Story.speaker}}: ¿Me estoy pasando yo o no?
+	else
+		% {{Story.speaker}}: ¿Tú qué opinas?
+		% {{Story.speaker}}: ¿Tú con quién vas?
+		% {{Story.speaker}}: ¿Tú qué piensas? ¿Quién tiene razón?
+		% {{Story.speaker}}: ¿Tú qué crees?
+		% {{Story.speaker}}: Yo tengo mi opinión, pero ¿y tú?
+elif Story.anec_ask() == "pareja"
+	if Story.anec_role() == "a"
+		% {{Story.speaker}}: ¿Tú qué crees? ¿Me lanzo?
+		% {{Story.speaker}}: ¿Nos ves juntos o estoy flipando?
+		% {{Story.speaker}}: ¿Tú qué opinas? Sin reírte.
+	elif Story.anec_role() == "b"
+		% {{Story.speaker}}: ¿Tú qué opinas?
+		% {{Story.speaker}}: ¿Tú nos ves juntos? Qué pregunta más rara.
+		% {{Story.speaker}}: ¿Qué hago?
+	else
+		% {{Story.speaker}}: ¿Tú los ves juntos?
+		% {{Story.speaker}}: ¿Harían buena pareja o qué?
+		% {{Story.speaker}}: ¿Tú qué crees? ¿Hay algo?
+		% {{Story.speaker}}: ¿Te los imaginas juntos?
+else
+	% {{Story.speaker}}: La próxima te vienes, ¿no?
+	% {{Story.speaker}}: Tienes que venirte la próxima vez.
+	% {{Story.speaker}}: ¿Te vienes la próxima?
+	% {{Story.speaker}}: La próxima no te escapas, eh.
+=> END
+
+~ anecdota_ren
+# Lo que escribe Ren al contestar a una anécdota (Story.anec_answer()).
+if Story.anec_answer() == "bando" and Story.anec_side() == Story.speaker
+	% Ren: Tienes razón. Se pasó.
+	% Ren: Yo creo que tienes razón, la verdad.
+	% Ren: Estoy contigo en esto.
+	% Ren: Tienes razón tú. No le des más vueltas.
+elif Story.anec_answer() == "bando"
+	% Ren: Pues yo creo que {{Story.anec_side()}} tiene razón.
+	% Ren: No sé... yo lo veo más como {{Story.anec_side()}}.
+	% Ren: Te lo digo con cariño: tiene razón {{Story.anec_side()}}.
+	% Ren: Yo ahí voy con {{Story.anec_side()}}, lo siento.
+elif Story.anec_answer() == "pareja_si"
+	% Ren: Hacen buena pareja. Lo digo y lo mantengo.
+	% Ren: Yo los veo. Los veo mucho.
+	% Ren: Pues a mí me encajan.
+elif Story.anec_answer() == "pareja_no"
+	% Ren: ¿Esos dos? Ni de broma.
+	% Ren: No los veo, la verdad.
+	% Ren: Uf. No. No lo veo.
+elif Story.anec_answer() == "invita_si"
+	% Ren: La próxima me apunto, de verdad.
+	% Ren: Avisadme la próxima, que me vengo.
+	% Ren: Hecho. La próxima voy.
+elif Story.anec_ask() == "pareja"
+	% Ren: Ni idea, la verdad.
+	% Ren: No sé. Ya se verá.
+elif Story.anec_ask() == "invita"
+	% Ren: Ya veremos.
+	% Ren: Depende del plan.
+else
+	% Ren: Yo ahí no me meto.
+	% Ren: Uf. Paso de meterme, eh.
+	% Ren: Eso lo tenéis que arreglar vosotros.
+	% Ren: No sé, no estaba. No me quiero mojar.
+=> END
+
+~ anecdota_respuesta
+# Respuesta genérica a lo que contesta Ren (Story.anec_verdict(): a_favor, en_contra, neutral).
+if Story.anec_verdict() == "a_favor"
+	% {{Story.speaker}}: ¿Ves? Ya lo sabía.
+	% {{Story.speaker}}: Gracias. Necesitaba oírlo.
+	% {{Story.speaker}}: Menos mal que alguien piensa como yo.
+	% {{Story.speaker}}: Eso mismo pienso yo.
+elif Story.anec_verdict() == "en_contra"
+	% {{Story.speaker}}: ¿En serio? Pues vaya.
+	% {{Story.speaker}}: Vale. Ya veo de qué lado estás.
+	% {{Story.speaker}}: Pues no lo veo así, pero bueno.
+	% {{Story.speaker}}: Pues vale.
+else
+	% {{Story.speaker}}: Ya. No te quieres meter.
+	% {{Story.speaker}}: Vale, vale.
+	% {{Story.speaker}}: Bueno. Ya hablamos.
+	% {{Story.speaker}}: Ya. Normal.
+=> END

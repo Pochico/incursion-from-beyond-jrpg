@@ -36,7 +36,7 @@ const COMMANDS := [
 	{"id": "skill", "label": "Habilidad", "icon": "sparkle", "desc": "Técnicas de quien actúa. Gastan PM."},
 	{"id": "item", "label": "Objeto", "icon": "flask", "desc": "Usar un objeto del inventario."},
 	{"id": "defend", "label": "Defender", "icon": "shield", "desc": "Cubrirte para reducir el próximo golpe."},
-	{"id": "analyze", "label": "Analizar", "icon": "antenna", "desc": "Estudiar al rival. No gasta el turno."},
+	{"id": "analyze", "label": "Analizar", "icon": "antenna", "desc": "Escanear a un rival: descubre algo suyo al azar. No gasta el turno (uno por turno)."},
 	{"id": "capture", "label": "Capturar", "icon": "sparkle", "desc": "Encerrar a una criatura en el capturador. Gasta su carga, salga bien o mal."},
 	{"id": "flee", "label": "Huir", "icon": "run", "desc": "Abandonar el combate."},
 ]
@@ -50,6 +50,7 @@ var _enemy_id := ""
 ## Reglas de este combate (setup): `basic_only` = solo Atacar, Defender y Huir
 ## (la primera incursión).
 var rules: Dictionary = {}
+var _scanned := false         ## el que tiene el turno ya ha usado el escáner
 var _pending_item := ""       ## objeto elegido mientras se escoge sobre quién usarlo
 var _pending_action := ""     ## acción elegida mientras se escoge a qué rival va
 var _target_foe := ""         ## rival enmarcado mientras se elige (State.TARGET)
@@ -79,6 +80,10 @@ var _tension_shown := 0.0
 var _banner_text := ""           # nombre de la habilidad en curso
 var _banner_color := UIStyle.WHITE
 var _banner_t := 0.0
+## Primer combate guiado (Tutorial): 1 = que ataque, 2 = que pruebe a defenderse, 0 = sin guía.
+var _coach_step := 0
+var _coach: CoachLine
+var _coach_tween: Tween
 
 
 ## Ancho de más sobre 1920 (pantallas alargadas): lo gana el visor.
@@ -208,6 +213,8 @@ func _build() -> void:
 	add_child(_options)
 	_tip = OptionTooltip.new()
 	add_child(_tip)
+	_coach = CoachLine.new()
+	add_child(_coach)
 
 	# Pantalla de estado, por encima de todo.
 	_status = StatusPanel.new()
@@ -229,10 +236,12 @@ const DEFAULT_ENEMY_SIZE := Vector2(560, 600)
 ## criaturas (ver ProgressionDB). `boss`: el primero es el jefe de la zona.
 ## Reglas (`combat_rules`): `basic_only` (sin habilidades, objetos ni analizar),
 ## `retreat` (retirada forzada, Battle.should_retreat) y `no_restore` (sin
-## objetos que curen: se entra con lo puesto).
+## objetos que curen: se entra con lo puesto) y `ambush` (emboscada: una patrulla
+## ha pillado al grupo por la espalda y los rivales actúan antes).
 func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], vitals: Dictionary = {},
 		enemy_level: int = 0, boss: bool = false, combat_rules: Dictionary = {}) -> void:
 	rules = combat_rules
+	_scanned = false
 	var ids: Array = enemy_ids if enemy_ids is Array else [enemy_ids]
 	_enemy_id = ids[0]
 	_battle = Battle.new(CharacterDB.PROTAGONIST, ids, ally_ids, ally_skills, enemy_level, boss)
@@ -274,12 +283,13 @@ func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], 
 	if _battle.party.size() > 1:
 		var names: Array = _battle.party.slice(1).map(func(w: String) -> String: return _fighter_name(w))
 		var team: String = names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " y " + names.back()
-		_log("¡%s %s el paso! %s %s a tu lado." % [who, verb, team, "luchan" if names.size() > 1 else "lucha"])
+		_log(Idioma.f("¡%s %s el paso! %s %s a tu lado.", [who, verb, team, "luchan" if names.size() > 1 else "lucha"]))
 	elif CharacterDB.is_enemy(_enemy_id):
-		_log("¡%s %s el paso!" % [who, verb])
+		_log(Idioma.f("¡%s %s el paso!", [who, verb]))
 	else:
-		_log("¡%s acepta el duelo!" % who)
+		_log(Idioma.f("¡%s acepta el duelo!", who))
 	visible = true
+	Sfx.play("combate_inicio", 0.0)
 	queue_redraw()
 	_fx.queue_redraw()
 
@@ -326,7 +336,7 @@ func _layout_foes(reset: bool = true) -> void:
 		plate.setup(f)
 		plate.size = Vector2(plate_w, 120)
 		plate.position = Vector2(26 + i * (plate_w + 16), 22)
-		plate.analyzed = false
+		plate.analyzed = Bestiary.knows(f.id, "pv") if CharacterDB.is_enemy(f.id) else false
 		plate.statuses = []
 		plate.modulate = Color.WHITE
 		plate.tag = "JEFE" if f.boss else "RIVAL"
@@ -369,6 +379,16 @@ func begin() -> void:
 	# el diálogo previo no ejecuten una acción sin querer.
 	await get_tree().create_timer(0.3).timeout
 	_current_command = 0
+	if rules.get("ambush", false):
+		_skill_banner(Idioma.t("¡Emboscada!"), UIStyle.RED)
+		_log(Idioma.t("Os han pillado por la espalda: atacan ellos primero."))
+		await get_tree().create_timer(0.9).timeout
+		await _foes_act()
+		if not _battle.is_over():
+			_battle.end_round()
+			var alive := _battle.alive_party()
+			if not alive.is_empty():
+				_actor = alive[0]
 	await _prompt()
 
 
@@ -382,6 +402,71 @@ func _enter_command_state(index: int) -> void:
 	_set_commands_enabled(true)
 	_commands[index].grab_focus()
 	_on_command_focused(index)
+	_update_coach()
+
+
+# --- Ayudas (Tutorial) -----------------------------------------------------------------------
+
+## Al empezar el turno de alguien del grupo: la ficha de ayuda que toque (una).
+## Tras la del combate, el primer combate va guiado (`_coach_step`).
+func _tutorial_turn() -> void:
+	if Tutorial.showing:
+		return
+	var items: bool = not _blocked("item") and _options_for("item").any(
+			func(o: Dictionary) -> bool: return not o.get("disabled", false))
+	var id := Tutorial.combat_next({
+		"ambush": rules.get("ambush", false),
+		"skills": not _blocked("skill") and not _battle.fighter(_actor).get("skills", []).is_empty(),
+		"items": items,
+		"statuses": _battle.fighters.values().any(func(f: Dictionary) -> bool: return not f.statuses.is_empty()),
+		"analyze": not _blocked("analyze"),
+		"capture": not _blocked("capture"),
+	})
+	if id == "":
+		return
+	await Tutorial.show(self, id)
+	if id == "combate":
+		_coach_step = 1
+
+
+## Línea de guía y comando que late en el primer combate.
+func _update_coach() -> void:
+	if _coach_tween and _coach_tween.is_valid():
+		_coach_tween.kill()
+	for b in _commands:
+		b.modulate = Color.WHITE
+	var target := ""
+	match _coach_step:
+		1:
+			_coach.say("Elige Atacar y, abajo, el golpe")
+			target = "attack"
+		2:
+			_coach.say("Prueba Defender: el siguiente golpe te hará menos daño")
+			target = "defend"
+		_:
+			_coach.say("")
+	# Arriba en el centro del visor (abajo están la Tensión y el registro).
+	_coach.position = Vector2(VIEWPORT_RECT.position.x + (VIEWPORT_RECT.size.x + _extra - _coach.size.x) * 0.5,
+			VIEWPORT_RECT.position.y + 130)
+	var i := COMMANDS.map(func(c: Dictionary) -> String: return c.id).find(target)
+	if i >= 0 and _state == State.COMMAND:
+		var b := _commands[i]
+		_coach_tween = create_tween().set_loops()
+		_coach_tween.tween_property(b, "modulate", Color(1.5, 1.5, 1.5), 0.45)
+		_coach_tween.tween_property(b, "modulate", Color.WHITE, 0.45)
+
+
+## Avanza la guía al hacer algo (atacar en el paso 1; cualquier cosa en el 2).
+func _coach_after(action: String) -> void:
+	if _coach_step == 1 and action.begins_with("attack"):
+		_coach_step = 2
+	elif _coach_step == 2:
+		_coach_step = 0
+	_coach.say("")
+	if _coach_tween and _coach_tween.is_valid():
+		_coach_tween.kill()
+	for b in _commands:
+		b.modulate = Color.WHITE
 
 
 func _set_commands_enabled(on: bool) -> void:
@@ -453,7 +538,7 @@ func _options_for(command_id: String) -> Array:
 		"attack":
 			var can := _battle.can_attack(_actor)
 			return [{"label": p.attack, "icon": "slash", "action": "attack", "disabled": not can,
-				"desc": ("Ataque básico: golpe físico (FUE contra RES). Daño estimado: ~%d." % _battle.attack_preview(_actor))
+				"desc": (Idioma.f("Ataque básico: golpe físico (FUE contra RES). Daño estimado: ~%d.", _battle.attack_preview(_actor)))
 					if can else "Ahora no puede dar golpes físicos."}]
 		"skill":
 			var opts := []
@@ -461,7 +546,7 @@ func _options_for(command_id: String) -> Array:
 				opts.append(_skill_option(id))
 			if opts.is_empty():
 				opts.append({"label": "Ninguna", "icon": "lock", "disabled": true,
-					"desc": "%s no tiene habilidades." % p.name})
+					"desc": Idioma.f("%s no tiene habilidades.", p.name)})
 			return opts
 		"item":
 			var opts := []
@@ -486,22 +571,30 @@ func _options_for(command_id: String) -> Array:
 				var pm_item: bool = ItemDB.get_item(item_id).get("heal", 0) <= 0
 				opts.append({"label": f.name, "icon": ItemDB.get_item(item_id).get("icon", "can"), "action": "item:%s:%s" % [item_id, who],
 					"desc": "Usar %s con %s (%s)." % [ItemDB.display_name(item_id), f.name,
-						("%d/%d PM" % [f.pm, f.pm_max]) if pm_item else ("%d/%d PV" % [f.pv, f.pv_max])]})
+						(Idioma.f("%d/%d PM", [f.pm, f.pm_max])) if pm_item else (Idioma.f("%d/%d PV", [f.pv, f.pv_max]))]})
 			return opts
 		"defend":
 			return [{"label": "Guardia", "icon": "shield", "action": "defend",
 				"desc": "Te cubres: el próximo golpe del rival te hará la mitad de daño."}]
 		"analyze":
-			return [{"label": "Escanear", "icon": "antenna", "action": "analyze",
-				"desc": "Revela los PV y el ataque del rival. No gasta el turno."}]
+			var opts := []
+			for who in _battle.alive_foes():
+				var f := _battle.fighter(who)
+				var left := Bestiary.unknown(f.id).size() if CharacterDB.is_enemy(f.id) else (0 if _plate_of(who).analyzed else 1)
+				opts.append({"label": Idioma.f("Escanear: %s", f.name), "icon": "antenna", "action": Idioma.t("analyze@") + who,
+					"disabled": _scanned or left == 0,
+					"desc": "Ya has usado el escáner este turno." if _scanned
+						else (Idioma.f("Ya lo sabes todo de %s.", f.name)) if left == 0
+						else Idioma.f("Descubre algo de %s al azar (PV, PM, naturaleza, un atributo o una habilidad). No gasta el turno.", f.name)})
+			return opts
 		"capture":
 			var opts := []
 			for who in _battle.alive_foes():
 				var f := _battle.fighter(who)
 				var odds := Capture.chance(f)
-				opts.append({"label": "%s  %d %%" % [f.name, roundi(odds * 100)], "icon": "sparkle", "action": "capture@" + who,
+				opts.append({"label": "%s  %d %%" % [f.name, roundi(odds * 100)], "icon": "sparkle", "action": Idioma.t("capture@") + who,
 					"disabled": odds <= 0.0,
-					"desc": ("Probabilidad: %d %%. Cuanto más débil, más fácil. Gasta la carga del capturador aunque falle." % roundi(odds * 100))
+					"desc": (Idioma.f("Probabilidad: %d %%. Cuanto más débil, más fácil. Gasta la carga del capturador aunque falle.", roundi(odds * 100)))
 						if odds > 0.0 else "Es demasiado fuerte: no cabe en el capturador."})
 			return opts
 		"flee":
@@ -537,15 +630,15 @@ func _show_item_targets() -> void:
 func _skill_option(id: String) -> Dictionary:
 	var skill := SkillDB.get_skill(id)
 	var cost := _battle.skill_cost(_actor, id)
-	var tier: String = (" Tier %d." % skill.tier) if skill.get("tier", 0) > 0 else ""
-	var desc := "%s Efecto: %s. Coste: %d PM.%s" % [skill.desc, _battle.skill_summary(_actor, id), cost, tier]
+	var tier: String = (Idioma.f(" Tier %d.", skill.tier)) if skill.get("tier", 0) > 0 else ""
+	var desc := Idioma.f("%s Efecto: %s. Coste: %d PM.%s", [skill.desc, _battle.skill_summary(_actor, id), cost, tier])
 	if skill.cd > 0:
-		desc += " Recarga: %d turnos." % skill.cd
+		desc += Idioma.f(" Recarga: %d turnos.", skill.cd)
 	var problem := _battle.skill_problem(_actor, id)
 	var disabled := problem != ""
 	if disabled:
 		desc = "%s %s" % [problem, desc]
-	return {"label": "%s  %d PM" % [skill.name, cost], "icon": skill.get("icon", "sparkle"),
+	return {"label": Idioma.f("%s  %d PM", [skill.name, cost]), "icon": skill.get("icon", "sparkle"),
 		"action": "skill:" + id, "disabled": disabled, "desc": desc}
 
 
@@ -614,12 +707,14 @@ func _input(event: InputEvent) -> void:
 		if step != 0:
 			var alive := _battle.alive_foes()
 			_set_target(alive[wrapi(alive.find(_target_foe) + step, 0, alive.size())])
+			Sfx.play("ui_mover")
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("ui_accept"):
 			get_viewport().set_input_as_handled()
 			_confirm_target()
 		elif event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
+			Sfx.play("ui_atras")
 			_cancel_target()
 
 
@@ -800,7 +895,8 @@ func _prompt() -> void:
 			await _run_action(pre.forced)
 		else:
 			if _battle.party.size() > 1:
-				_log("Turno de %s." % _fighter_name(_actor))
+				_log(Idioma.f("Turno de %s.", _fighter_name(_actor)))
+			await _tutorial_turn()
 			_enter_command_state(_current_command)
 			return
 	await _show_result()
@@ -808,6 +904,7 @@ func _prompt() -> void:
 
 ## Ejecuta la acción de `_actor` y, si gasta el turno, pasa al siguiente.
 func _run_action(action: String) -> void:
+	_coach_after(action)
 	_tip.hide()
 	_state = State.ANIMATING
 	get_viewport().gui_release_focus()
@@ -825,7 +922,8 @@ func _run_action(action: String) -> void:
 		"defend":
 			events = _battle.defend(_actor)
 		"analyze":
-			events = _battle.analyze()
+			_scanned = true
+			events = _battle.analyze(target)
 			uses_turn = false
 		"capture":
 			Capture.spend()
@@ -849,11 +947,22 @@ func _run_action(action: String) -> void:
 
 ## Le toca al siguiente del grupo en pie; si no queda nadie, al rival.
 func _advance() -> void:
+	_scanned = false
 	var next := _next_actor(_actor)
 	if next != "":
 		_actor = next
 		return
-	# Cada rival en pie actúa por orden; la guardia dura hasta que acaban todos.
+	await _foes_act()
+	if _battle.is_over():
+		return
+	_battle.end_round()
+	var alive := _battle.alive_party()
+	if not alive.is_empty():
+		_actor = alive[0]
+
+
+## Cada rival en pie actúa por orden; la guardia dura hasta que acaban todos.
+func _foes_act() -> void:
 	for who in _battle.foes:
 		if _battle.is_over():
 			break
@@ -862,12 +971,6 @@ func _advance() -> void:
 		await get_tree().create_timer(0.35).timeout
 		await _play_events(_battle.enemy_turn(who))
 		await _check_retreat()
-	if _battle.is_over():
-		return
-	_battle.end_round()
-	var alive := _battle.alive_party()
-	if not alive.is_empty():
-		_actor = alive[0]
 
 
 ## Retirada forzada (regla `retreat`): si va demasiado mal, alguien del grupo
@@ -919,43 +1022,47 @@ func _play_events(events: Array) -> void:
 				else:
 					await _anim_enemy_hits(ev)
 			"miss":
-				_log("%s falla: %s no alcanza a %s." % [_fighter_name(ev.source), ev.move, _fighter_name(ev.target)])
+				Sfx.play("fallo")
+				_log(Idioma.f("%s falla: %s no alcanza a %s.", [_fighter_name(ev.source), ev.move, _fighter_name(ev.target)]))
 				_popup(ev.target, "FALLO", UIStyle.GRAY)
 				await get_tree().create_timer(0.7).timeout
 			"self_damage":
 				var why := SkillDB.display_name(ev.skill) if ev.skill != "" else "El calor de la sobrecarga"
-				_log("%s: %s pierde %d PV." % [why, _fighter_name(ev.target), ev.amount])
+				_log(Idioma.f("%s: %s pierde %d PV.", [why, _fighter_name(ev.target), ev.amount]))
 				_refresh_pv(ev.target)
 				_popup(ev.target, str(ev.amount), Color("ff6b7d"))
 				await get_tree().create_timer(0.7).timeout
 			"cooldown":
-				_log("%s: %s" % [SkillDB.display_name(ev.skill), ("%d habilidad%s espera%s un turno menos." % [ev.count, "" if ev.count == 1 else "es", "" if ev.count == 1 else "n"]) if ev.count > 0 else "no tenía nada en espera."])
+				_log("%s: %s" % [SkillDB.display_name(ev.skill), (Idioma.f("%d habilidad espera un turno menos." if ev.count == 1 else "%d habilidades esperan un turno menos.", ev.count)) if ev.count > 0 else Idioma.t("no tenía nada en espera.")])
 				await get_tree().create_timer(0.8).timeout
 			"pm_restore":
-				_log("%s: %s recupera %d PM." % [SkillDB.display_name(ev.skill), _fighter_name(ev.target), ev.amount])
+				_log(Idioma.f("%s: %s recupera %d PM.", [SkillDB.display_name(ev.skill), _fighter_name(ev.target), ev.amount]))
 				if not Battle.is_enemy(ev.target):
 					_card(ev.target).animate_pm(_battle.fighter(ev.target).pm)
-				_popup(ev.target, "+%d PM" % ev.amount, CombatantCard.PM_COLOR)
+				Sfx.play("curacion")
+				_popup(ev.target, Idioma.f("+%d PM", ev.amount), CombatantCard.PM_COLOR)
 				await get_tree().create_timer(0.7).timeout
 			"regen":
-				_log("%s: %s recupera %d PV." % [SkillDB.STATUS_NAMES.get(ev.status, ev.status), _fighter_name(ev.target), ev.amount])
+				_log(Idioma.f("%s: %s recupera %d PV.", [SkillDB.STATUS_NAMES.get(ev.status, ev.status), _fighter_name(ev.target), ev.amount]))
 				_refresh_pv(ev.target)
+				Sfx.play("curacion")
 				_popup(ev.target, "+%d" % ev.amount, UIStyle.LIME)
 				await get_tree().create_timer(0.6).timeout
 			"cleanse":
 				var names: Array = ev.statuses.map(func(s: String) -> String: return SkillDB.STATUS_NAMES.get(s, s).to_lower())
-				_log("%s se libra de %s." % [_fighter_name(ev.target), ", ".join(names)] if not names.is_empty()
-						else "%s no tenía nada que quitarse." % _fighter_name(ev.target))
+				_log(Idioma.f("%s se libra de %s.", [_fighter_name(ev.target), ", ".join(names)]) if not names.is_empty()
+						else Idioma.f("%s no tenía nada que quitarse.", _fighter_name(ev.target)))
+				Sfx.play("estado_bueno")
 				_update_status_tags()
 				await get_tree().create_timer(0.6).timeout
 			"skip":
-				_log("%s pierde el turno (%s)." % [_fighter_name(ev.target), SkillDB.STATUS_NAMES.get(ev.status, ev.status).to_lower()])
+				_log(Idioma.f("%s pierde el turno (%s).", [_fighter_name(ev.target), SkillDB.STATUS_NAMES.get(ev.status, ev.status).to_lower()]))
 				await get_tree().create_timer(0.8).timeout
 			"random":
-				_log("%s se deja llevar por la intuición..." % _fighter_name(ev.target))
+				_log(Idioma.f("%s se deja llevar por la intuición...", _fighter_name(ev.target)))
 				await get_tree().create_timer(0.7).timeout
 			"wait":
-				_log("%s no puede hacer nada." % _fighter_name(ev.target))
+				_log(Idioma.f("%s no puede hacer nada.", _fighter_name(ev.target)))
 				await get_tree().create_timer(0.7).timeout
 			"heal":
 				await _anim_heal(ev)
@@ -968,34 +1075,40 @@ func _play_events(events: Array) -> void:
 			"tick":
 				await _anim_tick(ev)
 			"status_end":
-				_log("%s: %s se disipa." % [_fighter_name(ev.target), SkillDB.STATUS_NAMES.get(ev.status, ev.status)])
+				_log(Idioma.f("%s: %s se disipa.", [_fighter_name(ev.target), SkillDB.STATUS_NAMES.get(ev.status, ev.status)]))
 				_update_status_tags()
 				await get_tree().create_timer(0.6).timeout
 			"defend":
 				_card(ev.target).guarding = true
-				_log("%s se pone en guardia." % _fighter_name(ev.target))
+				Sfx.play("defensa")
+				_log(Idioma.f("%s se pone en guardia.", _fighter_name(ev.target)))
 				await get_tree().create_timer(0.6).timeout
 			"analyze":
+				# Una pieza al azar de cada uno (Bestiary); a una persona, sus PV.
+				var whos: Array = [ev.target] if ev.get("target", "") != "" else _battle.alive_foes()
+				Sfx.play("escaner")
 				var parts: Array[String] = []
-				for who in _battle.foes:
-					_plate_of(who).analyzed = true
+				for who: String in whos:
 					var e := _battle.fighter(who)
-					var text := "%s (nivel %d, tier %d): %d / %d PV" % [e.name, e.level, e.tier, e.pv, e.pv_max]
-					if e.nature != "":
-						text += ", %s" % SkillDB.NATURE_NAMES.get(e.nature, e.nature).to_lower()
-					if not e.skills.is_empty():
-						text += ", %s" % ", ".join(e.skills.map(SkillDB.display_name))
-					parts.append(text)
-				_log("Analizas: " + ". ".join(parts) + ".")
-				await get_tree().create_timer(0.8 + 0.4 * (_battle.foes.size() - 1)).timeout
+					if not CharacterDB.is_enemy(e.id):
+						_plate_of(who).analyzed = true
+						parts.append(Idioma.f("%s: %d / %d PV", [e.name, e.pv, e.pv_max]))
+						continue
+					var piece := Bestiary.scan(e.id)
+					_plate_of(who).analyzed = Bestiary.knows(e.id, "pv")
+					parts.append(("%s: %s" % [e.name, Bestiary.describe(e, piece)]) if piece != ""
+							else Idioma.f("%s: ya no queda nada por saber", e.name))
+				_log(Idioma.t("Escáner. ") + ". ".join(parts) + ".")
+				await get_tree().create_timer(0.9 + 0.4 * (whos.size() - 1)).timeout
 			"capture":
 				await _anim_capture(ev)
 			"surrender":
-				_log("%s levanta las manos. Se acabó el duelo." % _pname())
+				_log(Idioma.f("%s levanta las manos. Se acabó el duelo.", _pname()))
 				await get_tree().create_timer(0.8).timeout
 			"retreat":
 				var id: String = _battle.fighter(ev.target).id
 				var line := DungeonBanter.line(id, "retreat")
+				Sfx.play("huida")
 				_log("%s: %s" % [_fighter_name(ev.target), line] if line != "" else "El grupo se retira.")
 				await get_tree().create_timer(2.2).timeout
 		for who in _battle.party:
@@ -1007,11 +1120,12 @@ func _anim_player_hits(ev: Dictionary) -> void:
 	var e := _battle.fighter(ev.target)
 	var sprite := _sprite(ev.target)
 	if ev.skill != "":
-		_log("%s recibe %d de daño." % [e.name, ev.amount])
+		_log(Idioma.f("%s recibe %d de daño.", [e.name, ev.amount]))
 	else:
-		_log("%s usa %s. %s recibe %d de daño." % [_fighter_name(ev.source), ev.move, e.name, ev.amount])
+		_log(Idioma.f("%s usa %s. %s recibe %d de daño.", [_fighter_name(ev.source), ev.move, e.name, ev.amount]))
 	# Animación del tipo de golpe sobre el rival (ver AttackFx).
 	var kind := AttackFx.kind_for(ev.skill)
+	_hit_sound(ev)
 	var fx := AttackFx.play(_fx, _foe_point(ev.target, 260), kind)
 	await get_tree().create_timer(AttackFx.DURATION[kind] * 0.6).timeout
 	_flash_enemy(ev.target)
@@ -1031,16 +1145,18 @@ func _anim_player_hits(ev: Dictionary) -> void:
 func _anim_capture(ev: Dictionary) -> void:
 	var who: String = ev.target
 	var sprite := _sprite(who)
-	_log("%s usa el capturador con %s (%d %%)..." % [_fighter_name(ev.source), _fighter_name(who), roundi(ev.chance * 100)])
+	_log(Idioma.f("%s usa el capturador con %s (%d %%)...", [_fighter_name(ev.source), _fighter_name(who), roundi(ev.chance * 100)]))
 	var t := create_tween()
 	t.tween_property(sprite, "modulate", Color(1.4, 1.8, 0.6), 0.25)
 	t.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+	Sfx.play("captura")
 	await t.finished
 	await get_tree().create_timer(0.4).timeout
 	if not ev.ok:
+		Sfx.play("ui_error")
 		_shake(sprite, 18.0)
 		_popup(who, "SE SUELTA", UIStyle.GRAY)
-		_log("¡%s se suelta! El capturador se queda sin carga." % _fighter_name(who))
+		_log(Idioma.f("¡%s se suelta! El capturador se queda sin carga.", _fighter_name(who)))
 		await get_tree().create_timer(0.9).timeout
 		return
 	var base := sprite.scale
@@ -1052,12 +1168,12 @@ func _anim_capture(ev: Dictionary) -> void:
 	sprite.scale = base
 	sprite.glow_idle = 0.0
 	_popup(who, "CAPTURADO", UIStyle.LIME)
-	_log("¡%s capturado!" % _fighter_name(who))
+	_log(Idioma.f("¡%s capturado!", _fighter_name(who)))
 	await get_tree().create_timer(0.9).timeout
 
 
 func _anim_foe_down(who: String) -> void:
-	_log("¡%s cae!" % _fighter_name(who))
+	_log(Idioma.f("¡%s cae!", _fighter_name(who)))
 	var t := create_tween().set_parallel(true)
 	t.tween_property(_sprite(who), "modulate", Color(0.25, 0.25, 0.3, 0.0), 0.5)
 	t.tween_property(_plate_of(who), "modulate", Color(1, 1, 1, 0.35), 0.5)
@@ -1065,14 +1181,20 @@ func _anim_foe_down(who: String) -> void:
 	_sprite(who).glow_idle = 0.0
 
 
+## Sonido del golpe según lo que es: disparo, zarpazo, puñetazo… (SfxDB.hit_for).
+func _hit_sound(ev: Dictionary) -> void:
+	var nature: String = _battle.fighters.get(ev.get("source", ""), {}).get("nature", "")
+	Sfx.play(SfxDB.hit_for(ev.get("skill", ""), ev.get("move", ""), nature))
+
+
 func _anim_enemy_hits(ev: Dictionary) -> void:
 	var e := _battle.fighter(ev.source) if Battle.is_enemy(ev.source) else _battle.enemy()
 	var sprite := _sprite(ev.source)
 	var extra := " (guardia)" if ev.get("guarded", false) else ""
 	if ev.skill != "":
-		_log("%s recibe %d de daño%s." % [_fighter_name(ev.target), ev.amount, extra])
+		_log(Idioma.f("%s recibe %d de daño%s.", [_fighter_name(ev.target), ev.amount, extra]))
 	else:
-		_log("%s usa %s. %s recibe %d de daño%s." % [e.name, ev.move, _fighter_name(ev.target), ev.amount, extra])
+		_log(Idioma.f("%s usa %s. %s recibe %d de daño%s.", [e.name, ev.move, _fighter_name(ev.target), ev.amount, extra]))
 	# El rival se abalanza hacia la cámara.
 	var t := create_tween()
 	t.tween_property(sprite, "scale", Vector2(1.12, 1.12), 0.12).set_trans(Tween.TRANS_QUAD)
@@ -1080,9 +1202,11 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 	await get_tree().create_timer(0.12).timeout
 	# Animación del tipo de golpe sobre la ficha de quien lo recibe.
 	var kind := AttackFx.kind_for(ev.skill, e.get("nature", ""))
+	_hit_sound(ev)
 	var card := _card(ev.target)
 	AttackFx.play(self, card.position + card.size * 0.5, kind, 0.3)
 	_shake(self, 16.0 if kind == "mechanical" else 10.0)
+	Ajustes.vibrar(120 if kind == "mechanical" else 70)
 	_card(ev.target).flash(UIStyle.RED)
 	_card(ev.target).animate_pv(_battle.fighter(ev.target).pv)
 	DamagePopup.spawn(self, _card(ev.target).position + Vector2(_card(ev.target).size.x * 0.55, 30), str(ev.amount), Color("ff6b7d"), false)
@@ -1090,24 +1214,25 @@ func _anim_enemy_hits(ev: Dictionary) -> void:
 
 
 func _anim_heal(ev: Dictionary) -> void:
+	Sfx.play("curacion")
 	var item_name: String = ItemDB.get_item(ev.item).get("name", "objeto")
 	var pm: int = ev.get("pm", 0)
-	var gain := ("%d PM" % pm) if pm > 0 and ev.amount <= 0 else ("%d PV" % ev.amount)
+	var gain := (Idioma.f("%d PM", pm)) if pm > 0 and ev.amount <= 0 else (Idioma.f("%d PV", ev.amount))
 	if not Battle.is_enemy(ev.target):
 		if ev.get("source", ev.target) != ev.target:
-			_log("%s le da un %s a %s. Recupera %s." % [_fighter_name(ev.source), item_name, _fighter_name(ev.target), gain]
-					if pm > 0 else "%s le da una %s a %s. Recupera %s." % [_fighter_name(ev.source), item_name, _fighter_name(ev.target), gain])
+			_log(Idioma.f("%s le da un %s a %s. Recupera %s.", [_fighter_name(ev.source), item_name, _fighter_name(ev.target), gain])
+					if pm > 0 else Idioma.f("%s le da una %s a %s. Recupera %s.", [_fighter_name(ev.source), item_name, _fighter_name(ev.target), gain]))
 		else:
-			_log("%s se toma %s. Recupera %s." % [_fighter_name(ev.target), item_name, gain])
+			_log(Idioma.f("%s se toma %s. Recupera %s.", [_fighter_name(ev.target), item_name, gain]))
 		var col := CombatantCard.PM_COLOR if pm > 0 else UIStyle.LIME
 		_card(ev.target).flash(col)
 		_card(ev.target).animate_pv(_battle.fighter(ev.target).pv)
 		_card(ev.target).animate_pm(_battle.fighter(ev.target).pm)
 		DamagePopup.spawn(self, _card(ev.target).position + Vector2(_card(ev.target).size.x * 0.55, 30),
-				("+%d PM" % pm) if pm > 0 and ev.amount <= 0 else "+%d" % ev.amount, col, false)
+				(Idioma.f("+%d PM", pm)) if pm > 0 and ev.amount <= 0 else "+%d" % ev.amount, col, false)
 	else:
 		var e := _battle.fighter(ev.target)
-		_log("%s bebe una %s. Recupera %d PV." % [e.name, item_name, ev.amount])
+		_log(Idioma.f("%s bebe una %s. Recupera %d PV.", [e.name, item_name, ev.amount]))
 		_plate_of(ev.target).animate_pv(e.pv)
 		DamagePopup.spawn(_fx, _foe_point(ev.target, 160), "+%d" % ev.amount, UIStyle.LIME)
 	await get_tree().create_timer(0.8).timeout
@@ -1117,11 +1242,11 @@ func _anim_heal(ev: Dictionary) -> void:
 func _anim_skill(ev: Dictionary) -> void:
 	var skill := SkillDB.get_skill(ev.skill)
 	var color := SkillDB.nature_color(skill.nature)
-	_log("%s usa %s." % [_fighter_name(ev.source), skill.name])
+	_log(Idioma.f("%s usa %s.", [_fighter_name(ev.source), skill.name]))
 	if not Battle.is_enemy(ev.source):
 		_card(ev.source).animate_pm(_battle.fighter(ev.source).pm)
 		_card(ev.source).flash(color)
-		DamagePopup.spawn(self, _card(ev.source).position + Vector2(_card(ev.source).size.x * 0.3, 60), "−%d PM" % ev.cost, CombatantCard.PM_COLOR, false)
+		DamagePopup.spawn(self, _card(ev.source).position + Vector2(_card(ev.source).size.x * 0.3, 60), Idioma.f("−%d PM", ev.cost), CombatantCard.PM_COLOR, false)
 	else:
 		var t := create_tween()
 		var sprite := _sprite(ev.source)
@@ -1132,15 +1257,16 @@ func _anim_skill(ev: Dictionary) -> void:
 
 
 func _anim_restore(ev: Dictionary) -> void:
+	Sfx.play("curacion")
 	var skill_name := SkillDB.display_name(ev.skill)
 	if not Battle.is_enemy(ev.target):
-		_log("%s: %s recupera %d PV." % [skill_name, _fighter_name(ev.target), ev.amount])
+		_log(Idioma.f("%s: %s recupera %d PV.", [skill_name, _fighter_name(ev.target), ev.amount]))
 		_card(ev.target).flash(UIStyle.LIME)
 		_card(ev.target).animate_pv(_battle.fighter(ev.target).pv)
 		DamagePopup.spawn(self, _card(ev.target).position + Vector2(_card(ev.target).size.x * 0.55, 30), "+%d" % ev.amount, UIStyle.LIME, false)
 	else:
 		var e := _battle.fighter(ev.target)
-		_log("%s: %s recupera %d PV." % [skill_name, e.name, ev.amount])
+		_log(Idioma.f("%s: %s recupera %d PV.", [skill_name, e.name, ev.amount]))
 		_plate_of(ev.target).animate_pv(e.pv)
 		DamagePopup.spawn(_fx, _foe_point(ev.target, 160), "+%d" % ev.amount, UIStyle.LIME)
 	await get_tree().create_timer(0.8).timeout
@@ -1150,26 +1276,29 @@ func _anim_status(ev: Dictionary) -> void:
 	var status_name: String = SkillDB.STATUS_NAMES.get(ev.status, ev.status)
 	var who := _fighter_name(ev.target)
 	var debuff: bool = SkillDB.status(ev.status).get("debuff", false)
-	var turns := "%d turno%s" % [ev.turns, "" if ev.turns == 1 else "s"]
+	var turns := Idioma.f("%d turno" if ev.turns == 1 else "%d turnos", ev.turns)
+	if ev.applied and not ev.get("immune", false):
+		Sfx.play("estado_malo" if debuff else "estado_bueno")
 	if ev.get("immune", false):
-		_log("A %s no le afecta: %s." % [who, status_name.to_lower()])
+		_log(Idioma.f("A %s no le afecta: %s.", [who, status_name.to_lower()]))
 	elif ev.applied and debuff:
-		_log("¡%s sufre %s durante %s! (%d %%)" % [who, status_name.to_lower(), turns, roundi(ev.chance)])
+		_log(Idioma.f("¡%s sufre %s durante %s! (%d %%)", [who, status_name.to_lower(), turns, roundi(ev.chance)]))
 		if not Battle.is_enemy(ev.target):
 			_card(ev.target).flash(UIStyle.VIOLET)
 	elif ev.applied:
-		_log("%s: %s durante %s." % [who, status_name, turns])
+		_log(Idioma.f("%s: %s durante %s.", [who, status_name, turns]))
 		if not Battle.is_enemy(ev.target):
 			_card(ev.target).flash(UIStyle.LIME)
 	else:
-		_log("%s resiste: %s. (%d %%)" % [who, status_name.to_lower(), roundi(ev.chance)])
+		_log(Idioma.f("%s resiste: %s. (%d %%)", [who, status_name.to_lower(), roundi(ev.chance)]))
 	_update_status_tags()
 	await get_tree().create_timer(0.8).timeout
 
 
 func _anim_tick(ev: Dictionary) -> void:
+	Sfx.play("estado_malo", 0.08, -4.0)
 	var status_name: String = SkillDB.STATUS_NAMES.get(ev.status, ev.status)
-	_log("%s: %s pierde %d PV." % [status_name, _fighter_name(ev.target), ev.amount])
+	_log(Idioma.f("%s: %s pierde %d PV.", [status_name, _fighter_name(ev.target), ev.amount]))
 	if not Battle.is_enemy(ev.target):
 		_card(ev.target).flash(UIStyle.VIOLET)
 		_card(ev.target).animate_pv(_battle.fighter(ev.target).pv)
@@ -1185,14 +1314,14 @@ func _anim_tick(ev: Dictionary) -> void:
 
 ## Golpe sin efecto: el objetivo está fuera de su cuerpo.
 func _anim_immune(ev: Dictionary) -> void:
-	_log("%s atraviesa a %s sin hacerle nada." % [ev.move, _fighter_name(ev.target)])
+	_log(Idioma.f("%s atraviesa a %s sin hacerle nada.", [ev.move, _fighter_name(ev.target)]))
 	_popup(ev.target, "INMUNE", UIStyle.VIOLET)
 	await get_tree().create_timer(0.7).timeout
 
 
 ## Parte del daño que llega por Empatía.
 func _anim_shared(ev: Dictionary) -> void:
-	_log("Empatía: %s comparte el golpe y recibe %d de daño." % [_fighter_name(ev.target), ev.amount])
+	_log(Idioma.f("Empatía: %s comparte el golpe y recibe %d de daño.", [_fighter_name(ev.target), ev.amount]))
 	if not Battle.is_enemy(ev.target):
 		_card(ev.target).flash(UIStyle.RED)
 	_refresh_pv(ev.target)
@@ -1252,12 +1381,16 @@ func _skill_banner(text: String, color: Color) -> void:
 
 
 func _show_result() -> void:
+	_coach_step = 0
+	_coach.say("")
 	var won := _battle.player_won()
+	Sfx.play("victoria" if won else ("huida" if _battle.retreated else "derrota"), 0.0)
 	_result_text = "VICTORIA" if won else ("RETIRADA" if _battle.retreated else "DERROTA")
 	_result_color = UIStyle.LIME if won else (UIStyle.VIOLET if _battle.retreated else UIStyle.RED)
 	_result_sub = ""
 	_result_levels = ""
 	var gains: Array[String] = []
+	var results: Array = []
 	var money := _battle.reward()
 	if money > 0:
 		GameState.add_money(money)
@@ -1266,13 +1399,23 @@ func _show_result() -> void:
 	var xp := _battle.xp_reward()
 	if xp > 0:
 		# Quien ha caído se lleva una parte (ProgressionDB.FALLEN_SHARE) y vuelve con 1 PV.
-		var results := GameState.grant_xp(_battle.standing_ids(), xp, _battle.fallen_ids())
-		gains.append("+ %d EXP" % xp)
+		results = GameState.grant_xp(_battle.standing_ids(), xp, _battle.fallen_ids())
+		gains.append(Idioma.f("+ %d EXP", xp))
 		_result_levels = GameState.level_up_text(results)
 		for i in _battle.party.size():
 			var f := _battle.fighter(_battle.party[i])
 			f.level = GameState.level_of(f.id)
 			_cards[i].setup(f.id, i + 1, f)
+	if won:
+		# Criaturas derrotadas por primera vez: salen en el móvil (Bestiary).
+		var fresh: Array[String] = []
+		for who in _battle.foes:
+			var id: String = _battle.fighter(who).id
+			if CharacterDB.is_enemy(id) and not Bestiary.is_defeated(id):
+				Bestiary.on_defeated(id)
+				fresh.append(CharacterDB.display_name(id))
+		if not fresh.is_empty():
+			gains.append(Idioma.f("Nueva en Criaturas: %s", ", ".join(fresh)))
 	_result_sub = "   ·   ".join(gains)
 	if won:
 		var visible_foes := _battle.foes.filter(func(w: String) -> bool: return _sprite(w).modulate.a > 0.0)
@@ -1286,6 +1429,9 @@ func _show_result() -> void:
 		_result_t = v
 		_fx.queue_redraw(), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await tw.finished
+	# Quien haya subido de nivel: su pantalla (antes de poder continuar).
+	await get_tree().create_timer(0.5).timeout
+	await LevelUpPanel.show_in(self, results)
 	_state = State.RESULT
 
 
@@ -1299,6 +1445,8 @@ func _flash_enemy(who: String) -> void:
 
 
 func _shake(node: Control, strength: float) -> void:
+	if not Ajustes.activo("temblor"):
+		return
 	var origin := node.position
 	var t := create_tween()
 	for i in 6:
@@ -1334,9 +1482,9 @@ func _draw() -> void:
 
 	# Cabecera izquierda: barra roja, título y subtítulo.
 	draw_rect(Rect2(28, 16, 12, 50), UIStyle.RED)
-	var title := "Combate - %s" % (_foe_names() if _battle != null else "")
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(70, 46), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.WHITE)
-	var sub := "%s / Zona: %s" % [GameState.region_name, LocationDB.display_name(GameState.location_id)]
+	var title := Idioma.f("Combate - %s", (_foe_names() if _battle != null else ""))
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(70, 46), Idioma.t(title), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.WHITE)
+	var sub := Idioma.f("%s / Zona: %s", [GameState.region_name, LocationDB.display_name(GameState.location_id)])
 	UIStyle.draw_spaced(self, UIStyle.FONT_REGULAR, Vector2(72, 74), sub, 18, 1.5, Color(UIStyle.WHITE, 0.9))
 
 	# Línea de marco superior con quiebros (une cabecera y columna derecha).
@@ -1350,9 +1498,9 @@ func _draw() -> void:
 	var hdr := PackedVector2Array([Vector2(1440 + e, 40), Vector2(1470 + e, 6), Vector2(1790 + e, 6), Vector2(1760 + e, 40)])
 	draw_colored_polygon(hdr, Color(UIStyle.INK, 1.0))
 	UIIcons.calendar(self, Vector2(1490 + e, 26), 26, UIStyle.WHITE)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(1516 + e, 36), GameState.weekday_short().capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(1516 + e, 36), Idioma.t(GameState.weekday_short().capitalize()), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
 	draw_line(Vector2(1592 + e, 14), Vector2(1592 + e, 40), UIStyle.WHITE, 1.5)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(1608 + e, 36), "¥ %s" % UIStyle.format_money(GameState.money), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(1608 + e, 36), Idioma.t("¥ %s" % UIStyle.format_money(GameState.money)), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UIStyle.WHITE)
 	for i in 7:
 		var sx := w - 120 + i * 14
 		draw_line(Vector2(sx, 40), Vector2(sx + 16, 6), UIStyle.WHITE, 2.5, true)
@@ -1378,13 +1526,13 @@ func _draw_target(rect: Rect2, label: String) -> void:
 		_fx.draw_line(corner[0], corner[0] + corner[2] * k, col, 4.0)
 	var font := UIStyle.FONT_BOLD_ITALIC
 	var fs := 26
-	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw := font.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var tag_pos := Vector2(clampf(r.get_center().x - tw * 0.5 - 24, 10, vs.x - tw - 60), maxf(r.position.y - 54, 150))
 	var tag := UIStyle.slanted_rect(Rect2(tag_pos, Vector2(tw + 48, 44)), 12)
 	_fx.draw_colored_polygon(tag, Color(UIStyle.INK, 0.85))
 	UIStyle.draw_outline(_fx, tag, col, 1.5)
 	_fx.draw_colored_polygon(UIStyle.slanted_rect(Rect2(tag_pos + Vector2(14, 10), Vector2(7, 24)), 5), UIStyle.RED)
-	_fx.draw_string(font, tag_pos + Vector2(30, 32), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
+	_fx.draw_string(font, tag_pos + Vector2(30, 32), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UIStyle.WHITE)
 
 
 func _draw_info() -> void:
@@ -1399,7 +1547,7 @@ func _draw_info() -> void:
 	var div_x := maxf(960.0, _options.get_combined_minimum_size().x + 48.0)
 	_info.draw_line(Vector2(div_x, 14), Vector2(div_x, r.size.y - 14), Color(UIStyle.WHITE, 0.6), 1.5)
 	_info.draw_colored_polygon(UIStyle.slanted_rect(Rect2(div_x + 34, 22, 9, 28), 7), UIStyle.LIME)
-	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), _info_text, HORIZONTAL_ALIGNMENT_LEFT,
+	_info.draw_string(UIStyle.FONT_REGULAR, Vector2(div_x + 60, 44), Idioma.t(_info_text), HORIZONTAL_ALIGNMENT_LEFT,
 			r.size.x - div_x - 80, 23, UIStyle.WHITE)
 
 
@@ -1413,12 +1561,12 @@ func _draw_fx() -> void:
 	var tshape := PackedVector2Array([Vector2(0, ty), Vector2(460, ty), Vector2(508, vs.y), Vector2(0, vs.y)])
 	_fx.draw_colored_polygon(tshape, Color(UIStyle.INK, 0.95))
 	UIStyle.draw_outline(_fx, tshape, UIStyle.LINE, 1.5)
-	_fx.draw_string(UIStyle.FONT_MEDIUM, Vector2(48, ty + 35), "Tensión", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
+	_fx.draw_string(UIStyle.FONT_MEDIUM, Vector2(48, ty + 35), Idioma.t("Tensión"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UIStyle.WHITE)
 	var filled := roundi(_tension_shown * 8.0)
 	for i in 8:
 		var col := UIStyle.MAGENTA if i < filled else Color(UIStyle.WHITE, 0.25)
 		_fx.draw_colored_polygon(UIStyle.slanted_rect(Rect2(200 + i * 17, ty + 14, 12, 24), 7), col)
-	_fx.draw_string(UIStyle.FONT_MEDIUM, Vector2(360, ty + 37), "%d %%" % roundi(_tension_shown * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UIStyle.WHITE)
+	_fx.draw_string(UIStyle.FONT_MEDIUM, Vector2(360, ty + 37), Idioma.t("%d %%" % roundi(_tension_shown * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, UIStyle.WHITE)
 
 	# Registro: última acción, a la derecha del medidor.
 	if _log_text != "":
@@ -1426,7 +1574,7 @@ func _draw_fx() -> void:
 		var lshape := UIStyle.slanted_rect(Rect2(lx, ty + 6, vs.x - lx - 20, 40), 16)
 		_fx.draw_colored_polygon(lshape, Color(UIStyle.INK, 0.7))
 		_fx.draw_colored_polygon(UIStyle.slanted_rect(Rect2(lx + 26, ty + 14, 8, 24), 6), UIStyle.MAGENTA)
-		_fx.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(lx + 48, ty + 34), _log_text, HORIZONTAL_ALIGNMENT_LEFT,
+		_fx.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(lx + 48, ty + 34), Idioma.t(_log_text), HORIZONTAL_ALIGNMENT_LEFT,
 				vs.x - lx - 90, 21, UIStyle.WHITE)
 
 	# Nombre de la habilidad: entra deslizándose, se mantiene y se desvanece.
@@ -1434,12 +1582,12 @@ func _draw_fx() -> void:
 		var bt := _banner_t
 		var a := clampf(bt * 6.0, 0.0, 1.0) * clampf((1.0 - bt) * 4.0, 0.0, 1.0)
 		var bf := UIStyle.FONT_HEAVY_ITALIC
-		var bw := bf.get_string_size(_banner_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
+		var bw := bf.get_string_size(Idioma.t(_banner_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
 		var bx := vs.x - bw - 60 + (1.0 - clampf(bt * 6.0, 0.0, 1.0)) * 80
 		var by := 190.0
 		_fx.draw_colored_polygon(UIStyle.slanted_rect(Rect2(bx - 40, by - 50, bw + 80, 66), 22), Color(UIStyle.INK, 0.85 * a))
 		_fx.draw_rect(Rect2(bx - 30, by + 16, bw + 60, 4), Color(_banner_color, a))
-		_fx.draw_string(bf, Vector2(bx, by), _banner_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 54, Color(UIStyle.WHITE, a))
+		_fx.draw_string(bf, Vector2(bx, by), Idioma.t(_banner_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 54, Color(UIStyle.WHITE, a))
 	# Banda de resultado.
 	if _result_text != "":
 		var p := _result_t
@@ -1449,16 +1597,16 @@ func _draw_fx() -> void:
 		_fx.draw_rect(Rect2(0, y + band_h * 0.5 * p, vs.x * p, 4), _result_color)
 		_fx.draw_rect(Rect2(vs.x * (1.0 - p), y - band_h * 0.5 * p - 4, vs.x * p, 4), _result_color)
 		var f := UIStyle.FONT_HEAVY_ITALIC
-		var tw := f.get_string_size(_result_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x
-		_fx.draw_string(f, Vector2((vs.x - tw) * 0.5 + (1.0 - p) * 200, y + 40), _result_text,
+		var tw := f.get_string_size(Idioma.t(_result_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x
+		_fx.draw_string(f, Vector2((vs.x - tw) * 0.5 + (1.0 - p) * 200, y + 40), Idioma.t(_result_text),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 110, Color(_result_color, p))
 		if _result_sub != "":
 			var sf := UIStyle.FONT_SEMIBOLD
-			var sw := sf.get_string_size(_result_sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-			_fx.draw_string(sf, Vector2((vs.x - sw) * 0.5, y + band_h * 0.5 * p + 52), _result_sub,
+			var sw := sf.get_string_size(Idioma.t(_result_sub), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+			_fx.draw_string(sf, Vector2((vs.x - sw) * 0.5, y + band_h * 0.5 * p + 52), Idioma.t(_result_sub),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(UIStyle.WHITE, p))
 		if _result_levels != "":
 			var lf := UIStyle.FONT_BOLD_ITALIC
-			var lw := lf.get_string_size(_result_levels, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
-			_fx.draw_string(lf, Vector2((vs.x - lw) * 0.5, y + band_h * 0.5 * p + 98), _result_levels,
+			var lw := lf.get_string_size(Idioma.t(_result_levels), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+			_fx.draw_string(lf, Vector2((vs.x - lw) * 0.5, y + band_h * 0.5 * p + 98), Idioma.t(_result_levels),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(UIStyle.LIME, p))

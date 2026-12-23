@@ -58,7 +58,7 @@ func _ready() -> void:
 
 
 func _update_size() -> void:
-	var tw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var tw := UIStyle.FONT_REGULAR_ITALIC.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var iw := (ICON + 18.0) if icon_name != "" else 0.0
 	custom_minimum_size = Vector2(maxf(TIP * 2.0 + 44.0 + iw + tw, 200.0), 50)
 	queue_redraw()
@@ -83,7 +83,7 @@ func _draw() -> void:
 	UIStyle.draw_outline(self, shape, line, 1.5)
 
 	var font := UIStyle.FONT_REGULAR_ITALIC
-	var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var tw := font.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var iw := (ICON + 18.0) if icon_name != "" else 0.0
 	var x := (size.x - (iw + tw)) * 0.5
 	var cy := size.y * 0.5
@@ -91,4 +91,4 @@ func _draw() -> void:
 		UIIcons.draw_named(self, icon_name, Vector2(x + ICON * 0.5, cy), ICON, ink)
 		x += iw
 	var baseline := cy + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
-	draw_string(font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+	draw_string(font, Vector2(x, baseline), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)

@@ -1,0 +1,641 @@
+{
+	"acquaintance": {},
+	"affairs": [],
+	"bestiary": {},
+	"captured": [],
+	"capturer": {
+		"by": "",
+		"charged": false,
+		"ready_day": 0.0
+	},
+	"date": {
+		"day": 7.0,
+		"month": 9.0,
+		"year": 2026.0
+	},
+	"dungeons": {},
+	"events": {
+		"events": [
+			{
+				"actor": "kenji",
+				"data": {},
+				"date": {
+					"day": 7.0,
+					"month": 9.0,
+					"year": 2026.0
+				},
+				"id": "pareja_kenji_yuna",
+				"kind": "couple",
+				"location": "casa",
+				"phase": "rutina",
+				"seq": 1.0,
+				"target": "yuna",
+				"witnesses": [
+					"kenji",
+					"yuna",
+					"shiori",
+					"akane",
+					"rika",
+					"madre_ren",
+					"madre_kenji",
+					"daichi",
+					"nanami",
+					"sora",
+					"takumi",
+					"hana",
+					"kaito",
+					"emi"
+				]
+			}
+		],
+		"knowledge": {
+			"akane": [
+				"pareja_kenji_yuna"
+			],
+			"daichi": [
+				"pareja_kenji_yuna"
+			],
+			"emi": [
+				"pareja_kenji_yuna"
+			],
+			"hana": [
+				"pareja_kenji_yuna"
+			],
+			"kaito": [
+				"pareja_kenji_yuna"
+			],
+			"kenji": [
+				"pareja_kenji_yuna"
+			],
+			"madre_kenji": [
+				"pareja_kenji_yuna"
+			],
+			"madre_ren": [
+				"pareja_kenji_yuna"
+			],
+			"nanami": [
+				"pareja_kenji_yuna"
+			],
+			"rika": [
+				"pareja_kenji_yuna"
+			],
+			"shiori": [
+				"pareja_kenji_yuna"
+			],
+			"sora": [
+				"pareja_kenji_yuna"
+			],
+			"takumi": [
+				"pareja_kenji_yuna"
+			],
+			"yuna": [
+				"pareja_kenji_yuna"
+			]
+		},
+		"seq": 1.0
+	},
+	"expedition": [],
+	"expedition_creatures": [],
+	"feuds": {},
+	"flags": {
+		"recorrido_tutoriales": 1.0
+	},
+	"gates": {},
+	"incursion": {
+		"done": false,
+		"enemy": "oni",
+		"first_creature_fight_done": false
+	},
+	"intro_done": false,
+	"inventory": {
+		"pochicola": 3.0
+	},
+	"levels": {},
+	"location": "casa",
+	"messages": {},
+	"money": 12460.0,
+	"moods": {
+		"akane": {
+			"id": "curioso",
+			"intensity": 45.0
+		},
+		"daichi": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"emi": {
+			"id": "alegre",
+			"intensity": 50.0
+		},
+		"hana": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		},
+		"kaito": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		},
+		"kenji": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"madre_kenji": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"madre_ren": {
+			"id": "alegre",
+			"intensity": 45.0
+		},
+		"nanami": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"rika": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"shiori": {
+			"id": "curioso",
+			"intensity": 50.0
+		},
+		"sora": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		},
+		"takumi": {
+			"id": "alegre",
+			"intensity": 40.0
+		},
+		"yuna": {
+			"id": "tranquilo",
+			"intensity": 40.0
+		}
+	},
+	"npc_known": {
+		"akane|daichi": 0.0,
+		"akane|kenji": 0.0,
+		"akane|rika": 0.0,
+		"akane|shiori": 0.0,
+		"emi|kaito": 0.0,
+		"emi|rika": 0.0,
+		"emi|shiori": 0.0,
+		"hana|yuna": 0.0,
+		"kaito|rika": 0.0,
+		"kaito|shiori": 0.0,
+		"kenji|rika": 0.0,
+		"kenji|shiori": 0.0,
+		"kenji|takumi": 0.0,
+		"kenji|yuna": 0.0,
+		"nanami|rika": 0.0,
+		"rika|shiori": 0.0,
+		"shiori|sora": 0.0
+	},
+	"outings": [],
+	"partners": {
+		"kenji": "yuna",
+		"yuna": "kenji"
+	},
+	"phase": "rutina",
+	"region": "Leganés",
+	"relations": {
+		"akane": {
+			"daichi": {
+				"afecto": 45.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 25.0
+			},
+			"kenji": {
+				"afecto": 25.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 15.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"ren": {
+				"afecto": 20.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 20.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			},
+			"rika": {
+				"afecto": 0.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"shiori": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			}
+		},
+		"daichi": {
+			"akane": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			}
+		},
+		"emi": {
+			"kaito": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 25.0
+			},
+			"ren": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"rika": {
+				"afecto": 25.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 10.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"shiori": {
+				"afecto": 0.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			}
+		},
+		"hana": {
+			"yuna": {
+				"afecto": 65.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 60.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 55.0
+			}
+		},
+		"kaito": {
+			"emi": {
+				"afecto": 40.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"ren": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"rika": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			},
+			"shiori": {
+				"afecto": 15.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 15.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
+			}
+		},
+		"kenji": {
+			"akane": {
+				"afecto": 25.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 15.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"ren": {
+				"afecto": 70.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 65.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
+			},
+			"rika": {
+				"afecto": 15.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"shiori": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"takumi": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
+			},
+			"yuna": {
+				"afecto": 90.0,
+				"asco": 0.0,
+				"atraccion": 85.0,
+				"confianza": 80.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 60.0
+			}
+		},
+		"madre_kenji": {
+			"kenji": {
+				"afecto": 95.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 60.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			},
+			"madre_ren": {
+				"afecto": 75.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 70.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 50.0
+			},
+			"ren": {
+				"afecto": 65.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 50.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"yuna": {
+				"afecto": 70.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 60.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 55.0
+			}
+		},
+		"madre_ren": {
+			"kenji": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 50.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"madre_kenji": {
+				"afecto": 70.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 65.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 50.0
+			},
+			"ren": {
+				"afecto": 85.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 35.0
+			}
+		},
+		"nanami": {
+			"rika": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 40.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			}
+		},
+		"rika": {
+			"akane": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"kenji": {
+				"afecto": 15.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 0.0
+			},
+			"nanami": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 45.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 30.0
+			},
+			"ren": {
+				"afecto": 20.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 10.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"shiori": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 25.0
+			}
+		},
+		"shiori": {
+			"akane": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 15.0
+			},
+			"kenji": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"ren": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			},
+			"rika": {
+				"afecto": 5.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 0.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 5.0
+			},
+			"sora": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 30.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			}
+		},
+		"sora": {
+			"shiori": {
+				"afecto": 35.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 30.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 45.0
+			}
+		},
+		"takumi": {
+			"kenji": {
+				"afecto": 50.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 35.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 40.0
+			}
+		},
+		"yuna": {
+			"hana": {
+				"afecto": 60.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 55.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 50.0
+			},
+			"kenji": {
+				"afecto": 90.0,
+				"asco": 0.0,
+				"atraccion": 85.0,
+				"confianza": 85.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 55.0
+			},
+			"ren": {
+				"afecto": 10.0,
+				"asco": 0.0,
+				"atraccion": 0.0,
+				"confianza": 5.0,
+				"miedo": 0.0,
+				"resentimiento": 0.0,
+				"respeto": 10.0
+			}
+		}
+	},
+	"ren_plans": {},
+	"secrets": [],
+	"shop_stock": {},
+	"start_date": {
+		"day": 7.0,
+		"month": 9.0,
+		"year": 2026.0
+	},
+	"stat_bonus": {},
+	"story_step": "dia1_instituto",
+	"time_slot": 0.0,
+	"titulo": "Recorrido de tutoriales",
+	"version": 3.0,
+	"weapons": {}
+}

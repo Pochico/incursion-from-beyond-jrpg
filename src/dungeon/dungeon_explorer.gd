@@ -55,10 +55,12 @@ const EYE_H := 1.55
 const STEP_TIME := 0.2
 const TURN_TIME := 0.16
 const BUMP := 0.18
+const FOE_STEP_TIME := 0.42   ## s que tarda una patrulla en pasar de casilla (anda, no corre)
 const PULSE_RANGE := 5            ## casillas
 const PULSE_TIME := 1.8           ## s que tarda el frente en llegar al final
 const PULSE_SHADER := preload("res://src/dungeon/pulse.gdshader")
-const SECRET_GLOW := 0.5          ## brillo del borde de una pared detectada desde 1 casilla
+const SECRET_GLOW := 0.5
+const SKY_DIR := "res://assets/dungeon/skies"          ## brillo del borde de una pared detectada desde 1 casilla
 
 var map: DungeonMap
 var cell := Vector2i.ZERO
@@ -72,6 +74,17 @@ var _lights_cell := Vector2i(1 << 30, 0)   ## casilla con la que se eligieron la
 ## Entorno de la vista (niebla, brillo): lo ajusta el estilo visual (DungeonLook).
 var environment: Environment
 var _model: Node3D
+var _moon: DirectionalLight3D
+## Cuánto se está «fuera» (0 = luz y niebla de interior, 1 = las del cielo). Con
+## `indoor_dark`, sigue a la casilla: cubierta o abierta.
+var _air := 1.0
+var _air_tween: Tween
+## Enemigos vivos de la planta activa: casilla donde están -> su casilla de salida
+## (la de `map.things`, que es su identidad: vencidos, botín, nombre del nodo).
+var _foe_at := {}
+## ¿El último combate lo ha empezado una patrulla que ha llegado por la espalda?
+## (DungeonScreen lo lee en `encounter`: los rivales actúan primero.)
+var ambush := false
 var _yaw := 0.0
 var _busy := false
 var _queued := ""
@@ -97,18 +110,10 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	_build_level()
 
 	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = UIStyle.INK
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("5a5f8a")
-	e.ambient_light_energy = 0.35
-	e.fog_enabled = true
-	e.fog_light_color = UIStyle.INK
-	e.fog_density = 0.09
-	env.environment = e
-	environment = e
+	environment = make_environment(map)
+	env.environment = environment
 	add_child(env)
+	_refresh_sky()
 
 	_camera = Camera3D.new()
 	_camera.fov = 72
@@ -124,6 +129,146 @@ func setup(dungeon: DungeonMap, game_state: Dictionary = {}, at: Dictionary = {}
 	_camera.add_child(lamp)
 
 	place(at.get("cell", map.start), at.get("dir", map.start_dir))
+
+
+const INDOOR_AMBIENT := Color("5a5f8a")
+const INDOOR_AMBIENT_ENERGY := 0.35
+
+
+## Entorno de la vista: interior (fondo oscuro con niebla cerrada) o, si la planta
+## tiene cielo, su panorámica con su niebla y su luz ambiente.
+static func make_environment(dungeon: DungeonMap) -> Environment:
+	var e := Environment.new()
+	configure_environment(e, dungeon)
+	return e
+
+
+## Deja `e` como el entorno de la planta activa de `dungeon` (cambia al cambiar de planta).
+static func configure_environment(e: Environment, dungeon: DungeonMap) -> void:
+	e.fog_enabled = true
+	e.fog_height_density = 0.0
+	if not dungeon.has_sky():
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = UIStyle.INK
+		e.sky = null
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = INDOOR_AMBIENT
+		e.ambient_light_energy = INDOOR_AMBIENT_ENERGY
+		e.fog_light_color = UIStyle.INK
+		e.fog_density = 0.09
+		return
+	var s := dungeon.sky_settings()
+	var mat := PanoramaSkyMaterial.new()
+	mat.panorama = sky_texture(str(s.id))
+	mat.energy_multiplier = float(s.energy)
+	var sky := Sky.new()
+	sky.sky_material = mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.sky_rotation = Vector3(0, deg_to_rad(float(s.rot)), 0)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(str(s.ambient))
+	e.ambient_light_energy = float(s.ambient_energy)
+	e.fog_light_color = Color(str(s.fog_color))
+	e.fog_density = float(s.fog)
+	e.fog_sky_affect = 0.0   # el cielo se ve limpio; la niebla solo en lo construido
+	# Niebla baja: un mar de niebla que tapa el suelo lejano y la base de lo de abajo.
+	e.fog_height = float(s.fog_height)
+	e.fog_height_density = float(s.fog_height_density)
+
+
+## Imagen del cielo `id` (assets/dungeon/skies/<id>.jpg, .png o .webp).
+static func sky_texture(id: String) -> Texture2D:
+	for ext in ["jpg", "png", "webp"]:
+		var path := "%s/%s.%s" % [SKY_DIR, id, ext]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
+## Ids de los cielos disponibles (para el editor).
+static func sky_ids() -> Array[String]:
+	var out: Array[String] = []
+	for f in ResourceLoader.list_directory(SKY_DIR):
+		var id := f.get_basename()
+		if f.get_extension() in ["jpg", "png", "webp"] and not id in out:
+			out.append(id)
+	out.sort()
+	return out
+
+
+## Luz de la luna (o el sol) del cielo: direccional, sin sombras (van mejor en el móvil).
+static func make_moon(dungeon: DungeonMap) -> DirectionalLight3D:
+	var m: Dictionary = dungeon.sky_settings().moon
+	var light := DirectionalLight3D.new()
+	light.name = "Luna"
+	light.light_color = Color(str(m.color))
+	light.light_energy = float(m.energy)
+	light.rotation = Vector3(deg_to_rad(-float(m.pitch)), deg_to_rad(-float(m.yaw)), 0)
+	return light
+
+
+## Pone el cielo (o el interior) de la planta activa y la luna, si la tiene.
+func _refresh_sky() -> void:
+	if environment == null:
+		return
+	configure_environment(environment, map)
+	if _moon:
+		_moon.queue_free()
+		_moon = null
+	if map.has_sky():
+		_moon = make_moon(map)
+		add_child(_moon)
+	if _air_tween:
+		_air_tween.kill()
+	_air = _air_target()
+	apply_air()
+
+
+## 0 dentro, 1 fuera: en una planta con cielo y `indoor_dark`, según la casilla.
+func _air_target() -> float:
+	if not map.has_sky():
+		return 0.0
+	if not bool(map.sky_settings().indoor_dark):
+		return 1.0
+	return 1.0 if map.is_open_sky(cell) else 0.0
+
+
+## Al moverse: si cambia de dentro a fuera (o al revés), pasa poco a poco.
+func _update_air() -> void:
+	var target := _air_target()
+	if environment == null or is_equal_approx(target, _air):
+		return
+	if _air_tween:
+		_air_tween.kill()
+	_air_tween = create_tween().set_trans(Tween.TRANS_SINE)
+	_air_tween.tween_method(func(v: float) -> void:
+		_air = v
+		apply_air(), _air, target, 0.9)
+
+
+## Niebla, luz ambiente y luna según `_air` y el estilo visual (DungeonLook).
+func apply_air() -> void:
+	if environment == null:
+		return
+	var look: Dictionary = DungeonLook.PRESETS[DungeonLook.current]
+	var fog_in: float = look.fog
+	var col_in: Color = look.fog_color
+	if not map.has_sky():
+		environment.fog_density = fog_in
+		environment.fog_light_color = col_in
+		return
+	var s := map.sky_settings()
+	var t := _air
+	environment.fog_density = lerpf(fog_in, float(s.fog) * fog_in / 0.09, t)
+	environment.fog_light_color = col_in.lerp(Color(str(s.fog_color)), t)
+	environment.fog_height_density = float(s.fog_height_density) * t
+	environment.ambient_light_color = INDOOR_AMBIENT.lerp(Color(str(s.ambient)), t)
+	environment.ambient_light_energy = lerpf(INDOOR_AMBIENT_ENERGY, float(s.ambient_energy), t)
+	if _moon:
+		_moon.light_energy = float(s.moon.energy) * t
+		_moon.visible = t > 0.01
 
 
 func _lk() -> String:
@@ -158,6 +303,8 @@ func _build_level() -> void:
 		if not doors.is_empty():
 			DungeonBuilder.set_switch_on(sw, door_open(doors[0]), false)
 	_setup_pulse_layer()
+	_place_foes()
+	_refresh_sky()
 
 
 # --- Resonador -------------------------------------------------------------------------------
@@ -228,6 +375,7 @@ func pulse() -> void:
 	var origin := _camera.global_position
 	_pulse_t = 0.0
 	_pulse_found = 0
+	Sfx.play("pulso", 0.0)
 	_pulse_pending.clear()
 	# Distancia (en casillas) del centro de la casilla al centro de cada pared secreta.
 	for k: String in _secret_mats:
@@ -326,12 +474,139 @@ func door_open(key: String) -> bool:
 	return open_doors.get(key, map.edges.get(key, {}).get("door", {}).get("open", false))
 
 
-## Enemigo vivo en `c` (id) o "".
+## Enemigo vivo que está ahora en `c` (id) o "". Con patrullas, puede no ser su
+## casilla de salida: `foe_origin` da esa.
 func enemy_at(c: Vector2i) -> String:
-	var th := map.thing(c)
-	if th.get("type", "") != DungeonMap.ENEMY or state.defeated.has(_ck(c)):
+	if not _foe_at.has(c):
 		return ""
-	return th.enemy
+	return str(map.thing(_foe_at[c]).get("enemy", ""))
+
+
+## Casilla de salida (identidad) del enemigo que está en `c` (`c` si no hay ninguno).
+func foe_origin(c: Vector2i) -> Vector2i:
+	return _foe_at.get(c, c)
+
+
+## Dónde está ahora el enemigo que sale de `origin` (`origin` si no patrulla).
+func foe_cell(origin: Vector2i) -> Vector2i:
+	for c: Vector2i in _foe_at:
+		if _foe_at[c] == origin:
+			return c
+	return origin
+
+
+# --- Patrullas ---------------------------------------------------------------------------
+
+## Coloca a los enemigos vivos de la planta: los que patrullan, donde se quedaron.
+func _place_foes() -> void:
+	_foe_at.clear()
+	var nodes: Node3D = _model.get_node("Enemigos")
+	for c: Vector2i in map.things:
+		var th: Dictionary = map.things[c]
+		if th.get("type", "") != DungeonMap.ENEMY or state.defeated.has(_ck(c)):
+			continue
+		var at := c
+		var st: Dictionary = state.get("patrols", {}).get(_ck(c), {})
+		if st.has("at") and not map.patrol_route(c).is_empty():
+			var xy := str(st.at).split(",")
+			at = Vector2i(int(xy[0]), int(xy[1]))
+		_foe_at[at] = c
+		var node: Node3D = nodes.get_node_or_null("%d,%d" % [c.x, c.y])
+		if node:
+			node.position = DungeonBuilder.cell_center(at)
+
+
+func _patrol_state(origin: Vector2i) -> Dictionary:
+	if not state.has("patrols"):
+		state.patrols = {}
+	var k := _ck(origin)
+	if not state.patrols.has(k):
+		state.patrols[k] = {"at": "%d,%d" % [origin.x, origin.y], "i": 0, "back": false}
+	return state.patrols[k]
+
+
+## ¿Puede una patrulla pisar `c`? (no abre nada ni pisa cosas: solo suelo libre)
+func _foe_can_enter(c: Vector2i) -> bool:
+	if not map.has_cell(c) or _foe_at.has(c) or c == cell:
+		return false
+	var th := map.thing(c)
+	match th.get("type", ""):
+		"", DungeonMap.ENEMY:
+			return true
+		DungeonMap.ITEM:
+			return state.taken.has(_ck(c))
+	return false
+
+
+## Un paso de cada patrulla (uno por cada paso del grupo). Si la siguiente casilla
+## de una es la del grupo, se le echa encima: combate (emboscada si llega por detrás).
+func _advance_patrols() -> void:
+	var hit := {}
+	for cur: Vector2i in _foe_at.keys():
+		var origin: Vector2i = _foe_at.get(cur, Vector2i.MAX)
+		if origin == Vector2i.MAX:
+			continue
+		var route := map.patrol_route(origin)
+		if route.size() < 2 or not CharacterDB.is_mobile(str(map.thing(origin).enemy)):
+			continue
+		var st := _patrol_state(origin)
+		var i := clampi(int(st.i), 0, route.size() - 1)
+		var back := bool(st.get("back", false))
+		var ni := 0
+		if map.patrol_loops(origin):
+			ni = (i + 1) % route.size()
+		else:
+			if not back and i + 1 >= route.size():
+				back = true
+			elif back and i - 1 < 0:
+				back = false
+			ni = i + (-1 if back else 1)
+		var nxt: Vector2i = route[ni]
+		var d := DungeonMap.DIRS.find(nxt - cur)
+		if d < 0 or not map.can_cross(cur, d, open_doors):
+			continue   # algo la ha sacado de su ruta (o una puerta cerrada): espera
+		if nxt == cell:
+			if hit.is_empty():
+				hit = {"origin": origin, "from": cur}
+			continue
+		if not _foe_can_enter(nxt):
+			continue
+		_foe_at.erase(cur)
+		_foe_at[nxt] = origin
+		st.at = "%d,%d" % [nxt.x, nxt.y]
+		st.i = ni
+		st.back = back
+		_walk_foe(origin, nxt)
+	if hit.is_empty():
+		return
+	# Se le echa encima al grupo: amago hacia su casilla y combate.
+	var origin: Vector2i = hit.origin
+	var from: Vector2i = hit.from
+	ambush = from == cell - DungeonMap.DIRS[dir]
+	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [origin.x, origin.y])
+	if node:
+		var base := DungeonBuilder.cell_center(from)
+		var toward := (DungeonBuilder.cell_center(cell) - base) * 0.35
+		var tw := create_tween().set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(node, "position", base + toward, STEP_TIME * 0.8).set_ease(Tween.EASE_OUT)
+		tw.tween_property(node, "position", base, STEP_TIME).set_ease(Tween.EASE_IN)
+		await tw.finished
+	encounter.emit(str(map.thing(origin).enemy), origin)
+
+
+## Anima a la criatura que sale de `origin` andando hasta `to`.
+func _walk_foe(origin: Vector2i, to: Vector2i) -> void:
+	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [origin.x, origin.y])
+	if node == null:
+		return
+	var target := DungeonBuilder.cell_center(to)
+	var model := node.get_node_or_null("Modelo") as EnemyModel
+	if model:
+		model.set_walking(target - node.position)
+	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "position", target, FOE_STEP_TIME)
+	if model:
+		tw.tween_callback(model.set_walking.bind(Vector3.ZERO))
 
 
 func _item_at(c: Vector2i) -> Dictionary:
@@ -397,7 +672,7 @@ func front() -> Dictionary:
 		var k := DungeonMap.edge_key(cell, dir)
 		var open := door_open(k)
 		var door: Node3D = _model.get_node("Puertas").get_node_or_null(k)
-		var t := {"kind": "door", "cell": ahead, "key": k, "name": "Puerta %s" % ("abierta" if open else "cerrada"),
+		var t := {"kind": "door", "cell": ahead, "key": k, "name": Idioma.f("Puerta %s", ("abierta" if open else "cerrada")),
 				"verb": "Cerrar" if open else "Abrir", "node": door.get_node("Hueco") if door else null}
 		# La consola de este lado (la más cercana): se puede señalar aparte.
 		if door:
@@ -412,8 +687,9 @@ func front() -> Dictionary:
 	var nk := "%d,%d" % [ahead.x, ahead.y]
 	var foe := enemy_at(ahead)
 	if foe != "":
-		return {"kind": "enemy", "cell": ahead, "enemy": foe, "name": CharacterDB.display_name(foe), "verb": "Luchar",
-				"node": _model.get_node("Enemigos").get_node_or_null(nk)}
+		var o := foe_origin(ahead)
+		return {"kind": "enemy", "cell": o, "enemy": foe, "name": CharacterDB.display_name(foe), "verb": "Luchar",
+				"node": _model.get_node("Enemigos").get_node_or_null("%d,%d" % [o.x, o.y])}
 	var item := _item_at(ahead)
 	if not item.is_empty():
 		var n: int = item.get("count", 1)
@@ -425,7 +701,7 @@ func front() -> Dictionary:
 				"node": _model.get_node("Interruptores").get_node_or_null(nk)}
 	if map.thing(ahead).get("type", "") == DungeonMap.CAPTIVE:
 		var who: String = map.thing(ahead).enemy
-		return {"kind": "captive", "cell": ahead, "enemy": who, "name": "%s (capturado)" % CharacterDB.display_name(who),
+		return {"kind": "captive", "cell": ahead, "enemy": who, "name": Idioma.f("%s (capturado)", CharacterDB.display_name(who)),
 				"verb": "Hablar", "node": _model.get_node("Enemigos").get_node_or_null(nk)}
 	if map.thing(ahead).get("type", "") == DungeonMap.SAVE:
 		return {"kind": "save", "cell": ahead, "name": "Punto de guardado", "verb": "Guardar",
@@ -469,6 +745,7 @@ func front_rect(target: Dictionary) -> Rect2:
 ## Marca como vencido el enemigo de `c` y lo hace desaparecer.
 func defeat(c: Vector2i) -> void:
 	state.defeated[_ck(c)] = true
+	_foe_at.erase(foe_cell(c))
 	var node: Node3D = _model.get_node("Enemigos").get_node_or_null("%d,%d" % [c.x, c.y])
 	if node:
 		var tw := create_tween()
@@ -484,11 +761,17 @@ func place(at: Vector2i, facing: int) -> void:
 	_camera.rotation = Vector3(0, _yaw, 0)
 	_busy = false
 	_queued = ""
+	# Llegar de golpe (inicio, escalera, ascensor): la luz de donde se está, sin fundido.
+	if _air_tween:
+		_air_tween.kill()
+	_air = _air_target()
+	apply_air()
 	_visit()
 	moved.emit(cell, dir)
 
 
 func _visit() -> void:
+	_update_air()
 	if not state.visited.has(_lk()):
 		state.visited[_lk()] = {}
 	state.visited[_lk()]["%d,%d" % [cell.x, cell.y]] = true
@@ -538,9 +821,11 @@ func _step(d: int) -> void:
 		tw.tween_property(_camera, "position", from, STEP_TIME * 0.5).set_ease(Tween.EASE_IN)
 		await tw.finished
 		if can and enemy_at(target) != "":
-			encounter.emit(enemy_at(target), target)
+			ambush = false
+			encounter.emit(enemy_at(target), foe_origin(target))
 		return
 	cell = target
+	Sfx.play("paso", 0.15, -8.0)
 	var exit := map.stairs_exit(cell)
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var to := DungeonBuilder.cell_center(cell) + Vector3.UP * EYE_H
@@ -552,6 +837,7 @@ func _step(d: int) -> void:
 		_change_level(exit)
 		return
 	_visit()
+	await _advance_patrols()   # antes de avisar, para que lo de delante ya esté al día
 	moved.emit(cell, dir)
 	if map.thing(cell).get("type", "") == DungeonMap.ELEVATOR and map.elevator_stops(cell).size() > 1:
 		elevator_entered.emit(cell, map.elevator_stops(cell))
@@ -563,6 +849,7 @@ func ride(to: int) -> void:
 		return
 	_busy = true
 	var up := to > map.level
+	Sfx.play("ascensor", 0.0)
 	var from := _camera.position
 	var tw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	for i in 3:   # traqueteo de la cabina
@@ -573,7 +860,7 @@ func ride(to: int) -> void:
 	_build_level()
 	place(cell, dir)
 	level_changed.emit(map.level)
-	message.emit("El ascensor %s · %s" % ["sube" if up else "baja", map.level_name()])
+	message.emit(Idioma.f("El ascensor %s · %s", ["sube" if up else "baja", map.level_name()]))
 
 
 ## Lleva al grupo a otra planta y casilla de golpe (tras una escena: «bajáis a la
@@ -613,23 +900,26 @@ func _interact() -> void:
 		"door":
 			await _use_door(t.key)
 		"enemy":
+			ambush = false
 			encounter.emit(t.enemy, t.cell)
 		"item":
 			var th := map.thing(t.cell)
 			var n: int = th.get("count", 1)
 			if not GameState.has_room(th.item):   # máximo ItemDB.MAX_STACK de cada cosa
-				message.emit("No te cabe más: %s (máximo %d)." % [t.name, ItemDB.MAX_STACK])
+				message.emit(Idioma.f("No te cabe más: %s (máximo %d).", [t.name, ItemDB.MAX_STACK]))
 				return
 			state.taken[_ck(t.cell)] = true
 			if ItemDB.is_box(th.item):
 				# Caja: va al inventario; la pantalla pregunta si se abre ya o se guarda.
 				GameState.add_item(th.item, n)
+				Sfx.play("objeto")
 				item_taken.emit(th.item, n)
 				box_found.emit(th.item, n)
 			else:
 				GameState.add_item(th.item, n)
+				Sfx.play("objeto")
 				item_taken.emit(th.item, n)
-				message.emit("Coges: %s" % t.name)
+				message.emit(Idioma.f("Coges: %s", t.name))
 				update_door_locks()   # una tarjeta pone en verde sus puertas
 			var node: Node3D = t.node
 			if node:
@@ -641,6 +931,7 @@ func _interact() -> void:
 		"switch":
 			await _use_switch(t.cell, t.node)
 		"save":
+			Sfx.play("guardar", 0.0)
 			save_point_used.emit(t.cell)
 		"captive":
 			captive_spoken.emit(t.enemy, t.cell)
@@ -661,6 +952,7 @@ func _interact() -> void:
 
 
 func _open_secret(k: String) -> void:
+	Sfx.play("pared_secreta", 0.0)
 	if _secret_mats.has(k):
 		var mat: ShaderMaterial = _secret_mats[k]
 		create_tween().tween_method(func(v: float) -> void: mat.set_shader_parameter("glow", v),
@@ -674,10 +966,12 @@ func _use_door(k: String) -> void:
 	var is_open := door_open(k)
 	var req: String = info.get("requires", "")
 	if not is_open and req != "" and GameState.item_count(req) <= 0:
-		message.emit("Está cerrada. Hace falta: %s" % ItemDB.get_item(req).get("name", req))
+		Sfx.play("puerta_cerrada")
+		message.emit(Idioma.f("Está cerrada. Hace falta: %s", ItemDB.get_item(req).get("name", req)))
 		noticed.emit("locked")
 		return
 	if not is_open and info.get("switch_only", false):
+		Sfx.play("puerta_cerrada")
 		message.emit("No se abre a mano. Habrá algún mecanismo.")
 		noticed.emit("locked")
 		return
@@ -686,6 +980,7 @@ func _use_door(k: String) -> void:
 		if side != cell:
 			message.emit("Está abierta. Se maneja desde el otro lado." if is_open else "No se abre desde este lado.")
 			if not is_open:
+				Sfx.play("puerta_cerrada")
 				noticed.emit("locked")
 			return
 		if is_open:
@@ -716,11 +1011,14 @@ func _set_door(k: String, open: bool) -> void:
 	open_doors[k] = open
 	update_door_locks()
 	var node: Node3D = _model.get_node("Puertas").get_node_or_null(k)
+	if node and not node.has_meta("secret"):
+		Sfx.play("puerta_abrir")
 	if node:
 		await DungeonBuilder.set_door_open(node, open).finished
 
 
 func _use_switch(c: Vector2i, node: Node3D) -> void:
+	Sfx.play("palanca")
 	var doors: Array = []
 	for k: String in map.thing(c).get("doors", []):
 		if map.edges.get(k, {}).get("type", "") == DungeonMap.DOOR:
@@ -733,7 +1031,7 @@ func _use_switch(c: Vector2i, node: Node3D) -> void:
 	var open := not door_open(doors[0])
 	if node:
 		DungeonBuilder.set_switch_on(node, open)
-	message.emit("Se oye un mecanismo: %s." % ("algo se abre" if open else "algo se cierra"))
+	message.emit(Idioma.f("Se oye un mecanismo: %s.", ("algo se abre" if open else "algo se cierra")))
 	noticed.emit("switch")
 	for k: String in doors:
 		_set_door(k, open)

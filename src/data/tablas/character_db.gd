@@ -93,6 +93,11 @@ const ALL := {
 	# Novia de Kenji, de su misma clase. Personalidad: src/data/contenido/personajes/yuna.json
 	"yuna": {
 		"name": "Yuna", "color": Color("c58cf0"),
+		# Empieza este curso en el instituto (en la clase de Kenji). Ren no la conoce
+		# hasta que Kenji se la presenta (dia8_clase, día 8): antes no sale por el mapa.
+		"stranger_name": "Novia de Kenji", "from_day": 8,
+		# Hasta que es del grupo, a los planes la trae Kenji preguntando antes (Tagalong).
+		"brought_by": "kenji",
 		"portrait": "res://assets/characters/yuna.png",
 		"faces": {"enfado": "res://assets/characters/yuna_enfado.png", "incomodo": "res://assets/characters/yuna_incomodo.png"},
 		"face": Rect2(400, 140, 420, 420),
@@ -110,6 +115,59 @@ const ALL := {
 		"portrait": "res://assets/characters/madre_kenji.png",
 		"face": Rect2(450, 140, 430, 430),
 		"scene": {"height": 780.0},
+	},
+	# Extras: amigos de sus amigos (LifeDB.EXTRAS). Salen con ellos en los planes sin
+	# Ren (NpcLife) y pueden hacerse amigos, pelearse o salir con alguien del grupo.
+	# Si Ren llega al sitio del plan, se los encuentra (escena `<id>_encuentro`), pero
+	# no se les habla directamente: su figura no tiene menú. Salen en el sitio del
+	# plan con su retrato (falta el de Sora). Ficha en contenido/personajes/<id>.json.
+	"daichi": {
+		"name": "Daichi", "color": Color("d9a066"), "extra": true,
+		"portrait": "res://assets/characters/daichi.png",
+		"face": Rect2(360, 50, 400, 400),
+		"scene": {"height": 770.0},
+	},
+	"nanami": {
+		"name": "Nanami", "color": Color("ff8fc8"), "extra": true,
+		"portrait": "res://assets/characters/nanami.png",
+		"face": Rect2(370, 40, 420, 420),
+		"scene": {"height": 770.0},
+	},
+	"sora": {
+		"name": "Sora", "color": Color("8fd3ff"), "extra": true,
+		"portrait": "res://assets/characters/sora.png",   # aún no existe
+		"scene": {"height": 770.0},
+	},
+	"takumi": {
+		"name": "Takumi", "color": Color("ffd75e"), "extra": true,
+		"portrait": "res://assets/characters/takumi.png",
+		"face": Rect2(400, 10, 400, 400),
+		"scene": {"height": 770.0},
+	},
+	"hana": {
+		"name": "Hana", "color": Color("9be38f"), "extra": true,
+		"portrait": "res://assets/characters/hana.png",
+		"face": Rect2(340, 10, 400, 400),
+		"scene": {"height": 770.0},
+	},
+	# Compañeros de clase de Ren (LifeDB.CLASSMATES). Ren no los conoce al principio
+	# (Acquaintance). Salen en el instituto entre semana por la mañana y en los
+	# planes sin Ren.
+	"kaito": {
+		"name": "Kaito", "color": Color("6fa8ff"),
+		"stranger_name": "Compañero de clase",
+		"portrait": "res://assets/characters/kaito.png",
+		"face": Rect2(310, 40, 400, 400),
+		"scene": {"height": 790.0},
+		# Personalidad: src/data/contenido/personajes/kaito.json
+	},
+	"emi": {
+		"name": "Emi", "color": Color("ffb35c"),
+		"stranger_name": "Compañera de clase",
+		"portrait": "res://assets/characters/emi.png",
+		"face": Rect2(350, 30, 420, 420),
+		"scene": {"height": 760.0},
+		# Personalidad: src/data/contenido/personajes/emi.json
 	},
 	# La profesora de la clase de Ren (aún sin nombre).
 	"profesora": {
@@ -226,6 +284,7 @@ const ALL := {
 		"nature": "mechanical",
 		"portrait": "res://assets/enemies/torreta.png",
 		"hover": 1.4,   # cuelga del techo
+		"fixed": true,  # no anda: no patrulla
 		"battle_rect": Rect2(420, 120, 840, 560),
 		"combat": {"level": 1, "tier": 1, "attack": "Ráfaga",
 			"stats": {"FUE": 8, "TEC": 13, "INT": 8, "VOL": 6, "RES": 12, "AGI": 9},
@@ -236,6 +295,7 @@ const ALL := {
 		"name": "Centinela", "color": Color("5b6f9e"), "enemy": true,
 		"nature": "mechanical",
 		"portrait": "res://assets/enemies/centinela.png",
+		"fixed": true,  # no anda: no patrulla
 		"battle_rect": Rect2(360, 150, 900, 600),
 		"combat": {"level": 1, "tier": 2, "boss": true, "attack": "Cañón rotativo",
 			"stats": {"FUE": 13, "TEC": 12, "INT": 7, "VOL": 6, "RES": 14, "AGI": 6},
@@ -317,9 +377,9 @@ const ALL := {
 ## Compañeros que pueden unirse al grupo en combate.
 const COMPANIONS: Array[String] = ["kenji", "shiori", "akane", "rika", "yuna"]
 ## Agenda del móvil (a quién puede escribir Ren).
-const CONTACTS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "madre_ren"]
+const CONTACTS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "kaito", "emi", "madre_ren"]
 ## Personajes de la app Relaciones del móvil.
-const RELATIONS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "madre_ren", "madre_kenji"]
+const RELATIONS: Array[String] = ["kenji", "rika", "shiori", "akane", "yuna", "kaito", "emi", "madre_ren", "madre_kenji"]
 
 
 const PROFILE_DIR := "res://src/data/contenido/personajes/"
@@ -400,6 +460,12 @@ static func id_from_name(character_name: String) -> String:
 	return ""
 
 
+## ¿Es un extra (amigos de sus amigos, ver NpcLife)? Solo salen en escenas: no
+## se les habla directamente.
+static func is_extra(id: String) -> bool:
+	return get_character(id).get("extra", false)
+
+
 ## Nombre visible: el genérico (`stranger_name`) mientras Ren no le conoce
 ## (Acquaintance). GameState se busca en el árbol para que este archivo de datos
 ## no dependa del autoload (herramientas y scripts sueltos).
@@ -414,6 +480,11 @@ static func display_name(id: String) -> String:
 
 
 ## Altura (m) a la que flota una criatura voladora en la mazmorra; 0 = de pie.
+## ¿La criatura anda? (puede patrullar en la mazmorra). Todas menos las `fixed`.
+static func is_mobile(id: String) -> bool:
+	return is_enemy(id) and not get_character(id).get("fixed", false)
+
+
 static func hover(id: String) -> float:
 	return float(get_character(id).get("hover", 0.0))
 
@@ -459,8 +530,8 @@ static func portrait(id: String, face: String = "") -> Texture2D:
 	if path == "":
 		path = get_character(id).get("portrait", "")
 	if not _portraits.has(path):
-		if path == "":
-			_portraits[path] = null
+		if path == "" or not ResourceLoader.exists(path):
+			_portraits[path] = null   # sin retrato todavía (los compañeros de clase nuevos)
 		elif ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_portraits[path] = ResourceLoader.load_threaded_get(path)   # ver preload_faces
 		else:
@@ -474,6 +545,12 @@ static func preload_faces(id: String) -> void:
 	for path: String in get_character(id).get("faces", {}).values():
 		if not _portraits.has(path) and not ResourceLoader.has_cached(path):
 			ResourceLoader.load_threaded_request(path)
+
+
+## ¿Tiene `id` retrato (el archivo existe)? Quien no lo tiene no sale en los sitios.
+static func has_portrait(id: String) -> bool:
+	var path: String = get_character(id).get("portrait", "")
+	return path != "" and ResourceLoader.exists(path)
 
 
 ## ¿Tiene `id` retrato para el gesto `face`?

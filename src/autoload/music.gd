@@ -6,6 +6,8 @@ extends Node
 ## Para añadir una canción, basta con dejar el .mp3/.ogg en su carpeta.
 ## Cambia de lista con un fundido. Los combates se detectan por el grupo
 ## COMBAT_GROUP (CombatView se mete en él), sin que nadie tenga que avisar.
+## La app Música del móvil puede fijar una canción (`pin`): suena en bucle fuera
+## de los combates hasta que se quite (`pin("")`). No se guarda en la partida.
 
 const DIR := "res://assets/music/"
 const COMBAT_GROUP := "combate"
@@ -19,6 +21,8 @@ var _current := 0         # índice del reproductor que suena
 var _mode := ""
 var _track := ""
 var _wait := 0.0
+## Canción elegida en la app Música ("" = la de cada momento).
+var pinned := ""
 
 
 func _ready() -> void:
@@ -28,6 +32,7 @@ func _ready() -> void:
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -80.0
+		p.bus = Ajustes.BUS_MUSICA   # su volumen, en Opciones
 		p.finished.connect(_on_finished.bind(p))
 		add_child(p)
 		_players.append(p)
@@ -46,6 +51,8 @@ func wanted_mode() -> String:
 	for node in get_tree().get_nodes_in_group(COMBAT_GROUP):
 		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree():
 			return "combat"
+	if pinned != "":
+		return "pinned"
 	return "night" if GameState.slot_id() == "noche" else "world"
 
 
@@ -57,6 +64,8 @@ func _update() -> void:
 
 
 func _pick(mode: String) -> String:
+	if mode == "pinned":
+		return pinned
 	var songs: Array = _lists.get(mode, [])
 	if songs.is_empty():
 		return ""
@@ -83,6 +92,32 @@ func _play(path: String) -> void:
 	p.volume_db = -80.0
 	p.play()
 	create_tween().tween_property(p, "volume_db", VOLUME_DB, FADE)
+
+
+## Fija la canción `path` (de songs()) o, con "", vuelve a la de cada momento.
+func pin(path: String) -> void:
+	pinned = path
+	_mode = ""
+	_update()
+
+
+## Lo que está sonando ("" si nada).
+func current_track() -> String:
+	return _track
+
+
+## Todas las canciones, por lista: [{path, list}].
+func songs() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for list: String in ["world", "night", "combat"]:
+		for path: String in _lists.get(list, []):
+			out.append({"path": path, "list": list})
+	return out
+
+
+## «aqua_motif.mp3» → «Aqua Motif».
+static func title_of(path: String) -> String:
+	return path.get_file().get_basename().replace("_", " ").capitalize()
 
 
 ## Se acabó una canción del mundo: otra al azar.

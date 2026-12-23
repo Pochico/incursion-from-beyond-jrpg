@@ -82,9 +82,9 @@ func _refresh() -> void:
 		var left := ShopDB.stock(shop_id, id)
 		var parts: Array[String] = ["%s" % ItemDB.display_name(id), "¥ %s" % UIStyle.format_money(ShopDB.price(shop_id, id))]
 		if not ItemDB.is_weapon(id):
-			parts.append("Llevas %d/%d" % [GameState.item_count(id), ItemDB.MAX_STACK])
+			parts.append(Idioma.f("Llevas %d/%d", [GameState.item_count(id), ItemDB.MAX_STACK]))
 		if left >= 0:
-			parts.append("Quedan %d" % left)
+			parts.append(Idioma.f("Quedan %d", left))
 		_rows[i].label = "   ·   ".join(parts)
 		_rows[i].disabled = left == 0 or _pending_weapon != ""
 		_rows[i].modulate.a = 0.45 if left == 0 else 1.0
@@ -105,7 +105,7 @@ func _buy(id: String) -> void:
 		_info = problem
 		_info_color = UIStyle.RED
 	else:
-		_info = "Compras: %s." % ItemDB.display_name(id)
+		_info = Idioma.f("Compras: %s.", ItemDB.display_name(id))
 		_info_color = UIStyle.LIME
 		if ItemDB.is_weapon(id) and not carriers.is_empty():
 			_ask_carrier(id)
@@ -115,14 +115,14 @@ func _buy(id: String) -> void:
 ## Arma comprada: quién del grupo la lleva (o se guarda).
 func _ask_carrier(id: String) -> void:
 	_pending_weapon = id
-	_info = "¿Quién lleva %s?" % ItemDB.display_name(id).to_lower()
+	_info = Idioma.f("¿Quién lleva %s?", ItemDB.display_name(id).to_lower())
 	_info_color = UIStyle.LIME
 	var options: Array = carriers + [""]
 	for i in options.size():
 		var who: String = options[i]
 		var b := PillButton.new()
 		var current := GameState.weapon_of(who) if who != "" else ""
-		b.label = (CharacterDB.display_name(who) + ((" (deja %s)" % ItemDB.display_name(current).to_lower()) if current != "" else "")) \
+		b.label = (CharacterDB.display_name(who) + ((Idioma.f(" (deja %s)", ItemDB.display_name(current).to_lower())) if current != "" else "")) \
 				if who != "" else "Guardarla"
 		b.icon_name = ""
 		b.selectable = true
@@ -137,7 +137,7 @@ func _ask_carrier(id: String) -> void:
 func _give(who: String) -> void:
 	if who != "":
 		GameState.equip(who, _pending_weapon)
-		_info = "%s lleva %s." % [CharacterDB.display_name(who), ItemDB.display_name(_pending_weapon).to_lower()]
+		_info = Idioma.f("%s lleva %s.", [CharacterDB.display_name(who), ItemDB.display_name(_pending_weapon).to_lower()])
 	else:
 		_info = "La guardas. Se le puede dar a alguien desde Objetos, en la mazmorra."
 	_info_color = UIStyle.LIME
@@ -176,11 +176,11 @@ func _draw() -> void:
 	UIStyle.draw_outline(self, shape, UIStyle.LINE, 1.5)
 	var p := _panel.position
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(p + Vector2(48, 44), Vector2(10, 40)), 8), UIStyle.LIME)
-	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), ShopDB.shop(shop_id).get("name", shop_id),
+	draw_string(UIStyle.FONT_HEAVY_ITALIC, p + Vector2(76, 78), Idioma.t(ShopDB.shop(shop_id).get("name", shop_id)),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
-	draw_string(UIStyle.FONT_MEDIUM, Vector2(_panel.end.x - 360, p.y + 78), "¥ %s" % UIStyle.format_money(GameState.money),
+	draw_string(UIStyle.FONT_MEDIUM, Vector2(_panel.end.x - 360, p.y + 78), Idioma.t("¥ %s" % UIStyle.format_money(GameState.money)),
 			HORIZONTAL_ALIGNMENT_RIGHT, 300, 30, UIStyle.WHITE)
-	draw_string(UIStyle.FONT_REGULAR, p + Vector2(60, 134), "Máximo %d de cada cosa." % ItemDB.MAX_STACK,
+	draw_string(UIStyle.FONT_REGULAR, p + Vector2(60, 134), Idioma.f("Máximo %d de cada cosa.", ItemDB.MAX_STACK),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(UIStyle.WHITE, 0.7))
-	draw_multiline_string(UIStyle.FONT_REGULAR, Vector2(p.x + 60, _rows_end() + 50), _info, HORIZONTAL_ALIGNMENT_LEFT,
+	draw_multiline_string(UIStyle.FONT_REGULAR, Vector2(p.x + 60, _rows_end() + 50), Idioma.t(_info), HORIZONTAL_ALIGNMENT_LEFT,
 			_panel.size.x - 120, 24, -1, _info_color)

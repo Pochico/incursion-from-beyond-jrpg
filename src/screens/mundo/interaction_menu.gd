@@ -137,7 +137,7 @@ func _draw_panel() -> void:
 	# Cabecera: «////» gris, barra de color, nombre y subtítulo.
 	UIStyle.draw_stripes(_panel, Vector2(CUT + 8, 18), 4, Vector2(14, 8), 4, Color(UIStyle.WHITE, 0.35))
 	_panel.draw_colored_polygon(UIStyle.slanted_rect(Rect2(28, 30, 12, 46), 6), _header_color)
-	_panel.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(56, 70), _header_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
+	_panel.draw_string(UIStyle.FONT_BOLD_ITALIC, Vector2(56, 70), Idioma.t(_header_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 38, UIStyle.WHITE)
 	UIStyle.draw_spaced(_panel, UIStyle.FONT_REGULAR, Vector2(s.x - 150, 70), "INTERACTUAR", 13, 2.0, Color(UIStyle.WHITE, 0.55))
 	_panel.draw_line(Vector2(22, 86), Vector2(s.x - 22, 86), Color(UIStyle.WHITE, 0.3), 1.0)
 
@@ -145,5 +145,5 @@ func _draw_panel() -> void:
 	var dy := s.y - 52
 	_panel.draw_line(Vector2(22, dy - 14), Vector2(s.x - 22, dy - 14), Color(UIStyle.WHITE, 0.3), 1.0)
 	_panel.draw_colored_polygon(UIStyle.slanted_rect(Rect2(28, dy, 8, 22), 5), UIStyle.LIME)
-	_panel.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(46, dy + 19), _desc, HORIZONTAL_ALIGNMENT_LEFT, s.x - 70, 22, Color(UIStyle.WHITE, 0.85))
+	_panel.draw_string(UIStyle.FONT_REGULAR_ITALIC, Vector2(46, dy + 19), Idioma.t(_desc), HORIZONTAL_ALIGNMENT_LEFT, s.x - 70, 22, Color(UIStyle.WHITE, 0.85))
 	UIStyle.draw_stripes(_panel, Vector2(s.x - 70, s.y - 10), 3, Vector2(10, 8), 4, Color(UIStyle.WHITE, 0.35))

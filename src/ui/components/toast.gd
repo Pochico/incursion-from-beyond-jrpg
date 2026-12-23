@@ -15,7 +15,7 @@ static func show_in(parent: Control, message: String, accent: Color = UIStyle.LI
 	t.text = message
 	t.color = accent
 	parent.add_child(t)
-	var w := t._font.get_string_size(message, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 110
+	var w := t._font.get_string_size(Idioma.t(message), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 110
 	t.size = Vector2(w, 56)
 	t.position = Vector2(parent.size.x - w - 48, y)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -34,5 +34,5 @@ func _draw() -> void:
 	draw_colored_polygon(shape, Color(UIStyle.NIGHT, 0.92))
 	UIStyle.draw_outline(self, shape, UIStyle.LINE, 1.5)
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(Vector2(30, 13), Vector2(12, 30)), 7), color)
-	draw_string(_font, Vector2(60, 37), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UIStyle.WHITE)
+	draw_string(_font, Vector2(60, 37), Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, UIStyle.WHITE)
 	draw_line(Vector2(size.x - 60, size.y + 6), Vector2(size.x, size.y + 6), Color(color, 0.9), 3.0)

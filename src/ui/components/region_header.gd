@@ -84,8 +84,8 @@ func _draw_map() -> void:
 
 	# Nombre de la región.
 	var name_text := region_name.to_upper()
-	draw_string(font_name, Vector2(30, 72), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 52, UIStyle.WHITE)
-	var name_w := font_name.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
+	draw_string(font_name, Vector2(30, 72), Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 52, UIStyle.WHITE)
+	var name_w := font_name.get_string_size(Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
 
 	# Subrayado con quiebro diagonal y «///».
 	var line_end := maxf(name_w + 40.0, 300.0)
@@ -115,8 +115,8 @@ func _draw_compact() -> void:
 	draw_colored_polygon(UIStyle.slanted_rect(Rect2(0, 8, 12, 42), 4), accent)
 	UIStyle.draw_spaced(self, UIStyle.FONT_REGULAR_ITALIC, Vector2(34, 22), caption.to_upper(), 16, 3.0, Color(UIStyle.WHITE, 0.85))
 	var name_text := region_name.to_upper()
-	draw_string(UIStyle.FONT_ITALIC, Vector2(30, 56), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UIStyle.WHITE)
-	var name_w := UIStyle.FONT_ITALIC.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
+	draw_string(UIStyle.FONT_ITALIC, Vector2(30, 56), Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UIStyle.WHITE)
+	var name_w := UIStyle.FONT_ITALIC.get_string_size(Idioma.t(name_text), HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
 	var y := 74.0
 	var line_end := 30.0 + name_w + 36.0
 	draw_line(Vector2(0, y), Vector2(line_end, y), Color(UIStyle.WHITE, 0.85), 1.5, true)

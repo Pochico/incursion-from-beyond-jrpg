@@ -7,6 +7,8 @@ extends Node3D
 ## (CharacterDB.hover) flotan a esa altura y suben y bajan despacio.
 ## Si el GLB trae la animación `idle` (rig y reposo estimados con
 ## tools/modelos/idle/), la reproduce en bucle, cada criatura en un punto distinto.
+## Las que patrullan, al andar (`set_walking`), miran hacia donde van y ponen la
+## animación `walk` (si el GLB la trae; las fijas, torreta y centinela, no la tienen).
 
 const DIR := "res://assets/models/enemies/"
 const TURN_SPEED := 6.0   ## Lo rápido que se gira hacia la cámara.
@@ -15,6 +17,7 @@ const BOB_SPEED := 1.6
 
 var hover := 0.0
 var _time := randf() * TAU
+var _walk_dir := Vector3.ZERO   ## hacia dónde anda (cero = quieto, mira a la cámara)
 
 
 static func path_for(enemy_id: String) -> String:
@@ -47,13 +50,31 @@ func _play_idle() -> void:
 	player.seek(randf() * anim.length, true)
 
 
+## Empieza a andar hacia `toward` (m, en el plano) o, con Vector3.ZERO, se para.
+func set_walking(toward: Vector3) -> void:
+	toward.y = 0.0
+	_walk_dir = toward
+	var players := find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		return
+	var player: AnimationPlayer = players[0]
+	var anim := "walk" if toward != Vector3.ZERO and player.has_animation("walk") else "idle"
+	if not player.has_animation(anim) or player.current_animation == anim:
+		return
+	player.get_animation(anim).loop_mode = Animation.LOOP_LINEAR
+	player.play(anim, 0.15)
+
+
 func _ready() -> void:
 	_face_camera(1.0)
 	_play_idle()
 
 
 func _process(delta: float) -> void:
-	_face_camera(minf(1.0, delta * TURN_SPEED))
+	if _walk_dir != Vector3.ZERO:
+		rotation.y = lerp_angle(rotation.y, atan2(_walk_dir.x, _walk_dir.z), minf(1.0, delta * TURN_SPEED * 2.0))
+	else:
+		_face_camera(minf(1.0, delta * TURN_SPEED))
 	if hover > 0.0:
 		_time += delta * BOB_SPEED
 		position.y = hover + sin(_time) * BOB_HEIGHT

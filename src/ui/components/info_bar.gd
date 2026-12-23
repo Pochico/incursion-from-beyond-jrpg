@@ -32,5 +32,5 @@ func _draw() -> void:
 	draw_colored_polygon(mark, UIStyle.LIME)
 
 	var baseline := cy + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5
-	draw_string(font, Vector2(SLANT + 50, baseline), text, HORIZONTAL_ALIGNMENT_LEFT,
+	draw_string(font, Vector2(SLANT + 50, baseline), Idioma.t(text), HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - SLANT * 2 - 70, font_size, UIStyle.WHITE)

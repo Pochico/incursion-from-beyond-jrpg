@@ -21,6 +21,10 @@ extends RefCounted
 ##
 ## Cosas (una por casilla, `things`):
 ##  - {type: "enemy", enemy: <id de CharacterDB>}: bloquea el paso; al chocar, combate.
+##    Con `patrol: [[x, y], ...]` (solo criaturas que andan, CharacterDB.is_mobile)
+##    patrulla: da un paso por cada paso del grupo, de su casilla a cada punto en
+##    línea recta (primero en x, luego en y). Si el último punto está al lado de la
+##    de salida, da vueltas; si no, va y vuelve. No abre puertas ni pisa otras cosas.
 ##  - {type: "item", item: <id de ItemDB>, count}: en el suelo; se coge desde la casilla de al lado.
 ##  - {type: "switch", doors: [claves de borde]}: palanca; bloquea el paso y abre o
 ##    cierra las puertas vinculadas (de la misma planta).
@@ -36,6 +40,30 @@ extends RefCounted
 ##    distintas plantas forman un hueco: al entrar en una se elige a qué planta ir
 ##    (`elevator_stops`), aunque no sean contiguas. La puerta de la cabina puede
 ##    pedir tarjeta como cualquier otra.
+##
+## Al aire libre (todo opcional; sin nada es un interior como siempre):
+##  - `sky` del mapa: {id (imagen panorámica de assets/dungeon/skies/<id>.*), rot
+##    (grados), energy, fog (densidad), fog_color, ambient, ambient_energy, ground
+##    (color del suelo que se extiende hasta el horizonte; "" = sin él), ground_y (m:
+##    altura de ese suelo; por debajo de 0, las casillas quedan en alto: las cubiertas
+##    son edificios que bajan hasta él y las abiertas, pasarelas de losa fina), moon:
+##    {color, energy, yaw, pitch}, fog_height / fog_height_density (niebla baja: por
+##    debajo de esa altura en m se espesa; tapa el suelo lejano), indoor_dark (en las
+##    casillas cubiertas, la luz y la niebla cerrada de un interior; al salir a una
+##    abierta se pasa poco a poco a las del cielo), levels (plantas con cielo; sin
+##    él, todas)} (ver SKY_DEFAULT). Vacío = fondo oscuro con niebla. Con `levels`, un
+##    mapa de interior puede acabar en un exterior: solo esa planta lleva cielo.
+##  - Casilla `open: true`: sin techo (se ve el cielo).
+##  - Borde `height` (m): altura de ese muro; por defecto la de la pared
+##    (TextureFormats.WALL_HEIGHT_M). Una tapia baja deja ver lo de detrás. En un
+##    paso libre entre una casilla cubierta y una abierta, `height` es la fachada que
+##    sigue por encima del hueco (desde la altura del techo).
+##  - Borde `style`: "railing" (barandilla: se ve a través, bloquea como un muro) o
+##    "window" (muro con ventana de cristal en medio). Vacío = muro normal.
+##  - Decorados (`decor`, por planta): modelos 3D que solo se ven (no se pisan ni
+##    bloquean): {model (id de DecorDB o ruta de un .glb/.tscn), x, y (casilla,
+##    con decimales; pueden estar fuera de las casillas), h (m de altura), rot
+##    (grados), scale}. Edificios a lo lejos, chimeneas, árboles…
 ##
 ## Se guarda en JSON: src/data/contenido/mazmorras/<id>.json.
 
@@ -89,6 +117,15 @@ var things: Dictionary = {}
 var lights: Dictionary = {}
 
 const LIGHT_DEFAULT := {"color": "ffc98a", "energy": 1.5, "range": 5.0, "decay": 1.0, "height": 2.2}
+## Cielo del mapa (vacío = interior). Ver arriba «Al aire libre».
+var sky: Dictionary = {}
+const SKY_DEFAULT := {"id": "", "rot": 0.0, "energy": 1.0, "fog": 0.025, "fog_color": "1a0610", "ground": "141117", "ground_y": 0.0,
+		"fog_height": 0.0, "fog_height_density": 0.0, "indoor_dark": false,
+		"ambient": "6a4a8a", "ambient_energy": 0.6,
+		"moon": {"color": "7c6cff", "energy": 0.6, "yaw": 0.0, "pitch": 35.0}}
+## Decorados de la planta activa (ver arriba).
+var decor: Array = []
+const DECOR_DEFAULT := {"model": "", "x": 0.0, "y": 0.0, "h": 0.0, "rot": 0.0, "scale": 1.0}
 
 
 func _init() -> void:
@@ -97,7 +134,7 @@ func _init() -> void:
 
 
 static func _empty_floor() -> Dictionary:
-	return {"cells": {}, "edges": {}, "things": {}, "lights": {}}
+	return {"cells": {}, "edges": {}, "things": {}, "lights": {}, "decor": []}
 
 
 # --- Plantas ----------------------------------------------------------------------------
@@ -110,6 +147,9 @@ func set_level(i: int) -> void:
 	if not floors[level].has("lights"):
 		floors[level].lights = {}
 	lights = floors[level].lights
+	if not floors[level].has("decor"):
+		floors[level].decor = []
+	decor = floors[level].decor
 
 
 ## Número visible de una planta (0 = la de `ground`).
@@ -119,7 +159,7 @@ func creature_level(i: int = level) -> int:
 
 
 func level_name(i: int = level) -> String:
-	return "Planta %d" % (i - ground)
+	return Idioma.f("Planta %d", (i - ground))
 
 
 ## Añade una planta vacía encima (`above`) o debajo de todas. Devuelve su índice.
@@ -200,6 +240,51 @@ func erase_enemy(c: Vector2i) -> bool:
 		return false
 	things.erase(c)
 	return true
+
+
+## Puntos de la patrulla del enemigo de `c` (sin su casilla de salida).
+func patrol_points(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for p in thing(c).get("patrol", []):
+		out.append(Vector2i(int(p[0]), int(p[1])))
+	return out
+
+
+## Pone la patrulla del enemigo de `c` (vacía = quieto).
+func set_patrol(c: Vector2i, points: Array) -> void:
+	if thing(c).get("type", "") != ENEMY:
+		return
+	if points.is_empty():
+		things[c].erase("patrol")
+	else:
+		things[c]["patrol"] = points.map(func(p: Vector2i) -> Array: return [p.x, p.y])
+
+
+## Recorrido completo de la patrulla, casilla a casilla, desde la de salida.
+## Vacío si no patrulla.
+func patrol_route(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var pts := patrol_points(c)
+	if pts.is_empty():
+		return out
+	out.append(c)
+	var at := c
+	for p in pts:
+		while at.x != p.x:
+			at.x += signi(p.x - at.x)
+			out.append(at)
+		while at.y != p.y:
+			at.y += signi(p.y - at.y)
+			out.append(at)
+	if out.size() > 1 and out.back() == c:
+		out.pop_back()   # vuelve a la salida: da vueltas
+	return out
+
+
+## ¿La patrulla da vueltas (el final toca la salida) o va y vuelve?
+func patrol_loops(c: Vector2i) -> bool:
+	var r := patrol_route(c)
+	return r.size() > 2 and (r.back() - c).length_squared() == 1
 
 
 ## Quita lo que haya en `c` salvo escaleras (enemigo, objeto o interruptor).
@@ -400,6 +485,90 @@ func set_cell_rot(c: Vector2i, rot: int) -> void:
 		cells[c]["floor_rot"] = rot
 
 
+## ¿La casilla está al aire libre (sin techo)?
+func is_open_sky(c: Vector2i) -> bool:
+	return cells.get(c, {}).get("open", false)
+
+
+func set_open_sky(c: Vector2i, open: bool) -> void:
+	if not cells.has(c):
+		return
+	if open:
+		cells[c]["open"] = true
+	else:
+		cells[c].erase("open")
+
+
+## ¿Se ve el cielo en la planta activa? (El mapa lo tiene y es una de sus `levels`.)
+func has_sky() -> bool:
+	return sky_defined() and sky_on_level(level)
+
+
+## ¿Tiene cielo el mapa (en alguna planta)?
+func sky_defined() -> bool:
+	return str(sky.get("id", "")) != ""
+
+
+## ¿Lleva cielo la planta `i`? Sin `levels`, todas.
+func sky_on_level(i: int) -> bool:
+	var lv: Variant = sky.get("levels", [])
+	return not lv is Array or (lv as Array).is_empty() or (lv as Array).has(i) or (lv as Array).has(float(i))
+
+
+## Pone o quita el cielo de la planta `i` (sin `levels` = en todas).
+func set_sky_on_level(i: int, on: bool) -> void:
+	var lv: Array = []
+	for k in floors.size():
+		if (k == i and on) or (k != i and sky_on_level(k)):
+			lv.append(k)
+	if lv.is_empty():
+		return   # al menos una planta (sin ninguna, mejor quitar el cielo)
+	if lv.size() == floors.size():
+		sky.erase("levels")
+	else:
+		sky["levels"] = lv
+
+
+## Cielo con los valores por defecto donde falten.
+func sky_settings() -> Dictionary:
+	var out := SKY_DEFAULT.duplicate(true)
+	for k: String in sky:
+		if k == "moon" and sky.moon is Dictionary:
+			out.moon.merge(sky.moon, true)
+		else:
+			out[k] = sky[k]
+	return out
+
+
+# --- Decorados ------------------------------------------------------------------------
+
+## Añade un decorado (con los valores por defecto donde falten). Devuelve su índice.
+func add_decor(data: Dictionary) -> int:
+	var d := DECOR_DEFAULT.duplicate()
+	d.merge(data, true)
+	decor.append(d)
+	return decor.size() - 1
+
+
+## Índice del decorado más cercano a `p` (en casillas) a menos de `radius`; −1 si no hay.
+func decor_at(p: Vector2, radius: float = 0.6) -> int:
+	var best := -1
+	var best_d := radius
+	for i in decor.size():
+		var dd := p.distance_to(Vector2(float(decor[i].x), float(decor[i].y)))
+		if dd <= best_d:
+			best = i
+			best_d = dd
+	return best
+
+
+func erase_decor(i: int) -> bool:
+	if i < 0 or i >= decor.size():
+		return false
+	decor.remove_at(i)
+	return true
+
+
 # --- Bordes -----------------------------------------------------------------------------
 
 static func edge_key(c: Vector2i, dir: int) -> String:
@@ -455,6 +624,41 @@ func set_edge_type(c: Vector2i, dir: int, type: String) -> void:
 			e["door"] = {"open": false, "requires": ""}
 		elif type != DOOR:
 			e.erase("door")
+	_store_edge(k, e)
+
+
+## Altura (m) del muro del borde; 0 = la normal (TextureFormats.WALL_HEIGHT_M).
+func edge_height(c: Vector2i, dir: int) -> float:
+	return float(edge(c, dir).get("height", 0.0))
+
+
+func set_edge_height(c: Vector2i, dir: int, h: float) -> void:
+	var k := edge_key(c, dir)
+	var e: Dictionary = edges.get(k, {})
+	if h <= 0.0:
+		e.erase("height")
+	else:
+		e["height"] = snappedf(h, 0.05)
+	_store_edge(k, e)
+
+
+const STYLE_RAILING := "railing"
+const STYLE_WINDOW := "window"
+const STYLES := ["", STYLE_RAILING, STYLE_WINDOW]
+
+
+## Estilo del muro del borde: "" (normal), STYLE_RAILING o STYLE_WINDOW.
+func edge_style(c: Vector2i, dir: int) -> String:
+	return str(edge(c, dir).get("style", ""))
+
+
+func set_edge_style(c: Vector2i, dir: int, style: String) -> void:
+	var k := edge_key(c, dir)
+	var e: Dictionary = edges.get(k, {})
+	if style == "":
+		e.erase("style")
+	else:
+		e["style"] = style
 	_store_edge(k, e)
 
 
@@ -571,12 +775,17 @@ func to_dict() -> Dictionary:
 		var entry := {"cells": c, "edges": f.edges.duplicate(true), "things": th}
 		if not li.is_empty():
 			entry.lights = li
+		if not f.get("decor", []).is_empty():
+			entry.decor = f.decor.duplicate(true)
 		fl.append(entry)
-	return {
+	var out := {
 		"version": VERSION, "id": id, "theme": theme,
 		"start": {"x": start.x, "y": start.y, "dir": start_dir, "level": start_level},
 		"ground": ground, "level": level, "floors": fl,
 	}
+	if sky_defined():
+		out.sky = sky.duplicate(true)
+	return out
 
 
 static func from_dict(d: Dictionary) -> DungeonMap:
@@ -588,6 +797,7 @@ static func from_dict(d: Dictionary) -> DungeonMap:
 	m.start_dir = int(s.get("dir", N))
 	m.start_level = int(s.get("level", 0))
 	m.ground = int(d.get("ground", 0))
+	m.sky = d.get("sky", {}).duplicate(true)
 	# Versión 1: una sola planta, con cells y edges en la raíz.
 	var raw: Array = d.get("floors", [{"cells": d.get("cells", {}), "edges": d.get("edges", {})}])
 	m.floors.clear()
@@ -598,6 +808,8 @@ static func from_dict(d: Dictionary) -> DungeonMap:
 			fl.cells[_cell_of(k)] = {"floor": v.get("floor", ""), "ceiling": v.get("ceiling", "")}
 			if int(v.get("floor_rot", 0)) != 0:
 				fl.cells[_cell_of(k)]["floor_rot"] = int(v.floor_rot)
+			if v.get("open", false):
+				fl.cells[_cell_of(k)]["open"] = true
 		fl.edges = f.get("edges", {}).duplicate(true)
 		for k: String in f.get("things", {}):
 			var t: Dictionary = f.things[k].duplicate()
@@ -610,6 +822,10 @@ static func from_dict(d: Dictionary) -> DungeonMap:
 			var l: Dictionary = LIGHT_DEFAULT.duplicate()
 			l.merge(f.lights[k], true)
 			fl.lights[_cell_of(k)] = l
+		for dd: Dictionary in f.get("decor", []):
+			var one := DECOR_DEFAULT.duplicate()
+			one.merge(dd, true)
+			fl.decor.append(one)
 		m.floors.append(fl)
 	if m.floors.is_empty():
 		m.floors.append(_empty_floor())

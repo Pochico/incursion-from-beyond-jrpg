@@ -6,6 +6,7 @@
 		"nature": "biological",
 		"gender": "mujer",
 		"generation": "joven",
+		"fidelity": "normal",
 		"tagline": "Otra clase · recreativas",
 		"role": "De otra clase. Trabaja en el turno de noche de las recreativas de Parquesur y toca en una banda punk. Dura por fuera; protege a los suyos sin decirlo."
 	},
@@ -30,6 +31,8 @@
 	"likes": ["punk y conciertos pequeños", "las recreativas", "la gente sin postureo", "la comida grasienta de madrugada", "los retos"],
 	"dislikes": ["el postureo", "la condescendencia", "que la traten como si fuera frágil", "los chivatos"],
 	"fears": ["que la vean vulnerable", "perder su sitio en la banda"],
+	"access": {"numero": 12, "pareja": 10},
+	"likes_in_people": {"franqueza": 2, "empatia": 1, "orgullo": -1},
 	"speech": {
 		"register": "coloquial de España",
 		"style": "seca y cortante, con sarcasmo; reta a la gente",
@@ -70,6 +73,7 @@
 			"testarudo": {"respeto": 1},
 			"empático": {"confianza": 1},
 			"pragmático": {"respeto": 1},
+			"cortante": {"default": {"respeto": 1}, "irritado": {"resentimiento": 2}},
 			"curioso": {"afecto": 1}
 		},
 		"stances": {
@@ -96,6 +100,7 @@
 	},
 
 	"relationships": {
+		"daichi": {"afecto": 45, "confianza": 40, "respeto": 25},
 		"ren": {"afecto": 20, "confianza": 20, "respeto": 10},
 		"kenji": {"afecto": 25, "confianza": 15, "respeto": 30},
 		"rika": {"afecto": 0, "confianza": 0, "respeto": 5},
@@ -112,6 +117,8 @@
 	},
 
 	"citas": {
-		"lugares": {"galeria": 15, "cloacas": 10, "parque": 5, "campus": -10, "plaza": 0}
+		"lugares": {"galeria": 15, "cloacas": 10, "parque": 5, "campus": -10, "plaza": 0},
+		"desamor": {"default": "agresivo", "triste": "orgulloso"},
+		"celos": "territorial"
 	}
 }
