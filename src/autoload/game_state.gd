@@ -586,7 +586,71 @@ func _migrate_old_save() -> void:
 
 
 func save_game() -> void:
-	var data := {
+	var data := to_dict()
+	var f := FileAccess.open(save_path(), FileAccess.WRITE)
+	if f == null:
+		push_error("No se pudo guardar la partida: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_string(JSON.stringify(data, "\t"))
+
+
+## Copia en memoria de la partida, para volver a ella con `restore` (el «Atrás» de
+## las conversaciones deshace así lo que cambió después: ánimo, relaciones, indicadores…).
+func snapshot() -> Dictionary:
+	var snap := to_dict().duplicate(true)
+	snap["scene_cast"] = scene_cast.duplicate()
+	snap["scene_absent"] = scene_absent.duplicate()
+	return snap
+
+
+func restore(snap: Dictionary) -> void:
+	var d: Dictionary = snap.duplicate(true)
+	Schedule.reset()
+	region_name = d.region
+	date = d.date
+	time_slot = d.time_slot
+	money = d.money
+	location_id = d.location
+	inventory = d.inventory
+	messages = d.messages
+	dungeons = d.dungeons
+	levels = d.levels
+	stat_bonus = d.stat_bonus
+	expedition = d.expedition
+	weapons = d.weapons
+	shop_stock = d.shop_stock
+	ren_plans = d.ren_plans
+	capturer = d.capturer
+	captured = d.captured
+	bestiary = d.bestiary
+	expedition_creatures = d.expedition_creatures
+	relations = d.relations
+	moods = d.moods
+	phase = d.phase
+	flags = d.flags
+	partners = d.partners
+	secrets = d.secrets
+	events = EventLog.from_dict(d.events)
+	intro_done = d.intro_done
+	story_step = d.story_step
+	incursion_enemy = d.incursion.enemy
+	incursion_done = d.incursion.done
+	first_creature_fight_done = d.incursion.first_creature_fight_done
+	acquaintance = d.acquaintance
+	start_date = d.start_date
+	npc_known = d.npc_known
+	outings = d.outings
+	feuds = d.feuds
+	gates = d.gates
+	affairs = d.affairs
+	scene_cast = d.get("scene_cast", scene_cast)
+	scene_absent = d.get("scene_absent", scene_absent)
+	changed.emit()
+
+
+## La partida como diccionario (lo que se guarda en la ranura).
+func to_dict() -> Dictionary:
+	return {
 		"version": SAVE_VERSION,
 		"region": region_name, "date": date, "time_slot": time_slot, "money": money,
 		"location": location_id, "inventory": inventory, "messages": messages, "dungeons": dungeons,
@@ -603,11 +667,6 @@ func save_game() -> void:
 		"npc_known": npc_known, "outings": outings, "feuds": feuds,
 		"gates": gates, "affairs": affairs,
 	}
-	var f := FileAccess.open(save_path(), FileAccess.WRITE)
-	if f == null:
-		push_error("No se pudo guardar la partida: %s" % error_string(FileAccess.get_open_error()))
-		return
-	f.store_string(JSON.stringify(data, "\t"))
 
 
 ## Carga la partida de `slot` (0 = la ranura en uso), que pasa a ser la ranura en uso.

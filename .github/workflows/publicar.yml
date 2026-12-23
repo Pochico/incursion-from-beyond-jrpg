@@ -1,5 +1,7 @@
 # Publica en GitHub Pages, para usarlo desde cualquier dispositivo y sin Godot:
-#   /                    docs/ de main (portada, juego web de pruebas, capturas…)
+#   /                    docs/ de main (portada, capturas…)
+#   /jugar/web/          el juego para jugadores (preset «Web público», sin pruebas)
+#   /pruebas/web/        el juego de pruebas (preset «Web», con la característica pruebas)
 #   /editor-dialogos/    rama herramientas/editor-dialogos
 #   /editor-mazmorras/   rama herramientas/editor-mazmorras, exportada con Godot
 #   /captura-movimiento/ rama herramientas/captura-movimiento, compilada con Node (Vite)
@@ -37,7 +39,7 @@ jobs:
       # El juego web de pruebas: se exporta aquí desde pruebas-movil (no se
       # guarda en el repositorio: pesaba ~85 MB por exportación en el historial).
       - uses: actions/checkout@v4
-        with: { ref: pruebas-movil, path: movil }
+        with: { ref: pruebas-movil, path: movil, fetch-depth: 0 }
 
       - name: Juntar las herramientas con main
         run: |
@@ -106,15 +108,33 @@ jobs:
           cp -r juego/docs/. _site/
           rm -f _site/.gdignore
 
-      - name: Exportar el juego de pruebas para web (rama pruebas-movil)
+      # pruebas-movil con lo último de main (como tools/apk/generar.sh): el juego
+      # web sale siempre al día aunque la rama no se haya fusionado a mano.
+      - name: Poner pruebas-movil al día con main
+        working-directory: movil
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git fetch -q origin main
+          git merge -q origin/main -m "Fusiona main en pruebas-movil" || {
+            for f in $(git diff --name-only --diff-filter=U); do
+              case "$f" in *.import) git checkout --theirs -- "$f"; git add "$f" ;; *) echo "Conflicto en $f"; exit 1 ;; esac
+            done
+            git commit -q --no-edit
+          }
+
+      - name: Exportar el juego para web (rama pruebas-movil)
         working-directory: movil
         run: |
           rm -rf docs/pruebas/web
           ~/godot/godot --headless --import || true
           ~/godot/godot --headless --import
-          mkdir -p "$GITHUB_WORKSPACE/_site/pruebas/web"
+          mkdir -p "$GITHUB_WORKSPACE/_site/pruebas/web" "$GITHUB_WORKSPACE/_site/jugar/web"
           ~/godot/godot --headless --export-release "Web" "$GITHUB_WORKSPACE/_site/pruebas/web/index.html"
           test -s "$GITHUB_WORKSPACE/_site/pruebas/web/index.pck"
+          # Para jugadores: sin la característica «pruebas» (ni Editar, ni partidas de prueba, ni «Mapa nuevo»).
+          ~/godot/godot --headless --export-release "Web público" "$GITHUB_WORKSPACE/_site/jugar/web/index.html"
+          test -s "$GITHUB_WORKSPACE/_site/jugar/web/index.pck"
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
 

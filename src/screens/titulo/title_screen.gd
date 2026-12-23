@@ -77,6 +77,8 @@ func _add_tools_button() -> void:
 
 
 func _add_test_saves() -> void:
+	if not App.pruebas():
+		return
 	var bottom := 130.0
 	for file in DirAccess.get_files_at(TEST_SAVES_DIR):
 		if file.get_extension() != "json":

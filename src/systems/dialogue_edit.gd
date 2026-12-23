@@ -34,7 +34,7 @@ static var _speaker: RegEx
 
 
 static func enabled() -> bool:
-	return OS.has_feature("editor") or OS.has_feature("pruebas")
+	return App.pruebas()
 
 
 ## ¿Se guarda en el archivo del proyecto (true) o en GitHub (false)?

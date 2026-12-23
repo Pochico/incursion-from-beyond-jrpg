@@ -167,11 +167,15 @@ El usuario guarda material de referencia local en `/context/` y `/refs/`
   la mazmorra (`App.is_touch()`), «atrás» de Android = Esc, orientación
   horizontal, ETC2/ASTC y `export_presets.cfg` (Android arm64 sin Gradle y Web
   sin hilos, con aviso de «gira el móvil»; los dos con la característica
-  `pruebas`, que activa el botón Editar de `DialogueEdit`). Firma por variables de entorno
+  `pruebas`, que activa lo de probar: `App.pruebas()`, botón Editar de `DialogueEdit`,
+  partidas de prueba del título y app «Mapa nuevo»; y «Web público», igual que «Web»
+  pero **sin** `pruebas`: el juego para jugadores). Firma por variables de entorno
   (`GODOT_ANDROID_KEYSTORE_RELEASE_*`), nunca claves en el repo.
-- **El juego web de pruebas no está en el repositorio**: lo exporta la
-  publicación (`publicar.yml`, desde la rama `pruebas-movil`, preset «Web») en
-  `/pruebas/web/` de Pages en cada publicación. Salió del repositorio el 2 de
+- **El juego web no está en el repositorio**: lo exporta la
+  publicación (`publicar.yml`, desde la rama `pruebas-movil` con `main` fusionado en
+  el momento) en `/pruebas/web/` (preset «Web») y en `/jugar/web/` (preset «Web
+  público», para los amigos del usuario; página `docs/jugar/index.html`) de Pages
+  en cada publicación. Salió del repositorio el 2 de
   diciembre de 2026 (pesaba ~85 MB por exportación) y también del historial
   (`tools/git/limpiar_historial.sh`, ya hecho): **no vuelvas a subir
   `docs/pruebas/web/`**. Página: `docs/pruebas/index.html`.

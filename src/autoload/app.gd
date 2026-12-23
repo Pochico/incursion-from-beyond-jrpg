@@ -2,6 +2,14 @@ extends Node
 ## Configuración global de la aplicación: tema por defecto y atajos de ventana.
 
 
+## Versión de pruebas: desde el editor de Godot o una exportación con la característica
+## `pruebas` (APK y web de pruebas-movil). Enseña lo que no es para jugadores: partidas de
+## prueba en el título, la app «Mapa nuevo» y «Editar» (DialogueEdit). La versión web
+## pública («Web público») no la lleva.
+func pruebas() -> bool:
+	return OS.has_feature("editor") or OS.has_feature("pruebas")
+
+
 func _ready() -> void:
 	Idioma.aplicar_guardado()
 	Ajustes.aplicar_guardado()

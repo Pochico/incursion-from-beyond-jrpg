@@ -69,8 +69,8 @@ const APPS := [
 	{"id": "music", "label": "Música", "icon": "music"},
 	{"id": "settings", "label": "Ajustes", "icon": "gear"},
 	{"id": "guide", "label": "Guía", "icon": "guide"},
-	# De prueba: lleva a la mazmorra al aire libre (DungeonMap «grieta_exterior»).
-	{"id": "test_dungeon", "label": "Mapa nuevo", "icon": "sky"},
+	# De prueba (solo en pruebas, App.pruebas()): la mazmorra al aire libre (DungeonMap «grieta_exterior»).
+	{"id": "test_dungeon", "label": "Mapa nuevo", "icon": "sky", "pruebas": true},
 ]
 const TITLES := {"messages": "Mensajes", "contacts": "Contactos", "relations": "Relaciones", "quests": "Misiones",
 	"inventory": "Inventario", "gear": "Equipo", "settings": "Ajustes", "creatures": "Criaturas",
@@ -147,6 +147,8 @@ var _phone: Control
 var _chat: Control           ## área recortada de las burbujas
 var _list: Control           ## área recortada de las filas de las listas
 var _debug: DebugRelations
+## Apps de la pantalla de inicio: APPS sin las de pruebas fuera de las versiones de pruebas.
+var _apps: Array = APPS.filter(func(a: Dictionary) -> bool: return App.pruebas() or not a.get("pruebas", false))
 var _card: StatusPanel        ## ficha de una criatura (app Criaturas)
 var _k := 1.0                 ## escala del móvil (ver MAX_SCALE)
 var _origin := BODY.position  ## dónde queda el móvil en pantalla
@@ -252,13 +254,13 @@ func _back() -> void:
 			_keep_visible()
 			_redraw()
 		_:
-			_go("home", APPS.map(func(a: Dictionary) -> String: return a.id).find(_screen))
+			_go("home", _apps.map(func(a: Dictionary) -> String: return a.id).find(_screen))
 
 
 func _open_app(i: int) -> void:
 	Sfx.play("movil_aceptar")
 	_selected = i
-	var id: String = APPS[i].id
+	var id: String = _apps[i].id
 	if id == "map":
 		map_requested.emit()
 	elif id == "test_dungeon":
@@ -626,13 +628,13 @@ func _input_home(event: InputEvent) -> void:
 		_open_app(_selected)
 	elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
 		# La última app ocupa toda la fila.
-		if _selected < APPS.size() - 1:
+		if _selected < _apps.size() - 1:
 			_selected = _selected ^ 1
 	elif event.is_action_pressed("ui_up"):
 		if _selected >= 2:
 			_selected -= 2
 	elif event.is_action_pressed("ui_down"):
-		_selected = mini(_selected + 2, APPS.size() - 1)
+		_selected = mini(_selected + 2, _apps.size() - 1)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -765,7 +767,7 @@ func _zone_at(p: Vector2) -> String:
 		return "back"
 	match _screen:
 		"home":
-			for i in APPS.size():
+			for i in _apps.size():
 				if _app_rect(i).has_point(p):
 					return "app%d" % i
 		"chat":
@@ -786,7 +788,7 @@ func _zone_at(p: Vector2) -> String:
 
 
 func _app_rect(i: int) -> Rect2:
-	if i == APPS.size() - 1 and APPS.size() % 2 == 1:
+	if i == _apps.size() - 1 and _apps.size() % 2 == 1:
 		# Última app impar: fila completa.
 		var row := i / 2
 		return Rect2(Vector2(GRID_X, GRID_Y + row * (CELL.y + GAP.y)), Vector2(CELL.x * 2 + GAP.x, CELL.y))
@@ -857,7 +859,7 @@ func _draw_phone() -> void:
 	match _screen:
 		"home":
 			_draw_header(c, w, "Móvil", false)
-			for i in APPS.size():
+			for i in _apps.size():
 				_draw_app(c, i)
 		"chat":
 			_draw_header(c, w, CharacterDB.display_name(_chat_with), true)
@@ -949,14 +951,14 @@ func _draw_app(c: Control, i: int) -> void:
 	c.draw_colored_polygon(shape, UIStyle.LIME if selected else ROW_FILL)
 	UIStyle.draw_outline(c, shape, UIStyle.LIME if selected else Color(UIStyle.WHITE, 0.85), 1.5)
 	var col := UIStyle.INK if selected else UIStyle.WHITE
-	var label: String = APPS[i].label
+	var label: String = _apps[i].label
 	var tw := UIStyle.FONT_SEMIBOLD.get_string_size(Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	# Icono + texto centrados en la caja.
 	var total := 44.0 + 16.0 + tw
 	var x0 := r.position.x + (r.size.x - total) * 0.5
-	_app_icon(c, APPS[i].icon, Vector2(x0 + 22, r.get_center().y), col)
+	_app_icon(c, _apps[i].icon, Vector2(x0 + 22, r.get_center().y), col)
 	c.draw_string(UIStyle.FONT_SEMIBOLD, Vector2(x0 + 60, r.get_center().y + 8), Idioma.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
-	if APPS[i].id == "messages":
+	if _apps[i].id == "messages":
 		_unread_badge(c, Vector2(r.end.x - 14, r.position.y + 14), GameState.unread_contacts())
 
 

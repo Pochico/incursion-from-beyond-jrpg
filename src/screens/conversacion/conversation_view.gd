@@ -83,12 +83,17 @@ var _open := false
 var _edit_button: PillButton
 var _edit_line: DialogueLine
 var _edit_res: Resource
+## «Atrás»: se pidió volver a la línea anterior mientras el bucle de `play` esperaba.
+var _going_back := false
+var _awaiting_choice := false
+var _can_back := false
 
 
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_box.skip_pressed.connect(_on_skip)
+	_box.back_pressed.connect(_on_back)
 	_box.auto_toggled.connect(func(on: bool) -> void:
 		_auto = on
 		if on and _state == State.WAITING:
@@ -130,17 +135,24 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 		Story.mark_seen(entry.cue)
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, entry.cue)
 	var shown := 0
+	# «Atrás»: cada línea mostrada con la partida tal como estaba al mostrarla
+	# (GameState.snapshot). Volver a una línea restaura su copia, así que se deshace
+	# lo que cambió después (ánimo, relaciones, indicadores, mentiras...).
+	var history: Array[Dictionary] = []
 	while line != null:
 		var choices := _choices_from(line)
 		# Quien no ha venido al plan (GameState.scene_absent, ver Tagalong) no habla.
 		if choices.is_empty() and _speaker_id(line.character) in GameState.scene_absent:
 			line = await DialogueManager.get_next_dialogue_line(entry.resource, line.next_id)
 			continue
+		history.append({"line": line, "state": GameState.snapshot(), "persona": Story.persona})
+		_can_back = history.size() > 1 and stop_after <= 0
+		_box.set_back_enabled(_can_back)
 		_edit_line = line
 		_edit_res = entry.resource
 		if _edit_button:
-			# En la franja de la caja, a la izquierda de Saltar.
-			_edit_button.position = _box.position + Vector2(_box.size.x - 36.0 - 3 * 262.0 + 90.0, 12)
+			# En la franja de la caja, a la izquierda de Atrás.
+			_edit_button.position = _box.position + Vector2(_box.size.x - 36.0 - 3 * 262.0 - _edit_button.size.x, 12)
 			_edit_button.visible = true
 		_show_line({"who": _speaker_id(line.character), "text": line.text.replace(PERSON_PLACEHOLDER, Story.persona_name()),
 				"choices": choices, "face": line.get_tag_value(FACE_TAG)})
@@ -154,8 +166,14 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 			await get_tree().create_timer(0.5).timeout
 			break
 		var next_id := line.next_id
-		if not choices.is_empty():
+		_going_back = false
+		_awaiting_choice = not choices.is_empty()
+		if _awaiting_choice:
 			var picked: int = await _choice_made
+			_awaiting_choice = false
+			if _going_back:
+				line = _rewind(history)
+				continue
 			var choice: Dictionary = choices[picked]
 			if choice.has("persona"):
 				Story.persona = choice.persona
@@ -169,8 +187,13 @@ func play(entry: Dictionary, npc_id: String = "", with_protagonist: bool = true,
 			next_id = choice.next_id
 		else:
 			await _line_done
+			if _going_back:
+				line = _rewind(history)
+				continue
 		line = await DialogueManager.get_next_dialogue_line(entry.resource, next_id)
 
+	_can_back = false
+	_box.set_back_enabled(false)
 	_state = State.IDLE
 	if _edit_button:
 		_edit_button.visible = false
@@ -482,6 +505,34 @@ func _advance() -> void:
 		State.WAITING:
 			_state = State.IDLE
 			_line_done.emit()
+
+
+## Vuelve a la línea anterior de `history` con la partida como estaba al mostrarla.
+func _rewind(history: Array[Dictionary]) -> DialogueLine:
+	_going_back = false
+	history.pop_back()
+	var prev: Dictionary = history.pop_back()
+	GameState.restore(prev.state)
+	Story.persona = prev.persona
+	_reactions.clear()
+	return prev.line
+
+
+## «Atrás»: deja de escribir o de esperar y el bucle de `play` vuelve a la línea anterior.
+func _on_back() -> void:
+	if not _can_back or (_state == State.IDLE and not _awaiting_choice):
+		return
+	_skipping = false
+	_going_back = true
+	_line_token += 1   # cancela un avance automático pendiente
+	if _type_tween:
+		_type_tween.kill()
+	_choices.visible = false
+	_state = State.IDLE
+	if _awaiting_choice:
+		_choice_made.emit(-1)
+	else:
+		_line_done.emit()
 
 
 func _on_skip() -> void:

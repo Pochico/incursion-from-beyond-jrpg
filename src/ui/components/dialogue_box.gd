@@ -4,7 +4,7 @@ extends Control
 ## Caja de diálogo de la interfaz de conversación (ver docs/ui/referencias/03).
 ##
 ## Un único marco con:
-##  - franja superior: pestaña con el nombre a la izquierda, botones Saltar/Auto
+##  - franja superior: pestaña con el nombre a la izquierda, botones Atrás/Saltar/Auto
 ##    a la derecha y un tramo central rebajado entre ambos;
 ##  - panel interior achaflanado para el texto, con franjas diagonales
 ##    translúcidas (color del hablante + violeta) a la izquierda;
@@ -12,6 +12,7 @@ extends Control
 ## El texto es un Label hijo para animar `visible_ratio` (máquina de escribir).
 
 signal skip_pressed
+signal back_pressed
 signal auto_toggled(enabled: bool)
 
 const HEADER := 74.0      ## Alto de la franja superior.
@@ -42,6 +43,7 @@ const CUT := 30.0         ## Tamaño de los chaflanes.
 
 var _label: Label
 var _skip: PillButton
+var _back: PillButton
 var _auto: PillButton
 var _time := 0.0
 
@@ -70,6 +72,9 @@ func _ready() -> void:
 	_label.offset_bottom = -40
 	add_child(_label, false, Node.INTERNAL_MODE_FRONT)
 
+	_back = _make_button("Atrás", "back")
+	_back.pressed.connect(func() -> void: back_pressed.emit())
+	_back.disabled = true
 	_skip = _make_button("Saltar", "chevrons")
 	_skip.pressed.connect(func() -> void: skip_pressed.emit())
 	_auto = _make_button("Auto", "play")
@@ -89,7 +94,7 @@ func _make_button(label: String, icon: String) -> PillButton:
 
 
 func _buttons_left() -> float:
-	return size.x - 36.0 - 250.0 * 2.0 - 12.0
+	return size.x - 36.0 - 250.0 * 3.0 - 12.0 * 2.0
 
 
 func _layout_buttons() -> void:
@@ -97,6 +102,13 @@ func _layout_buttons() -> void:
 		return
 	_auto.position = Vector2(size.x - 36.0 - 250.0, 12)
 	_skip.position = Vector2(_auto.position.x - 12.0 - 250.0, 12)
+	_back.position = Vector2(_skip.position.x - 12.0 - 250.0, 12)
+
+
+## «Atrás» se puede pulsar (hay una línea anterior a la que volver).
+func set_back_enabled(enabled: bool) -> void:
+	if _back:
+		_back.disabled = not enabled
 
 
 ## Label del texto (para el efecto máquina de escribir).
