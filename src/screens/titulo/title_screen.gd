@@ -41,6 +41,8 @@ func _ready() -> void:
 	_tutorial.pressed.connect(_on_tutorial)
 	_options.pressed.connect(_on_options)
 	_quit.pressed.connect(_on_quit)
+	# En el navegador no se puede cerrar el juego: sin «Salir».
+	_quit.visible = not OS.has_feature("web")
 
 	_add_tools_button()
 	_add_test_saves()
