@@ -387,7 +387,7 @@ Shiori: Hay más de los que debería. Mañana te enseño lo que he encontrado.
 => END
 
 ~ shiori_hablar_dia9
-# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, visto dia8_camas, no hoy >= 2, fase = rutina
 Shiori: Ayer saltaste más alto que Kenji. Él dice que fue el viento.
 - ¿Por qué apuntas esas cosas? [#curioso]
 	Shiori: Porque si no las apunto se me olvidan.

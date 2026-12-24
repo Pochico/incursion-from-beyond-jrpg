@@ -90,7 +90,7 @@ Kenji: ...Ren, ¿fue bien?
 => END
 
 ~ yuna_hablar_dia9
-# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, visto dia8_camas, no hoy >= 2, fase = rutina
 Yuna: Tengo el vídeo del mortal de Kenji desde dos ángulos. Lo he visto doce veces.
 Yuna: No se lo digas, que se lo cree.
 - ¿Me lo pasas? [#bromista]

@@ -7,13 +7,22 @@
 
 ~ kenji_hablar_primera
 # cuando: hablar, una vez, fase = rutina
-Kenji: ¡Ren! ¿Qué tal las piernas después de las camas elásticas? Yo no siento los gemelos. ¿Sigues vivo?
-- Más o menos vivo. [#franco]
-	Kenji: Pues como yo. Me duele hasta sentarme.
-- Vivo de milagro. [#bromista, #desenfadado]
-	Kenji: ¡Ja! Ese es mi Ren. Así me gusta, loco.
-- (Encogerte de hombros.) [#reservado]
-	Kenji: Vale, vale. Ya veo que hoy no estás muy hablador.
+if Story.seen("dia8_camas")
+	Kenji: ¡Ren! ¿Qué tal las piernas después de las camas elásticas? Yo no siento los gemelos. ¿Sigues vivo?
+	- Más o menos vivo. [#franco]
+		Kenji: Pues como yo. Me duele hasta sentarme.
+	- Vivo de milagro. [#bromista, #desenfadado]
+		Kenji: ¡Ja! Ese es mi Ren. Así me gusta, loco.
+	- (Encogerte de hombros.) [#reservado]
+		Kenji: Vale, vale. Ya veo que hoy no estás muy hablador.
+else
+	Kenji: ¡Ren! ¿Qué pasa, loco? ¿Cómo lo llevas?
+	- Tirando. [#franco]
+		Kenji: Tirando está bien. Tirando es lo normal.
+	- Mejor ahora que te veo, socio. [#bromista, #desenfadado]
+		Kenji: ¡Ja! Ese es mi Ren. Así me gusta, loco.
+	- (Encogerte de hombros.) [#reservado]
+		Kenji: Vale, vale. Ya veo que hoy no estás muy hablador.
 Kenji: Oye, ya que estás aquí. El sábado saqué una base nueva. La mejor que he hecho, loco.
 - ¿Otra vez grabando hasta las tantas? [#pragmático]
 	Kenji: Hasta las cuatro. Pero ha merecido la pena.

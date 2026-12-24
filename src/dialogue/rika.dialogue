@@ -432,7 +432,7 @@ Rika: Escríbeme más a menudo, ¿vale? Me ayuda.
 => END
 
 ~ rika_hablar_dia9
-# cuando: hablar, flag dia_9, no hoy >= 2, fase = rutina
+# cuando: hablar, flag dia_9, visto dia8_camas, no hoy >= 2, fase = rutina
 Rika: Ren, me duelen partes del cuerpo que no sabía que tenía.
 - Fue divertido, ¿no? [#desenfadado]
 	Rika: Divertidísimo. Lo repetiría.
