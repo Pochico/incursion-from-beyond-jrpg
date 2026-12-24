@@ -779,7 +779,7 @@ if Story.went_instead("dia11_tiendas") != ""
 => END
 
 ~ rika_hablar_tras_bubbletea
-# cuando: hablar, flag plan_hecho:rika_bubbletea, una vez, no hoy >= 2
+# cuando: hablar, flag plan_hecho:rika_bubbletea, flag rika_salon, una vez, no hoy >= 2
 Rika: ¿Sabes qué? Le conté a mi madre lo del salón de uñas. Lo de verdad, no en broma.
 Rika: No dijo nada durante un rato. Y luego me preguntó cuánto cuesta un local.
 Rika: No es un sí. Pero tampoco me ha dicho que no.

@@ -170,7 +170,7 @@ Te dan el carnet. En la foto sales con los ojos medio cerrados.
 # --- Escuchar lo que ha grabado Kenji en verano (tarde, plan dia3_bases) --------------
 
 ~ dia3_bases
-Parque de la Ribera. Kenji está sentado en el respaldo de un banco con el altavoz en las rodillas.
+Bowls. Kenji está sentado en el respaldo de un banco con el altavoz en las rodillas.
 Kenji: ¡Por fin! Siéntate, que esto hay que escucharlo bien.
 Suena una base lenta, con un bajo que se te mete en el pecho.
 Kenji: ¿Qué? ¿Qué te parece?
@@ -302,6 +302,7 @@ Rika: ¡Ahí está! El de baile. Kenji, prepárate.
 Kenji: Rika, te lo digo con cariño. Te voy a destrozar. [#provocador, #alude=rika]
 Detrás del mostrador hay una chica con chupa de cuero cambiando monedas sin levantar la vista.
 Rika: (Bajito.) Esa es la de la otra clase, ¿no? La de la banda.
+$> Story.set_flag("akane_banda")
 Kenji: Sí. Es maja. A su manera.
 Te suena de vista. Nada más.
 Rika y Kenji se suben a la máquina. Kenji falla las tres primeras flechas.

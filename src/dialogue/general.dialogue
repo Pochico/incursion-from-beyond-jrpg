@@ -380,7 +380,7 @@ Pedís algo y os sentáis en la terraza.
 => END
 
 ~ quedada_bowls
-Bowls, junto a la Ribera. El hormigón está seco por una vez. Has quedado con {{Story.other_guests()}}.
+Bowls. El hormigón está seco por una vez. Has quedado con {{Story.other_guests()}}.
 => END
 
 ~ quedada_voley

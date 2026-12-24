@@ -82,9 +82,9 @@ const ALL := {
 		"sky_top": Color("1a1430"), "sky_bottom": Color("c08aa8"), "trees": true,
 	},
 	"parque": {
-		"name": "Parque de la Ribera", "desc": "Zona verde junto al río.",
+		"name": "Bowls", "desc": "Rampas de skate, zona de ocio tranqui",
 		"on_map": true, "pos": Vector2(0.20, 0.72),
-		"sky_top": Color("1a1026"), "sky_bottom": Color("a0628e"), "trees": true, "water": true,
+		"sky_top": Color("1a1026"), "sky_bottom": Color("a0628e"), "trees": true,
 	},
 	"campus": {
 		"name": "Campus", "desc": "Facultades, laboratorios y la hemeroteca.",

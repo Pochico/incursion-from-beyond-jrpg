@@ -195,28 +195,32 @@ Rika: Y luego en las cenas: «Mei, cuéntanos lo del hospital». «Rika, ¿te ha
 	Rika: ¿De verdad quieres saberlo?
 	Ren: De verdad.
 	Rika: Montar un salón de uñas. Uno bonito, con luces y música. Que la gente salga más contenta de lo que entró.
+	$> Story.set_flag("rika_salon")
 	$> Story.change("rika", "confianza", 2)
 - Ser la lista está sobrevalorado. [#bromista]
 	Rika: Ya. Pero en casa no lo ven así.
 Rika le da vueltas al vaso con la pajita. Las bolitas de tapioca suben y bajan.
-Rika: Los domingos voy a la residencia de la Ribera y les hago las uñas a mi abuela y a sus amigas.
+Rika: Los domingos voy a la residencia de al lado de Bowls y les hago las uñas a mi abuela y a sus amigas.
 Rika: Una señora de noventa años me dijo el otro día que le había alegrado la semana.
 - No lo hace cualquiera. [#franco, #cariñoso]
 	Rika: No. No lo hace cualquiera.
 	$> Story.change("rika", "confianza", 3)
-- Pues eso es lo que quieres hacer. Ya lo estás haciendo. [#idealista, #decidido]
+- Pues eso es lo que quieres hacer. Ya lo estás haciendo. [#idealista, #decidido] [if Story.flag("rika_salon") /]
 	Rika: ...Pues sí. Lo estoy haciendo ya.
 	$> Story.change("rika", "respeto", 2)
 	$> Story.change("rika", "confianza", 2)
 Rika: Mi madre cree que lo de las uñas es una fase.
-- Díselo en serio. Lo del salón. [#franco, #decidido]
+- Díselo en serio. Lo del salón. [#franco, #decidido] [if Story.flag("rika_salon") /]
 	Rika: Me da miedo que se ría.
 	Ren: ¿Y si no se ríe?
 	Rika: ...No sé. Igual tienes razón.
 	$> Story.change("rika", "confianza", 2)
-- Cuando tengas el salón, quiero el primer turno. [#bromista, #cariñoso]
+- Cuando tengas el salón, quiero el primer turno. [#bromista, #cariñoso] [if Story.flag("rika_salon") /]
 	Rika: Hecho. Serás el primero.
 	$> Story.change("rika", "afecto", 2)
+- Pues que vea que va en serio. [#franco, #decidido] [if not Story.flag("rika_salon") /]
+	Rika: Ya. Algún día.
+	$> Story.change("rika", "confianza", 1)
 Rika apura el bubble tea
 Rika: Gracias, cielo. No te lo había contado ni a ti ni a nadie. Solo a mi abuela.
 => END

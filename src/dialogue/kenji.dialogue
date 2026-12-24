@@ -714,7 +714,7 @@ else
 
 ~ kenji_hablar_invita_dia11_parque
 # cuando: hablar, flag por_proponer:dia11_parque, flag dia_11, una vez
-Kenji: ¡Socio! Justo te iba a buscar. Esta tarde, parque de la Ribera. Sin móviles. Como cuando éramos críos.
+Kenji: ¡Socio! Justo te iba a buscar. Esta tarde, en Bowls. Sin móviles. Como cuando éramos críos.
 - Me apunto. [#decidido]
 	$> Story.plan_answer("dia11_parque", "si")
 	Kenji: ¡Eso! A las cinco. Y no traigas el móvil, ¿eh?
@@ -785,7 +785,7 @@ Kenji: Anoche subí tres canciones. Le mandé el enlace. Me ha contestado con un
 Kenji: ...Pero las ha escuchado. Pone «visto».
 - Eso es un principio. [#idealista]
 	Kenji: Eso pienso yo. Por algo se empieza.
-- Un pulgar es más de lo que dice Akane. [#bromista]
+- Un pulgar es más de lo que dice Akane. [#bromista] [if Story.is_friend("akane") /]
 	Kenji: Jajaja. Eso es verdad.
 => END
 

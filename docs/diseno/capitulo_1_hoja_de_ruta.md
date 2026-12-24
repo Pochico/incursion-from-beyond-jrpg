@@ -227,7 +227,7 @@ incursión ya existían para los cuatro.
 
     | Estadística | Actividad | Sitio |
     |---|---|---|
-    | FUE | Gimnasio al aire libre | Parque de la Ribera |
+    | FUE | Gimnasio al aire libre | Bowls |
     | AGI | Patinar en Bowls / vóley | Parque / Plaza Mayor |
     | RES | Correr junto al lago | Westlake |
     | INT | Estudiar | Campus (biblioteca) |

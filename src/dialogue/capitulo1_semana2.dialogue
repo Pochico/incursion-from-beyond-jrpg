@@ -451,7 +451,8 @@ Akane: ¿Qué quieres? ¿Coches, lucha o la de baile?
 	Akane: Tranquilos dice.
 	Acabas en la cuneta en todas las curvas. Akane te mira desde el mostrador
 Más tarde, Akane cierra la caja y se sienta en el taburete de al lado.
-Akane: Esta noche toco con la banda en un garito de Zarzaquemada. El sitio es pequeño, pero me gusta.
+Akane: Mañana por la noche toco con la banda en un garito de Zarzaquemada. El sitio es pequeño, pero me gusta.
+$> Story.set_flag("akane_banda")
 Akane: Si quieres venir, ven.
 - Igual me paso. [#desenfadado]
 	Akane: Vale. Si vienes, ponte atrás.
@@ -511,7 +512,7 @@ Shiori: Te lo digo a ti porque tú no te ríes de estas cosas.
 	$> Story.plan_answer("dia11_hemeroteca", "no")
 	Shiori: Vale. Otro día.
 Kenji asoma la cabeza por la puerta. No es su clase.
-Kenji: Psst. Socio. Esta tarde, parque de la Ribera. Sin móviles. Como cuando éramos críos.
+Kenji: Psst. Socio. Esta tarde, en Bowls. Sin móviles. Como cuando éramos críos.
 Rika: ¿Sin móviles? ¿En serio?
 Kenji: En serio. Ren, ¿vienes o qué?
 - Me apunto. Y te gano en los columpios. [#bromista, #decidido]
@@ -641,7 +642,7 @@ Yuna: Gracias por venir. Me ha gustado comer tranquila.
 # --- Parque sin móvil con Kenji (tarde, plan dia11_parque) ----------------------------
 
 ~ dia11_parque
-Parque de la Ribera. Los columpios de siempre y el tobogán donde Kenji se partió el brazo en tercero.
+Bowls. Los columpios de siempre y el tobogán donde Kenji se partió el brazo en tercero.
 Kenji: Móvil. Dámelo.
 Kenji mete los dos móviles en una bolsa de pan y la deja en el banco.
 Kenji: Ya está. Ahora somos libres.
@@ -758,6 +759,8 @@ Rika: Te debo una. Ya te diré cuándo.
 Debajo de la estación de Zarzaquemada hay un garito que no tiene nombre en la puerta. Dentro, cuarenta personas, un techo bajo
 Al fondo, en un escenario de palés, Akane afina la guitarra sin mirar a nadie.
 Akane: (Al micro.) Somos Las Ratas de Zarza. Esta va de un sitio donde no se puede dormir.
+$> Story.set_flag("akane_banda")
+$> Story.set_flag("akane_oida_tocar")
 Tocan cuatro canciones. Suenan fuerte y sucio, pero bien. En la tercera, Akane te ve entre la gente. Falla una nota. Sigue como si nada.
 Al terminar sale fuera, a la acera, con una lata de refresco y el pelo empapado.
 Akane: Has venido.
@@ -767,7 +770,7 @@ Akane: Has venido.
 - Has fallado una nota en la tercera. [#provocador, #bromista]
 	Akane: Porque te he visto. No esperaba que vinieras.
 	$> Story.change("akane", "atraccion", 2)
-- Suena mejor en directo que en tu móvil. [#franco]
+- Suena mejor en directo que en tu móvil. [#franco] [if Story.flag("akane_cancion") /]
 	Akane: Eso dicen.
 Desde dentro, el batería grita algo sobre unos platillos.
 Akane: Ese es Daichi. Toca muy fuerte. Y tiene furgoneta, que nos salva la vida.
@@ -1125,7 +1128,7 @@ Mamá: Oye, esta noche hay capítulo nuevo de la serie de los médicos. ¿Te hac
 # --- Visitar al abuelo de Shiori (mañana, plan dia14_abuelo) --------------------------
 
 ~ dia14_abuelo
-Residencia de la Ribera. Un jardín con bancos verdes que da al río. Shiori empuja una silla de ruedas por el camino de grava.
+La residencia de al lado de Bowls. Un jardín con bancos verdes. Shiori empuja una silla de ruedas por el camino de grava.
 En la silla, un hombre pequeño con boina y una sonrisa enorme. El abuelo Tetsuo.
 Shiori: Abuelo, este es Ren. El de la foto de la estación.
 El abuelo te da la mano. Aprieta fuerte. Te pregunta si eres el novio de Shiori.
@@ -1164,7 +1167,7 @@ Akane: ¡Abuela!
 	La abuela cuenta más. Akane se tapa la cara con la servilleta.
 	Akane: Abuela, para ya...
 	$> Story.change("akane", "afecto", 2)
-- (Decirle a la abuela que Akane toca increíble.) [#cariñoso, #franco]
+- (Decirle a la abuela que Akane toca increíble.) [#cariñoso, #franco] [if Story.flag("akane_oida_tocar") or Story.flag("akane_cancion") /]
 	La abuela deja la cuchara. Mira a Akane. Dice que ya lo sabe, que la oye desde la cocina todas las noches.
 	Akane no dice nada. Se le ponen las orejas rojas.
 	$> Story.change("akane", "confianza", 3)

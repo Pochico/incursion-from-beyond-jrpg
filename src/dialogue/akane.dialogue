@@ -35,7 +35,7 @@ Akane: Akane.
 ~ akane_amistad
 Ren: Oye, ¿me das tu número?
 Akane: ¿Para qué?
-- Por si un día voy a veros tocar. [#cariñoso]
+- Por si un día voy a veros tocar. [#cariñoso] [if Story.flag("akane_banda") /]
 	Akane: ¿Cómo sabes que tengo banda? ...Kenji. Qué bocazas.
 - Para hablar, sin más. [#franco]
 	Akane: Vale. Pero no me mandes audios.
@@ -77,10 +77,11 @@ Akane: Esta noche cierro yo también. Si te pasas puedes probar alguna sin que t
 # cuando: hablar, fase = rutina
 %
 	Akane: Ensayo a las nueve. El batería se ha vuelto a ir a vivir con su novia y ahora hay que ir a buscarle a Fuenlabrada. Odio Fuenlabrada.
+	$> Story.set_flag("akane_banda")
 	- ¿Qué tiene de malo Fuenlabrada? [#curioso, #provocador]
 		Akane: Que está lejos, Ren. Nada más.
 	- Me encantaría veros tocar. [#cariñoso]
-		Akane: ¿Sí? El jueves en el bar de la esquina. Si vienes, ponte atrás. En el pogo no hay amigos.
+		Akane: ¿Sí? El jueves en el garito de debajo de la estación. Si vienes, ponte atrás. En el pogo no hay amigos.
 		$> Story.set_flag("akane_invita_concierto")
 	- Busca otro batería. [#pragmático, #franco]
 		Akane: Ya. Si encontrara uno que no fuera un desastre, lo cambiaba.
@@ -158,6 +159,7 @@ Akane: Hoy no estoy de humor. Un imbécil ha roto la palanca de la máquina de l
 # cuando: hablar, ánimo = triste, no hoy >= 2
 Akane: ...
 Akane: La banda se ha separado. Dicen que es una pausa, pero se ha separado.
+$> Story.set_flag("akane_banda")
 - Lo siento mucho. [#empático, #cariñoso]
 	Akane: Ya. Yo también. No me mires con pena, por favor.
 	$> Story.change("akane", "confianza", 2)
@@ -430,6 +432,7 @@ Akane: ...Y tú cuídate. No hagas el idiota.
 # cuando: hablar, fase = rutina
 %
 	Akane: Mi batería ha roto otro parche. Van tres este mes.
+	$> Story.set_flag("akane_banda")
 	- ¿Y tú cómo tocas? [#curioso]
 		Akane: Fuerte. Pero yo no rompo nada.
 	- Suena a que os va bien. [#cariñoso]
@@ -692,6 +695,7 @@ else
 ~ akane_hablar_invita_dia11_concierto
 # cuando: hablar, flag por_proponer:dia11_concierto, flag dia_11, una vez
 Akane: Eh. Esta noche tocamos en el garito de debajo de la estación de Zarzaquemada. A las diez.
+$> Story.set_flag("akane_banda")
 Akane: Si quieres venir, ven.
 - Allí estaré. [#decidido, #cariñoso]
 	$> Story.plan_answer("dia11_concierto", "si")
@@ -873,6 +877,7 @@ Una partida en la máquina de lucha del fondo. Akane juega sin mirar los botones
 # titulo: Akane · confianza 2: la banda
 # cuando: hablar, hoy >= 2, no hoy >= 3, afecto >= 40, visto akane_confianza_1, una vez
 Akane: El batería se quiere ir de la banda. Dice que no tenemos futuro.
+$> Story.set_flag("akane_banda")
 Akane: Me da igual. Que se vaya. Hay mil baterías.
 Lo dice muy deprisa. Demasiado deprisa.
 - No te da igual. [#franco]
