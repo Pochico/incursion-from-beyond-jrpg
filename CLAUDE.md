@@ -92,6 +92,7 @@ definitivas sin preguntar.
 | `habilidades_1.md` | Habilidades, fórmulas de nivel 1–60, `SkillDB`. Cita `inicio_y_progresion_de_la_historia.md`, que **no está en el repo**. |
 | `habilidades_tiers.md` | Las 32 habilidades por tipo (PSY, ARQ, BIO, CYBER, MECH) con tier 1–5, escalado por nivel, límites de acumulación y pruebas obligatorias. Efectos sincronizados con la tabla del usuario; números pendientes de prueba de combate. |
 | `capitulo_1_hoja_de_ruta.md` | **Plan del capítulo 1** (roadmap del usuario): arco, calendario, fases de trabajo con lo que hay y lo que falta, arquitectura prevista (sucesos de guion, desbloqueos, grupo de 4, entrenamiento semanal, tienda, captura) y decisiones abiertas. Léelo antes de tocar historia o progresión, y marca lo que se haga. |
+| `demo.md` | Propuesta de demo de unos 30 minutos (cuatro actos: día 8, tarde libre, incursión 1, grieta), lo que falta y decisiones abiertas. Nada montado aún. |
 | `experiencia_y_niveles.md` | Progresión: curva de EXP, EXP por combate y exploración, crecimiento de atributos y nivel de las criaturas por zona (`ProgressionDB`, `GameState.levels`). Casi todo es [PROPUESTA] con valores provisionales. |
 | `personajes_y_relaciones.md` | Fichas, relaciones, ánimo, cansancio, reglas `# cuando:` de los diálogos. |
 | `Diseno_Dungeon_Crawler_Godot.md` | Mazmorras: movimiento por casillas, bordes, puertas, texturas, editor. |
