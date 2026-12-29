@@ -1062,7 +1062,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Shiori: (Se sube las gafas. Se le ponen rojas las orejas.)
 		% Shiori: Vale. Me alegro.
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Shiori: Entendido. Cambio de tema.
 		% Shiori: Vale. (Cierra la libreta.)

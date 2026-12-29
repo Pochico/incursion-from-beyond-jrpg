@@ -264,7 +264,7 @@ static func _gossip(news: Array[Dictionary]) -> void:
 		if teller == "":
 			continue
 		var pool: Array[String] = COUPLE_NEWS if n.kind == "couple" else BREAKUP_NEWS
-		var text := pool[_rng.randi_range(0, pool.size() - 1)] % [CharacterDB.display_name(n.a), CharacterDB.display_name(n.b)]
+		var text := Idioma.f(pool[_rng.randi_range(0, pool.size() - 1)], [CharacterDB.display_name(n.a), CharacterDB.display_name(n.b)])
 		GameState.add_message(teller, teller, text)
 
 

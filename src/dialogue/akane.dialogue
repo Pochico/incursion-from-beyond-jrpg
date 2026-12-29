@@ -1127,7 +1127,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Akane: (Sonríe de lado.) Lo sabía.
 		% Akane: Ya era hora.
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Akane: Vale. Tú sabrás.
 		% Akane: ¿No? Pues nada. (Se da la vuelta.)

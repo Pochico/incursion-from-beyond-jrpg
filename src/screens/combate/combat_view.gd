@@ -282,7 +282,7 @@ func setup(enemy_ids: Variant, ally_ids: Variant = "", ally_skills: Array = [], 
 	var verb := "te cierran" if _battle.foes.size() > 1 else "te cierra"
 	if _battle.party.size() > 1:
 		var names: Array = _battle.party.slice(1).map(func(w: String) -> String: return _fighter_name(w))
-		var team: String = names[0] if names.size() == 1 else ", ".join(names.slice(0, -1)) + " y " + names.back()
+		var team: String = Idioma.lista(names)
 		_log(Idioma.f("¡%s %s el paso! %s %s a tu lado.", [who, verb, team, "luchan" if names.size() > 1 else "lucha"]))
 	elif CharacterDB.is_enemy(_enemy_id):
 		_log(Idioma.f("¡%s %s el paso!", [who, verb]))
@@ -363,9 +363,7 @@ func _foe_point(who: String, y: float) -> Vector2:
 ## «Imp», «Imp y Engendro», «Imp, Imp y Engendro».
 func _foe_names() -> String:
 	var names: Array = _battle.foes.map(func(w: String) -> String: return _battle.fighter(w).name)
-	if names.size() == 1:
-		return names[0]
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
+	return Idioma.lista(names)
 
 
 ## PV y PM del grupo al terminar (ver `setup`).

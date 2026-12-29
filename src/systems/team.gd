@@ -79,6 +79,4 @@ static func default_active(members: Array) -> Array:
 ## «Kenji», «Kenji y el Imp»… (los nombres de `ids` unidos).
 static func names(ids: Array) -> String:
 	var n: Array = ids.map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if n.size() <= 1:
-		return "".join(n)
-	return ", ".join(n.slice(0, n.size() - 1)) + " y " + n[-1]
+	return Idioma.lista(n)

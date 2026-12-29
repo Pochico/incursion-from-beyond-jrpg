@@ -107,8 +107,8 @@ static func _discovered(a: Dictionary) -> void:
 		var teller := _teller([who, other])
 		if teller != "":
 			var pool: Array[String] = LifeDB.AFFAIR_NEWS_REN
-			GameState.add_message(teller, teller, pool[_rng.randi_range(0, pool.size() - 1)] \
-					% [CharacterDB.display_name(who), CharacterDB.display_name(other)])
+			GameState.add_message(teller, teller, Idioma.f(pool[_rng.randi_range(0, pool.size() - 1)],
+					[CharacterDB.display_name(who), CharacterDB.display_name(other)]))
 		return
 	var forgives := Heartbreak.forgives_affair(partner)   # según su carácter, igual le perdona
 	Social.change(partner, who, LifeDB.AFFAIR_COST, 1.0, "cuernos")
@@ -123,8 +123,8 @@ static func _discovered(a: Dictionary) -> void:
 			var t := _teller([who, other, partner])
 			if t != "":
 				var news: Array[String] = HeartbreakDB.FORGIVEN_NEWS
-				GameState.add_message(t, t, news[_rng.randi_range(0, news.size() - 1)] \
-						% [CharacterDB.display_name(who), CharacterDB.display_name(partner)])
+				GameState.add_message(t, t, Idioma.f(news[_rng.randi_range(0, news.size() - 1)],
+						[CharacterDB.display_name(who), CharacterDB.display_name(partner)]))
 		return
 	Romance.break_up(partner, who, "cuernos")
 	GameState.set_flag(Bonds.NEW_BREAKUP + partner, who)
@@ -137,8 +137,8 @@ static func _discovered(a: Dictionary) -> void:
 	var teller := _teller([who, other, partner])
 	if teller != "":
 		var pool: Array[String] = LifeDB.AFFAIR_NEWS
-		GameState.add_message(teller, teller, pool[_rng.randi_range(0, pool.size() - 1)] \
-				% [CharacterDB.display_name(who), CharacterDB.display_name(other)])
+		GameState.add_message(teller, teller, Idioma.f(pool[_rng.randi_range(0, pool.size() - 1)],
+				[CharacterDB.display_name(who), CharacterDB.display_name(other)]))
 
 
 ## Un amigo de Ren (con su número) que no está implicado.

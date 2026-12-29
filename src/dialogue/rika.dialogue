@@ -24,7 +24,7 @@ Rika: Por cierto, ¿has hecho lo de Historia para mañana? Tengo una teoría: si
 	$> Story.set_flag("rika_deberes_pasados")
 - Hazlo tú, que no es para tanto. [#franco, #independiente]
 	Rika: Uf, qué directo. Vale, tienes razón. Esta noche me pongo.
-- Tu teoría tiene un fallo: Shiori. [#bromista]
+- Tu teoría tiene un fallo\: Shiori. [#bromista]
 	Rika: Ugh. Shiori. Esa lo tiene hecho desde el viernes, seguro.
 Rika: Venga, ya te dejo. Pero la próxima vez me invitas a algo. Una Pochicola, por ejemplo.
 => END
@@ -1241,7 +1241,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Rika: (Se pone colorada.) Ay, Ren.
 		% Rika: Ya sabía yo. Cielo, tú y yo tenemos que hablar.
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Rika: Vale, vale. (Se le borra un poco la sonrisa.) Vale.
 		% Rika: Vale, perdona.

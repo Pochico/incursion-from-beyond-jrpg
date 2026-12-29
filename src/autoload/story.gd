@@ -170,7 +170,7 @@ func days_since_rift() -> int:
 
 ## Dónde fue la primera incursión («Colinas», «Bowls»...), para los diálogos.
 func incursion_place() -> String:
-	return str(GameState.get_flag("lugar_incursion", "la calle"))
+	return Idioma.t(str(GameState.get_flag("lugar_incursion", "la calle")))
 
 
 ## Día de la partida (1 = el primer lunes).
@@ -423,7 +423,7 @@ func anec_other() -> String:
 
 ## Dónde: «en las recreativas», «de tiendas»… ("" si no fue en un plan).
 func anec_place() -> String:
-	return String(AnecdoteDB.ACTIVITY_PHRASE.get(String(Anecdotes.current.get("activity", "")), ""))
+	return Idioma.t(String(AnecdoteDB.ACTIVITY_PHRASE.get(String(Anecdotes.current.get("activity", "")), "")))
 
 
 func anec_activity() -> String:
@@ -571,7 +571,7 @@ func introducer_name() -> String:
 
 ## Lo que hacían, para los diálogos: «las recreativas», «patinar en Bowls»…
 func outing_name() -> String:
-	return LifeDB.ACTIVITIES.get(outing, {}).get("name", "")
+	return Idioma.t(LifeDB.ACTIVITIES.get(outing, {}).get("name", ""))
 
 
 ## Por qué no puede venir a la grieta el último avisado (Schedule: "plan", "salida",
@@ -670,7 +670,7 @@ func has_conflict(plan_id: String) -> bool:
 
 func conflict_title(plan_id: String) -> String:
 	var c := Invites.conflicts(plan_id)
-	return lower_first(ChapterDB.plan(c[0]).title) if not c.is_empty() else ""
+	return lower_first(Idioma.t(ChapterDB.plan(c[0]).title)) if not c.is_empty() else ""
 
 
 
@@ -691,7 +691,7 @@ func plan_reply() -> String:
 ## Plan de la respuesta en curso (o `plan_id`), en minúscula para meterlo en una frase.
 func plan_title(plan_id: String = "") -> String:
 	var id := plan_id if plan_id != "" else Invites.current_plan
-	return lower_first(ChapterDB.plan(id).get("title", ""))
+	return lower_first(Idioma.t(ChapterDB.plan(id).get("title", "")))
 
 
 ## Con quién está peleado quien ha dicho «pelea» a un plan de Ren (su nombre).
@@ -711,18 +711,25 @@ func know_each_other(a: String, b: String) -> bool:
 
 
 func other_plan_title() -> String:
-	return lower_first(ChapterDB.plan(Invites.other_plan).get("title", ""))
+	return lower_first(Idioma.t(ChapterDB.plan(Invites.other_plan).get("title", "")))
 
 
 ## ¿Hizo Ren otro plan a la misma hora que `plan_id`? (para el reproche en persona)
 func went_instead(plan_id: String) -> String:
 	var id := Invites.done_instead(plan_id)
-	return lower_first(ChapterDB.plan(id).get("title", "")) if id != "" else ""
+	return lower_first(Idioma.t(ChapterDB.plan(id).get("title", ""))) if id != "" else ""
 
 
 ## «Comer en Westlake con Yuna» → «comer en Westlake con Yuna» (para meterlo en una frase).
+## Si empieza por un nombre se queda igual (en inglés: «Akane's gig», «Lega match»).
 func lower_first(text: String) -> String:
+	var first := text.get_slice(" ", 0).get_slice("'", 0)
+	if first in PROPER_STARTS or CharacterDB.id_from_name(first) != "":
+		return text
 	return text.left(1).to_lower() + text.substr(1)
+
+
+const PROPER_STARTS := ["Lega", "Westlake", "Bowls", "Colinas", "Egaleo", "Pidl"]
 
 
 ## Planes que propone Ren (Invites.ren_invite), en `<id>_quedar` y `<id>_quedada`:
@@ -745,9 +752,7 @@ func activity() -> String:
 func other_guests(who: String = "") -> String:
 	var names: Array = ChapterDB.plan(Invites.current_plan).get("cast", []).filter(func(w: String) -> bool: return w != who) \
 			.map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if names.size() <= 1:
-		return "".join(names)
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
+	return Idioma.lista(names)
 
 
 ## ¿El plan en curso lo propuso Ren? (para el reproche: «¡Me invitaste tú!»)

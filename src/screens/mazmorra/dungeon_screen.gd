@@ -1015,9 +1015,7 @@ func _on_encounter(enemy_id: String, cell: Vector2i) -> void:
 ## «Imp», «Imp y Engendro», «Imp, Imp y Engendro».
 static func _group_name(ids: Array) -> String:
 	var names: Array = ids.map(func(id: String) -> String: return CharacterDB.display_name(id))
-	if names.size() == 1:
-		return names[0]
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
+	return Idioma.lista(names)
 
 
 # --- Registro -------------------------------------------------------------------------------

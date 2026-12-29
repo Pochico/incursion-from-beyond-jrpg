@@ -339,9 +339,7 @@ static func _accepts(who: String, place: String) -> bool:
 ## Quién ha dicho que sí a un plan de Ren («Kenji y Rika»).
 static func guest_names(plan_id: String) -> String:
 	var names: Array = ChapterDB.plan(plan_id).get("cast", []).map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if names.size() <= 1:
-		return "".join(names)
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
+	return Idioma.lista(names)
 
 
 # --- Plantones ------------------------------------------------------------------------------
@@ -367,7 +365,7 @@ static func check_missed() -> Array[String]:
 			GameState.record("plan_plantado", CharacterDB.PROTAGONIST, who, {"plan": id})
 			var text: String = p.get("missed_text", "")
 			if is_ren(id):
-				text = ChapterDB.REN_MISSED_TEXT.get(who, "Te he esperado en %s.") % Story.lower_first(p.title)
+				text = Idioma.t(ChapterDB.REN_MISSED_TEXT.get(who, "Te he esperado en %s.")) % Story.lower_first(Idioma.t(p.title))
 			if text != "":
 				GameState.add_message(who, who, text)
 				if not senders.has(who):

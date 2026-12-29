@@ -163,7 +163,7 @@ static func morning() -> Array:
 		GameState.set_flag("pillado_" + s.target)
 		GameState.set_flag("pillado_mentira_" + s.target, lied)
 		GameState.set_flag("chivato_" + s.target, by)
-		GameState.add_message(s.target, s.target, (DISCOVERED_LIE_TEXT if lied else DISCOVERED_TEXT) % CharacterDB.display_name(by))
+		GameState.add_message(s.target, s.target, Idioma.f(DISCOVERED_LIE_TEXT if lied else DISCOVERED_TEXT, CharacterDB.display_name(by)))
 		GameState.record("discovered", by, s.target, {"lied": lied}, [by, s.target])
 		Bitacora.nota("Secretos", "%s le cuenta a %s lo que Ren le ocultaba%s." % [Bitacora.who(by), Bitacora.who(s.target),
 				" (y le mintió)" if lied else ""])

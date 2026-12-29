@@ -474,6 +474,4 @@ static func others_names() -> String:
 	var ids: Array = current.get("who", []).filter(func(w: String) -> bool:
 		return w != t and (CharacterDB.is_extra(w) or not Acquaintance.is_stranger(w)))
 	var names: Array = ids.map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if names.size() <= 1:
-		return "".join(names)
-	return ", ".join(names.slice(0, -1)) + " y " + names.back()
+	return Idioma.lista(names)

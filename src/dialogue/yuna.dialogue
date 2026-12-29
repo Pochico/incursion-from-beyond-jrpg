@@ -1009,7 +1009,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Yuna: (Se tapa la cara con las manos.) Ay, Ren...
 		% Yuna: (Sonríe mucho.)
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Yuna: Vale.
 		% Yuna: Ya. (Se queda muy quieta.) Ya lo sé.

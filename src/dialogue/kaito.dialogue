@@ -502,7 +502,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Kaito: (Las orejas, rojísimas.) Me alegro.
 		% Kaito: (Sonríe.)
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Kaito: Entendido. (Asiente. Le cuesta.)
 		% Kaito: Vale. No volveré a sacarlo.

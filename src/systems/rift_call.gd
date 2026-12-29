@@ -67,6 +67,4 @@ static func clear() -> void:
 ## «Kenji y Rika», «Kenji, Rika y Yuna».
 static func team_names() -> String:
 	var names: Array = called().map(func(w: String) -> String: return CharacterDB.display_name(w))
-	if names.size() <= 1:
-		return "".join(names)
-	return ", ".join(names.slice(0, names.size() - 1)) + " y " + names[-1]
+	return Idioma.lista(names)

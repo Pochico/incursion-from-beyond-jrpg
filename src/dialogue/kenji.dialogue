@@ -1245,7 +1245,7 @@ elif Story.tejos_ren_partner_here()
 		$> Story.flirt_back(true)
 		% Kenji: (Se queda en blanco.) Vale. Vale, vale, vale.
 		% Kenji: Loco, no me hagas esto que me da algo.
-	- (Cortarle: tu pareja está delante.) [#franco]
+	- (Cortarle\: tu pareja está delante.) [#franco]
 		$> Story.flirt_back(false)
 		% Kenji: Ya, ya. Perdona.
 		% Kenji: Vale. Hago como que no he dicho nada.

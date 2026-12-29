@@ -33,6 +33,14 @@ static func f(formato: String, valores: Variant) -> String:
 	return t(formato) % v
 
 
+## Nombres unidos como en una frase: «Kenji», «Kenji y Rika», «Kenji, Rika y Yuna»
+## (la «y» sale del idioma del juego).
+static func lista(nombres: Array) -> String:
+	if nombres.size() <= 1:
+		return "".join(nombres)
+	return t("%s y %s") % [", ".join(nombres.slice(0, -1)), nombres.back()]
+
+
 ## Idiomas con traducción cargada, con el original primero.
 static func disponibles() -> Array[String]:
 	var out: Array[String] = [ORIGINAL]

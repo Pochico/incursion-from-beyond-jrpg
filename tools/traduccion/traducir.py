@@ -98,6 +98,8 @@ def es_texto_visible(s: str) -> bool:
 	if re.fullmatch(r"[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]*)+", s):  # NombresDeClase o nodos
 		return False
 	limpio = re.sub(r"\[[^\]]*\]|%[-+0-9.]*[sdfxXc]|\{[^}]*\}", "", s)
+	if re.fullmatch(r"%s \w %s", s):  # «%s y %s» (Idioma.lista)
+		return True
 	return len(LETRA.findall(limpio)) >= 2  # «N», «M»: teclas y direcciones
 
 
@@ -236,7 +238,14 @@ MARCAS = re.compile(
 	r"|url|img|code|speed|wait|next|signal|do|set|ID)(?:[= ][^\]]*)?\]")
 
 
+# Concordancia de género (Story.g, speaker_g, anec_g): cada idioma pone las suyas
+# («-a»/«-o» en español, «her»/«him» o ninguna en inglés), así que no cuentan como
+# marcas, pero tienen que estar bien escritas.
+GENERO = re.compile(r'\{\{Story\.(?:g|speaker_g|anec_g)\((?:\s*(?:"[^"{}]*"|[\w.]+\([^(){}]*\))\s*,)?\s*"[^"{}]*"\s*,\s*"[^"{}]*"\s*\)\}\}')
+
+
 def marcas(s: str) -> list[str]:
+	s = GENERO.sub("", s)
 	return sorted(MARCAS.findall(s)) + [f"[[{s.count('[[')}", f"]]{s.count(']]')}", f"|{s.count('|')}"]
 
 
